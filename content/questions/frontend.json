@@ -1,0 +1,721 @@
+{
+  "domain": "frontend",
+  "title": "Frontend & JavaScript",
+  "version": "2",
+  "lastReviewed": "2026-12-09",
+  "questions": [
+    {
+      "id": "fe-001",
+      "level": "junior",
+      "topic": "JavaScript",
+      "type": "concept",
+      "question": "Explain the JavaScript event loop. What is the difference between microtasks and macrotasks?",
+      "answer": "JavaScript runs on a single thread with a **call stack**. Async work (timers, I/O, network) is handed to the host (browser/Node), and when it completes, a callback is queued.\n\nThe event loop: run the current task until the stack is empty → **drain the entire microtask queue** (Promise callbacks, `queueMicrotask`, `MutationObserver`) → let the browser render if needed → take the **next macrotask** (setTimeout, setInterval, I/O, UI events, `MessageChannel`).\n\n```js\nconsole.log(1);\nsetTimeout(() => console.log(2));\nPromise.resolve().then(() => console.log(3));\nconsole.log(4);\n// 1 4 3 2\n```\n\nBecause microtasks drain fully before rendering, an infinite chain of microtasks freezes the page, while chunking work with macrotasks lets the UI breathe.",
+      "keyPoints": [
+        "Single-threaded call stack",
+        "Microtasks drain completely before the next macrotask",
+        "Rendering happens between tasks",
+        "Correct output order for a mixed example"
+      ],
+      "followUps": [
+        "Where does requestAnimationFrame fit?",
+        "How does Node's event loop differ (phases, process.nextTick)?",
+        "How would you break up a 500 ms CPU task so the UI stays responsive?"
+      ],
+      "redFlags": [
+        "Saying JS is multi-threaded",
+        "Thinking setTimeout(fn, 0) runs immediately",
+        "Not knowing Promise callbacks are microtasks"
+      ],
+      "askedAt": [
+        "faang",
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "fe-002",
+      "level": "junior",
+      "topic": "JavaScript",
+      "type": "concept",
+      "question": "What is a closure? Give a practical use and a common bug it causes.",
+      "answer": "A closure is a function bundled with references to the variables of the scope it was created in; it keeps them alive after the outer function returns.\n\n**Uses:** data privacy (module pattern, counters), function factories, memoization, `debounce`/`throttle` keeping a timer id, React hooks capturing props/state.\n\n**Classic bug:** stale closures. In React, an effect or interval callback captures `count` from the render it was created in and keeps seeing the old value:\n\n```js\nuseEffect(() => {\n  const id = setInterval(() => setCount(count + 1), 1000); // always uses initial count\n  return () => clearInterval(id);\n}, []);\n```\nFix with a functional update `setCount(c => c + 1)` or correct dependencies. The older bug is `var` in a loop sharing one binding; `let` creates a binding per iteration.",
+      "keyPoints": [
+        "Function + captured lexical environment",
+        "Concrete use case",
+        "Stale closure explanation and fix",
+        "var vs let in loops"
+      ],
+      "followUps": [
+        "How do closures relate to memory leaks?",
+        "Implement a once() function."
+      ],
+      "redFlags": [
+        "Defining closure as 'a function inside a function' with no mention of captured scope"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "fe-003",
+      "level": "mid",
+      "topic": "JavaScript",
+      "type": "coding",
+      "question": "Implement debounce and throttle. When would you use each?",
+      "answer": "**Debounce**: run only after calls stop for `wait` ms — search-as-you-type, resize end, autosave.\n**Throttle**: run at most once per `wait` ms — scroll handlers, mousemove, rate-limited APIs.\n\n```ts\nfunction debounce<T extends (...a: any[]) => void>(fn: T, wait: number) {\n  let t: ReturnType<typeof setTimeout> | undefined;\n  return function (this: unknown, ...args: Parameters<T>) {\n    clearTimeout(t);\n    t = setTimeout(() => fn.apply(this, args), wait);\n  };\n}\n\nfunction throttle<T extends (...a: any[]) => void>(fn: T, wait: number) {\n  let last = 0;\n  let t: ReturnType<typeof setTimeout> | undefined;\n  return function (this: unknown, ...args: Parameters<T>) {\n    const now = Date.now();\n    const remaining = wait - (now - last);\n    if (remaining <= 0) {\n      clearTimeout(t); t = undefined; last = now; fn.apply(this, args);\n    } else if (!t) {\n      t = setTimeout(() => { last = Date.now(); t = undefined; fn.apply(this, args); }, remaining);\n    }\n  };\n}\n```\nThe trailing call in throttle ensures the final position is processed.",
+      "keyPoints": [
+        "Correct semantics for each",
+        "Preserves this and arguments",
+        "Clears timers correctly",
+        "Trailing-edge handling",
+        "Right use cases"
+      ],
+      "followUps": [
+        "Add leading/trailing options and cancel()",
+        "How would you debounce inside a React component without recreating it each render?"
+      ],
+      "redFlags": [
+        "Mixing up the two",
+        "Losing `this`/args",
+        "Creating the debounced function inside render on every render"
+      ],
+      "askedAt": [
+        "faang",
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "fe-004",
+      "level": "mid",
+      "topic": "React",
+      "type": "concept",
+      "question": "How does React rendering work? What triggers a re-render and how do keys affect reconciliation?",
+      "answer": "A component re-renders when its **state changes**, its **parent re-renders** (by default, regardless of props), or a **context** it consumes changes.\n\nRendering is two phases: **render** (call components, produce a new element tree — pure, may be interrupted in concurrent mode) and **commit** (apply the minimal DOM diff, run layout effects, then effects).\n\nReconciliation compares trees by **type and position**. Different type → unmount/remount. In lists, **keys** give identity: with stable keys React moves existing elements and preserves their state; with index keys, inserting at the top shifts state to the wrong items (e.g. inputs keep wrong values). Changing a key deliberately is also a way to **reset** a component's state.",
+      "keyPoints": [
+        "Three re-render triggers",
+        "Render vs commit phases",
+        "Type + position diffing",
+        "Keys preserve identity/state; index-key bug",
+        "Key change resets state"
+      ],
+      "followUps": [
+        "When does React.memo help and when is it useless?",
+        "What does the React Compiler change about manual memoization?",
+        "What is concurrent rendering / useTransition?"
+      ],
+      "redFlags": [
+        "'React re-renders only when props change'",
+        "Thinking re-render == DOM update"
+      ],
+      "askedAt": [
+        "product",
+        "startup",
+        "faang"
+      ]
+    },
+    {
+      "id": "fe-005",
+      "level": "mid",
+      "topic": "React",
+      "type": "concept",
+      "question": "When should you NOT use useEffect?",
+      "answer": "Effects are for **synchronizing with external systems** (subscriptions, timers, DOM APIs, network when not using a data library). Avoid them for:\n\n1. **Derived data** — compute during render (`const fullName = first + ' ' + last`), memoize if expensive.\n2. **Responding to user events** — put logic in the event handler, not an effect watching state.\n3. **Resetting state on prop change** — use a `key`.\n4. **Fetching in components** when a framework/data layer exists — use Server Components, route loaders, or TanStack Query (handles races, caching, dedupe).\n5. **Chains of effects** setting state that triggers other effects — causes extra renders and bugs.\n\nIf you do fetch in an effect, handle race conditions with an `ignore` flag or `AbortController`, and clean up.",
+      "keyPoints": [
+        "Effects = sync with external systems",
+        "Derived state computed in render",
+        "Event logic in handlers",
+        "key to reset",
+        "Race conditions + cleanup"
+      ],
+      "followUps": [
+        "Why does StrictMode run effects twice in development?",
+        "useEffect vs useLayoutEffect?"
+      ],
+      "redFlags": [
+        "Using effects to mirror props into state",
+        "No cleanup for subscriptions"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "fe-006",
+      "level": "mid",
+      "topic": "Next.js",
+      "type": "concept",
+      "question": "Explain React Server Components vs Client Components. How do you decide which to use?",
+      "answer": "**Server Components** (default in the Next.js App Router) render on the server, can access data sources directly (DB, secrets), ship **zero JS** for themselves, and can be async. They cannot use state, effects, or browser APIs.\n\n**Client Components** (`'use client'`) are hydrated in the browser and support interactivity, state, effects, and browser APIs. Their code ships in the bundle.\n\nRule: keep the tree **server by default** and push `'use client'` to the **leaves** that need interactivity (a button, a form, a chart). Server Components can render Client Components and pass serializable props (or Server Components as `children`). Mutations go through **Server Actions** or route handlers.\n\nBenefits: smaller bundles, no client/server waterfalls, secrets stay on the server, streaming with Suspense.",
+      "keyPoints": [
+        "Server default, zero client JS",
+        "Client needed for state/effects/browser APIs",
+        "'use client' at the leaves",
+        "Serializable props / children pattern",
+        "Server Actions for mutations"
+      ],
+      "followUps": [
+        "How does streaming with Suspense improve TTFB/LCP?",
+        "How does caching/revalidation work in your Next.js version?",
+        "Can a Client Component import a Server Component?"
+      ],
+      "redFlags": [
+        "Thinking RSC is the same as SSR",
+        "Marking the whole app 'use client'"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "fe-007",
+      "level": "mid",
+      "topic": "Performance",
+      "type": "concept",
+      "question": "What are Core Web Vitals and how would you improve each?",
+      "answer": "- **LCP** (Largest Contentful Paint, good ≤ 2.5 s): server response time (caching, CDN, streaming), preload the hero image, `fetchpriority=high`, responsive/optimized images, remove render-blocking CSS/JS, avoid client-side-only rendering of the hero.\n- **INP** (Interaction to Next Paint, good ≤ 200 ms): break up long tasks (> 50 ms), yield to main thread, reduce JS (code split, Server Components), avoid heavy re-renders (memo, virtualization), move work to Web Workers, `useTransition` for non-urgent updates.\n- **CLS** (Cumulative Layout Shift, good ≤ 0.1): set width/height or aspect-ratio on media, reserve space for ads/embeds, avoid inserting content above existing content, use `font-display` with size-adjusted fallbacks.\n\nMeasure with field data (RUM / CrUX) — lab tools like Lighthouse don't capture real INP well.",
+      "keyPoints": [
+        "Three metrics with thresholds",
+        "INP replaced FID",
+        "Concrete fix per metric",
+        "Field vs lab measurement"
+      ],
+      "followUps": [
+        "How do you find the long task causing bad INP?",
+        "How do fonts cause CLS?"
+      ],
+      "redFlags": [
+        "Still citing FID as current",
+        "Only 'use Lighthouse' with no fixes"
+      ],
+      "askedAt": [
+        "product",
+        "faang"
+      ]
+    },
+    {
+      "id": "fe-008",
+      "level": "junior",
+      "topic": "Web platform",
+      "type": "concept",
+      "question": "What is CORS and why does a request fail with a CORS error?",
+      "answer": "Browsers enforce the **same-origin policy**: scripts can't read responses from another origin (scheme + host + port). **CORS** lets a server opt in by sending headers like `Access-Control-Allow-Origin`.\n\n'Non-simple' requests (e.g. `PUT`, JSON `Content-Type`, custom headers) trigger a **preflight** `OPTIONS` request; the server must answer with allowed origin, methods and headers. With cookies, the client sets `credentials: 'include'` and the server must return `Access-Control-Allow-Credentials: true` and a **specific** origin (not `*`).\n\nCORS is enforced by the **browser** — curl/Postman ignore it — and it's not a security control for your server; it protects users' browsers. Fix it on the server (or via a same-origin proxy), never by disabling it in the browser.",
+      "keyPoints": [
+        "Same-origin policy definition",
+        "Preflight for non-simple requests",
+        "Credentials require specific origin",
+        "Browser-enforced, fix server-side"
+      ],
+      "followUps": [
+        "How does CORS differ from CSRF protection?",
+        "What does SameSite cookie attribute do?"
+      ],
+      "redFlags": [
+        "Thinking CORS protects the API from all clients",
+        "Suggesting a browser extension as the fix"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "fe-009",
+      "level": "mid",
+      "topic": "Security",
+      "type": "concept",
+      "question": "How do you prevent XSS and CSRF in a modern web app?",
+      "answer": "**XSS** (attacker script runs in your origin):\n- Rely on framework escaping (React escapes text); avoid `dangerouslySetInnerHTML`, or sanitize with a vetted library (DOMPurify).\n- Validate URLs (block `javascript:`).\n- **Content Security Policy** with nonces/hashes, no `unsafe-inline`.\n- Store session tokens in `HttpOnly` cookies so scripts can't read them.\n\n**CSRF** (browser sends your cookies on a forged cross-site request):\n- `SameSite=Lax` or `Strict` cookies (default Lax in modern browsers).\n- CSRF tokens (synchronizer or double-submit) for state-changing requests.\n- Check `Origin`/`Referer` headers; never change state on GET.\n\nToken-in-localStorage avoids CSRF but exposes the token to XSS — usually the worse trade.",
+      "keyPoints": [
+        "Output escaping & sanitization",
+        "CSP",
+        "HttpOnly cookies",
+        "SameSite + CSRF tokens",
+        "localStorage vs cookie trade-off"
+      ],
+      "followUps": [
+        "What is a stored vs reflected vs DOM-based XSS?",
+        "How do Server Actions protect against CSRF?"
+      ],
+      "redFlags": [
+        "Confusing XSS and CSRF",
+        "'Just validate input' as the only XSS defense"
+      ],
+      "askedAt": [
+        "product",
+        "fintech"
+      ]
+    },
+    {
+      "id": "fe-010",
+      "level": "senior",
+      "topic": "Frontend system design",
+      "type": "design",
+      "question": "Design the frontend for a news feed with infinite scroll, real-time updates and great performance.",
+      "answer": "**Requirements:** infinite feed, mixed post types (text, image, video), likes/comments, new-post notifications, works on slow mobile.\n\n**Data:** cursor-based pagination API (`?cursor=…&limit=20`); normalized client cache (posts by id) via TanStack Query or similar; optimistic updates for likes with rollback.\n\n**Rendering:** SSR/stream the first page for fast LCP; **virtualize** the list (render only visible + overscan) with dynamic height measurement; `IntersectionObserver` sentinel to fetch the next page; images lazy-loaded with reserved aspect ratio (CLS), responsive `srcset`; videos autoplay only when visible.\n\n**Real-time:** SSE/WebSocket for new items, but **don't insert above the viewport** — show a 'N new posts' pill to avoid layout shift; reconnect with backoff.\n\n**Perf/a11y:** code-split heavy post types; prefetch next page when idle; `role=feed` + `aria-busy`; keyboard navigation; preserve scroll position on back navigation.\n\n**Resilience:** offline/error states per item, retry, skeletons.",
+      "keyPoints": [
+        "Cursor pagination + normalized cache",
+        "Virtualization",
+        "New-items pill instead of shifting content",
+        "Image/CLS handling",
+        "Optimistic updates",
+        "Accessibility & scroll restoration"
+      ],
+      "followUps": [
+        "How do you measure and keep INP good on low-end Android?",
+        "How would you handle a post being deleted while in view?"
+      ],
+      "redFlags": [
+        "Rendering thousands of DOM nodes",
+        "Offset pagination for a live feed without discussing duplicates"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "fe-011",
+      "level": "senior",
+      "topic": "Architecture",
+      "type": "scenario",
+      "question": "Your React app's bundle is 3 MB and the dashboard feels slow. Walk through how you'd fix it.",
+      "answer": "1. **Measure first:** bundle analyzer to find the largest modules; Performance panel and RUM for LCP/INP; React Profiler for slow renders.\n2. **Ship less JS:** move non-interactive UI to Server Components; route- and component-level code splitting (`dynamic import`) for charts, editors, maps; replace heavy deps (moment → date-fns/Intl, lodash → per-function or native); fix barrel imports defeating tree-shaking.\n3. **Load smarter:** preload critical chunks, defer third-party scripts, HTTP caching with hashed filenames, compression (brotli).\n4. **Render less:** virtualize large tables; colocate state so updates don't re-render the whole dashboard; memoize expensive children (or rely on the React Compiler); `useTransition` for filters.\n5. **Data:** remove request waterfalls (parallel fetch, server-side fetching), cache with stale-while-revalidate.\n6. **Guard it:** bundle-size budget in CI, performance regression alerts.\n\nReport before/after numbers — that's what interviewers want.",
+      "keyPoints": [
+        "Measure before optimizing",
+        "Server Components / code splitting",
+        "Dependency audit & tree-shaking",
+        "Rendering fixes",
+        "Budgets in CI to prevent regression"
+      ],
+      "followUps": [
+        "What's the trade-off of too many small chunks?",
+        "How do you find which component re-renders the most?"
+      ],
+      "redFlags": [
+        "Jumping straight to memo everywhere",
+        "No measurement"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "fe-012",
+      "level": "mid",
+      "topic": "TypeScript",
+      "type": "coding",
+      "question": "Explain `unknown` vs `any`, and write a type-safe function to parse an API response.",
+      "answer": "`any` disables type checking — anything goes, errors leak silently. `unknown` is the type-safe top type: you must **narrow** it before use. External data (JSON, `catch` errors, user input) should be `unknown` and validated at the boundary.\n\n```ts\nimport { z } from 'zod';\n\nconst User = z.object({ id: z.string(), email: z.string().email(), age: z.number().int().optional() });\ntype User = z.infer<typeof User>;\n\nasync function getUser(id: string): Promise<User> {\n  const res = await fetch(`/api/users/${id}`);\n  if (!res.ok) throw new Error(`HTTP ${res.status}`);\n  const data: unknown = await res.json();\n  return User.parse(data); // throws with a precise error if the shape is wrong\n}\n```\nOne schema gives both runtime validation and the static type — no drift between them.",
+      "keyPoints": [
+        "any disables checking; unknown forces narrowing",
+        "Validate at system boundaries",
+        "Schema-derived types (zod or similar)",
+        "Error handling for non-OK responses"
+      ],
+      "followUps": [
+        "Write a user-defined type guard without a library",
+        "What does `satisfies` do?"
+      ],
+      "redFlags": [
+        "Casting `as User` and calling it type-safe"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "fe-013",
+      "level": "junior",
+      "topic": "CSS",
+      "type": "concept",
+      "question": "Flexbox vs Grid — when do you use each? And what creates a stacking context?",
+      "answer": "**Flexbox** is one-dimensional: lay items in a row *or* column, distribute space, align — navbars, toolbars, centering, card internals. **Grid** is two-dimensional: rows *and* columns together — page layouts, galleries, dashboards, anything where items must align across both axes. They combine well (grid for the page, flex inside cells).\n\n**Stacking context** is why `z-index: 9999` sometimes 'doesn't work': z-index only competes within the same context. New contexts are created by e.g. `position` (relative/absolute) **with** a z-index, `position: fixed/sticky`, `opacity < 1`, `transform`, `filter`, `isolation: isolate`, flex/grid children with z-index. Fix modals by rendering them in a portal at the body level.",
+      "keyPoints": [
+        "1D vs 2D",
+        "Concrete use cases",
+        "z-index is scoped to stacking contexts",
+        "Common triggers (transform, opacity)",
+        "Portal fix for modals"
+      ],
+      "followUps": [
+        "How do you center a div both ways (3 ways)?",
+        "What are container queries?"
+      ],
+      "redFlags": [
+        "'Grid is newer so always use grid'"
+      ],
+      "askedAt": [
+        "startup",
+        "product"
+      ]
+    },
+    {
+      "id": "fe-014",
+      "level": "junior",
+      "topic": "JavaScript",
+      "type": "concept",
+      "question": "What's the difference between var, let and const? What is hoisting and the temporal dead zone?",
+      "answer": "- `var` is **function-scoped**, can be redeclared, and is hoisted and initialised to `undefined`.\n- `let` and `const` are **block-scoped**. They're hoisted too, but not initialised: accessing them before the declaration throws a `ReferenceError`. That gap is the **temporal dead zone (TDZ)**.\n- `const` prevents **reassignment of the binding**, not mutation: `const arr = []; arr.push(1)` is fine.\n\n**Hoisting:** declarations are processed before code runs. Function declarations are hoisted with their body (callable before definition); function expressions assigned to `let`/`const` are not.\n\n```js\nconsole.log(a); // undefined\nvar a = 1;\nconsole.log(b); // ReferenceError (TDZ)\nlet b = 2;\n```\nDefault to `const`, use `let` when you reassign, avoid `var`.",
+      "keyPoints": [
+        "Function vs block scope",
+        "Hoisting behaviour differs",
+        "TDZ throws ReferenceError",
+        "const is not immutability",
+        "Function declaration vs expression hoisting"
+      ],
+      "followUps": [
+        "How do you make an object truly immutable?"
+      ],
+      "redFlags": [
+        "'let and const aren't hoisted'"
+      ],
+      "askedAt": [
+        "startup",
+        "product"
+      ]
+    },
+    {
+      "id": "fe-015",
+      "level": "junior",
+      "topic": "JavaScript",
+      "type": "concept",
+      "question": "Explain how `this` is determined in JavaScript, including arrow functions.",
+      "answer": "`this` is decided by **how a function is called**, not where it's defined (except for arrow functions):\n1. `new Foo()` → the new object.\n2. `fn.call(obj)` / `apply` / `bind` → `obj`.\n3. `obj.method()` → `obj`.\n4. Plain call `fn()` → `undefined` in strict mode/modules (the global object in sloppy mode).\n\n**Arrow functions** have no own `this`; they capture it **lexically** from the enclosing scope, and `call`/`bind` can't change it.\n\nCommon bug: passing a method as a callback loses `this`:\n```js\nclass Counter { count = 0; inc() { this.count++; } }\nconst c = new Counter();\nsetTimeout(c.inc, 0); // this is undefined → TypeError\nsetTimeout(() => c.inc(), 0); // ok\n```\nFixes: arrow wrapper, `.bind(this)`, or class field arrow methods.",
+      "keyPoints": [
+        "Call-site rules in priority order",
+        "Strict mode undefined",
+        "Arrow functions are lexical",
+        "Lost-this callback bug and fixes"
+      ],
+      "followUps": [
+        "What does bind return, and can you re-bind it?"
+      ],
+      "redFlags": [
+        "'this refers to the function itself'"
+      ],
+      "askedAt": [
+        "startup",
+        "product"
+      ]
+    },
+    {
+      "id": "fe-016",
+      "level": "junior",
+      "topic": "JavaScript",
+      "type": "concept",
+      "question": "== vs ===, and which values are falsy? What are common type-coercion traps?",
+      "answer": "`===` compares **without** type conversion; `==` coerces types first using complex rules. Always use `===`, except `x == null` as a deliberate check for both `null` and `undefined`.\n\n**Falsy values:** `false`, `0`, `-0`, `0n`, `''`, `null`, `undefined`, `NaN`. Everything else is truthy, including `'0'`, `[]` and `{}`.\n\n**Traps:**\n- `[] == false` → true; `'' == 0` → true.\n- `NaN !== NaN`; use `Number.isNaN`.\n- `'5' + 1` → `'51'` but `'5' - 1` → `4`.\n- `if (count)` treats a valid `0` as missing; use `count !== undefined` or `??`.\n- `||` vs `??`: `0 || 10` → 10, `0 ?? 10` → 0.",
+      "keyPoints": [
+        "Strict vs loose equality",
+        "Complete falsy list",
+        "NaN behaviour",
+        "Nullish coalescing vs OR"
+      ],
+      "followUps": [
+        "What does Object.is do differently from ===?"
+      ],
+      "redFlags": [
+        "Saying [] is falsy"
+      ],
+      "askedAt": [
+        "startup",
+        "product"
+      ]
+    },
+    {
+      "id": "fe-017",
+      "level": "junior",
+      "topic": "Accessibility",
+      "type": "concept",
+      "question": "What makes a web page accessible? Name the most important practices.",
+      "answer": "1. **Semantic HTML first:** `button`, `a`, `nav`, `main`, `label`, `h1–h6` in order. A `div` with onClick isn't focusable or announced as a button.\n2. **Keyboard:** everything usable with Tab/Shift+Tab/Enter/Space/Escape; visible focus styles; logical focus order; trap focus inside modals and return it on close.\n3. **Labels and names:** every input has a `<label>`; icon buttons get `aria-label`; images get meaningful `alt` (empty `alt` for decorative ones).\n4. **Colour and contrast:** WCAG AA contrast (4.5:1 for body text); never convey meaning by colour alone.\n5. **ARIA only when needed:** 'no ARIA is better than bad ARIA'. Use it for widgets HTML lacks (combobox, tabs), with correct roles and states.\n6. **Dynamic content:** announce updates with `aria-live`; respect `prefers-reduced-motion`.\n\nTest with keyboard only, a screen reader (VoiceOver/NVDA) and automated checks (axe), knowing automation catches only ~30–40% of issues.",
+      "keyPoints": [
+        "Semantic elements",
+        "Keyboard and focus management",
+        "Labels and alt text",
+        "Contrast",
+        "ARIA sparingly",
+        "Manual + automated testing"
+      ],
+      "followUps": [
+        "How do you build an accessible modal?"
+      ],
+      "redFlags": [
+        "'Add aria-label to everything'"
+      ],
+      "askedAt": [
+        "product",
+        "faang"
+      ]
+    },
+    {
+      "id": "fe-018",
+      "level": "mid",
+      "topic": "JavaScript",
+      "type": "coding",
+      "question": "Implement Promise.all from scratch, then a version that limits concurrency to N.",
+      "answer": "```ts\nfunction promiseAll<T>(items: (T | Promise<T>)[]): Promise<T[]> {\n  return new Promise((resolve, reject) => {\n    const results: T[] = new Array(items.length);\n    let done = 0;\n    if (items.length === 0) return resolve(results);\n    items.forEach((item, i) => {\n      Promise.resolve(item).then((v) => {\n        results[i] = v; // keep input order\n        if (++done === items.length) resolve(results);\n      }, reject); // first rejection wins\n    });\n  });\n}\n\nasync function mapLimit<T, R>(items: T[], limit: number, fn: (x: T) => Promise<R>): Promise<R[]> {\n  const results: R[] = new Array(items.length);\n  let next = 0;\n  async function worker() {\n    while (next < items.length) {\n      const i = next++;\n      results[i] = await fn(items[i]);\n    }\n  }\n  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));\n  return results;\n}\n```\nKey details: results are kept in **input order**, not completion order; empty input resolves immediately; non-promise values are wrapped with `Promise.resolve`. The concurrency version uses N workers pulling from a shared index (safe because JS is single-threaded between awaits).",
+      "codePython": "import asyncio\n\nasync def map_limit(items, limit, fn):\n    sem = asyncio.Semaphore(limit)\n    async def run(x):\n        async with sem:\n            return await fn(x)\n    # gather preserves input order; raises the first exception\n    return await asyncio.gather(*(run(x) for x in items))",
+      "keyPoints": [
+        "Order preserved",
+        "Empty array handled",
+        "Non-promises wrapped",
+        "Fail-fast rejection",
+        "Worker-pool concurrency limit"
+      ],
+      "followUps": [
+        "Implement allSettled and any",
+        "How do you cancel remaining work on first failure?"
+      ],
+      "redFlags": [
+        "Pushing results in completion order",
+        "Never resolving for empty input"
+      ],
+      "askedAt": [
+        "faang",
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "fe-019",
+      "level": "mid",
+      "topic": "React",
+      "type": "concept",
+      "question": "How do you choose where state lives in a React app (local, context, server-state library, global store)?",
+      "answer": "Classify the state first:\n- **Server state** (data from APIs: users, orders) → a server-state tool: Server Components/route loaders, or TanStack Query/SWR for caching, dedupe, refetch, optimistic updates. Don't copy it into Redux.\n- **URL state** (filters, tabs, pagination) → search params, so it's shareable and survives refresh.\n- **Local UI state** (open/closed, input value) → `useState` in the lowest component that needs it.\n- **Shared UI state** across distant components (theme, current user, feature flags) → **context**, split per concern so updates don't re-render everything.\n- **Complex client state** with many writers (editor, canvas, offline-first app) → a store (Zustand, Redux Toolkit, Jotai) with selectors to avoid re-renders.\n- **Form state** → a form library or native form + Server Actions.\n\nRule: start local, lift only when needed, and treat server data as a cache, not as app state.",
+      "keyPoints": [
+        "Server vs client state distinction",
+        "URL as state",
+        "Colocation",
+        "Context for low-frequency shared state",
+        "Stores with selectors for complex client state"
+      ],
+      "followUps": [
+        "Why can a single big context hurt performance?"
+      ],
+      "redFlags": [
+        "Everything in Redux, including API data"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "fe-020",
+      "level": "mid",
+      "topic": "Web platform",
+      "type": "concept",
+      "question": "Cookies vs localStorage vs sessionStorage vs IndexedDB: when do you use each?",
+      "answer": "| | Size | Sent to server | Lifetime | Access |\n|---|---|---|---|---|\n| Cookie | ~4 KB | Every request to the domain | Expiry you set | JS (unless HttpOnly) + server |\n| localStorage | ~5–10 MB | No | Until cleared | JS, sync, same origin |\n| sessionStorage | ~5 MB | No | Per tab session | JS, sync |\n| IndexedDB | Large (quota-based) | No | Until cleared | JS, async, structured data |\n\n- **Auth sessions** → `HttpOnly; Secure; SameSite` cookies, unreadable by XSS.\n- **Small preferences** (theme) → localStorage.\n- **Per-tab temporary state** (wizard progress) → sessionStorage.\n- **Offline data, large caches, files** → IndexedDB (plus Cache Storage for HTTP responses in a service worker).\n\nlocalStorage is synchronous and blocks the main thread, so don't put large data in it; never store secrets there.",
+      "keyPoints": [
+        "Size and lifetime differences",
+        "Cookies sent with requests",
+        "HttpOnly for auth",
+        "IndexedDB for large/offline data",
+        "Sync storage blocks the main thread"
+      ],
+      "followUps": [
+        "How does a service worker enable offline support?"
+      ],
+      "redFlags": [
+        "JWT in localStorage as best practice"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "fe-021",
+      "level": "mid",
+      "topic": "Testing",
+      "type": "concept",
+      "question": "What's your frontend testing strategy? What do you unit test vs E2E test?",
+      "answer": "Aim for confidence per unit of effort (the 'testing trophy'):\n- **Static checks** (TypeScript, ESLint) catch a whole class of bugs for free.\n- **Unit tests** for pure logic: formatters, reducers, validation, hooks with tricky logic.\n- **Component/integration tests** (Testing Library) are the bulk. Render a feature with mocked network (MSW), interact like a user (`getByRole`, `userEvent`), and assert on visible behaviour, not internals or state.\n- **E2E tests** (Playwright) for a few critical journeys (signup, checkout, login) against a real backend or seeded environment; run on PRs or before deploy.\n- **Visual regression** for design-system components.\n\nPrinciples: test behaviour not implementation (refactors shouldn't break tests); avoid snapshot tests of large trees; make tests deterministic (fake timers, seeded data, no arbitrary sleeps); fix flaky tests fast or delete them.",
+      "keyPoints": [
+        "Layered strategy with rationale",
+        "Testing Library user-centric queries",
+        "Network mocking",
+        "Few critical E2E paths",
+        "Determinism and flakiness discipline"
+      ],
+      "followUps": [
+        "How do you test a component that uses Server Components or Server Actions?"
+      ],
+      "redFlags": [
+        "100% coverage as the goal",
+        "Testing internal state"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "fe-022",
+      "level": "senior",
+      "topic": "Next.js",
+      "type": "debugging",
+      "question": "You see hydration mismatch errors in production. What causes them and how do you fix them?",
+      "answer": "Hydration expects the client's first render to produce exactly the HTML the server sent. A mismatch means server and client rendered differently, and React may throw away and re-render that subtree (slower, and visually janky).\n\n**Common causes:**\n- Non-deterministic values in render: `Date.now()`, `Math.random()`, generated ids (use `useId`).\n- Locale or timezone formatting differs between server and browser.\n- Reading `window`, `localStorage` or media queries during render.\n- Invalid HTML nesting (`<div>` inside `<p>`, nested `<a>`), which the browser 'fixes' differently.\n- Browser extensions injecting attributes (usually harmless; often on `<html>`/`<body>`).\n- Conditional rendering on `typeof window`.\n\n**Fixes:** make the first render deterministic; move browser-only values into `useEffect` (render a placeholder first) or a client-only component; format dates with an explicit timezone/locale; fix the HTML nesting; use `suppressHydrationWarning` only for a single intentional text node like a timestamp.",
+      "keyPoints": [
+        "What hydration does",
+        "Non-determinism and browser-only APIs",
+        "Invalid HTML nesting",
+        "Timezone/locale",
+        "Deterministic first render, effects for client-only values"
+      ],
+      "followUps": [
+        "How does selective/streaming hydration change this?"
+      ],
+      "redFlags": [
+        "Disabling SSR for the whole page as the default fix"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "fe-023",
+      "level": "senior",
+      "topic": "Architecture",
+      "type": "design",
+      "question": "Micro-frontends: when are they worth it, and how would you implement them?",
+      "answer": "**Worth it** when many independent teams (say 5+) own distinct product areas, need **independent deploys**, and coordination on one frontend repo is the bottleneck. **Not worth it** for one or two teams: the cost is duplicated dependencies, inconsistent UX, harder performance and more infrastructure.\n\n**Implementation options:**\n- **Route-level split** (simplest): each team owns paths (`/billing/*`, `/search/*`) as separate apps behind a reverse proxy or multi-zone setup; shared design system as a package.\n- **Build-time composition:** packages in a monorepo. Independent ownership, but no independent deploys.\n- **Runtime composition:** Module Federation, import maps or web components loading remote modules into a shell. Most flexible, most complex (version skew, shared singletons like React).\n\n**Non-negotiables:** a shared design system and tokens, a contract for cross-app communication (URL, events, a small shared state API), performance budgets per app, unified auth/session, and observability per app.\n\nOften a **well-modularised monorepo** with clear ownership (CODEOWNERS, boundaries) solves the real problem without the runtime cost.",
+      "keyPoints": [
+        "Organisational problem, not technical",
+        "Route-level vs build-time vs runtime composition",
+        "Costs: bundle duplication, UX consistency",
+        "Shared design system and contracts",
+        "Monorepo alternative"
+      ],
+      "followUps": [
+        "How do you avoid loading React twice?",
+        "How do micro-frontends share auth?"
+      ],
+      "redFlags": [
+        "Recommending micro-frontends for a small team"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "fe-024",
+      "level": "senior",
+      "topic": "Architecture",
+      "type": "design",
+      "question": "How would you build and maintain a design system used by many product teams?",
+      "answer": "**Layers:**\n1. **Design tokens** (colour, spacing, typography, radius, motion) as the single source, exported to CSS variables, Tailwind config and native platforms. Supports theming and dark mode.\n2. **Primitives:** accessible, unstyled behaviour components (or a headless library) for dialog, menu, combobox, tabs.\n3. **Components:** styled, composable components with a stable API (prefer composition and slots over dozens of boolean props).\n4. **Patterns/templates:** forms, tables, empty states, page layouts.\n\n**Engineering practice:** monorepo package with semantic versioning and changelogs; Storybook as docs plus a playground; visual regression and a11y tests (axe) in CI; codemods for breaking changes; usage analytics to know what to deprecate.\n\n**Governance:** a core team plus a contribution model (RFCs), Figma ↔ code parity, and clear 'when to extend vs propose a new component'. Measure adoption and consistency.\n\nThe hard parts are API design and migration, not building the buttons.",
+      "keyPoints": [
+        "Tokens as source of truth",
+        "Accessible primitives",
+        "Composable component APIs",
+        "Versioning, docs, visual/a11y testing",
+        "Governance and migration tooling"
+      ],
+      "followUps": [
+        "How do you roll out a breaking change to 30 apps?"
+      ],
+      "redFlags": [
+        "Components with 40 boolean props"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "fe-025",
+      "level": "senior",
+      "topic": "Frontend system design",
+      "type": "design",
+      "question": "Design the frontend of a real-time collaborative document editor.",
+      "answer": "**Core problem:** concurrent edits must converge without losing anyone's changes.\n\n**Sync model:**\n- **CRDTs** (e.g. Yjs, Automerge): each client applies edits locally and immediately; operations merge commutatively; works offline and peer-to-peer. Most new editors choose this.\n- **Operational Transformation:** a central server transforms concurrent ops (classic Google Docs). Needs the server in the loop.\n\n**Architecture:** editor engine (ProseMirror/Lexical-style model) bound to a CRDT document → a sync provider over **WebSocket** to a collaboration server that relays updates, persists snapshots plus update logs, and handles auth per doc.\n\n**UX:** optimistic local edits (zero-latency typing); remote cursors and selections via an **awareness** channel (ephemeral, not persisted); presence avatars; offline edits queued in IndexedDB and merged on reconnect; undo that only undoes *your* changes.\n\n**Performance:** batch updates (send every ~50 ms), virtualise very long documents, compact update history into snapshots.\n\n**Edge cases:** permission changes mid-session, very large pastes, version history/restore, comments anchored to ranges that move as text changes.",
+      "keyPoints": [
+        "CRDT vs OT trade-off",
+        "Local-first optimistic edits",
+        "WebSocket sync + persistence",
+        "Awareness for cursors",
+        "Offline merge",
+        "Per-user undo"
+      ],
+      "followUps": [
+        "How do you anchor a comment to text that keeps changing?",
+        "How do you scale the collaboration server?"
+      ],
+      "redFlags": [
+        "Last-write-wins on the whole document",
+        "Locking the document while one user types"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "fe-026",
+      "level": "staff",
+      "topic": "Platform",
+      "type": "design",
+      "question": "You're the frontend platform lead for 20 product teams. What do you build and standardise?",
+      "answer": "Goal: teams ship fast **and** the product stays fast, accessible and consistent.\n\n1. **Golden path:** app template (framework, TS config, lint, testing, routing, auth, observability) and a CLI to scaffold; a monorepo or shared configs with remote build caching.\n2. **Design system** with tokens and accessible components (see fe-024).\n3. **Quality gates in CI:** type-check, lint, tests, bundle-size budgets per route, Lighthouse/CWV budgets, axe checks, dependency and license scanning.\n4. **Runtime observability:** RUM for Core Web Vitals per route and team, JS error tracking with source maps, ownership mapping so alerts reach the right team.\n5. **Delivery:** preview deployments per PR, feature flags, canary releases, fast rollbacks.\n6. **Shared capabilities:** i18n, analytics SDK, experimentation, auth/session library, API client generated from OpenAPI/GraphQL schemas.\n7. **Governance:** RFC process, deprecation policy with codemods, a quarterly 'state of frontend' scorecard per team (performance, a11y, dependency freshness).\n\nMeasure success with developer metrics (time to first deploy, CI duration, change failure rate) and user metrics (CWV pass rate).",
+      "keyPoints": [
+        "Golden path and scaffolding",
+        "Budgets enforced in CI",
+        "RUM and ownership-aware alerting",
+        "Preview deploys, flags, canaries",
+        "Governance with codemods",
+        "Success metrics for devs and users"
+      ],
+      "followUps": [
+        "How do you get teams to adopt the platform without mandates?",
+        "How do you upgrade the framework across 20 apps?"
+      ],
+      "redFlags": [
+        "Only talking about component libraries",
+        "No measurement"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "fe-027",
+      "level": "staff",
+      "topic": "Architecture",
+      "type": "scenario",
+      "question": "How would you migrate a large legacy SPA (e.g. CRA/webpack + client-side data fetching) to a modern server-rendered framework without a big-bang rewrite?",
+      "answer": "**Principle: strangler fig.** Old and new run side by side, and traffic moves route by route.\n\n1. **Assess:** route inventory, traffic, ownership, dependencies on global state, SEO/perf pain points. Pick a pilot route with high value and low coupling.\n2. **Coexistence:** put the new app in front (or behind a proxy) and route migrated paths to it, the rest to the legacy SPA. Share auth via cookies on the same domain, plus a shared design system package so the UI looks identical.\n3. **Migrate a route:** move data fetching to the server (Server Components/loaders), keep interactive islands as client components, and reuse existing components where possible (wrapped as client components).\n4. **Measure each step:** CWV, error rate and conversion before/after; feature flags to roll back per route.\n5. **Shared concerns:** analytics, global state (shrink it; move server data out), i18n, and error tracking available in both apps.\n6. **Finish:** remove legacy routes as they hit zero traffic, then delete the shell. Keep a burn-down chart visible to leadership.\n\nRisks: two systems to maintain for months, duplicated state, cross-app navigation (full page loads at boundaries are acceptable initially).",
+      "keyPoints": [
+        "Incremental strangler approach",
+        "Proxy/route-level coexistence",
+        "Shared auth and design system",
+        "Per-route metrics and flags",
+        "Explicit end state and burn-down"
+      ],
+      "followUps": [
+        "How do you handle global Redux state that both apps need?"
+      ],
+      "redFlags": [
+        "Freeze features for 6 months and rewrite"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
+    }
+  ]
+}

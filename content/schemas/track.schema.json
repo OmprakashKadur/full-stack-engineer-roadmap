@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "track.schema.json",
+  "title": "Learning tracks",
+  "type": "object",
+  "required": ["version", "tracks"],
+  "properties": {
+    "version": { "type": "string" },
+    "tracks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "summary", "guide", "phases"],
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "summary": { "type": "string" },
+          "guide": { "type": "string", "description": "Path to the long-form markdown guide, relative to content/" },
+          "phases": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "title", "weeks", "topics", "milestone"],
+              "properties": {
+                "id": { "type": "string" },
+                "title": { "type": "string" },
+                "weeks": { "type": "string" },
+                "topics": { "type": "array", "items": { "type": "string" } },
+                "milestone": { "type": "string", "description": "Concrete, checkable outcome" },
+                "projects": { "type": "array", "items": { "type": "string" }, "description": "Project ids from projects.json" },
+                "questionBanks": { "type": "array", "items": { "type": "string" } }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "domain": "security",
+  "title": "Security",
+  "version": "1",
+  "lastReviewed": "2026-12-09",
+  "questions": [
+    {
+      "id": "sec-001", "level": "junior", "topic": "Cryptography", "type": "concept",
+      "question": "Hashing vs encryption vs encoding. How should passwords be stored?",
+      "answer": "- **Encoding** (Base64, URL encoding): reversible formatting for transport. **No security**.\n- **Encryption** (AES, RSA): reversible **with a key**. Use it when you need the original back (data at rest, tokens for third-party APIs).\n- **Hashing** (SHA-256): one-way fixed-size digest. Used for integrity checks, content addressing.\n\n**Passwords:** never encrypt (reversible) and never use a fast hash like SHA-256 alone (GPUs try billions per second). Use a **slow, salted password-hashing function**: **Argon2id** (preferred), scrypt or bcrypt, with a unique random **salt** per password (built into these algorithms) and parameters tuned so hashing takes tens of milliseconds. Optionally add a **pepper** (secret kept outside the DB). Compare hashes in constant time; rehash with stronger parameters on login when you upgrade.",
+      "keyPoints": ["Clear distinctions", "Encoding is not security", "Slow salted KDFs for passwords", "Argon2id/bcrypt/scrypt", "Salt vs pepper", "Rehash on upgrade"],
+      "followUps": ["Why is a salt needed if the hash is one-way?"],
+      "redFlags": ["MD5/SHA-256 for passwords", "'Base64 encrypted'"],
+      "askedAt": ["startup", "product", "fintech"]
+    },
+    {
+      "id": "sec-002", "level": "junior", "topic": "Cryptography", "type": "concept",
+      "question": "Symmetric vs asymmetric cryptography. What is a digital signature?",
+      "answer": "- **Symmetric** (AES-GCM, ChaCha20): one shared secret key encrypts and decrypts. Fast; the challenge is **sharing the key** safely.\n- **Asymmetric** (RSA, elliptic curve): a **public key** anyone can have and a **private key** kept secret. Encrypt with the public key, decrypt with the private key; or **sign** with the private key and **verify** with the public key. Slower.\n\nReal systems combine them: TLS uses asymmetric crypto (ECDHE key exchange, certificate signatures) to agree on a **symmetric session key** for bulk data.\n\n**Digital signature:** a hash of the message signed with the private key. Anyone with the public key can verify **integrity** (not modified) and **authenticity** (made by the key holder). Uses: JWTs (RS256/ES256), code and container image signing, webhook verification (often HMAC, the symmetric equivalent), certificates.",
+      "keyPoints": ["Shared key vs key pair", "Key distribution problem", "Hybrid use in TLS", "Signatures give integrity + authenticity", "Real-world uses incl. HMAC"],
+      "followUps": ["How do you verify a webhook really came from Stripe/GitHub?"],
+      "redFlags": ["Saying you encrypt with the private key to keep data secret"],
+      "askedAt": ["startup", "product", "fintech"]
+    },
+    {
+      "id": "sec-003", "level": "mid", "topic": "Authentication", "type": "concept",
+      "question": "Walk through the OAuth 2.0 Authorization Code flow with PKCE, and where OpenID Connect fits.",
+      "answer": "Goal: let a user grant an app access without giving it their password.\n\n1. App generates a random **code_verifier** and its SHA-256 **code_challenge**, plus a **state** value (CSRF protection).\n2. Redirect the user to the authorization server: `/authorize?response_type=code&client_id=…&redirect_uri=…&scope=…&state=…&code_challenge=…&code_challenge_method=S256`.\n3. User logs in and consents; the server redirects back with `?code=…&state=…`. The app checks `state` matches.\n4. App exchanges the code at `/token` with the **code_verifier** (plus client secret for confidential server-side clients). The server checks the verifier hashes to the challenge, so a stolen code alone is useless.\n5. Receives an **access token** (call APIs with the given scopes), optionally a **refresh token**.\n\n**OpenID Connect** adds **identity** on top of OAuth (which is about authorisation): an **ID token** (a signed JWT with `sub`, `email`, `aud`, `exp`, `nonce`) that the app validates to log the user in.\n\nDeprecated: the implicit flow and the password grant. Redirect URIs must be exact-match registered.",
+      "keyPoints": ["PKCE verifier/challenge purpose", "state for CSRF", "Code exchange on back channel", "Access vs refresh vs ID token", "OAuth = authorisation, OIDC = authentication", "Deprecated flows"],
+      "followUps": ["How do you validate an ID token?", "What's the risk of a wildcard redirect URI?"],
+      "redFlags": ["Using OAuth access tokens as proof of identity without OIDC"],
+      "askedAt": ["product", "fintech", "startup"]
+    },
+    {
+      "id": "sec-004", "level": "mid", "topic": "Authorization", "type": "design",
+      "question": "RBAC vs ABAC vs relationship-based access control (ReBAC): when do you use each?",
+      "answer": "- **RBAC:** permissions attached to **roles** (admin, editor, viewer); users get roles, often scoped per organisation. Simple, auditable; breaks down with many special cases ('role explosion').\n- **ABAC:** policies over **attributes** of user, resource and context: `allow if user.department == doc.department and time within business hours`. Very flexible; harder to audit and reason about. Policy engines like OPA/Cedar help.\n- **ReBAC:** permissions derived from **relationships** in a graph: 'can view if viewer of the doc, or member of a team that owns the folder containing the doc' (the Google Zanzibar model; OpenFGA, SpiceDB). Great for sharing and nested hierarchies (Drive, Notion, GitHub).\n\nPractical guidance: start with **org-scoped RBAC**, add resource-level sharing via ReBAC when the product needs it, use ABAC conditions sparingly. Centralise the checks (one `can(user, action, resource)` function or service), deny by default, test authorisation explicitly, and log decisions for audits.",
+      "keyPoints": ["Each model with an example", "Role explosion", "ABAC flexibility vs auditability", "ReBAC for sharing/hierarchies", "Centralised deny-by-default checks", "Testing and audit logs"],
+      "followUps": ["How do you list 'all documents this user can see' efficiently with ReBAC?"],
+      "redFlags": ["Authorization checks scattered ad hoc in UI code only"],
+      "askedAt": ["product", "startup", "faang"]
+    },
+    {
+      "id": "sec-005", "level": "mid", "topic": "Web security", "type": "concept",
+      "question": "What is SSRF and how do you prevent it in a feature that fetches user-supplied URLs (link previews, webhooks, AI browsing tools)?",
+      "answer": "**Server-Side Request Forgery:** an attacker makes **your server** send requests to places they can't reach: internal services (`http://10.0.0.5/admin`), localhost, or the **cloud metadata endpoint** (`169.254.169.254`) to steal credentials.\n\n**Defences (layered):**\n1. Allow only `http`/`https`; ideally an **allowlist** of domains when possible.\n2. **Resolve DNS yourself and check the IP** against blocked ranges (private, loopback, link-local, IPv6 equivalents), then connect to **that exact IP** (prevents DNS rebinding between check and use).\n3. Re-validate on **every redirect** (or disable redirects).\n4. Run fetchers in an isolated network segment / egress proxy with no route to internal networks.\n5. Use IMDSv2 (session tokens) for cloud metadata, and least-privilege instance roles.\n6. Limit response size, timeouts and content types; don't return raw responses to the user.\n\nAI agents with browse/fetch tools are SSRF vectors too; apply the same controls to tool calls.",
+      "keyPoints": ["Definition and metadata-endpoint risk", "Resolve-then-check-then-connect", "Redirect re-validation", "Network isolation/egress proxy", "IMDSv2", "Applies to AI tools"],
+      "followUps": ["How does DNS rebinding bypass naive checks?"],
+      "redFlags": ["Blocklisting the string 'localhost' only"],
+      "askedAt": ["product", "fintech", "faang"]
+    },
+    {
+      "id": "sec-006", "level": "mid", "topic": "Authentication", "type": "concept",
+      "question": "What are common JWT mistakes?",
+      "answer": "1. **Not verifying the signature properly:** accepting `alg: none`, or algorithm confusion (an RS256 public key used as an HS256 secret). Always pin the expected algorithm(s) and key.\n2. **Not validating claims:** `exp`, `nbf`, `iss`, `aud`. A token for another service must be rejected.\n3. **Long-lived tokens with no revocation:** keep access tokens short (minutes) with refresh token rotation, or check a denylist for high-risk actions.\n4. **Sensitive data in the payload:** JWTs are signed, **not encrypted**; anyone can Base64-decode them.\n5. **Storage:** in localStorage they are exposed to XSS; prefer HttpOnly cookies for browser apps.\n6. **Weak HMAC secrets** that can be brute-forced offline.\n7. **Key rotation:** use `kid` + a JWKS endpoint so keys can rotate without downtime; cache JWKS sensibly.\n8. Using JWTs for sessions where a simple server-side session would be simpler and revocable.",
+      "keyPoints": ["Algorithm pinning (none/confusion)", "Claim validation incl. aud/iss", "Short lifetime + rotation/revocation", "Signed ≠ encrypted", "Storage choices", "Key rotation via kid/JWKS"],
+      "followUps": ["How would you force-logout a user everywhere with JWTs?"],
+      "redFlags": ["Decoding the JWT without verifying it"],
+      "askedAt": ["product", "startup", "fintech"]
+    },
+    {
+      "id": "sec-007", "level": "senior", "topic": "Threat modeling", "type": "design",
+      "question": "Threat-model a new 'upload a document and ask an AI about it' feature.",
+      "answer": "**Method:** draw the data flow (browser → API → object storage → parser → embedding/LLM provider → response), mark **trust boundaries**, then walk **STRIDE** per component.\n\n- **Spoofing:** auth on upload and on query; signed, short-lived upload URLs.\n- **Tampering:** malicious files (zip bombs, malformed PDFs exploiting parsers) → size/type limits, parse in a **sandboxed worker**, scan for malware.\n- **Repudiation:** audit log of uploads, queries and shares.\n- **Information disclosure:** another tenant's documents in retrieval (tenant filter at retrieval time); data sent to the LLM provider (contract, zero data retention, PII handling); prompt injection inside the document exfiltrating other data or the system prompt; public bucket misconfiguration.\n- **Denial of service:** huge files, expensive queries → quotas, rate limits, cost budgets.\n- **Elevation of privilege:** document text instructing the AI to call tools with the user's permissions → least-privilege tools, confirmation for actions, treat document content as untrusted data.\n\n**Output:** a ranked list of threats with mitigations, owners, and tests (including injection test documents in the eval suite).",
+      "keyPoints": ["Data-flow diagram with trust boundaries", "STRIDE walkthrough", "Parser sandboxing and file limits", "Tenant isolation in retrieval", "Prompt injection via documents", "Prioritised mitigations with tests"],
+      "followUps": ["Which three threats would you fix before launch and why?"],
+      "redFlags": ["Only listing 'use HTTPS and auth'"],
+      "askedAt": ["product", "ai-lab", "fintech"]
+    },
+    {
+      "id": "sec-008", "level": "senior", "topic": "Supply chain", "type": "concept",
+      "question": "How do you protect a codebase against software supply-chain attacks?",
+      "answer": "Threats: malicious or compromised packages (typosquatting, hijacked maintainers, malicious install scripts), compromised CI, tampered build artefacts.\n\n**Dependencies:** lockfiles committed and used (`npm ci`, `pip install --require-hashes` / `uv` lock); automated updates (Renovate/Dependabot) with review and a short cool-down before adopting brand-new versions; vulnerability scanning (SCA) in CI; minimise dependencies; consider disabling install scripts by default; private registry/proxy with allowlists for critical systems.\n\n**Build and CI:** pin third-party CI actions to commit SHAs; least-privilege CI tokens; OIDC instead of long-lived secrets; isolated, ephemeral runners; protected branches and required reviews.\n\n**Artefacts:** generate an **SBOM**, **sign** images and artefacts (e.g. Sigstore cosign) and **verify signatures at deploy** (admission policies); provenance attestations (SLSA levels).\n\n**Response:** know what you run (SBOM inventory) so when a vulnerability or compromised package is announced you can answer 'are we affected?' in minutes.",
+      "keyPoints": ["Threat types", "Lockfiles, hashes, update hygiene", "CI hardening incl. SHA-pinned actions", "SBOM, signing, verification at deploy", "SLSA/provenance", "Fast impact assessment"],
+      "followUps": ["A popular npm package you use was just reported compromised. What do you do in the next hour?"],
+      "redFlags": ["Relying only on 'npm audit'"],
+      "askedAt": ["faang", "product", "fintech"]
+    },
+    {
+      "id": "sec-009", "level": "senior", "topic": "Cloud & infra security", "type": "scenario",
+      "question": "An AWS access key with broad permissions was pushed to a public GitHub repo 20 minutes ago. What do you do?",
+      "answer": "Assume it's already been used: automated scanners find keys in public repos within minutes.\n\n**Contain (first minutes):**\n1. **Deactivate/delete the key** immediately in IAM (and issue a replacement for the legitimate workload, ideally moving to role-based credentials).\n2. If the principal had broad rights, also revoke active sessions for the role or user (attach a deny-all policy with a time condition).\n\n**Investigate:**\n3. CloudTrail for every API call by that key since the push: new IAM users/keys/roles (persistence), EC2/GPU instances (crypto mining), S3 reads (data exfiltration), changes to logging.\n4. Check billing anomalies across **all regions**.\n\n**Eradicate and recover:** remove anything the attacker created, rotate any secrets they could have read, restore changed configuration.\n\n**Cleanup:** remove the secret from git history (it's still compromised; this just reduces noise), notify per policy/regulation if data was accessed.\n\n**Prevent:** secret scanning with push protection, pre-commit hooks, no long-lived keys (SSO for humans, roles/OIDC for workloads), least privilege, alerts on unusual API activity (GuardDuty or equivalent). Blameless postmortem.",
+      "keyPoints": ["Revoke first, assume compromise", "Revoke sessions too", "CloudTrail investigation for persistence/exfiltration", "All regions + billing", "History cleanup is not remediation", "Prevention via push protection and no long-lived keys"],
+      "followUps": ["How do you detect persistence an attacker might have left behind?"],
+      "redFlags": ["Deleting the commit and considering it solved"],
+      "askedAt": ["faang", "product", "fintech"]
+    },
+    {
+      "id": "sec-010", "level": "senior", "topic": "AI security", "type": "concept",
+      "question": "What new security risks do LLM agents introduce compared to normal web apps?",
+      "answer": "1. **Prompt injection (direct and indirect):** instructions hidden in web pages, emails, documents or tool outputs steer the agent. There is no complete fix; limit what a hijacked agent can do.\n2. **Excessive agency:** agents holding broad credentials and tools (send email, run shell, transfer funds) → least privilege, scoped short-lived tokens, approvals for consequential actions.\n3. **Data exfiltration channels:** the model rendering markdown images/links with secrets in the URL, calling a fetch tool to an attacker's server, or writing data to public places → allowlist domains, sanitise rendered output, egress controls.\n4. **Insecure output handling:** model output used as SQL, shell, HTML or code without validation → treat it as untrusted input.\n5. **Cross-tenant leakage** through shared retrieval indexes, caches or memory.\n6. **Tool/MCP server supply chain:** malicious or over-privileged third-party servers and tool descriptions that contain injections.\n7. **Denial of wallet:** cost exhaustion via long or looping requests → budgets, step limits.\n\nControls: threat model per agent, sandboxes for code execution, human-in-the-loop, logging and anomaly detection, and red-team tests in the eval suite (OWASP Top 10 for LLM apps is a good checklist).",
+      "keyPoints": ["Indirect prompt injection", "Excessive agency / least privilege", "Exfiltration via rendered links/images/tools", "Output as untrusted input", "Tenant isolation", "Tool supply chain", "Cost exhaustion", "Red-team evals"],
+      "followUps": ["Design permissions for an email assistant agent"],
+      "redFlags": ["Believing a stronger system prompt solves injection"],
+      "askedAt": ["ai-lab", "faang", "fintech"]
+    },
+    {
+      "id": "sec-011", "level": "staff", "topic": "Threat modeling", "type": "design",
+      "question": "You're the first senior engineer at a 30-person startup handling customer financial data. Build a security programme for the next 12 months.",
+      "answer": "**Principle:** cover the most likely, most damaging risks with the least process, and automate.\n\n**Quarter 1 (foundations):** SSO + MFA everywhere (including cloud console, GitHub, email); remove shared and long-lived credentials (OIDC in CI, roles for workloads); secrets manager; encrypt data at rest and in transit; backups with tested restore; centralised logging with retention; laptop management (disk encryption, updates).\n\n**Quarter 2 (secure SDLC):** branch protection and reviews; SAST, dependency and secret scanning in CI with push protection; IaC policy checks; a lightweight threat-modelling template for new features; security champions in each team.\n\n**Quarter 3 (detection and response):** alerting on suspicious activity (cloud threat detection, auth anomalies); an incident response plan with roles and a tabletop exercise; vendor/subprocessor review; access reviews each quarter.\n\n**Quarter 4 (assurance):** external penetration test; prepare for the compliance customers ask for (e.g. SOC 2 / ISO 27001 / local financial regulations); data retention and deletion policies; customer-facing security page.\n\nTrack: % of systems behind SSO/MFA, mean time to patch critical vulns, open findings by severity. Report risk to leadership in business terms.",
+      "keyPoints": ["Prioritised by likelihood and impact", "Identity first: SSO/MFA, no long-lived credentials", "Automated secure SDLC", "Detection and incident response practice", "Compliance as a customer requirement", "Metrics and leadership reporting"],
+      "followUps": ["What would you deliberately not do in year one?"],
+      "redFlags": ["Starting with a heavy policy manual and no technical controls"],
+      "askedAt": ["fintech", "startup", "product"]
+    }
+  ]
+}

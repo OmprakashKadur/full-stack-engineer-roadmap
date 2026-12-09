@@ -1,0 +1,474 @@
+{
+  "domain": "behavioral",
+  "title": "Behavioral & hiring manager",
+  "version": "2",
+  "lastReviewed": "2026-12-09",
+  "notes": "Map each question to a story number from interview/behavioral.md. Answers are frameworks + an example shape — replace with YOUR real story.",
+  "questions": [
+    {
+      "id": "beh-001",
+      "level": "junior",
+      "topic": "Intro",
+      "type": "behavioral",
+      "question": "Tell me about yourself.",
+      "answer": "90 seconds, **present → past → future**:\n\n'I'm a full-stack engineer at Acme, where I own the billing dashboard and APIs used by 4,000 businesses. Recently I led moving our reports to streaming Server Components, cutting load time by 60%. Before that I spent two years on backend services in Node and Postgres. Over the last six months I've gone deep on LLM agents — I built an open-source support agent with a 100-case eval suite. I'm looking for a role where I can ship AI features to many users, which is why this team's work on X excites me.'\n\nTailor the last sentence per company. Don't recite your resume chronologically.",
+      "keyPoints": [
+        "Under 2 minutes",
+        "One quantified highlight",
+        "Clear narrative arc",
+        "Connects to this role"
+      ],
+      "followUps": [
+        "Why are you leaving your current role?"
+      ],
+      "redFlags": [
+        "Life story from school",
+        "Negative about current employer"
+      ],
+      "askedAt": [
+        "faang",
+        "product",
+        "startup",
+        "ai-lab"
+      ]
+    },
+    {
+      "id": "beh-002",
+      "level": "mid",
+      "topic": "Failure",
+      "type": "behavioral",
+      "question": "Tell me about a time you caused or handled a production incident. (Story 2)",
+      "answer": "Shape: **S** — 'A deploy I made caused 20% checkout errors on a Friday evening.' **T** — 'I was on-call and owned the change.' **A** — 'I rolled back within 8 minutes, confirmed recovery on the dashboards, posted updates in the incident channel, then found the cause: a config default that differed between staging and prod. I wrote the postmortem and added a config parity check plus canary analysis to the pipeline.' **R** — 'Impact was limited to ~600 failed checkouts which we retried; no similar incident in the 9 months since.' **Learning** — 'Mitigate first; and environment drift needs automated checks, not vigilance.'",
+      "keyPoints": [
+        "Owns the mistake",
+        "Mitigation before root cause",
+        "Communication",
+        "Systemic fix, not just 'be careful'",
+        "Quantified impact"
+      ],
+      "followUps": [
+        "What would you do differently?",
+        "How did you communicate with non-engineers?"
+      ],
+      "redFlags": [
+        "Blaming others",
+        "No systemic follow-up"
+      ],
+      "askedAt": [
+        "faang",
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "beh-003",
+      "level": "mid",
+      "topic": "Conflict",
+      "type": "behavioral",
+      "question": "Tell me about a disagreement with a teammate or senior engineer. (Story 3)",
+      "answer": "Show you disagree **with data and respect**, and can commit.\n\nShape: 'Our tech lead wanted to adopt microservices for the new module; I thought a modular monolith fit our 5-person team better. I wrote a one-page comparison with deployment cost, on-call load and the coupling we actually had, and proposed a 2-week spike. We reviewed it together; he agreed on the monolith with clear module boundaries so we could extract later. Six months on we extracted one service when its scaling needs justified it.'\n\nIf you lost the argument: show you **disagreed and committed** fully and what you learned.",
+      "keyPoints": [
+        "Respectful, data-driven",
+        "Seeks to understand their view",
+        "Clear resolution",
+        "Disagree-and-commit if overruled",
+        "Outcome"
+      ],
+      "followUps": [
+        "What if you'd been wrong?"
+      ],
+      "redFlags": [
+        "'I was right and they were wrong' framing",
+        "Escalating as first move"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "beh-004",
+      "level": "senior",
+      "topic": "Ambiguity",
+      "type": "behavioral",
+      "question": "Describe a project where the requirements were unclear. How did you proceed? (Story 4)",
+      "answer": "Seniority signal: you **create clarity** rather than waiting for it.\n\nShape: 'We were asked to \"add AI to support\". I interviewed 5 support agents and pulled 3 months of tickets, found 40% were account-specific how-to questions. I proposed a narrow goal — deflect how-to tickets with cited answers — with a success metric (resolution rate ≥ 25%, CSAT unchanged), wrote a 2-page design, and shipped an internal beta in 3 weeks behind a flag. We iterated on an eval set from real tickets and reached 31% resolution at launch.'",
+      "keyPoints": [
+        "Gathered data / talked to users",
+        "Defined scope and success metrics",
+        "Wrote it down and aligned stakeholders",
+        "Shipped incrementally",
+        "Measured outcome"
+      ],
+      "followUps": [
+        "How did you decide what NOT to build?"
+      ],
+      "redFlags": [
+        "Waiting for a PM to define everything"
+      ],
+      "askedAt": [
+        "faang",
+        "product",
+        "ai-lab"
+      ]
+    },
+    {
+      "id": "beh-005",
+      "level": "senior",
+      "topic": "Ownership",
+      "type": "behavioral",
+      "question": "Tell me about something you improved that wasn't your job. (Story 5)",
+      "answer": "Shape: 'Our CI took 35 minutes and people batched changes to avoid it, which caused bigger, riskier PRs. Nobody owned CI. I profiled the pipeline, found most time in uncached dependency installs and serial tests, added caching and test sharding, and documented it. CI dropped to 9 minutes; PR count per engineer went up ~30% and revert rate went down.'\n\nShow: noticed a problem affecting others → took initiative without being asked → got buy-in → measured impact.",
+      "keyPoints": [
+        "Problem affecting the team",
+        "Initiative without being asked",
+        "Buy-in",
+        "Measured impact"
+      ],
+      "followUps": [
+        "How did you balance it with your assigned work?"
+      ],
+      "redFlags": [
+        "Hero story that ignored team priorities"
+      ],
+      "askedAt": [
+        "faang",
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "beh-006",
+      "level": "mid",
+      "topic": "Prioritization",
+      "type": "behavioral",
+      "question": "Tell me about a time you had to trade off quality against a deadline. (Story 8)",
+      "answer": "Show **conscious** trade-offs, communicated and tracked.\n\nShape: 'We had a contractual launch date for a partner integration. I split work into must-have (correctness, security, idempotent webhooks) and can-wait (admin UI polish, bulk export). I told the PM and partner exactly what would ship, shipped on time, and logged the deferred items as tickets with an owner and date; we closed them two sprints later. I refused to cut the retry/idempotency logic because the failure cost was double billing.'",
+      "keyPoints": [
+        "Explicit must-have vs deferrable",
+        "Didn't compromise correctness/security",
+        "Communicated scope",
+        "Paid back tech debt"
+      ],
+      "followUps": [
+        "Have you ever pushed back on a deadline?"
+      ],
+      "redFlags": [
+        "Silently cutting tests"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "beh-007",
+      "level": "mid",
+      "topic": "Motivation",
+      "type": "behavioral",
+      "question": "Why do you want to join us?",
+      "answer": "Three parts, specific to them:\n1. **Product/mission:** something concrete you used or read ('I use your API daily; the recent agent launch solves the exact problem I hit at work').\n2. **Engineering:** a specific blog post, open-source project or technical challenge ('your post on eval-driven development matches how I built my capstone').\n3. **Fit/growth:** how your skills help them and what you'll learn ('I've shipped full-stack AI features; I want to do that at your scale').\n\nNever lead with compensation or 'it's a big brand'.",
+      "keyPoints": [
+        "Specific research",
+        "Connects own experience",
+        "Two-way fit"
+      ],
+      "followUps": [
+        "What do you know about our competitors?"
+      ],
+      "redFlags": [
+        "Generic answer that fits any company"
+      ],
+      "askedAt": [
+        "faang",
+        "product",
+        "startup",
+        "ai-lab"
+      ]
+    },
+    {
+      "id": "beh-008",
+      "level": "senior",
+      "topic": "Leadership",
+      "type": "behavioral",
+      "question": "Tell me about a time you helped someone grow or unblocked a teammate. (Story 6)",
+      "answer": "Shape: 'A new engineer was stuck for days on flaky integration tests and was hesitant to ask. I paired with them for two sessions, showing how I debug — reproduce, isolate, read the logs — rather than fixing it for them. We found a shared-state bug between tests. I then suggested they present the fix at team demo. Two months later they owned our test infrastructure.'\n\nShow you multiply others: teaching > doing it yourself; giving visibility/credit.",
+      "keyPoints": [
+        "Noticed proactively",
+        "Taught rather than did it",
+        "Gave credit/visibility",
+        "Lasting outcome"
+      ],
+      "followUps": [
+        "How do you give difficult feedback?"
+      ],
+      "redFlags": [
+        "Taking over the task"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "beh-009",
+      "level": "junior",
+      "topic": "Self-awareness",
+      "type": "behavioral",
+      "question": "What's your greatest weakness?",
+      "answer": "Name a **real, job-relevant but non-fatal** weakness, show **what you're doing about it**, and give evidence of progress.\n\nExample shape: 'I used to go quiet in design discussions with senior engineers, even when I had concerns, so problems surfaced late. I started writing my concerns in the design doc before meetings and committing to raise at least one point per review. Last quarter I flagged a caching issue in a review that would have caused stale prices, and my manager now asks me to review designs in that area.'\n\nAvoid fake weaknesses ('I'm a perfectionist', 'I work too hard') and core-skill gaps for the role you're applying to.",
+      "keyPoints": [
+        "Genuine weakness",
+        "Concrete actions",
+        "Evidence of improvement",
+        "Not a core requirement of the role"
+      ],
+      "followUps": [
+        "What feedback have you received most often?"
+      ],
+      "redFlags": [
+        "Humble-brag weakness",
+        "No improvement plan"
+      ],
+      "askedAt": [
+        "faang",
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "beh-010",
+      "level": "junior",
+      "topic": "Motivation",
+      "type": "behavioral",
+      "question": "Why are you leaving your current job?",
+      "answer": "Frame it as **moving towards** something, never as complaining about your employer.\n\nExample: 'I've learned a lot at Acme: I've owned our billing APIs and led our first LLM feature. The company's focus is now on maintaining the existing product, and I want to work on AI-native products at larger scale, with stronger engineering peers to learn from. Your team is building exactly that.'\n\nIf there was a real problem (layoffs, a reorg, a toxic environment), state it briefly and neutrally, then pivot to what you want next. Keep it consistent across every interviewer you meet at the company.",
+      "keyPoints": [
+        "Positive, forward-looking",
+        "Specific to this role",
+        "Neutral about the current employer",
+        "Consistent story"
+      ],
+      "followUps": [
+        "What would make you stay?"
+      ],
+      "redFlags": [
+        "Badmouthing your manager or company",
+        "'Only for money'"
+      ],
+      "askedAt": [
+        "faang",
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "beh-011",
+      "level": "junior",
+      "topic": "Motivation",
+      "type": "behavioral",
+      "question": "Where do you see yourself in 3–5 years?",
+      "answer": "Show ambition aligned with the role and the company's growth, not a plan to leave.\n\nExample: 'I want to be the engineer people trust to take an ambiguous AI product idea all the way to a reliable production system, and to grow into a senior/tech-lead role where I mentor others and shape architecture. Over the next couple of years I want to go deep on evaluation and agent reliability, which is a big part of this role.'\n\nIt's fine to mention IC vs management uncertainty: 'I'm leaning toward the staff IC track, but I want to try leading a small project first.'",
+      "keyPoints": [
+        "Growth aligned with role",
+        "Specific skills",
+        "Signals staying and growing",
+        "Honest about IC vs manager"
+      ],
+      "followUps": [
+        "What skills do you need to get there?"
+      ],
+      "redFlags": [
+        "'Running my own startup'",
+        "No idea at all"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "beh-012",
+      "level": "mid",
+      "topic": "Learning",
+      "type": "behavioral",
+      "question": "Tell me about a time you had to learn a new technology quickly to deliver something.",
+      "answer": "Show a **learning method**, not just 'I read the docs'.\n\nShape: 'We had three weeks to add semantic search and no one on the team had worked with embeddings. I time-boxed two days: read the provider docs and one solid guide, built a throwaway prototype over our real data, and wrote down open questions. I asked a data scientist friend for a 30-minute review of my approach. Then I wrote a short design doc with what I'd learned and risks (cost, latency, evaluation). We shipped on time with an eval set of 50 queries; search click-through improved 18%. I later ran a lunch session so others could pick it up.'",
+      "keyPoints": [
+        "Time-boxed structured learning",
+        "Prototype on real data",
+        "Sought expert feedback",
+        "Delivered measurable result",
+        "Shared knowledge"
+      ],
+      "followUps": [
+        "How do you decide when you know enough to start building?"
+      ],
+      "redFlags": [
+        "Vague 'I'm a fast learner' with no method"
+      ],
+      "askedAt": [
+        "product",
+        "startup",
+        "ai-lab"
+      ]
+    },
+    {
+      "id": "beh-013",
+      "level": "mid",
+      "topic": "Feedback",
+      "type": "behavioral",
+      "question": "Tell me about a time you received critical feedback. How did you respond? (Story 7)",
+      "answer": "Show that you **listened, didn't get defensive, acted, and followed up**.\n\nShape: 'In a review, my tech lead told me my PRs were too large and hard to review, which slowed the team down. My first instinct was to explain why, but I asked for examples instead. We looked at three PRs together. I started splitting work into stacked PRs under 300 lines and writing clearer descriptions with screenshots. Review time on my PRs dropped from about two days to half a day, and I asked him a month later whether it had improved. It had, and I now coach new joiners on it.'",
+      "keyPoints": [
+        "Non-defensive",
+        "Asked clarifying questions",
+        "Concrete behaviour change",
+        "Measured improvement",
+        "Followed up"
+      ],
+      "followUps": [
+        "Tell me about feedback you disagreed with"
+      ],
+      "redFlags": [
+        "Feedback that was secretly a compliment",
+        "Defensiveness in the story"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "beh-014",
+      "level": "mid",
+      "topic": "Prioritization",
+      "type": "behavioral",
+      "question": "How do you handle multiple urgent requests from different stakeholders?",
+      "answer": "Show a **framework plus communication**.\n\n1. Clarify each request's real impact and deadline (often less urgent than claimed).\n2. Prioritise by impact (customers/revenue/risk) vs effort, aligned with team goals.\n3. Make trade-offs **visible**: involve your manager or PM when priorities genuinely conflict instead of silently choosing.\n4. Communicate what you will and won't do, and when.\n\nExample: 'A sales lead needed a custom report for a deal while support escalated a data bug affecting 200 customers. I estimated both, flagged the conflict to my PM with my recommendation (bug first, the report the next morning with a quick manual export to unblock the deal today), got agreement, and told both stakeholders the plan. Both were handled within 24 hours.'",
+      "keyPoints": [
+        "Clarify impact and deadlines",
+        "Prioritise by impact",
+        "Escalate real conflicts with a recommendation",
+        "Communicate the plan",
+        "Creative unblocking"
+      ],
+      "followUps": [
+        "What if your manager disagrees with your prioritisation?"
+      ],
+      "redFlags": [
+        "Saying yes to everything and working nights",
+        "Silently dropping requests"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "beh-015",
+      "level": "mid",
+      "topic": "Collaboration",
+      "type": "behavioral",
+      "question": "Tell me about working with a difficult stakeholder (PM, designer or another team).",
+      "answer": "Show empathy (understand their incentives), **data**, and a working relationship afterwards.\n\nShape: 'A PM kept adding scope mid-sprint, which caused missed commitments. Instead of pushing back in standups, I set up a 1:1 to understand why. Leadership was asking them for weekly visible progress. We agreed on a lightweight process: new requests go into a 'next sprint' list unless they're customer-blocking, and I send a short weekly demo video so they have something to show upward. Mid-sprint changes dropped to near zero and we hit our next three sprint goals.'",
+      "keyPoints": [
+        "Sought to understand their pressure",
+        "Private, constructive conversation",
+        "Process fix, not blame",
+        "Measurable outcome",
+        "Relationship improved"
+      ],
+      "followUps": [
+        "What if they hadn't changed?"
+      ],
+      "redFlags": [
+        "Portraying the other person as the villain"
+      ],
+      "askedAt": [
+        "product",
+        "startup",
+        "faang"
+      ]
+    },
+    {
+      "id": "beh-016",
+      "level": "senior",
+      "topic": "Influence",
+      "type": "behavioral",
+      "question": "Tell me about a time you influenced a technical direction without formal authority.",
+      "answer": "Senior signal: you **build consensus with evidence** across people you don't manage.\n\nShape: 'Three teams were each building their own LLM integration with different providers, no evals and no cost tracking. I wasn't on a platform team, but I wrote a short RFC showing the duplicated effort, a cost projection and two incidents caused by missing fallbacks. I proposed a thin shared gateway library, built a prototype in a week, and got one team to pilot it. With their results (40% lower cost via caching, zero provider-outage incidents) the other teams adopted it, and leadership later staffed it as a platform project.'",
+      "keyPoints": [
+        "Saw a cross-team problem",
+        "Evidence-based proposal (RFC)",
+        "Prototype and pilot",
+        "Won adoption through results",
+        "Organisational outcome"
+      ],
+      "followUps": [
+        "Who opposed it, and how did you handle them?"
+      ],
+      "redFlags": [
+        "'I convinced them because I was right'",
+        "Escalating to managers as the main tactic"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "beh-017",
+      "level": "senior",
+      "topic": "Judgment",
+      "type": "behavioral",
+      "question": "Tell me about a technical decision you made that turned out to be wrong.",
+      "answer": "Show **ownership, how you detected it, how you corrected course**, and what changed in your decision-making.\n\nShape: 'I chose a document database for a new reporting feature because the schema looked flexible. Six months in, product needed cross-entity reporting with joins and transactions, and we were writing complex aggregation code with consistency bugs. I raised it myself, wrote a migration plan to Postgres with dual writes and a backfill, and we migrated over four weeks with no downtime. Since then I write down the expected query patterns for the next year and do a one-page trade-off doc before choosing storage.'",
+      "keyPoints": [
+        "Owns the decision",
+        "Noticed and raised it",
+        "Executed a safe correction",
+        "Changed their process",
+        "No blame"
+      ],
+      "followUps": [
+        "How do you decide when to cut losses vs keep going?"
+      ],
+      "redFlags": [
+        "A decision that was someone else's fault",
+        "No lasting learning"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "beh-018",
+      "level": "senior",
+      "topic": "Quality",
+      "type": "behavioral",
+      "question": "Tell me about a time you said no to something or pushed back to protect quality or users.",
+      "answer": "Show principled pushback **with alternatives**, not obstruction.\n\nShape: 'Two days before a launch, we were asked to let the AI assistant send emails to customers automatically. Our evals showed a 4% rate of factually wrong responses on edge cases. I said I couldn't recommend fully automatic sending, explained the risk with real examples from the eval set, and proposed launching with a one-click human approval step plus auto-send only for three low-risk templates. Leadership agreed. In the first month approvals caught 37 bad emails, and we used that data to improve the model and expand auto-send safely.'",
+      "keyPoints": [
+        "Clear user/business risk",
+        "Evidence",
+        "Offered a viable alternative",
+        "Outcome validated the call",
+        "Path to the original goal"
+      ],
+      "followUps": [
+        "Have you ever been overruled? What did you do?"
+      ],
+      "redFlags": [
+        "Saying no without an alternative",
+        "Being the blocker for its own sake"
+      ],
+      "askedAt": [
+        "faang",
+        "product",
+        "ai-lab"
+      ]
+    }
+  ]
+}

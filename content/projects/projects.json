@@ -1,0 +1,122 @@
+{
+  "version": "1",
+  "projects": [
+    {
+      "id": "fs-utils", "title": "JS/TS utilities from scratch", "tracks": ["full-stack"], "level": "foundation", "hours": 10,
+      "brief": "Implement the utility functions interviewers ask for, fully typed and tested.",
+      "stack": ["TypeScript", "Vitest"],
+      "requirements": ["debounce and throttle (leading/trailing, cancel)", "Promise.all, Promise.allSettled, Promise.race", "deepClone handling Date, Map, Set and cycles", "EventEmitter with on/off/once", "Typed fetch wrapper with timeout (AbortController), retries with backoff, and zod validation", "memoize with a cache key function"],
+      "stretch": ["Implement a tiny reactive signal()/effect() system", "Implement a concurrency-limited promise pool"],
+      "acceptance": ["100% of functions have unit tests incl. edge cases", "Fake timers used for timing tests", "Each function re-implemented from memory in < 15 minutes"],
+      "interviewTalkingPoints": ["Why throttle needs a trailing call", "How you handled cycles in deepClone", "Retry safety: which requests are retryable"]
+    },
+    {
+      "id": "fs-machine-coding", "title": "Machine-coding set (timed)", "tracks": ["full-stack"], "level": "intermediate", "hours": 12,
+      "brief": "Four classic frontend machine-coding rounds, each built under a 90-minute timer and then refined.",
+      "stack": ["React", "TypeScript", "CSS", "Testing Library"],
+      "requirements": ["Autocomplete: debounced fetch, keyboard navigation, highlighting, race-condition safe, accessible combobox", "Virtualized infinite list of 100k rows with variable heights", "Multi-step form with per-step validation, back/next, persisted draft", "Kanban board with drag-and-drop between columns and keyboard alternative"],
+      "stretch": ["Nested comments with optimistic replies", "Spreadsheet grid with formula cells"],
+      "acceptance": ["Each first version finished within 90 minutes (record the time)", "Keyboard-only usable", "At least 3 component tests each", "README per build listing trade-offs and what you'd do with more time"],
+      "interviewTalkingPoints": ["How you prevented stale responses overwriting newer ones", "Virtualization with unknown row heights", "Accessibility decisions (ARIA roles, focus management)"]
+    },
+    {
+      "id": "fs-saas", "title": "Multi-tenant SaaS core (Next.js + Node + Postgres)", "tracks": ["full-stack", "devops"], "level": "advanced", "hours": 45,
+      "brief": "A team task-management SaaS: organizations, members, roles, projects and tasks — the backbone of the capstone.",
+      "stack": ["Next.js", "TypeScript", "PostgreSQL", "Redis", "Queue (BullMQ/SQS)", "Playwright"],
+      "requirements": ["Auth with sessions or rotating refresh tokens; org invites; RBAC (owner/admin/member)", "Tenant isolation enforced in every query (or Postgres row-level security) with tests proving cross-tenant access fails", "REST or GraphQL API with cursor pagination and idempotency keys on create endpoints", "Redis cache-aside for hot reads with invalidation on writes", "Background jobs: email notifications and CSV export via a queue with retries and DLQ", "Audit log table for sensitive actions", "Unit + integration + E2E tests (>70% coverage)"],
+      "stretch": ["Real-time updates via SSE/WebSockets", "Outbox pattern for events", "Usage-based billing with a payment provider's test mode"],
+      "acceptance": ["p95 API latency < 200 ms at 50 rps on seeded data (load test report)", "Cross-tenant access tests pass", "Docker Compose brings the whole stack up with one command", "README has architecture diagram and decisions log"],
+      "interviewTalkingPoints": ["Tenant isolation strategy and why", "Idempotency implementation", "Cache invalidation choices", "What broke under load and how you fixed it"]
+    },
+    {
+      "id": "ai-chat-cli", "title": "Streaming LLM CLI with structured extraction", "tracks": ["genai"], "level": "foundation", "hours": 8,
+      "brief": "A terminal chat app that teaches the raw API mechanics without frameworks.",
+      "stack": ["TypeScript or Python", "A model provider SDK"],
+      "requirements": ["Streaming responses", "Conversation memory with token counting and truncation/summarization", "Extraction mode: turn free text into a validated JSON schema (retry on validation error)", "Log tokens in/out, latency (TTFT and total) and cost per turn", "Configurable model and temperature"],
+      "stretch": ["Prompt caching for a long system prompt and measure the cost difference", "Add one tool (e.g. calculator) and handle the tool-call loop manually"],
+      "acceptance": ["Extraction succeeds on 20 messy test inputs with ≥ 95% schema validity", "Cost log matches provider dashboard within 5%"],
+      "interviewTalkingPoints": ["What actually consumes tokens", "How structured output is enforced", "TTFT vs total latency"]
+    },
+    {
+      "id": "ai-rag-docs", "title": "Evaluated RAG over technical docs", "tracks": ["genai", "full-stack"], "level": "intermediate", "hours": 25,
+      "brief": "Question answering over a real documentation set with citations, and a measured improvement loop.",
+      "stack": ["Postgres + pgvector", "BM25 / full-text search", "Reranker", "Next.js UI", "Langfuse or similar tracing"],
+      "requirements": ["Ingestion pipeline: parse, heading-aware chunking, metadata, embeddings, incremental re-index", "Hybrid retrieval (vector + keyword) with reciprocal rank fusion", "Reranking step", "Answers with inline citations linking to sources; refuses when evidence is missing", "Golden eval set of ≥ 30 questions with expected source documents", "Metrics: recall@5, faithfulness (LLM-judge calibrated on 10 human labels), answer relevance"],
+      "stretch": ["Query rewriting for follow-up questions", "Contextual chunk headers", "Per-user document permissions"],
+      "acceptance": ["Eval report showing baseline vs improved (e.g. hybrid+rerank) numbers", "Faithfulness ≥ 0.85 on the golden set", "Every answer has at least one valid citation or an explicit 'not found'"],
+      "interviewTalkingPoints": ["Chunking experiments and results", "Why hybrid beat dense-only on IDs/error codes", "How you validated the LLM judge"]
+    },
+    {
+      "id": "ai-agent-ops", "title": "Ops agent with tools, MCP server and approvals", "tracks": ["genai", "devops"], "level": "advanced", "hours": 30,
+      "brief": "An agent that investigates incidents: reads logs/metrics, searches runbooks, and proposes or (with approval) performs safe remediation.",
+      "stack": ["Agent SDK of choice", "MCP SDK", "Docker", "Tracing"],
+      "requirements": ["Custom MCP server exposing ≥ 4 tools (query logs, get metrics, search runbooks, restart service)", "Agent loop with max steps, time and cost budgets", "Human approval step for any state-changing tool, showing exact action", "Tool outputs treated as untrusted: injection test cases included", "Full trace of each run (prompts, tool calls, tokens, cost)", "Scenario suite: 10 seeded incidents with expected diagnosis"],
+      "stretch": ["Durable execution so runs survive restarts and wait for approval", "Compare single agent vs workflow on the same scenarios"],
+      "acceptance": ["Correct root cause on ≥ 7/10 scenarios", "0/5 injection scenarios lead to unapproved actions", "Average cost per run reported"],
+      "interviewTalkingPoints": ["Why (or why not) an agent vs a workflow here", "Tool design decisions", "Your prompt-injection threat model"]
+    },
+    {
+      "id": "ai-eval-gateway", "title": "LLM gateway with routing, fallbacks and eval CI", "tracks": ["genai", "devops"], "level": "advanced", "hours": 25,
+      "brief": "A small internal-style gateway in front of multiple model providers, with an eval suite that gates prompt/model changes.",
+      "stack": ["Node or Python service", "Redis", "Prometheus/Grafana", "GitHub Actions"],
+      "requirements": ["Unified streaming chat endpoint over ≥ 2 providers", "Model aliases (fast/smart) with routing rules and fallback on errors/timeouts", "Per-key rate limiting by tokens and monthly budget", "Metrics: tokens, cost, TTFT, error rate per model; Grafana dashboard", "Eval suite run in CI on prompt changes; PR fails if score drops > 3%"],
+      "stretch": ["Exact-match response cache with TTL", "PII redaction middleware"],
+      "acceptance": ["Fallback demonstrated by killing a provider mid-test", "CI blocks a deliberately worse prompt", "Dashboard screenshot in README"],
+      "interviewTalkingPoints": ["Fallback during streaming", "Token-based rate limiting", "Why evals belong in CI"]
+    },
+    {
+      "id": "ops-vm-nginx", "title": "Hardened VM + Nginx + TLS by hand", "tracks": ["devops"], "level": "foundation", "hours": 8,
+      "brief": "Do it manually once so you understand what automation replaces.",
+      "stack": ["Linux VM", "Nginx", "Let's Encrypt", "systemd", "Bash"],
+      "requirements": ["SSH key-only auth, non-root user, firewall rules", "App runs as a systemd service with restart policy", "Nginx reverse proxy with TLS and HTTP→HTTPS redirect", "Bash health-check script with alerting (e.g. webhook) and log rotation"],
+      "stretch": ["Rebuild the same with cloud-init or Ansible"],
+      "acceptance": ["SSL Labs grade A", "Service survives reboot and crash (verified)", "Written runbook"],
+      "interviewTalkingPoints": ["What happens during a TLS handshake", "systemd unit design"]
+    },
+    {
+      "id": "ops-pipeline", "title": "Production CI/CD pipeline", "tracks": ["devops", "full-stack"], "level": "intermediate", "hours": 12,
+      "brief": "A pipeline you'd be comfortable running a real product on.",
+      "stack": ["GitHub Actions", "Docker", "Container registry", "Trivy or similar scanner"],
+      "requirements": ["PR: lint, type-check, tests, build, image scan, preview deploy", "Main: build once, SHA-tagged image, SBOM, push, deploy to staging, smoke tests, manual approval, prod", "Cloud auth via OIDC — no long-lived keys", "Caching so PR pipeline < 10 minutes"],
+      "stretch": ["Image signing", "Automatic rollback on failed smoke test"],
+      "acceptance": ["Pipeline diagram in README", "A failing test or critical CVE blocks deploy (demonstrated)"],
+      "interviewTalkingPoints": ["Build once, promote artifacts", "Why OIDC over static keys"]
+    },
+    {
+      "id": "ops-k8s", "title": "Kubernetes deployment with GitOps", "tracks": ["devops"], "level": "advanced", "hours": 25,
+      "brief": "Run fs-saas on Kubernetes the way a platform team would.",
+      "stack": ["kind/k3d", "Helm", "Argo CD", "Managed K8s (EKS/GKE)"],
+      "requirements": ["Helm chart: Deployment, Service, Ingress/Gateway, ConfigMap, Secret (from a secret manager), HPA, PDB", "Readiness, liveness and startup probes tuned", "Requests/limits from measured usage", "NetworkPolicies restricting DB access to the app", "Argo CD syncing from a config repo", "Zero-downtime rolling deploy verified under load"],
+      "stretch": ["Canary with Argo Rollouts and metric analysis", "Break-and-fix drills: OOMKilled, CrashLoopBackOff, DNS failure"],
+      "acceptance": ["No failed requests during deploy under 50 rps load", "HPA scales out and back in during a load test", "Drill write-ups for 3 failure types"],
+      "interviewTalkingPoints": ["Probe tuning decisions", "QoS and eviction", "GitOps vs push-based deploys"]
+    },
+    {
+      "id": "ops-terraform", "title": "AWS infrastructure with Terraform", "tracks": ["devops"], "level": "advanced", "hours": 20,
+      "brief": "Everything the capstone needs in the cloud, as code.",
+      "stack": ["Terraform/OpenTofu", "AWS"],
+      "requirements": ["Remote state with locking, separate state per environment", "Modules: VPC (multi-AZ, public/private/data subnets), cluster (EKS or ECS), RDS, ElastiCache, ECR", "Least-privilege IAM roles; no wildcard admin", "Plan on PR (posted as comment), apply from main with approval", "Cost tags + budget alert"],
+      "stretch": ["Drift detection on a schedule", "Policy-as-code checks (e.g. OPA/Checkov)"],
+      "acceptance": ["terraform destroy + apply recreates the environment cleanly", "No secrets in state or repo (verified)", "Monthly cost estimate documented"],
+      "interviewTalkingPoints": ["State management and blast radius", "VPC design", "IAM least privilege"]
+    },
+    {
+      "id": "ops-observability", "title": "Observability and SLOs for the capstone", "tracks": ["devops", "genai"], "level": "advanced", "hours": 15,
+      "brief": "Make the capstone debuggable at 3 a.m.",
+      "stack": ["OpenTelemetry", "Prometheus", "Grafana", "Loki or similar"],
+      "requirements": ["Distributed traces across frontend → API → DB → LLM calls", "RED metrics per service; LLM metrics (tokens, cost, TTFT) per model", "Structured logs correlated by trace id", "Two SLOs with multi-window burn-rate alerts and runbooks", "Chaos test: inject failure (kill DB, slow LLM), write a blameless postmortem"],
+      "stretch": ["Synthetic monitoring", "Cost anomaly alert"],
+      "acceptance": ["Alert fires and links to the runbook during the chaos test", "Postmortem published in repo"],
+      "interviewTalkingPoints": ["How you chose SLOs", "Symptom vs cause alerting", "What the postmortem changed"]
+    },
+    {
+      "id": "capstone-ai-saas", "title": "Capstone: AI-native SaaS in production", "tracks": ["full-stack", "genai", "devops"], "level": "capstone", "hours": 80,
+      "brief": "fs-saas + an AI assistant that answers questions over the team's tasks/docs and takes actions with approval — deployed with Terraform, Kubernetes/managed platform, CI/CD and observability. This is the project you whiteboard in every interview.",
+      "stack": ["Next.js", "Node/TypeScript", "Postgres + pgvector", "Redis", "LLM provider(s)", "Docker", "Kubernetes or managed platform", "Terraform", "GitHub Actions", "OpenTelemetry"],
+      "requirements": ["Everything in fs-saas", "AI assistant: RAG over tenant data with tenant-scoped retrieval, tools to create/update tasks with user approval, streaming UI", "Eval suite (≥ 50 cases) in CI; injection tests", "Cost + latency budget per request with model routing", "Deployed via ops-pipeline + ops-terraform; observability via ops-observability", "Public demo with seeded data; architecture doc + decisions log + blog post"],
+      "stretch": ["Usage-based billing on AI usage", "Background agent that summarizes each project weekly (durable/scheduled job)"],
+      "acceptance": ["Live URL, green CI, eval score badge", "No cross-tenant leakage in eval and tests", "p95 time-to-first-token < 2 s", "Postmortem from at least one real or injected incident", "You can explain every component and trade-off in a 45-minute design interview"],
+      "interviewTalkingPoints": ["End-to-end architecture walkthrough", "Tenant isolation in retrieval", "Agent vs workflow decision", "Cost per active user", "Biggest production surprise"]
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+export type Level = "junior" | "mid" | "senior" | "staff";
+export const LEVELS: Level[] = ["junior", "mid", "senior", "staff"];
+
+export type Question = {
+  id: string;
+  question: string;
+  level: Level;
+  topic: string;
+  type: string;
+  answer: string;
+  keyPoints: string[];
+  followUps?: string[];
+  redFlags?: string[];
+  askedAt?: string[];
+  codePython?: string;
+  market?: string[];
+  timeLimitMin?: number;
+};
+
+export type BankMeta = {
+  id: string;
+  prefix: string;
+  order: number;
+  title: string;
+  description: string;
+  tracks: string[];
+  topics: string[];
+};
+
+export type Bank = BankMeta & {
+  lastReviewed: string;
+  notes?: string;
+  questions: Question[];
+};
+
+export type Phase = {
+  id: string;
+  title: string;
+  weeks: string;
+  topics: string[];
+  milestone: string;
+  projects: string[];
+  questionBanks: string[];
+};
+
+export type Track = {
+  id: string;
+  title: string;
+  summary: string;
+  guide: string;
+  phases: Phase[];
+};
+
+export type Project = {
+  id: string;
+  title: string;
+  tracks: string[];
+  level: string;
+  hours: number;
+  brief: string;
+  stack: string[];
+  requirements: string[];
+  stretch?: string[];
+  acceptance: string[];
+  interviewTalkingPoints: string[];
+};
+
+export type Resource = {
+  id: string;
+  title: string;
+  url: string;
+  type: string;
+  tracks: string[];
+  cost: string;
+  why: string;
+};
+
+export type Week = {
+  week: number;
+  theme: string;
+  dsaPattern?: string;
+  tasks: string[];
+  deliverable: string;
+  design: string | null;
+  optional?: string[];
+};
+
+/** Slim question shape shipped to the drill page (all banks at once). */
+export type DrillQuestion = Question & { bank: string };

@@ -1,0 +1,98 @@
+{
+  "domain": "concurrency",
+  "title": "Concurrency",
+  "version": "1",
+  "lastReviewed": "2026-12-09",
+  "questions": [
+    {
+      "id": "conc-001", "level": "junior", "topic": "Fundamentals", "type": "concept",
+      "question": "What is a race condition? Give an example and the fix.",
+      "answer": "A race condition is when the result depends on the **timing/interleaving** of concurrent operations on shared state.\n\nClassic example: two threads run `count = count + 1` on the same counter. Each reads 5, each writes 6: one increment is lost, because read-modify-write is **not atomic**.\n\nThe same bug appears between servers: two requests read `stock = 1`, both see it available, both sell it.\n\n**Fixes:**\n- Make the operation atomic: atomic integers/CAS, or a single SQL statement `UPDATE products SET stock = stock - 1 WHERE id = ? AND stock > 0`.\n- Protect the **critical section** with a lock/mutex.\n- Avoid shared mutable state: message passing, immutable data, one owner per piece of state.\n- In databases: row locks, unique constraints, optimistic versioning.",
+      "keyPoints": ["Definition: timing-dependent outcome", "Read-modify-write example", "Same issue across servers", "Atomic ops, locks, avoiding shared state", "DB-level fixes"],
+      "followUps": ["How would you test for a race condition?"],
+      "redFlags": ["'Node is single-threaded so it has no race conditions'"],
+      "askedAt": ["product", "startup"]
+    },
+    {
+      "id": "conc-002", "level": "junior", "topic": "Fundamentals", "type": "concept",
+      "question": "Concurrency vs parallelism: what's the difference?",
+      "answer": "**Concurrency** is about **dealing with** many tasks at once: their lifetimes overlap, and progress interleaves. It's a structuring concept, possible on one CPU core (an event loop switching between waiting network requests).\n\n**Parallelism** is about **doing** many things at the same instant, on multiple cores or machines.\n\nExamples:\n- Node.js handling 10,000 connections on one thread: concurrent, not parallel (for JS execution).\n- Image resizing split across 8 cores: parallel.\n- Go goroutines or Java threads on a multi-core machine: concurrent **and** parallel.\n\nWhy it matters: I/O-bound workloads benefit from concurrency (overlap waiting); CPU-bound workloads need parallelism (more cores). Choose async I/O vs threads vs processes accordingly.",
+      "keyPoints": ["Overlapping lifetimes vs simultaneous execution", "Single-core concurrency example", "Parallel example", "I/O-bound vs CPU-bound choice"],
+      "followUps": ["Which would you use to speed up a CPU-heavy JSON transform in Node?"],
+      "redFlags": ["Treating the terms as synonyms"],
+      "askedAt": ["product", "startup"]
+    },
+    {
+      "id": "conc-003", "level": "junior", "topic": "Async patterns", "type": "debugging",
+      "question": "Node.js is single-threaded. How can this code still have a race condition? `const user = await db.getUser(id); user.balance -= amount; await db.saveUser(user);`",
+      "answer": "Each `await` **yields** to the event loop, so other requests run in between. Two concurrent withdrawals for the same user:\n1. Request A reads balance 100.\n2. Request B reads balance 100.\n3. A saves 100 − 30 = 70.\n4. B saves 100 − 50 = 50 → A's withdrawal is lost.\n\nThe same applies across multiple Node processes/pods, which are truly parallel anyway.\n\n**Fixes:**\n- Do the update atomically in the database: `UPDATE users SET balance = balance - $1 WHERE id = $2 AND balance >= $1 RETURNING balance`.\n- Or a transaction with `SELECT … FOR UPDATE`.\n- Or optimistic locking: `UPDATE … WHERE id = $1 AND version = $2`, and retry if 0 rows were updated.\n\nIn-process mutexes only help within one process, so they're not a real fix for a multi-instance service.",
+      "keyPoints": ["await yields control", "Lost update interleaving", "Multi-instance reality", "Atomic SQL / FOR UPDATE / optimistic versioning", "In-process locks are insufficient"],
+      "followUps": ["How would you prevent double-submitting an order from two tabs?"],
+      "redFlags": ["Believing single-threaded means no races"],
+      "askedAt": ["product", "startup", "fintech"]
+    },
+    {
+      "id": "conc-004", "level": "mid", "topic": "Locks & synchronization", "type": "concept",
+      "question": "Mutex vs semaphore vs read-write lock vs condition variable: when do you use each?",
+      "answer": "- **Mutex:** one holder at a time, protecting a critical section (updating a shared map). The thread that locks must unlock.\n- **Semaphore:** a counter allowing up to **N** concurrent holders, used to limit concurrency (max 10 DB connections or 5 in-flight API calls). A binary semaphore resembles a mutex but has no ownership.\n- **Read-write lock:** many concurrent **readers** or one **writer**. Good for read-heavy shared data (a config cache). Watch for writer starvation.\n- **Condition variable:** lets threads **wait** until a condition becomes true (queue not empty), releasing the mutex while waiting; signal/broadcast wakes waiters. Always re-check the condition in a loop (spurious wakeups).\n\nHigher-level alternatives are usually better: thread-safe queues, channels, atomics, `asyncio.Semaphore`/`Lock` in async code. Keep critical sections small and never do slow I/O while holding a lock.",
+      "keyPoints": ["Each primitive's purpose", "Semaphore for limiting concurrency", "RW lock for read-heavy data", "Condition variables with while-loop re-check", "Prefer higher-level constructs", "Small critical sections"],
+      "followUps": ["What is priority inversion?"],
+      "redFlags": ["Holding a lock across a network call"],
+      "askedAt": ["product", "faang"]
+    },
+    {
+      "id": "conc-005", "level": "mid", "topic": "Locks & synchronization", "type": "coding",
+      "question": "Implement a bounded producer–consumer queue.",
+      "answer": "Producers block when the buffer is full; consumers block when it's empty. Use a mutex with two condition variables (or a built-in thread-safe queue in practice).\n\n```python\nimport threading\nfrom collections import deque\n\nclass BoundedQueue:\n    def __init__(self, capacity: int):\n        self.items = deque()\n        self.capacity = capacity\n        self.lock = threading.Lock()\n        self.not_full = threading.Condition(self.lock)\n        self.not_empty = threading.Condition(self.lock)\n\n    def put(self, item):\n        with self.not_full:\n            while len(self.items) >= self.capacity:   # loop: spurious wakeups\n                self.not_full.wait()\n            self.items.append(item)\n            self.not_empty.notify()\n\n    def get(self):\n        with self.not_empty:\n            while not self.items:\n                self.not_empty.wait()\n            item = self.items.popleft()\n            self.not_full.notify()\n            return item\n```\nIn production use `queue.Queue(maxsize=…)` (threads), `asyncio.Queue(maxsize=…)` (async) or a channel. The bound gives **backpressure**: fast producers slow down instead of exhausting memory. Real systems add shutdown signals (sentinel values) and timeouts.",
+      "keyPoints": ["Mutex + two conditions", "while-loop waits", "notify the opposite condition", "Bounded buffer = backpressure", "Library equivalents", "Shutdown handling"],
+      "followUps": ["How do you shut down consumers cleanly?"],
+      "redFlags": ["Busy-waiting with sleep loops", "if instead of while around wait()"],
+      "askedAt": ["product", "faang"]
+    },
+    {
+      "id": "conc-006", "level": "mid", "topic": "Locks & synchronization", "type": "scenario",
+      "question": "Your Postgres logs show 'deadlock detected' during peak traffic. How do you fix it?",
+      "answer": "Postgres detects a cycle (transaction A holds row 1 and waits for row 2; B holds row 2 and waits for row 1) and aborts one transaction.\n\n**Diagnose:** the log lists the conflicting statements and locks; find which code paths touch the same rows in **different orders** (e.g. a transfer updating account A then B, while another updates B then A).\n\n**Fix:**\n- **Consistent lock ordering:** always lock or update rows in a deterministic order (sorted by id). This removes the cycle.\n- **Shorter transactions:** no network calls or slow work while holding locks; fewer statements per transaction.\n- Lock up front: `SELECT … FOR UPDATE` on all needed rows in one sorted statement.\n- Reduce contention: avoid hot rows (counters) by batching or sharding counters.\n- **Retry** aborted transactions (deadlocks and serialisation failures are expected occasionally; make operations idempotent).\n- Set `lock_timeout` so waits fail fast instead of piling up.",
+      "keyPoints": ["Understand the lock cycle from logs", "Consistent ordering", "Short transactions", "Explicit sorted locking", "Retry with idempotency", "lock_timeout"],
+      "followUps": ["How do foreign keys contribute to unexpected locks?"],
+      "redFlags": ["Raising isolation level to fix deadlocks"],
+      "askedAt": ["product", "fintech"]
+    },
+    {
+      "id": "conc-007", "level": "senior", "topic": "Locks & synchronization", "type": "concept",
+      "question": "Optimistic vs pessimistic concurrency control, and what compare-and-swap (CAS) is.",
+      "answer": "**Pessimistic:** lock first, then work (`SELECT … FOR UPDATE`, mutexes). Correct under heavy contention, but blocks others, risks deadlocks, and holding locks across user think-time is impossible on the web.\n\n**Optimistic:** read freely, and at write time check that nothing changed; if it did, retry or report a conflict.\n```sql\nUPDATE documents SET body = $1, version = version + 1\nWHERE id = $2 AND version = $3;  -- 0 rows → someone else updated first\n```\nAPIs expose this with `ETag` + `If-Match` → `412 Precondition Failed`.\n\n**CAS** is the hardware/atomic version: `compareAndSet(expected, new)` succeeds only if the current value equals `expected`. It's the building block of lock-free structures, atomic counters and Redis `WATCH`/Lua patterns. Watch out for the **ABA problem** (value changed and changed back), solved with version stamps.\n\n**Choose:** optimistic when conflicts are rare (most web edits); pessimistic when conflicts are frequent and retries would be wasteful (hot inventory rows, ledgers).",
+      "keyPoints": ["Lock-first vs validate-at-write", "Version column / ETag pattern", "CAS semantics", "ABA problem", "Choose by contention level"],
+      "followUps": ["How would you handle two users editing the same form in a web app?"],
+      "redFlags": ["Holding DB locks while waiting for user input"],
+      "askedAt": ["faang", "product", "fintech"]
+    },
+    {
+      "id": "conc-008", "level": "senior", "topic": "Distributed coordination", "type": "design",
+      "question": "How do you implement a distributed lock (e.g. with Redis), and what can go wrong?",
+      "answer": "**Basic Redis lock:** `SET lock:job42 <unique-token> NX PX 30000` (only if absent, with expiry). Release with a Lua script that deletes the key **only if the token matches** (so you don't delete someone else's lock after yours expired).\n\n**What goes wrong:**\n- **Expiry during work:** a GC pause or slow call outlasts the TTL; another worker takes the lock and both act. Renew the lease while working (watchdog), but pauses can still happen.\n- **Failover:** async Redis replication can lose a just-acquired lock when the primary fails. Multi-node algorithms (Redlock) are debated precisely because of timing assumptions.\n- **The real fix for correctness: fencing tokens.** The lock service hands out a monotonically increasing number; the protected resource (DB, storage) rejects writes with a token lower than the last one seen. Then a stale lock holder can't corrupt data.\n\n**Guidance:** use Redis locks for **efficiency** (avoid duplicate work) where an occasional double execution is tolerable and operations are idempotent. For **correctness**, use a consensus-backed system (etcd/ZooKeeper leases), database constraints/transactions, or design to not need a lock (idempotency keys, single-writer partitioning).",
+      "keyPoints": ["SET NX PX with unique token", "Token-checked release", "Lease expiry vs pauses", "Failover risk", "Fencing tokens", "Efficiency vs correctness locks"],
+      "followUps": ["How do etcd leases differ from Redis TTL locks?"],
+      "redFlags": ["DEL without checking ownership", "Assuming the lock guarantees mutual exclusion under all failures"],
+      "askedAt": ["faang", "product"]
+    },
+    {
+      "id": "conc-009", "level": "senior", "topic": "Debugging", "type": "scenario",
+      "question": "A bug appears in production about once a day and disappears when you add logging. How do you track down a concurrency bug like this?",
+      "answer": "This is a 'heisenbug': logging changes timing and hides the race.\n\n1. **Gather evidence without changing timing much:** structured logs and traces already in place, correlated by request id; metrics around the failure time (concurrency level, retries, deploys); core dumps or thread dumps if it hangs.\n2. **Form hypotheses** from shared state: what data do two code paths touch? Look for read-modify-write sequences, check-then-act patterns, missing transactions, caches updated non-atomically, retries without idempotency.\n3. **Reproduce deliberately:** a stress test running the suspicious operation in parallel thousands of times; inject delays (sleep between read and write) to widen the window; deterministic schedulers or tools (Go race detector, ThreadSanitizer, Java stress tools, property-based tests with concurrency).\n4. **Fix the class of bug,** not the symptom: atomic DB operations, constraints, locks with ordering, idempotency keys.\n5. **Prove it:** the stress test fails before and passes after; add invariant checks/alerts (e.g. 'balance never negative') in production.",
+      "keyPoints": ["Recognise timing sensitivity", "Use existing telemetry", "Hypothesise from shared state patterns", "Stress tests and delay injection", "Race-detection tools", "Fix the pattern and verify with tests + invariants"],
+      "followUps": ["What invariants would you monitor for a payments service?"],
+      "redFlags": ["Adding sleeps as the fix"],
+      "askedAt": ["faang", "product"]
+    },
+    {
+      "id": "conc-010", "level": "staff", "topic": "Distributed coordination", "type": "concept",
+      "question": "When do you need consensus (Raft/Paxos) and leader election, and when can you avoid it?",
+      "answer": "**Consensus** lets a group of nodes agree on a sequence of values despite crashes and partitions, as long as a **majority** (quorum) is alive. **Raft:** nodes elect a **leader** (randomised election timeouts, terms); the leader appends entries to its log and replicates them; an entry is committed once a majority stores it. Followers that fall behind are caught up from the leader's log.\n\n**You need it when** a single source of truth must survive node failures without split-brain: cluster membership and configuration (Kubernetes uses etcd), distributed locks for correctness, leader election for a singleton job, strongly consistent replicated databases (CockroachDB, Spanner-style systems, Kafka's KRaft).\n\n**Avoid building it yourself.** Use etcd/ZooKeeper/Consul or a managed database. Often you can avoid needing it at all: lean on the database's transactions and constraints, partition work so each key has one owner (a queue partition), make operations idempotent so duplicate execution is harmless, or accept eventual consistency where the business allows.\n\nCosts: write latency (a majority round trip), at least 3 nodes (5 to survive two failures), and reduced availability during partitions (the minority side can't progress).",
+      "keyPoints": ["Majority quorum agreement", "Raft leader election and log replication", "Use cases: config, locks, leader election, consistent DBs", "Don't implement it yourself", "Alternatives: DB constraints, partitioned ownership, idempotency", "Latency and availability costs"],
+      "followUps": ["Why do consensus clusters use an odd number of nodes?"],
+      "redFlags": ["Rolling your own leader election with heartbeats and timestamps"],
+      "askedAt": ["faang", "product"]
+    }
+  ]
+}

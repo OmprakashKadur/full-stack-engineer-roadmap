@@ -1,0 +1,311 @@
+{
+  "version": "1",
+  "updated": "2026-12-09",
+  "statuses": [
+    "todo",
+    "doing",
+    "blocked",
+    "done"
+  ],
+  "tasks": [
+    {
+      "id": "T-001",
+      "phase": 0,
+      "stream": "content",
+      "title": "Create content/ + docs/ structure and JSON schemas",
+      "priority": "P0",
+      "status": "done",
+      "done": "2026-12-09"
+    },
+    {
+      "id": "T-002",
+      "phase": 0,
+      "stream": "content",
+      "title": "Write master strategy + 24-week weekly plan",
+      "priority": "P0",
+      "status": "done",
+      "done": "2026-12-09"
+    },
+    {
+      "id": "T-003",
+      "phase": 0,
+      "stream": "content",
+      "title": "Write track guides: full stack, GenAI/agentic, DevOps",
+      "priority": "P0",
+      "status": "done",
+      "done": "2026-12-09"
+    },
+    {
+      "id": "T-004",
+      "phase": 0,
+      "stream": "content",
+      "title": "Question banks v1 for 7 domains",
+      "priority": "P0",
+      "status": "done",
+      "done": "2026-12-09"
+    },
+    {
+      "id": "T-005",
+      "phase": 0,
+      "stream": "content",
+      "title": "Projects v1, resources v1, interview playbooks",
+      "priority": "P0",
+      "status": "done",
+      "done": "2026-12-09"
+    },
+    {
+      "id": "T-006",
+      "phase": 0,
+      "stream": "tooling",
+      "title": "Content validator script (parse, required fields, ids, cross-refs, --stats)",
+      "priority": "P0",
+      "status": "done",
+      "done": "2026-12-09"
+    },
+    {
+      "id": "T-007",
+      "phase": 0,
+      "stream": "ops",
+      "title": "Initial audit",
+      "priority": "P1",
+      "status": "done",
+      "done": "2026-12-09"
+    },
+    {
+      "id": "T-101",
+      "phase": 1,
+      "stream": "content",
+      "title": "Grow frontend bank to 40+ questions",
+      "priority": "P0",
+      "status": "doing",
+      "note": "27/40"
+    },
+    {
+      "id": "T-102",
+      "phase": 1,
+      "stream": "content",
+      "title": "Grow backend bank to 40+ questions",
+      "priority": "P0",
+      "status": "doing",
+      "note": "25/40"
+    },
+    {
+      "id": "T-103",
+      "phase": 1,
+      "stream": "content",
+      "title": "Grow system-design bank to 40+ and add 6 long-form case studies",
+      "priority": "P0",
+      "status": "doing",
+      "note": "23/40; case studies not started"
+    },
+    {
+      "id": "T-104",
+      "phase": 1,
+      "stream": "content",
+      "title": "Grow genai bank to 40+ (add eval, guardrail, cost, multimodal questions)",
+      "priority": "P0",
+      "status": "doing",
+      "note": "27/40"
+    },
+    {
+      "id": "T-105",
+      "phase": 1,
+      "stream": "content",
+      "title": "Grow devops bank to 40+ (add Terraform state, networking, incident scenarios)",
+      "priority": "P0",
+      "status": "doing",
+      "note": "25/40"
+    },
+    {
+      "id": "T-106",
+      "phase": 1,
+      "stream": "content",
+      "title": "DSA: 150 problems tagged by pattern in content/questions/dsa-problems.json",
+      "priority": "P1",
+      "status": "todo"
+    },
+    {
+      "id": "T-107",
+      "phase": 1,
+      "stream": "content",
+      "title": "Machine-coding prompt bank with rubrics (UI, API, agent)",
+      "priority": "P1",
+      "status": "doing",
+      "notes": "machine-coding.json started: 9 timed build prompts with rubrics (target 25)."
+    },
+    {
+      "id": "T-108",
+      "phase": 1,
+      "stream": "content",
+      "title": "Lab write-ups for every project in content/projects/labs/",
+      "priority": "P1",
+      "status": "todo"
+    },
+    {
+      "id": "T-201",
+      "phase": 2,
+      "stream": "platform",
+      "title": "Read Next.js 16.5 bundled docs; content loader lib (fs read + types from schemas)",
+      "priority": "P0",
+      "status": "todo"
+    },
+    {
+      "id": "T-202",
+      "phase": 2,
+      "stream": "platform",
+      "title": "Pages: home, strategy, tracks, track detail",
+      "priority": "P0",
+      "status": "todo"
+    },
+    {
+      "id": "T-203",
+      "phase": 2,
+      "stream": "platform",
+      "title": "Question bank page with filters (level/topic) + flashcard mode",
+      "priority": "P0",
+      "status": "todo"
+    },
+    {
+      "id": "T-204",
+      "phase": 2,
+      "stream": "platform",
+      "title": "Progress in localStorage (progress:v1) + export/import",
+      "priority": "P0",
+      "status": "todo"
+    },
+    {
+      "id": "T-205",
+      "phase": 2,
+      "stream": "platform",
+      "title": "Weekly plan page with checkboxes",
+      "priority": "P1",
+      "status": "todo"
+    },
+    {
+      "id": "T-206",
+      "phase": 2,
+      "stream": "platform",
+      "title": "Projects + resources pages",
+      "priority": "P1",
+      "status": "todo"
+    },
+    {
+      "id": "T-207",
+      "phase": 2,
+      "stream": "tooling",
+      "title": "CI: run validator + lint + build on every push",
+      "priority": "P1",
+      "status": "todo"
+    },
+    {
+      "id": "T-301",
+      "phase": 3,
+      "stream": "platform",
+      "title": "Spaced repetition scheduler",
+      "priority": "P1",
+      "status": "todo"
+    },
+    {
+      "id": "T-302",
+      "phase": 3,
+      "stream": "platform",
+      "title": "Timed mock interview mode with self-grading",
+      "priority": "P1",
+      "status": "todo"
+    },
+    {
+      "id": "T-303",
+      "phase": 3,
+      "stream": "platform",
+      "title": "AI interviewer (LLM grading against keyPoints/redFlags) + eval set",
+      "priority": "P2",
+      "status": "todo"
+    },
+    {
+      "id": "T-109",
+      "phase": 1,
+      "stream": "content",
+      "title": "Market overlays: content/interview/markets/{india,us-remote,europe-uk}.md (tiers, loops, comp structure, notice periods, channels)",
+      "priority": "P0",
+      "status": "todo"
+    },
+    {
+      "id": "T-110",
+      "phase": 1,
+      "stream": "content",
+      "title": "Level balance per bank: >=8 junior, >=15 mid, >=10 senior, >=4 staff; validator reports gaps",
+      "priority": "P0",
+      "status": "doing",
+      "note": "junior/staff gaps mostly closed; see --stats"
+    },
+    {
+      "id": "T-111",
+      "phase": 1,
+      "stream": "content",
+      "title": "Python equivalents: codePython field for coding answers + Python appendix for every GenAI project",
+      "priority": "P1",
+      "status": "doing",
+      "note": "20 questions have codePython (dsa, lld, some genai/frontend)"
+    },
+    {
+      "id": "T-112",
+      "phase": 1,
+      "stream": "content",
+      "title": "Strategy: add Senior sprint path and per-persona entry points",
+      "priority": "P1",
+      "status": "todo"
+    },
+    {
+      "id": "T-113",
+      "phase": 1,
+      "stream": "content",
+      "title": "Personal plan tuned to the owner's level (docs/tracking/my-plan.md)",
+      "priority": "P0",
+      "status": "done",
+      "note": "Level: 1-4 yrs. Stack still unconfirmed; self-assessment in my-plan.md calibrates.",
+      "done": "2026-12-09"
+    },
+    {
+      "id": "T-114",
+      "phase": 1,
+      "stream": "content",
+      "title": "Low-level design (LLD) bank: OOP/SOLID, patterns, 10 classic problems (parking lot, splitwise, LRU, rate limiter, elevator) with class diagrams + TS and Python code",
+      "priority": "P0",
+      "status": "doing",
+      "note": "lld.json created, 15/40"
+    },
+    {
+      "id": "T-115",
+      "phase": 1,
+      "stream": "content",
+      "title": "Grow behavioral bank to 40 (currently 18) and DSA to 40 (currently 20)",
+      "priority": "P1",
+      "status": "doing"
+    },
+    {
+      "id": "T-116",
+      "phase": 1,
+      "stream": "platform",
+      "title": "Harden content structure: bank registry, controlled topics, ajv schemas, 3–4 digit IDs, lastReviewed (ADR-003)",
+      "priority": "P0",
+      "status": "done"
+    },
+    {
+      "id": "T-117",
+      "phase": 1,
+      "stream": "content",
+      "title": "Grow 8 new banks to registry targets (cs-fundamentals, sql, machine-coding, python, ml-fundamentals, security, concurrency, project-deep-dive)",
+      "priority": "P1",
+      "status": "doing",
+      "notes": "Seeded with 9–12 questions each (84 total). Run npm run validate -- --stats for gaps."
+    },
+    {
+      "id": "T-118",
+      "phase": 2,
+      "stream": "platform",
+      "title": "Web UI v1: home, tracks, question banks with practice mode, projects, resources, weekly plan, localStorage progress",
+      "priority": "P0",
+      "status": "doing"
+    }
+  ]
+}

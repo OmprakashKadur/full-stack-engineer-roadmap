@@ -1,0 +1,107 @@
+{
+  "domain": "ml-fundamentals",
+  "title": "ML & LLM fundamentals",
+  "version": "1",
+  "lastReviewed": "2026-12-09",
+  "questions": [
+    {
+      "id": "ml-001", "level": "junior", "topic": "ML basics", "type": "concept",
+      "question": "Supervised vs unsupervised vs reinforcement learning, with examples. Where do LLMs fit?",
+      "answer": "- **Supervised:** learn from labelled input → output pairs. Classification (spam or not), regression (house price).\n- **Unsupervised:** find structure without labels. Clustering customers, dimensionality reduction, anomaly detection.\n- **Self-supervised:** labels come from the data itself, such as predicting the next token or a masked word. This is how LLMs are **pretrained** on huge text corpora.\n- **Reinforcement learning:** an agent learns a policy by acting and receiving rewards. Games, robotics.\n\n**LLMs** combine them: self-supervised pretraining (next-token prediction) → **supervised fine-tuning** on instruction/response examples → **preference optimisation** (RLHF or methods like DPO) to align outputs with human preferences; newer reasoning models also use RL with verifiable rewards (e.g. correct maths answers, passing tests).",
+      "keyPoints": ["Clear definitions with examples", "Self-supervised learning", "LLM training stages", "RL with human or verifiable rewards"],
+      "followUps": ["Why does next-token prediction lead to general capabilities?"],
+      "redFlags": ["'LLMs are trained with supervised learning on Q&A pairs only'"],
+      "askedAt": ["ai-lab", "startup"]
+    },
+    {
+      "id": "ml-002", "level": "junior", "topic": "ML basics", "type": "concept",
+      "question": "What are overfitting and underfitting? Why do we split data into train/validation/test sets?",
+      "answer": "- **Underfitting (high bias):** the model is too simple to capture the pattern; poor on training **and** test data.\n- **Overfitting (high variance):** the model memorises the training data, including noise; great on training data, poor on unseen data.\n\n**Splits:** **train** to fit parameters, **validation** to choose hyperparameters/prompts/models and decide when to stop, **test** touched **once** at the end for an unbiased estimate. If you tune on the test set, it stops being a test set (leakage).\n\n**Fixes for overfitting:** more data, regularisation (L2, dropout), simpler model, early stopping, data augmentation, cross-validation for small datasets.\n\nThe same discipline applies to LLM work: keep a held-out eval set you don't iterate prompts against, or your eval scores become optimistic.",
+      "keyPoints": ["Bias vs variance framing", "Role of each split", "Data leakage", "Regularisation and early stopping", "Applies to prompt/eval iteration too"],
+      "followUps": ["What is k-fold cross-validation and when is it useful?"],
+      "redFlags": ["Tuning on the test set"],
+      "askedAt": ["ai-lab", "startup"]
+    },
+    {
+      "id": "ml-003", "level": "junior", "topic": "Evaluation & metrics", "type": "concept",
+      "question": "Precision, recall and F1: when does each matter? Why is accuracy misleading?",
+      "answer": "For a binary classifier:\n- **Precision** = TP / (TP + FP): of everything flagged, how much was right?\n- **Recall** = TP / (TP + FN): of everything that should be flagged, how much did we catch?\n- **F1** = harmonic mean of the two; useful when you need a single number and classes are imbalanced.\n\n**Accuracy misleads with imbalance:** if 1% of transactions are fraud, predicting 'not fraud' always is 99% accurate and useless.\n\n**Which matters depends on the cost of errors:**\n- Fraud or cancer screening → **recall** (missing a case is expensive), then review false positives.\n- Spam filter, auto-actions by an agent → **precision** (false positives annoy or harm users).\n\nUse the precision-recall curve to choose a **threshold**; for LLM classifiers, measure these on a labelled eval set rather than eyeballing outputs.",
+      "keyPoints": ["Formulas", "Accuracy fails on imbalance", "Choose by cost of FP vs FN", "Threshold tuning", "Applies to LLM classifiers/judges"],
+      "followUps": ["What is ROC-AUC vs PR-AUC?"],
+      "redFlags": ["Reporting only accuracy on an imbalanced dataset"],
+      "askedAt": ["ai-lab", "startup", "fintech"]
+    },
+    {
+      "id": "ml-004", "level": "mid", "topic": "Deep learning", "type": "concept",
+      "question": "Explain gradient descent and backpropagation intuitively. What does the learning rate do?",
+      "answer": "Training minimises a **loss** (how wrong the model is). **Gradient descent:** compute the gradient (the direction in which the loss increases fastest) with respect to every parameter, and step each parameter a little in the **opposite** direction: `w = w - lr * dL/dw`. Repeat over many batches (**stochastic/mini-batch** gradient descent).\n\n**Backpropagation** computes all those gradients efficiently by applying the **chain rule** backwards through the network, layer by layer, reusing intermediate results from the forward pass.\n\n**Learning rate:** too high → loss oscillates or diverges; too low → slow training or stuck. Practice uses warmup + decay schedules and adaptive optimisers (**Adam/AdamW**), which keep per-parameter step sizes based on gradient history.\n\nIssues: vanishing/exploding gradients in deep networks (mitigated by residual connections, normalisation layers, gradient clipping).",
+      "keyPoints": ["Loss minimisation by stepping against the gradient", "Mini-batches", "Backprop = chain rule backwards", "Learning rate effects and schedules", "Adam/AdamW", "Vanishing/exploding gradients and fixes"],
+      "followUps": ["Why do transformers use residual connections and layer norm?"],
+      "redFlags": ["Confusing backprop with gradient descent itself"],
+      "askedAt": ["ai-lab"]
+    },
+    {
+      "id": "ml-005", "level": "mid", "topic": "Transformers", "type": "concept",
+      "question": "Explain the transformer architecture and self-attention (Q, K, V) at the level an AI engineer needs.",
+      "answer": "Input text → **tokens** → **embeddings** + **positional information** (learned positions or rotary embeddings, RoPE). Then a stack of identical **blocks**, each with:\n1. **Self-attention:** each token creates a **Query**, **Key** and **Value** vector. Attention weights = softmax(Q·Kᵀ / √d): how much each token should 'look at' every other token. The output is the weighted sum of Values. **Multi-head** attention runs several of these in parallel to capture different relationships.\n2. A **feed-forward network** applied per token (where much of the 'knowledge' sits).\n3. **Residual connections** and **layer normalisation** around both, for stable training of deep stacks.\n\n**Decoder-only LLMs** (GPT/Claude-style) use **causal masking**: a token can only attend to earlier tokens, which allows next-token prediction. The final layer produces a probability distribution over the vocabulary.\n\nEngineering consequences: attention cost grows with sequence length squared (long contexts are expensive), the **KV cache** stores past Keys/Values to speed up generation, and context-window limits come from this design.",
+      "keyPoints": ["Tokens, embeddings, positional encoding", "Q/K/V attention formula intuition", "Multi-head attention", "FFN, residuals, layer norm", "Causal masking in decoder-only models", "Quadratic cost and KV cache implications"],
+      "followUps": ["What is grouped-query attention and why does it reduce memory?"],
+      "redFlags": ["'Attention means the model understands what's important' with no mechanism"],
+      "askedAt": ["ai-lab", "faang"]
+    },
+    {
+      "id": "ml-006", "level": "mid", "topic": "Training & fine-tuning", "type": "concept",
+      "question": "Pretraining vs supervised fine-tuning vs RLHF/DPO: what does each stage do?",
+      "answer": "1. **Pretraining:** next-token prediction on trillions of tokens (web, code, books). Produces a **base model** with broad knowledge and capabilities but no instruction-following behaviour. Extremely expensive.\n2. **Supervised fine-tuning (SFT / instruction tuning):** train on curated prompt → ideal response examples, so the model follows instructions, uses a chat format, and calls tools.\n3. **Preference optimisation:**\n   - **RLHF:** humans rank responses → train a **reward model** → optimise the LLM against it with RL (e.g. PPO), with a penalty to stay close to the SFT model.\n   - **DPO** and similar methods optimise directly on preference pairs without a separate reward model or RL loop: simpler and more stable.\n   - AI feedback (e.g. constitutional approaches) can replace some human labels.\n4. **RL for reasoning:** rewards from verifiable outcomes (correct answers, passing tests) train longer, more reliable reasoning.\n\nAs an application engineer you mostly do **SFT/LoRA** on top of existing models, or none at all (prompting + RAG).",
+      "keyPoints": ["Base model from next-token prediction", "SFT for instruction following", "RLHF with reward model", "DPO as a simpler alternative", "RL with verifiable rewards", "What app engineers actually do"],
+      "followUps": ["What is reward hacking?"],
+      "redFlags": ["Thinking fine-tuning is how models learn most of their knowledge"],
+      "askedAt": ["ai-lab"]
+    },
+    {
+      "id": "ml-007", "level": "mid", "topic": "Training & fine-tuning", "type": "concept",
+      "question": "What is LoRA, and why is it so much cheaper than full fine-tuning?",
+      "answer": "Full fine-tuning updates **all** weights: you need optimiser state for billions of parameters (Adam keeps ~2 extra values per parameter), many GPUs, and you store a full model copy per task.\n\n**LoRA (Low-Rank Adaptation):** freeze the original weights W and learn a small update ΔW = **B·A**, where A and B are thin matrices of rank r (e.g. 8–64). Only A and B are trained, often well under 1% of the parameters.\n\nBenefits: far less GPU memory and time; **adapters are small files** (MBs) so you can keep many per task/customer and swap them at serving time on one base model; little impact on the base model's general abilities.\n\n**QLoRA:** keep the frozen base model in 4-bit quantised form while training LoRA adapters, so even large models fit on a single GPU.\n\nKnobs: rank r, scaling α, which layers get adapters (attention projections and often MLP layers), learning rate. Quality is often close to full fine-tuning for narrow tasks.",
+      "keyPoints": ["Cost of full fine-tuning", "Low-rank update B·A on frozen weights", "Tiny trainable parameter count", "Swappable adapters", "QLoRA with 4-bit base", "Key hyperparameters"],
+      "followUps": ["How do you serve 100 customer-specific LoRA adapters efficiently?"],
+      "redFlags": ["Saying LoRA compresses the model for inference"],
+      "askedAt": ["ai-lab", "startup"]
+    },
+    {
+      "id": "ml-008", "level": "mid", "topic": "Inference", "type": "concept",
+      "question": "Explain prefill vs decode, and the KV cache. Why is LLM inference often memory-bandwidth-bound?",
+      "answer": "**Prefill:** the model processes the whole prompt in parallel and fills the **KV cache** (Keys and Values for every token at every layer). Compute-heavy; determines **time to first token (TTFT)**.\n\n**Decode:** generates one token at a time. Each step reads **all model weights** plus the growing KV cache from GPU memory to produce a single token. That's very little arithmetic per byte moved, so decode speed (tokens/s) is limited by **memory bandwidth**, not compute.\n\n**KV cache:** without it, each new token would recompute attention over all previous tokens from scratch. With it, generation is incremental, but it uses memory proportional to layers × context length × batch size.\n\n**Implications:** batching many requests together raises throughput (weights are read once per step for the whole batch) at some latency cost; continuous batching and paged KV cache (vLLM-style) keep GPUs busy; long prompts raise TTFT (prompt caching helps); quantisation reduces bytes moved, so decode gets faster.",
+      "keyPoints": ["Prefill vs decode phases", "TTFT vs tokens/s", "KV cache purpose and memory cost", "Memory-bandwidth-bound decode", "Batching, paged attention, prompt caching, quantisation"],
+      "followUps": ["What is speculative decoding?"],
+      "redFlags": ["Thinking output tokens are generated in parallel"],
+      "askedAt": ["ai-lab", "faang"]
+    },
+    {
+      "id": "ml-009", "level": "senior", "topic": "Inference", "type": "concept",
+      "question": "What are the trade-offs of quantising an LLM (INT8, 4-bit, FP8)?",
+      "answer": "**Quantisation** stores weights (and sometimes activations or the KV cache) in fewer bits than FP16/BF16.\n\n**Benefits:** 2–4× less memory (a 70B model drops from ~140 GB to ~35–40 GB at 4-bit), faster decoding (less memory traffic), cheaper or fewer GPUs, models fit on consumer hardware.\n\n**Costs:** some quality loss, larger for small models, aggressive bit-widths and certain tasks (maths, code, long reasoning, non-English). Outlier values in activations make naive quantisation hurt.\n\n**Methods:** post-training weight-only quantisation such as **GPTQ** and **AWQ** (activation-aware: protect the important weights); GGUF formats for llama.cpp; **FP8** on newer GPUs for both weights and activations with minimal loss; quantisation-aware training for best quality.\n\n**How to decide:** evaluate the quantised model on **your** eval set, not just public benchmarks; check latency/throughput on the target hardware; consider quantising the KV cache for long contexts. Common sweet spot: 8-bit/FP8 nearly lossless; 4-bit good for many tasks with a measurable drop.",
+      "keyPoints": ["Memory and speed benefits with numbers", "Quality loss patterns", "GPTQ/AWQ/GGUF/FP8", "Outlier problem", "Evaluate on own task", "KV cache quantisation"],
+      "followUps": ["Would you rather run a 70B model at 4-bit or a 30B model at FP16?"],
+      "redFlags": ["'Quantisation is free'"],
+      "askedAt": ["ai-lab"]
+    },
+    {
+      "id": "ml-010", "level": "senior", "topic": "Evaluation & metrics", "type": "concept",
+      "question": "How much should you trust public LLM benchmarks when choosing a model?",
+      "answer": "Use them as a **rough filter**, never as the decision.\n\n**Problems:**\n- **Contamination:** test questions leak into training data, inflating scores.\n- **Saturation:** top models cluster near the ceiling, so small differences are noise.\n- **Mismatch:** benchmarks (multiple-choice knowledge, competition maths) rarely match your task (support answers grounded in your docs, tool use in your API).\n- **Setup sensitivity:** prompt format, few-shot examples, and sampling settings swing scores; vendors report favourable setups.\n- Arena-style human preference leaderboards measure style/likability as much as correctness.\n\n**What to do instead:** build a task-specific eval set (50–300 real cases with graders), run the shortlisted models with your actual prompts and tools, and compare quality **with** cost and latency (cost per successful task). Re-run when new model versions ship; keep a private, held-out set so your own evals don't get contaminated by prompt over-tuning.",
+      "keyPoints": ["Contamination", "Saturation and noise", "Task mismatch", "Setup sensitivity", "Own eval set with cost/latency", "Private held-out data"],
+      "followUps": ["Design the model-selection process for a new support assistant"],
+      "redFlags": ["Picking the model with the highest leaderboard score"],
+      "askedAt": ["ai-lab", "startup", "faang"]
+    },
+    {
+      "id": "ml-011", "level": "staff", "topic": "Training & fine-tuning", "type": "scenario",
+      "question": "Your company spends a lot on a frontier model API for one high-volume task. Build the case for (or against) fine-tuning and self-hosting an open model.",
+      "answer": "**Model the economics:** current monthly API cost = requests × (input + output tokens) × price (after prompt caching and batch discounts). Self-hosted cost = GPU hours for peak + headroom (utilisation is rarely above 50–60%), plus engineering and on-call time, plus data labelling and periodic retraining, plus evaluation infrastructure. Include a **break-even volume** and sensitivity to API price drops, which happen often.\n\n**Quality:** distil the frontier model into a smaller open model (see ai-026); measure on the task eval set and on edge cases; plan a **cascade** routing low-confidence cases back to the frontier API.\n\n**Non-cost factors:** data residency and privacy (self-hosting can be required), latency (a small model on dedicated GPUs can be faster), vendor dependency, but also losing access to frontier model improvements and taking on reliability work.\n\n**Recommendation shape:** pilot with a managed fine-tuning or hosted open-model provider first (no GPU ops), shadow-test for 2–4 weeks, and only self-host when volume is stable, the eval gap is acceptable, and the savings exceed the people cost. Revisit quarterly.",
+      "keyPoints": ["Full cost model incl. utilisation and people", "Break-even and price-drop sensitivity", "Distillation + cascade for quality", "Non-cost factors both ways", "Staged path: managed → shadow → self-host", "Periodic re-evaluation"],
+      "followUps": ["What utilisation assumptions would make this fail?"],
+      "redFlags": ["Comparing token price to GPU price only", "Ignoring the eval gap"],
+      "askedAt": ["ai-lab", "faang", "product"]
+    }
+  ]
+}

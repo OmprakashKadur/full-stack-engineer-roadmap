@@ -1,36 +1,47 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Full Stack + Agentic/GenAI + DevOps — Interview Prep Platform
 
-## Getting Started
+A complete preparation system for **Full Stack**, **Agentic / GenAI**, and **DevOps / Platform** engineering interviews: strategy, roadmap, hands-on projects, and interview Q&A with model answers, all stored as Markdown + JSON so a Next.js app can render them and track progress.
 
-First, run the development server:
+## Use the website
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- **Drill:** spaced-repetition sessions across any banks and levels. Rate each card; missed cards return soon, known ones less often.
+- **Questions:** 16 banks (264 questions) with search and filters by level, topic and status.
+- **24-week plan**, **tracks**, **projects** (with build status), **guides** and **resources**.
+- Progress is stored in your browser (`localStorage`, key `progress:v1`). Export or import it on the Drill page.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Every page is prerendered from `content/` at build time, so editing a JSON or Markdown file and rebuilding is all it takes to update the site.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Start here (reading the raw content)
 
-## Learn More
+1. **[Strategy](content/roadmap/strategy.md)**: pick your primary role, see how rounds are weighted, and learn the study loop.
+2. **Track guides**: [Full Stack](content/roadmap/full-stack.md) · [GenAI / Agentic](content/roadmap/gen-ai-agentic.md) · [DevOps](content/roadmap/devops.md)
+3. **[24-week plan](content/roadmap/weekly-plan.json)**: what to do each week.
+4. **[Projects](content/projects/README.md)**: the portfolio you build, ending in a production AI SaaS capstone.
+5. **Question banks** in [`content/questions/`](content/questions/), registered in [`index.json`](content/questions/index.json): answers, key points, follow-ups, red flags.
+6. **[Interview playbooks](content/interview/)**: rounds, behavioral, resume, negotiation, company targeting.
+7. Track yourself with [docs/tracking/learner-tracker.md](docs/tracking/learner-tracker.md).
 
-To learn more about Next.js, take a look at the following resources:
+## Repo layout
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```
+content/   learning material (md = prose, json = structured/trackable data)
+docs/      planning, audits, task tracking, decisions (how we build the platform)
+scripts/   validate-content.mjs, the content quality gate
+src/       Next.js app: renders content/ and tracks progress in the browser
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Commands
 
-## Deploy on Vercel
+```bash
+npm run validate            # check all content (add -- --stats for counts)
+npm run dev                 # Next.js dev server
+npm run build               # prerender every page (also type-checks)
+npm run lint
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Project status and next steps: [docs/01-master-plan.md](docs/01-master-plan.md) · [docs/tracking/tasks.json](docs/tracking/tasks.json)

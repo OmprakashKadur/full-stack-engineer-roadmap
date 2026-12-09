@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "project.schema.json",
+  "title": "Hands-on projects",
+  "type": "object",
+  "required": ["version", "projects"],
+  "properties": {
+    "version": { "type": "string" },
+    "projects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "tracks", "level", "hours", "brief", "requirements", "stretch", "acceptance", "interviewTalkingPoints"],
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "tracks": { "type": "array", "items": { "type": "string" } },
+          "level": { "enum": ["foundation", "intermediate", "advanced", "capstone"] },
+          "hours": { "type": "integer" },
+          "brief": { "type": "string" },
+          "stack": { "type": "array", "items": { "type": "string" } },
+          "requirements": { "type": "array", "items": { "type": "string" } },
+          "stretch": { "type": "array", "items": { "type": "string" } },
+          "acceptance": { "type": "array", "items": { "type": "string" }, "description": "Done means all of these are true" },
+          "interviewTalkingPoints": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    }
+  }
+}

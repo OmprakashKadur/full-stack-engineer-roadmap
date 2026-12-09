@@ -1,0 +1,338 @@
+{
+  "version": "1",
+  "tracks": [
+    {
+      "id": "full-stack",
+      "title": "Full Stack Engineer",
+      "summary": "TypeScript, React/Next.js, Node.js, PostgreSQL, Redis, API design, and system design — down to the layer below the framework.",
+      "guide": "roadmap/full-stack.md",
+      "phases": [
+        {
+          "id": "fs-1",
+          "title": "Foundations",
+          "weeks": "1-4",
+          "topics": [
+            "HTTP & caching",
+            "Browser rendering",
+            "JS event loop & closures",
+            "TypeScript types",
+            "Git"
+          ],
+          "milestone": "Implement debounce, throttle, Promise.all, deepClone, event emitter and a typed fetch wrapper from memory, with tests",
+          "projects": [
+            "fs-utils"
+          ],
+          "questionBanks": [
+            "frontend",
+            "dsa",
+            "cs-fundamentals"
+          ]
+        },
+        {
+          "id": "fs-2",
+          "title": "Frontend engineering",
+          "weeks": "5-9",
+          "topics": [
+            "React rendering model",
+            "Server Components & Server Actions",
+            "State management",
+            "CSS layout",
+            "Core Web Vitals",
+            "Accessibility",
+            "Testing"
+          ],
+          "milestone": "Four machine-coding builds each in under 90 minutes",
+          "projects": [
+            "fs-machine-coding"
+          ],
+          "questionBanks": [
+            "frontend",
+            "machine-coding"
+          ]
+        },
+        {
+          "id": "fs-3",
+          "title": "Backend engineering",
+          "weeks": "8-13",
+          "topics": [
+            "Node internals & streams",
+            "REST/GraphQL/gRPC",
+            "AuthN/Z & OAuth",
+            "SQL, indexing, transactions",
+            "Caching",
+            "Queues & outbox",
+            "OWASP",
+            "Low-level design (OOP, SOLID, patterns)"
+          ],
+          "milestone": "Core SaaS API with auth, Postgres, Redis, jobs and >70% test coverage",
+          "projects": [
+            "fs-saas"
+          ],
+          "questionBanks": [
+            "backend",
+            "lld",
+            "sql",
+            "concurrency",
+            "security"
+          ]
+        },
+        {
+          "id": "fs-4",
+          "title": "System design",
+          "weeks": "10-20",
+          "topics": [
+            "Estimation",
+            "Scaling & sharding",
+            "Consistency & CAP",
+            "Queues",
+            "Rate limiting",
+            "Frontend system design"
+          ],
+          "milestone": "Eight designs done out loud in 45 minutes each with one-page summaries",
+          "projects": [],
+          "questionBanks": [
+            "system-design"
+          ]
+        },
+        {
+          "id": "fs-5",
+          "title": "Production & capstone",
+          "weeks": "14-24",
+          "topics": [
+            "Docker & CI/CD",
+            "Observability",
+            "AI feature integration"
+          ],
+          "milestone": "Capstone deployed, monitored, documented",
+          "projects": [
+            "capstone-ai-saas"
+          ],
+          "questionBanks": [
+            "behavioral",
+            "project-deep-dive"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "genai",
+      "title": "Agentic / GenAI Engineer",
+      "summary": "LLM fundamentals, production RAG, tool-calling agents and MCP, evals, guardrails, cost/latency control and AI system design.",
+      "guide": "roadmap/gen-ai-agentic.md",
+      "phases": [
+        {
+          "id": "ai-1",
+          "title": "LLM fundamentals",
+          "weeks": "1-3",
+          "topics": [
+            "Tokens & embeddings",
+            "Sampling",
+            "Prompting & structured output",
+            "Streaming & tool calling",
+            "Prompt caching"
+          ],
+          "milestone": "Streaming CLI chat with memory, JSON extraction and cost logging",
+          "projects": [
+            "ai-chat-cli"
+          ],
+          "questionBanks": [
+            "genai",
+            "python",
+            "ml-fundamentals"
+          ]
+        },
+        {
+          "id": "ai-2",
+          "title": "RAG done properly",
+          "weeks": "4-7",
+          "topics": [
+            "Chunking",
+            "Hybrid retrieval",
+            "Reranking",
+            "Citations",
+            "RAG evaluation"
+          ],
+          "milestone": "RAG system with 30+ case eval set and measured improvement",
+          "projects": [
+            "ai-rag-docs"
+          ],
+          "questionBanks": [
+            "genai"
+          ]
+        },
+        {
+          "id": "ai-3",
+          "title": "Agents & tools",
+          "weeks": "8-12",
+          "topics": [
+            "Agent loop",
+            "Workflow vs agent",
+            "Tool design",
+            "MCP",
+            "Memory & durable execution",
+            "Human-in-the-loop"
+          ],
+          "milestone": "Agent with 4+ tools, an MCP server, approval gates and full traces",
+          "projects": [
+            "ai-agent-ops"
+          ],
+          "questionBanks": [
+            "genai",
+            "machine-coding"
+          ]
+        },
+        {
+          "id": "ai-4",
+          "title": "Production LLMOps",
+          "weeks": "12-18",
+          "topics": [
+            "Evals in CI",
+            "Tracing",
+            "Prompt injection defense",
+            "Model routing & caching",
+            "Fallbacks",
+            "Fine-tuning vs RAG",
+            "Serving open models"
+          ],
+          "milestone": "Eval gate in CI, cost dashboard, documented injection tests",
+          "projects": [
+            "ai-eval-gateway"
+          ],
+          "questionBanks": [
+            "genai",
+            "system-design"
+          ]
+        },
+        {
+          "id": "ai-5",
+          "title": "AI system design",
+          "weeks": "16-24",
+          "topics": [
+            "Enterprise RAG",
+            "Support agent",
+            "LLM gateway",
+            "Document pipelines"
+          ],
+          "milestone": "Six AI system designs done out loud with cost estimates",
+          "projects": [
+            "capstone-ai-saas"
+          ],
+          "questionBanks": [
+            "system-design",
+            "behavioral",
+            "project-deep-dive"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "devops",
+      "title": "DevOps / Platform / SRE",
+      "summary": "Linux, networking, Docker, CI/CD, Kubernetes, Terraform on AWS, observability and SRE practice — including AI workloads.",
+      "guide": "roadmap/devops.md",
+      "phases": [
+        {
+          "id": "ops-1",
+          "title": "Linux, networking, scripting",
+          "weeks": "1-4",
+          "topics": [
+            "Processes & systemd",
+            "Troubleshooting tools",
+            "TCP/DNS/TLS",
+            "Nginx",
+            "Bash"
+          ],
+          "milestone": "Hardened VM serving an app behind Nginx with TLS plus automation scripts",
+          "projects": [
+            "ops-vm-nginx"
+          ],
+          "questionBanks": [
+            "devops"
+          ]
+        },
+        {
+          "id": "ops-2",
+          "title": "Containers & CI/CD",
+          "weeks": "5-8",
+          "topics": [
+            "Docker images & multi-stage",
+            "Namespaces & cgroups",
+            "Pipelines & OIDC",
+            "Deployment strategies",
+            "Supply-chain security"
+          ],
+          "milestone": "Full pipeline from lint to gated prod deploy",
+          "projects": [
+            "ops-pipeline"
+          ],
+          "questionBanks": [
+            "devops",
+            "security"
+          ]
+        },
+        {
+          "id": "ops-3",
+          "title": "Kubernetes",
+          "weeks": "9-13",
+          "topics": [
+            "Control plane",
+            "Workload objects",
+            "Probes & autoscaling",
+            "RBAC & NetworkPolicy",
+            "Helm & GitOps",
+            "Debugging"
+          ],
+          "milestone": "App on kind and a managed cluster via Helm + Argo CD with zero-downtime deploys",
+          "projects": [
+            "ops-k8s"
+          ],
+          "questionBanks": [
+            "devops"
+          ]
+        },
+        {
+          "id": "ops-4",
+          "title": "Cloud & IaC",
+          "weeks": "12-17",
+          "topics": [
+            "IAM",
+            "VPC",
+            "Managed services",
+            "Terraform state & modules",
+            "Cost"
+          ],
+          "milestone": "Terraform-managed VPC, cluster, DB and cache applied from CI",
+          "projects": [
+            "ops-terraform"
+          ],
+          "questionBanks": [
+            "devops",
+            "system-design"
+          ]
+        },
+        {
+          "id": "ops-5",
+          "title": "Observability & SRE",
+          "weeks": "16-22",
+          "topics": [
+            "Metrics/logs/traces",
+            "SLOs & error budgets",
+            "Alerting",
+            "Postmortems",
+            "Reliability patterns",
+            "AI workload ops"
+          ],
+          "milestone": "Dashboards, SLO alerts and a written postmortem",
+          "projects": [
+            "ops-observability"
+          ],
+          "questionBanks": [
+            "devops",
+            "behavioral",
+            "project-deep-dive"
+          ]
+        }
+      ]
+    }
+  ]
+}

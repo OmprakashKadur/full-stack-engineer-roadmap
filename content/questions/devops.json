@@ -1,0 +1,665 @@
+{
+  "domain": "devops",
+  "title": "DevOps, Kubernetes, Cloud & SRE",
+  "version": "2",
+  "lastReviewed": "2026-12-09",
+  "questions": [
+    {
+      "id": "ops-001",
+      "level": "junior",
+      "topic": "Networking",
+      "type": "concept",
+      "question": "What happens when you type a URL into the browser and press Enter?",
+      "answer": "1. **URL parse**, check HSTS / caches.\n2. **DNS:** browser cache → OS cache → recursive resolver → root → TLD → authoritative nameserver → IP (A/AAAA), cached per TTL.\n3. **TCP** 3-way handshake (SYN, SYN-ACK, ACK) — or QUIC over UDP for HTTP/3.\n4. **TLS** handshake: certificate verification against trusted CAs, key exchange, session keys (TLS 1.3: 1 RTT).\n5. **HTTP request** → often hits a **CDN** edge, then a **load balancer**, reverse proxy, app server, which may call caches/DBs.\n6. **Response** with status, headers (caching, cookies), body.\n7. Browser **renders**: parse HTML → DOM, CSS → CSSOM, run JS, layout, paint, composite; fetches subresources (repeat for each, connection reuse with HTTP/2).",
+      "keyPoints": [
+        "DNS resolution chain + caching",
+        "TCP and TLS handshakes",
+        "CDN/LB/server path",
+        "Rendering pipeline"
+      ],
+      "followUps": [
+        "How does HTTP/2 multiplexing differ from HTTP/1.1 keep-alive?",
+        "What's an anycast CDN?"
+      ],
+      "redFlags": [
+        "Skipping DNS or TLS"
+      ],
+      "askedAt": [
+        "faang",
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "ops-002",
+      "level": "mid",
+      "topic": "Containers",
+      "type": "concept",
+      "question": "What is a container under the hood, and how is it different from a VM?",
+      "answer": "A container is a **regular Linux process** isolated with kernel features:\n- **Namespaces** — what it can *see*: PID, network, mount, UTS (hostname), IPC, user.\n- **cgroups** — what it can *use*: CPU, memory, I/O limits.\n- **Union/overlay filesystem** — image layers stacked read-only with a thin writable layer.\n- Plus seccomp, capabilities, AppArmor/SELinux for hardening.\n\nA **VM** virtualizes hardware and runs a full guest kernel via a hypervisor. Containers share the host kernel: faster startup, less overhead, higher density, but weaker isolation (a kernel exploit affects all). For untrusted code, use VMs or sandboxed runtimes (gVisor, Firecracker microVMs).",
+      "keyPoints": [
+        "Namespaces",
+        "cgroups",
+        "Layered filesystem",
+        "Shared kernel vs guest kernel",
+        "Isolation trade-off and sandboxed runtimes"
+      ],
+      "followUps": [
+        "Why does a container get OOM-killed when the host has free memory?",
+        "Why run containers as non-root?"
+      ],
+      "redFlags": [
+        "'A container is a lightweight VM' with no mechanism"
+      ],
+      "askedAt": [
+        "product",
+        "faang"
+      ]
+    },
+    {
+      "id": "ops-003",
+      "level": "mid",
+      "topic": "Containers",
+      "type": "coding",
+      "question": "Write a production Dockerfile for a Node.js app and explain the choices.",
+      "answer": "```dockerfile\n# syntax=docker/dockerfile:1\nFROM node:22-slim AS deps\nWORKDIR /app\nCOPY package.json package-lock.json ./\nRUN npm ci\n\nFROM deps AS build\nCOPY . .\nRUN npm run build && npm prune --omit=dev\n\nFROM gcr.io/distroless/nodejs22-debian12\nWORKDIR /app\nENV NODE_ENV=production\nCOPY --from=build /app/node_modules ./node_modules\nCOPY --from=build /app/dist ./dist\nUSER nonroot\nEXPOSE 3000\nCMD [\"dist/server.js\"]\n```\n- **Multi-stage**: build tools never reach the final image → smaller, fewer CVEs.\n- Copy lockfiles first → dependency layer **cached** unless deps change.\n- `npm ci` for reproducible installs; prune dev deps.\n- **Distroless/slim** base, **non-root** user.\n- `.dockerignore` excludes `node_modules`, `.git`, secrets.\n- No secrets in layers (use build secrets / runtime env). Pin base image versions (ideally digests), scan the image in CI.",
+      "keyPoints": [
+        "Multi-stage build",
+        "Layer caching order",
+        "Reproducible install",
+        "Minimal base + non-root",
+        "No secrets in image; scanning"
+      ],
+      "followUps": [
+        "Why might PID 1 signal handling matter?",
+        "How do you make builds faster in CI?"
+      ],
+      "redFlags": [
+        "Single stage with full toolchain running as root",
+        "COPY . . before installing dependencies"
+      ],
+      "askedAt": [
+        "startup",
+        "product"
+      ]
+    },
+    {
+      "id": "ops-004",
+      "level": "mid",
+      "topic": "Kubernetes",
+      "type": "debugging",
+      "question": "A pod is in CrashLoopBackOff. How do you debug it?",
+      "answer": "1. `kubectl get pod <p> -o wide` and `kubectl describe pod <p>` — events, exit code, last state, reason (**OOMKilled**? exit code 137 = SIGKILL, often memory; 1 = app error), probe failures, image, node.\n2. `kubectl logs <p> --previous` — logs of the crashed container (current one may have just started).\n3. Common causes: app error on startup (missing env var/secret/config, can't reach DB), wrong command/entrypoint, **liveness probe** too aggressive (kills slow-starting app → use a startupProbe), OOM (raise limit or fix leak), permissions (read-only FS, non-root).\n4. Reproduce: `kubectl debug` with an ephemeral container, or run the image locally with the same env.\n5. Check recent changes: `kubectl rollout history`, ConfigMap/Secret changes. Roll back if it's a bad release: `kubectl rollout undo`.",
+      "keyPoints": [
+        "describe → events & exit codes",
+        "logs --previous",
+        "Probe misconfiguration",
+        "OOMKilled/137",
+        "Rollback via rollout undo"
+      ],
+      "followUps": [
+        "How do you debug ImagePullBackOff and Pending pods?",
+        "Liveness vs readiness vs startup probes?"
+      ],
+      "redFlags": [
+        "Deleting the pod repeatedly and hoping"
+      ],
+      "askedAt": [
+        "product",
+        "faang",
+        "startup"
+      ]
+    },
+    {
+      "id": "ops-005",
+      "level": "mid",
+      "topic": "Kubernetes",
+      "type": "concept",
+      "question": "Explain requests vs limits, QoS classes, and what happens when a node runs out of memory.",
+      "answer": "**Requests** are what the scheduler reserves to place a pod; **limits** are the hard cap enforced at runtime.\n- CPU over limit → **throttled** (CFS quota), not killed — causes latency.\n- Memory over limit → container **OOMKilled**.\n\n**QoS classes:** *Guaranteed* (requests = limits for all containers), *Burstable* (some requests set), *BestEffort* (none). Under node memory pressure the kubelet **evicts** BestEffort first, then Burstable pods exceeding requests, Guaranteed last.\n\nPractice: always set memory requests = limits for predictable apps; set CPU requests (many teams omit CPU limits to avoid throttling latency); right-size from real metrics (VPA recommendations).",
+      "keyPoints": [
+        "Requests for scheduling, limits for enforcement",
+        "CPU throttled vs memory OOMKilled",
+        "Three QoS classes",
+        "Eviction order",
+        "Right-sizing from metrics"
+      ],
+      "followUps": [
+        "How does HPA decide to scale?",
+        "What are PodDisruptionBudgets for?"
+      ],
+      "redFlags": [
+        "Thinking CPU limits kill the pod"
+      ],
+      "askedAt": [
+        "product",
+        "faang"
+      ]
+    },
+    {
+      "id": "ops-006",
+      "level": "mid",
+      "topic": "CI/CD",
+      "type": "design",
+      "question": "Design a CI/CD pipeline for a service deployed to Kubernetes.",
+      "answer": "**On PR:** lint, type-check, unit tests, build image (cached), SAST + dependency scan, ephemeral preview environment, integration tests, Terraform/Helm *plan/diff* posted as a comment.\n\n**On merge to main:** build once → tag image with commit SHA → scan → sign + SBOM → push to registry → deploy to **staging** (GitOps: CI updates image tag in a config repo; Argo CD syncs) → smoke/E2E tests → **canary** in production (5% → 25% → 100%) gated by automated SLO checks (error rate, latency) → automatic rollback on breach.\n\n**Principles:** build once, promote the same artifact; no long-lived cloud keys (OIDC federation); secrets from a manager; trunk-based with feature flags; DB migrations backward-compatible (expand → migrate → contract); fast feedback (< 10 min PR pipeline).",
+      "keyPoints": [
+        "PR checks incl. security scans",
+        "Immutable SHA-tagged artifact promoted across envs",
+        "GitOps",
+        "Canary with automated rollback",
+        "OIDC/no static keys",
+        "Backward-compatible migrations"
+      ],
+      "followUps": [
+        "Blue/green vs canary vs rolling?",
+        "How do you handle a migration that renames a column?"
+      ],
+      "redFlags": [
+        "Rebuilding images per environment",
+        "Manual kubectl apply to prod"
+      ],
+      "askedAt": [
+        "product",
+        "faang",
+        "startup"
+      ]
+    },
+    {
+      "id": "ops-007",
+      "level": "mid",
+      "topic": "Terraform",
+      "type": "concept",
+      "question": "What is Terraform state, why is it dangerous, and how do you manage it in a team?",
+      "answer": "State maps Terraform resources in code to real infrastructure IDs and stores attributes, so Terraform can compute the diff (plan). Without it, Terraform can't know what it manages.\n\nDangers: it can contain **secrets** in plain text; concurrent applies can **corrupt** it; a lost state file means orphaned/duplicated resources; manual changes cause **drift**.\n\nTeam practice:\n- **Remote backend** (S3 + locking, or Terraform Cloud) — encrypted, versioned, access-controlled.\n- **State locking** to prevent concurrent applies.\n- Split state per environment/component (blast radius).\n- Apply only from CI after reviewed `plan`; no local applies to prod.\n- Use `terraform import`/`moved` blocks for refactors; detect drift with scheduled plans.",
+      "keyPoints": [
+        "Purpose: map code to real resources",
+        "Secrets & corruption risk",
+        "Remote backend + locking",
+        "Split state for blast radius",
+        "Plan in PR, apply from CI",
+        "Drift detection"
+      ],
+      "followUps": [
+        "Modules vs workspaces for environments?",
+        "How do you rename a resource without destroying it?"
+      ],
+      "redFlags": [
+        "Committing tfstate to git"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "ops-008",
+      "level": "senior",
+      "topic": "SRE",
+      "type": "concept",
+      "question": "Explain SLIs, SLOs and error budgets. How do they change alerting?",
+      "answer": "- **SLI:** a measured indicator of user experience, e.g. % of requests succeeding in < 300 ms.\n- **SLO:** a target for the SLI over a window, e.g. 99.9% over 30 days.\n- **Error budget:** 100% − SLO = allowed unreliability (99.9% → ~43 min/month). If budget remains, ship faster; if it's burned, prioritize reliability work/freeze risky launches — it turns reliability into a shared, objective decision between product and engineering.\n\n**Alerting:** alert on **symptoms** that threaten the SLO (burn rate), not on causes like CPU > 80%. Use **multi-window, multi-burn-rate** alerts: page if burning fast (e.g. 2% of budget in 1 hour), ticket if burning slowly. Each page must be actionable with a runbook.",
+      "keyPoints": [
+        "Definitions with example",
+        "Error budget math",
+        "Budget policy drives prioritization",
+        "Symptom-based burn-rate alerts",
+        "Actionable pages + runbooks"
+      ],
+      "followUps": [
+        "How do you pick an SLO for a new service?",
+        "Why not aim for 100%?"
+      ],
+      "redFlags": [
+        "Alerting on every CPU spike"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "ops-009",
+      "level": "senior",
+      "topic": "Incidents",
+      "type": "scenario",
+      "question": "It's 2 a.m.: error rate jumped to 30% after a deploy. Walk me through your response.",
+      "answer": "1. **Acknowledge** the page, open an incident channel, assign roles (incident commander, comms) if it's big.\n2. **Mitigate first, diagnose later:** the deploy correlates → **roll back** (or disable the feature flag). Confirm error rate recovers on dashboards.\n3. If rollback doesn't fix it: check what else changed (config, infra, dependency, traffic spike), check dependency health, scale out, shed load.\n4. **Communicate:** status page/stakeholders with impact and next update time.\n5. After recovery: preserve evidence (logs, traces, timeline).\n6. **Blameless postmortem**: timeline, root cause(s) and contributing factors, what went well/poorly, action items with owners (e.g. canary analysis that would have caught it, better alerts, tests).",
+      "keyPoints": [
+        "Mitigate before root-causing",
+        "Rollback / flag off",
+        "Roles and communication",
+        "Check other changes and dependencies",
+        "Blameless postmortem with owned actions"
+      ],
+      "followUps": [
+        "What if the deploy included a DB migration that can't be rolled back?"
+      ],
+      "redFlags": [
+        "Debugging in production for an hour before rolling back"
+      ],
+      "askedAt": [
+        "faang",
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "ops-010",
+      "level": "mid",
+      "topic": "AWS",
+      "type": "design",
+      "question": "Design a VPC for a web app with a public load balancer, private app servers and a database.",
+      "answer": "- One VPC (e.g. `10.0.0.0/16`) across **≥ 2 availability zones**.\n- **Public subnets** (per AZ): Application Load Balancer, NAT gateways. Route table → **Internet Gateway**.\n- **Private app subnets** (per AZ): ECS/EKS/EC2 app nodes. Route table → **NAT gateway** for outbound internet (updates, APIs); no inbound from internet.\n- **Private data subnets**: RDS (Multi-AZ), ElastiCache. No internet route.\n- **Security groups** as the main firewall, referencing each other: ALB SG allows 443 from internet; app SG allows app port only from ALB SG; DB SG allows 5432 only from app SG.\n- **VPC endpoints** for S3/ECR/Secrets Manager to avoid NAT costs and keep traffic private.\n- Access to instances via SSM Session Manager instead of bastions/SSH; VPC flow logs on.",
+      "keyPoints": [
+        "Multi-AZ",
+        "Public/private/data subnet tiers",
+        "IGW vs NAT routing",
+        "SG-to-SG references",
+        "VPC endpoints & SSM"
+      ],
+      "followUps": [
+        "Security groups vs NACLs?",
+        "How do you reduce NAT gateway costs?"
+      ],
+      "redFlags": [
+        "Database in a public subnet"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "ops-011",
+      "level": "mid",
+      "topic": "Linux",
+      "type": "debugging",
+      "question": "A Linux server is slow. What do you check, in what order?",
+      "answer": "USE method — **Utilization, Saturation, Errors** for each resource:\n1. `uptime` — load averages vs CPU count.\n2. `top`/`htop` — CPU (user vs system vs **iowait**), top processes, memory.\n3. `free -m`, `vmstat 1` — memory pressure, swapping (si/so), run queue.\n4. `iostat -xz 1` — disk utilization and latency (await).\n5. `df -h` / `df -i` — full disk or inodes.\n6. `ss -s`, `ss -tanp` — connection counts, TIME_WAIT, listen queue overflows.\n7. `dmesg -T`, `journalctl -p err` — OOM killer, hardware/FS errors.\n8. Then drill in: `strace -p`, `perf top`, app logs/metrics.\n\nAlways ask first: what changed and since when?",
+      "keyPoints": [
+        "Methodical (USE)",
+        "Load vs CPU count",
+        "iowait and swap",
+        "Disk space and inodes",
+        "Kernel logs / OOM",
+        "What changed?"
+      ],
+      "followUps": [
+        "What does a high load average with low CPU usage indicate?"
+      ],
+      "redFlags": [
+        "Rebooting first"
+      ],
+      "askedAt": [
+        "product",
+        "faang"
+      ]
+    },
+    {
+      "id": "ops-012",
+      "level": "senior",
+      "topic": "AI infrastructure",
+      "type": "design",
+      "question": "How would you run and autoscale an LLM inference service on Kubernetes?",
+      "answer": "- **Nodes:** GPU node pool (taints so only GPU workloads land there), NVIDIA device plugin/GPU operator; consider separate pools per GPU type.\n- **Serving:** an inference server with continuous batching and paged KV cache (vLLM-class), model weights pulled from object storage and cached on local NVMe / shared volume to cut cold start (multi-GB downloads dominate startup).\n- **Autoscaling:** CPU% is meaningless — scale on **queue depth / in-flight requests / tokens per second / KV-cache utilization** via custom metrics (KEDA or HPA with Prometheus adapter). Keep a warm minimum; cluster autoscaler or node provisioning for GPU nodes (slow — minutes).\n- **Traffic:** gateway with per-tenant rate limits, streaming-aware timeouts, routing between model sizes, fallback to a hosted API on saturation.\n- **Observability:** TTFT, tokens/s, queue time, GPU utilization & memory, error rate, cost per 1k tokens.\n- **Rollouts:** canary new model versions with eval-gated promotion.",
+      "keyPoints": [
+        "GPU node pools & taints",
+        "Batching inference server",
+        "Weight caching for cold start",
+        "Autoscale on queue/token metrics, not CPU",
+        "LLM-specific metrics",
+        "Eval-gated rollouts"
+      ],
+      "followUps": [
+        "Spot GPUs: how to handle interruptions?"
+      ],
+      "redFlags": [
+        "HPA on CPU utilization for GPU inference"
+      ],
+      "askedAt": [
+        "ai-lab",
+        "faang"
+      ]
+    },
+    {
+      "id": "ops-013",
+      "level": "junior",
+      "topic": "Git",
+      "type": "concept",
+      "question": "git merge vs git rebase: what's the difference and when do you use each?",
+      "answer": "Both integrate changes from one branch into another.\n\n- **Merge** creates a merge commit joining two histories. It preserves exactly what happened and is safe on shared branches, but history gets noisy.\n- **Rebase** replays your commits on top of the target branch, producing a **linear history** with new commit hashes. Cleaner, easier to bisect and review.\n\n**Golden rule:** don't rebase commits others have already pulled (shared/public branches); rewriting shared history forces everyone to recover. Rebase your **local feature branch** onto `main` to stay current; use interactive rebase to squash fixup commits before review.\n\nCommon team setups: rebase locally + squash-merge PRs (linear main), or merge commits for long-lived branches where context matters. When things go wrong, `git reflog` lets you recover 'lost' commits.",
+      "keyPoints": [
+        "Merge commit vs replayed commits",
+        "Linear history benefits",
+        "Never rebase shared history",
+        "Squash workflows",
+        "reflog for recovery"
+      ],
+      "followUps": [
+        "How do you use git bisect to find a bad commit?"
+      ],
+      "redFlags": [
+        "Force-pushing a rebased main"
+      ],
+      "askedAt": [
+        "startup",
+        "product"
+      ]
+    },
+    {
+      "id": "ops-014",
+      "level": "junior",
+      "topic": "Linux",
+      "type": "concept",
+      "question": "Explain Linux file permissions (rwx, chmod 755, ownership) and why a container should run as non-root.",
+      "answer": "Each file has an **owner**, a **group**, and permission bits for **user / group / others**: read (4), write (2), execute (1). For directories, x means 'can enter/traverse'.\n\n`chmod 755 script.sh` → owner rwx (7), group r-x (5), others r-x (5). `chmod 600 id_rsa` → only the owner can read/write (SSH requires this for private keys). `chown app:app file` changes ownership. Special bits: setuid/setgid, and the sticky bit on `/tmp`.\n\n**Non-root containers:** by default, root in a container is the same UID 0 as on the host (unless user namespaces are used). If an attacker escapes the container or a volume is mounted, they act as root. Running as an unprivileged user, dropping Linux capabilities and using a read-only root filesystem shrink the blast radius. Many platforms (Kubernetes Pod Security Standards 'restricted') enforce this.",
+      "keyPoints": [
+        "User/group/others with rwx bits",
+        "Octal notation",
+        "Directory execute meaning",
+        "Key file permissions example",
+        "Container root = host UID 0 risk"
+      ],
+      "followUps": [
+        "What does the sticky bit do on /tmp?"
+      ],
+      "redFlags": [
+        "chmod 777 as a fix"
+      ],
+      "askedAt": [
+        "startup",
+        "product"
+      ]
+    },
+    {
+      "id": "ops-015",
+      "level": "junior",
+      "topic": "Networking",
+      "type": "concept",
+      "question": "What are the common DNS record types, and what is TTL?",
+      "answer": "- **A / AAAA:** name → IPv4 / IPv6 address.\n- **CNAME:** alias from one name to another name (not allowed at the zone apex; providers offer ALIAS/ANAME or flattening there).\n- **MX:** mail servers for the domain, with priority.\n- **TXT:** arbitrary text: SPF, DKIM, domain-verification tokens.\n- **NS:** which nameservers are authoritative for the zone.\n- **SOA:** zone metadata.\n- **SRV:** service host and port; **CAA:** which certificate authorities may issue certs.\n\n**TTL** is how long resolvers may cache the answer. High TTL = fewer lookups and resilience, but slow changes. Before a migration, **lower the TTL** (e.g. to 60 s) a day ahead, switch, then raise it again.\n\nDebug with `dig example.com A +short` or `dig +trace`.",
+      "keyPoints": [
+        "Main record types and purposes",
+        "CNAME apex limitation",
+        "TTL meaning",
+        "Lower TTL before migrations",
+        "dig for debugging"
+      ],
+      "followUps": [
+        "Why might users still hit the old IP after you changed DNS?"
+      ],
+      "redFlags": [
+        "Not knowing TTL causes propagation delays"
+      ],
+      "askedAt": [
+        "startup",
+        "product"
+      ]
+    },
+    {
+      "id": "ops-016",
+      "level": "junior",
+      "topic": "CI/CD",
+      "type": "concept",
+      "question": "What is CI/CD, and what's the difference between continuous delivery and continuous deployment?",
+      "answer": "- **Continuous Integration (CI):** developers merge small changes into the main branch frequently; every change is automatically built and tested (lint, unit/integration tests, security scans). Goal: catch problems early and keep main always working.\n- **Continuous Delivery:** every change that passes the pipeline is **deployable**; it's automatically released to staging, and production deploys are a button press (a manual approval).\n- **Continuous Deployment:** every passing change goes to **production automatically**, with no human gate, relying on strong tests, canaries, monitoring and fast rollback.\n\nBenefits: smaller, safer releases; faster feedback; fewer 'big bang' deploys. Supporting practices: trunk-based development, feature flags (deploy dark, release later), automated rollbacks, and tracking DORA metrics (deployment frequency, lead time, change failure rate, time to restore).",
+      "keyPoints": [
+        "CI definition",
+        "Delivery = deployable with manual prod gate",
+        "Deployment = automatic to prod",
+        "Supporting practices",
+        "DORA metrics"
+      ],
+      "followUps": [
+        "How do feature flags decouple deploy from release?"
+      ],
+      "redFlags": [
+        "Treating delivery and deployment as the same"
+      ],
+      "askedAt": [
+        "startup",
+        "product"
+      ]
+    },
+    {
+      "id": "ops-017",
+      "level": "mid",
+      "topic": "Kubernetes",
+      "type": "concept",
+      "question": "Explain Kubernetes Service types and Ingress. How does traffic reach a pod?",
+      "answer": "Pods are ephemeral with changing IPs, so a **Service** gives a stable virtual IP and DNS name that load-balances to pods matching a **label selector** (tracked via EndpointSlices).\n\n- **ClusterIP** (default): reachable only inside the cluster.\n- **NodePort:** opens a port on every node and forwards to the service.\n- **LoadBalancer:** asks the cloud for an external load balancer pointing at the service.\n- **Headless** (`clusterIP: None`): DNS returns pod IPs directly (used by StatefulSets/databases).\n\n**Ingress** (or the newer **Gateway API**) is L7 HTTP routing: one external LB → an ingress controller (NGINX, Envoy-based, cloud) → routes by host/path to ClusterIP services, handling TLS.\n\n**Path:** client → DNS → cloud LB → ingress controller pod → Service (kube-proxy iptables/IPVS or eBPF rules) → pod IP on some node (via the CNI network). Readiness probes decide which pods receive traffic.",
+      "keyPoints": [
+        "Stable service abstraction over pods via selectors",
+        "Four service types",
+        "Ingress/Gateway for L7",
+        "End-to-end traffic path",
+        "Readiness gates traffic"
+      ],
+      "followUps": [
+        "Why is one LoadBalancer Service per app expensive?",
+        "What does kube-proxy actually do?"
+      ],
+      "redFlags": [
+        "Thinking Services run as pods/proxies themselves"
+      ],
+      "askedAt": [
+        "product",
+        "faang"
+      ]
+    },
+    {
+      "id": "ops-018",
+      "level": "mid",
+      "topic": "Security",
+      "type": "concept",
+      "question": "How do you manage secrets for applications in the cloud and Kubernetes?",
+      "answer": "**Principles:** never in git, images or logs; least privilege; short-lived where possible; rotation; audit.\n\n**Storage:** a secrets manager (AWS Secrets Manager/SSM Parameter Store, GCP Secret Manager, HashiCorp Vault) is the source of truth.\n\n**Delivery to apps:**\n- In Kubernetes, sync with the **External Secrets Operator** or the Secrets Store CSI driver; native K8s Secrets are only base64-encoded, so enable **encryption at rest** (KMS) for etcd and restrict RBAC on secrets.\n- Mount as files or env vars (files support rotation without restart; env vars can leak via crash dumps and child processes).\n\n**Better than secrets: identity.** Workload identity (IRSA/EKS Pod Identity, GKE Workload Identity) gives pods cloud permissions with no stored keys; CI uses **OIDC federation** instead of long-lived access keys; Vault can issue **dynamic DB credentials** that expire.\n\n**Hygiene:** secret scanning in CI and pre-commit, rotation runbooks, and immediate revocation when something leaks (removing it from git history is not enough).",
+      "keyPoints": [
+        "Secrets manager as source of truth",
+        "K8s Secrets are not encrypted by default",
+        "External Secrets/CSI",
+        "Workload identity and OIDC over static keys",
+        "Dynamic credentials and rotation",
+        "Leak response: revoke"
+      ],
+      "followUps": [
+        "A key was committed to a public repo 10 minutes ago. What do you do?"
+      ],
+      "redFlags": [
+        "Secrets in a ConfigMap or Docker image"
+      ],
+      "askedAt": [
+        "product",
+        "fintech",
+        "startup"
+      ]
+    },
+    {
+      "id": "ops-019",
+      "level": "mid",
+      "topic": "Deployments",
+      "type": "concept",
+      "question": "Rolling vs blue-green vs canary deployments: trade-offs?",
+      "answer": "- **Rolling:** replace instances gradually (Kubernetes default: `maxSurge`/`maxUnavailable`). No extra environment, but old and new versions run together briefly, rollback means rolling back again, and a bad version can reach everyone before you notice.\n- **Blue-green:** run the new version (green) alongside the old (blue) at full size, test it, then switch all traffic at once (LB/DNS). **Instant rollback** by switching back; costs double capacity during the deploy; DB schema must work for both.\n- **Canary:** send a small percentage of traffic (1% → 10% → 50% → 100%) to the new version and compare metrics (errors, latency, business KPIs) against the baseline automatically, promoting or rolling back. Limits the blast radius; needs good observability and traffic-splitting tooling (service mesh, Argo Rollouts, ALB weights).\n\nAll of them need **backward-compatible database migrations** and are complemented by feature flags.",
+      "keyPoints": [
+        "How each works",
+        "Rollback speed",
+        "Cost of blue-green",
+        "Canary with automated analysis",
+        "Schema compatibility requirement"
+      ],
+      "followUps": [
+        "How do you canary a change that's only visible to logged-in users?"
+      ],
+      "redFlags": [
+        "Ignoring database compatibility"
+      ],
+      "askedAt": [
+        "product",
+        "faang"
+      ]
+    },
+    {
+      "id": "ops-020",
+      "level": "mid",
+      "topic": "Containers",
+      "type": "debugging",
+      "question": "Your containerised app works locally but fails in Docker Compose to connect to the database. How do you debug?",
+      "answer": "Most common cause: **`localhost` inside a container means that container itself**, not your machine or the DB container.\n\n1. Use the **service name** as the host (`postgres:5432`) on the shared Compose network, not `localhost`.\n2. **Startup ordering:** `depends_on` only waits for the container to start, not for the DB to be ready. Add a `healthcheck` on the DB plus `depends_on: condition: service_healthy`, and retry logic in the app.\n3. Check env vars actually reached the container: `docker compose exec app env`.\n4. Test connectivity from inside: `docker compose exec app sh` → `nc -zv postgres 5432` or `getent hosts postgres`.\n5. Read logs: `docker compose logs db app`. Is the DB listening on `0.0.0.0`? Are the credentials right? Did an old volume keep a previous password (init scripts only run on an empty volume)?\n6. Port mapping (`5432:5432`) only matters for access **from the host**, not between containers.",
+      "keyPoints": [
+        "localhost inside container",
+        "Service-name DNS on Compose network",
+        "Readiness vs start ordering",
+        "Exec in and test connectivity",
+        "Stale volume credentials",
+        "Port mapping is host-only"
+      ],
+      "followUps": [
+        "How do containers on different Compose projects talk to each other?"
+      ],
+      "redFlags": [
+        "Switching to network_mode: host without understanding why"
+      ],
+      "askedAt": [
+        "startup",
+        "product"
+      ]
+    },
+    {
+      "id": "ops-021",
+      "level": "senior",
+      "topic": "Kubernetes",
+      "type": "concept",
+      "question": "How does networking work inside a Kubernetes cluster (pod-to-pod, DNS, CNI, NetworkPolicy)?",
+      "answer": "**The model:** every pod gets its own IP; all pods can reach all pods without NAT; containers in a pod share the network namespace (`localhost`).\n\n**CNI plugins** implement it: they allocate pod IPs and set up routes, using overlays (VXLAN), native cloud routing (AWS VPC CNI gives pods real VPC IPs) or eBPF (Cilium). The choice affects IP exhaustion, performance and policy features.\n\n**Services:** kube-proxy (iptables/IPVS) or eBPF rewrites traffic to a service's virtual IP into one of the pod IPs.\n\n**DNS:** CoreDNS resolves `svc.namespace.svc.cluster.local`. The default `ndots:5` causes several lookups per external name; at scale this causes latency and timeouts (fix with FQDNs ending in a dot, NodeLocal DNSCache, or a tuned ndots).\n\n**NetworkPolicy:** default-allow unless policies select a pod; once selected, only allowed traffic passes. Best practice: default-deny per namespace, then allow specific flows (app → DB). It requires a CNI that enforces policies.\n\n**Egress:** NAT gateways, egress gateways for fixed IPs, and service meshes for mTLS and L7 policy.",
+      "keyPoints": [
+        "Flat pod network model",
+        "CNI role and variants",
+        "Service implementation",
+        "CoreDNS and ndots pitfall",
+        "Default-deny NetworkPolicy",
+        "Egress patterns"
+      ],
+      "followUps": [
+        "Pods intermittently fail DNS lookups under load. What would you check?",
+        "How does VPC CNI cause IP exhaustion?"
+      ],
+      "redFlags": [
+        "Assuming NetworkPolicies work on any CNI"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "ops-022",
+      "level": "senior",
+      "topic": "Debugging",
+      "type": "scenario",
+      "question": "Users see intermittent 502/504 errors from your load balancer, but app logs show no errors. How do you investigate?",
+      "answer": "A 502/504 from the LB means the **LB couldn't get a good response from a backend**, so the app may never have logged the request.\n\nCheck:\n1. **LB metrics/logs:** which targets return errors, error timing, target response time vs LB timeout (504 = timeout).\n2. **Keep-alive mismatch (classic):** if the app's idle keep-alive timeout is **shorter** than the LB's idle timeout, the app closes a connection the LB is about to reuse, giving a sporadic 502. Fix: app keep-alive timeout > LB idle timeout (e.g. Node `server.keepAliveTimeout` above the ALB's 60 s).\n3. **Deploys/scale-in:** pods terminated while still receiving traffic. Add graceful shutdown (handle SIGTERM, stop accepting, drain), a `preStop` sleep so endpoints update first, and correct readiness probes and deregistration delay.\n4. **Health-check flapping** or **OOM kills/restarts** around the error times.\n5. **Slow requests** exceeding LB timeouts → look at traces; long work should go async.\n6. Resource exhaustion: connection or thread limits, file descriptors, SNAT port exhaustion.\n\nCorrelate error timestamps with deploys, autoscaling events and pod restarts.",
+      "keyPoints": [
+        "502 vs 504 meaning",
+        "Keep-alive timeout mismatch",
+        "Graceful shutdown and preStop",
+        "Restarts/OOM correlation",
+        "Timeouts and long requests",
+        "Correlate with events"
+      ],
+      "followUps": [
+        "Walk through a correct graceful shutdown in Node on Kubernetes"
+      ],
+      "redFlags": [
+        "'Increase the LB timeout' as the only fix"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "ops-023",
+      "level": "senior",
+      "topic": "Terraform",
+      "type": "design",
+      "question": "How do you structure Terraform for many teams, accounts and environments?",
+      "answer": "**Layout:**\n- **Reusable modules** (VPC, cluster, database, service) in their own repo or registry, versioned with semver and tested (terratest/`terraform test`).\n- **Live configurations** per environment/account composing those modules, with small separate states per component (network, data, compute, per-service) to limit blast radius and speed up plans.\n- Account structure: separate cloud accounts/projects per environment and per team or domain (an AWS Organizations landing zone), with SCPs as guardrails.\n\n**Workflow:** PR → `fmt`/`validate`/lint → `plan` posted to the PR → **policy-as-code** checks (OPA/Conftest, Checkov, Sentinel: no public buckets, tags required, approved instance types) → approval → `apply` from CI only, with OIDC-assumed roles scoped per state.\n\n**Operations:** remote state with locking; scheduled drift detection; module upgrade process (Renovate-style PRs); cross-state data via outputs/remote state or SSM parameters, kept minimal; a cost estimate on PRs (e.g. Infracost).\n\nTeams self-serve via the modules; the platform team owns the modules and the guardrails.",
+      "keyPoints": [
+        "Versioned modules vs live configs",
+        "Small states for blast radius",
+        "Account-per-environment structure",
+        "Plan in PR + policy-as-code + CI-only apply",
+        "Drift detection and cost visibility",
+        "Platform-owned guardrails"
+      ],
+      "followUps": [
+        "How do you safely refactor a resource into a module without destroying it?"
+      ],
+      "redFlags": [
+        "One giant state for everything",
+        "Applying from laptops"
+      ],
+      "askedAt": [
+        "product",
+        "faang"
+      ]
+    },
+    {
+      "id": "ops-024",
+      "level": "staff",
+      "topic": "Platform",
+      "type": "design",
+      "question": "Design an internal developer platform (IDP) for 300 engineers.",
+      "answer": "**Goal:** reduce cognitive load. Teams ship and operate services without becoming infrastructure experts, while the company keeps security, reliability and cost under control.\n\n**Capabilities (golden paths):**\n1. **Service catalogue + portal** (e.g. Backstage): ownership, docs, dependencies, scorecards.\n2. **Scaffolding:** `create service` produces repo, CI/CD, Dockerfile, Helm/K8s manifests, observability, alerts, runbook template.\n3. **Self-service infrastructure:** databases, queues and buckets via Terraform modules or Kubernetes operators/Crossplane, with guardrails baked in.\n4. **Deploy pipeline:** GitOps, preview environments, progressive delivery, automated rollback.\n5. **Observability by default:** OpenTelemetry, dashboards and SLO templates.\n6. **Security by default:** secret management, image scanning, policies, workload identity.\n\n**Operating model:** treat the platform as a **product**: user research with developers, a roadmap, documentation, an SLA, adoption metrics. Paved road, not a mandate, with escape hatches for special cases.\n\n**Measure:** DORA metrics, time to first deploy for new services, developer satisfaction surveys, platform adoption, cost per service.",
+      "keyPoints": [
+        "Purpose: reduce cognitive load",
+        "Catalogue, scaffolding, self-service infra",
+        "GitOps and observability defaults",
+        "Security by default",
+        "Platform as a product",
+        "DORA and adoption metrics"
+      ],
+      "followUps": [
+        "How do you prioritise the platform roadmap?",
+        "Build on Backstage or not?"
+      ],
+      "redFlags": [
+        "Building a portal with no golden paths behind it",
+        "Mandating usage without listening to users"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "ops-025",
+      "level": "staff",
+      "topic": "Cloud",
+      "type": "scenario",
+      "question": "The cloud bill grew 60% this year while traffic grew 15%. Lead a cost-reduction effort.",
+      "answer": "**1. Visibility first:** enforce tagging (team, service, environment); cost allocation reports and dashboards per team; find the top 10 cost drivers. Usually compute, managed databases, data transfer (NAT, cross-AZ), storage/logs, and now often GPUs/LLM APIs.\n\n**2. Quick wins:** delete idle resources (unattached volumes, old snapshots, forgotten environments); schedule non-prod to shut down nights/weekends; log retention and sampling (observability bills explode quietly); S3 lifecycle tiers; VPC endpoints to cut NAT data charges.\n\n**3. Right-size and commit:** right-size instances and K8s requests from actual usage (bin-packing, cluster autoscaler/Karpenter); spot/preemptible for stateless and batch; savings plans/reserved capacity for the steady baseline (after right-sizing, not before).\n\n**4. Architecture:** caching to reduce DB size, async/batch processing, cheaper storage classes, reducing cross-AZ chatter, LLM model routing and prompt caching.\n\n**5. Make it stick (FinOps):** budgets and anomaly alerts per team, unit economics (cost per request/customer) reviewed monthly, cost estimates on infrastructure PRs, teams own their spend.\n\nReport savings against a baseline and protect reliability (no cutting redundancy blindly).",
+      "keyPoints": [
+        "Tagging and allocation first",
+        "Top drivers incl. data transfer and logs",
+        "Idle cleanup and scheduling",
+        "Right-size before commitments",
+        "Spot for suitable workloads",
+        "Unit economics and ownership"
+      ],
+      "followUps": [
+        "How do you get 20 teams to care about cost?"
+      ],
+      "redFlags": [
+        "Buying reserved instances before right-sizing",
+        "Cutting redundancy without risk analysis"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
+    }
+  ]
+}
