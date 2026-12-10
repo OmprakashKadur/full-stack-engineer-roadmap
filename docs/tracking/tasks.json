@@ -77,8 +77,9 @@
       "stream": "content",
       "title": "Grow frontend bank to 40+ questions",
       "priority": "P0",
-      "status": "doing",
-      "note": "27/40"
+      "status": "done",
+      "note": "40/40. Confirmed in the 2026-12-10 tracker audit.",
+      "done": "2026-12-10"
     },
     {
       "id": "T-102",
@@ -86,8 +87,9 @@
       "stream": "content",
       "title": "Grow backend bank to 40+ questions",
       "priority": "P0",
-      "status": "doing",
-      "note": "25/40"
+      "status": "done",
+      "note": "40/40. Confirmed in the 2026-12-10 tracker audit.",
+      "done": "2026-12-10"
     },
     {
       "id": "T-103",
@@ -96,7 +98,7 @@
       "title": "Grow system-design bank to 40+ and add 6 long-form case studies",
       "priority": "P0",
       "status": "doing",
-      "note": "23/40; case studies not started"
+      "note": "Bank done (40/40); the 6 long-form case studies are not started."
     },
     {
       "id": "T-104",
@@ -104,8 +106,9 @@
       "stream": "content",
       "title": "Grow genai bank to 40+ (add eval, guardrail, cost, multimodal questions)",
       "priority": "P0",
-      "status": "doing",
-      "note": "27/40"
+      "status": "done",
+      "note": "40/40. Confirmed in the 2026-12-10 tracker audit.",
+      "done": "2026-12-10"
     },
     {
       "id": "T-105",
@@ -113,8 +116,9 @@
       "stream": "content",
       "title": "Grow devops bank to 40+ (add Terraform state, networking, incident scenarios)",
       "priority": "P0",
-      "status": "doing",
-      "note": "25/40"
+      "status": "done",
+      "note": "40/40. Confirmed in the 2026-12-10 tracker audit.",
+      "done": "2026-12-10"
     },
     {
       "id": "T-106",
@@ -147,7 +151,9 @@
       "stream": "platform",
       "title": "Read Next.js 16.5 bundled docs; content loader lib (fs read + types from schemas)",
       "priority": "P0",
-      "status": "todo"
+      "status": "done",
+      "note": "src/lib/content.ts loads content at build time. Confirmed in the 2026-12-10 tracker audit.",
+      "done": "2026-12-10"
     },
     {
       "id": "T-202",
@@ -155,7 +161,9 @@
       "stream": "platform",
       "title": "Pages: home, strategy, tracks, track detail",
       "priority": "P0",
-      "status": "todo"
+      "status": "done",
+      "note": "Home, tracks and track pages; strategy is served as a guide. Confirmed in the 2026-12-10 tracker audit.",
+      "done": "2026-12-10"
     },
     {
       "id": "T-203",
@@ -163,7 +171,9 @@
       "stream": "platform",
       "title": "Question bank page with filters (level/topic) + flashcard mode",
       "priority": "P0",
-      "status": "todo"
+      "status": "done",
+      "note": "Question bank pages with search and level/topic/status filters; the drill page covers flashcards. Confirmed in the 2026-12-10 tracker audit.",
+      "done": "2026-12-10"
     },
     {
       "id": "T-204",
@@ -171,7 +181,9 @@
       "stream": "platform",
       "title": "Progress in localStorage (progress:v1) + export/import",
       "priority": "P0",
-      "status": "todo"
+      "status": "done",
+      "note": "src/lib/progress.ts with export/import on the drill page. Confirmed in the 2026-12-10 tracker audit.",
+      "done": "2026-12-10"
     },
     {
       "id": "T-205",
@@ -179,7 +191,9 @@
       "stream": "platform",
       "title": "Weekly plan page with checkboxes",
       "priority": "P1",
-      "status": "todo"
+      "status": "done",
+      "note": "/plan with week checkboxes. Confirmed in the 2026-12-10 tracker audit.",
+      "done": "2026-12-10"
     },
     {
       "id": "T-206",
@@ -187,7 +201,9 @@
       "stream": "platform",
       "title": "Projects + resources pages",
       "priority": "P1",
-      "status": "todo"
+      "status": "done",
+      "note": "/projects and /resources. Confirmed in the 2026-12-10 tracker audit.",
+      "done": "2026-12-10"
     },
     {
       "id": "T-207",
@@ -195,7 +211,9 @@
       "stream": "tooling",
       "title": "CI: run validator + lint + build on every push",
       "priority": "P1",
-      "status": "todo"
+      "status": "done",
+      "note": ".github/workflows/ci.yml runs validate, lint and build on pushes to main and on pull requests.",
+      "done": "2026-12-10"
     },
     {
       "id": "T-301",
@@ -203,7 +221,9 @@
       "stream": "platform",
       "title": "Spaced repetition scheduler",
       "priority": "P1",
-      "status": "todo"
+      "status": "done",
+      "note": "Drill uses interval-based scheduling (INTERVAL_DAYS in src/lib/progress.ts). Confirmed in the 2026-12-10 tracker audit.",
+      "done": "2026-12-10"
     },
     {
       "id": "T-302",
@@ -211,7 +231,9 @@
       "stream": "platform",
       "title": "Timed mock interview mode with self-grading",
       "priority": "P1",
-      "status": "todo"
+      "status": "done",
+      "done": "2026-12-10",
+      "note": "/mock: role, level and format (30/45/75 min); timer, one follow-up per question, self-scoring against key points and red flags, report with weak topics, weak questions sent to the drill, history in progress:v1."
     },
     {
       "id": "T-303",
@@ -235,8 +257,9 @@
       "stream": "content",
       "title": "Level balance per bank: >=8 junior, >=15 mid, >=10 senior, >=4 staff; validator reports gaps",
       "priority": "P0",
-      "status": "doing",
-      "note": "junior/staff gaps mostly closed; see --stats"
+      "status": "done",
+      "note": "Replaced by per-bank level targets in content/questions/index.json; validate --stats reports gaps and all 17 banks are on target. Confirmed in the 2026-12-10 tracker audit.",
+      "done": "2026-12-10"
     },
     {
       "id": "T-111",
@@ -245,7 +268,7 @@
       "title": "Python equivalents: codePython field for coding answers + Python appendix for every GenAI project",
       "priority": "P1",
       "status": "doing",
-      "note": "20 questions have codePython (dsa, lld, some genai/frontend)"
+      "note": "62 questions across 9 banks have codePython; the Python appendix for GenAI projects is not started."
     },
     {
       "id": "T-112",
@@ -271,8 +294,9 @@
       "stream": "content",
       "title": "Low-level design (LLD) bank: OOP/SOLID, patterns, 10 classic problems (parking lot, splitwise, LRU, rate limiter, elevator) with class diagrams + TS and Python code",
       "priority": "P0",
-      "status": "doing",
-      "note": "lld.json created, 15/40"
+      "status": "done",
+      "note": "lld bank 40/40 with TS and Python code. Confirmed in the 2026-12-10 tracker audit.",
+      "done": "2026-12-10"
     },
     {
       "id": "T-115",
@@ -280,7 +304,9 @@
       "stream": "content",
       "title": "Grow behavioral bank to 40 (currently 18) and DSA to 40 (currently 20)",
       "priority": "P1",
-      "status": "doing"
+      "status": "done",
+      "note": "behavioral 30/30 (registry target 30, not 40) and dsa 40/40. Confirmed in the 2026-12-10 tracker audit.",
+      "done": "2026-12-10"
     },
     {
       "id": "T-116",
@@ -296,8 +322,9 @@
       "stream": "content",
       "title": "Grow 8 new banks to registry targets (cs-fundamentals, sql, machine-coding, python, ml-fundamentals, security, concurrency, project-deep-dive)",
       "priority": "P1",
-      "status": "doing",
-      "notes": "Superseded by the sprint order in docs/04-coverage-plan.md (T-119..T-121 and later)."
+      "status": "done",
+      "note": "All 8 banks on their registry targets after sprints 9-16. Confirmed in the 2026-12-10 tracker audit.",
+      "done": "2026-12-10"
     },
     {
       "id": "T-118",
@@ -305,7 +332,9 @@
       "stream": "platform",
       "title": "Web UI v1: home, tracks, question banks with practice mode, projects, resources, weekly plan, localStorage progress",
       "priority": "P0",
-      "status": "doing"
+      "status": "done",
+      "note": "Shipped in PR #3 (merged). Confirmed in the 2026-12-10 tracker audit.",
+      "done": "2026-12-10"
     },
     {
       "id": "T-119",

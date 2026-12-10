@@ -40,11 +40,16 @@ export default async function TrackPage({ params }: PageProps<"/tracks/[id]">) {
       <header className="max-w-[65ch] space-y-3">
         <h1 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">{track.title}</h1>
         <p className="text-lg text-ink-soft">{track.summary}</p>
-        {guide ? (
-          <Link href={`/guides/${guide}`} className="inline-block text-learn underline underline-offset-2">
-            Read the full roadmap guide
+        <div className="flex flex-wrap gap-x-5 gap-y-1">
+          {guide ? (
+            <Link href={`/guides/${guide}`} className="text-learn underline underline-offset-2">
+              Read the full roadmap guide
+            </Link>
+          ) : null}
+          <Link href={`/mock?track=${track.id}`} className="text-learn underline underline-offset-2">
+            Run a mock interview for this role
           </Link>
-        ) : null}
+        </div>
       </header>
 
       <ol className="relative space-y-8 border-l-2 border-rule pl-6 sm:pl-8">

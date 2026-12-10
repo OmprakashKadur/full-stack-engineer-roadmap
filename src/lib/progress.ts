@@ -16,14 +16,27 @@ export type CardState = {
   last: number;
 };
 
+/** One finished mock interview, kept so the learner can see a trend. */
+export type MockRecord = {
+  at: number; // epoch ms when it finished
+  track: string;
+  format: string;
+  level: string;
+  score: number; // 0..100
+  seconds: number; // time actually used
+  questions: { id: string; score: number }[];
+};
+
 export type Progress = {
   cards: Record<string, CardState>;
   weeks: Record<string, boolean>;
   projects: Record<string, "doing" | "done">;
+  mocks: MockRecord[];
 };
 
 const KEY = "progress:v1";
-const EMPTY: Progress = { cards: {}, weeks: {}, projects: {} };
+const EMPTY: Progress = { cards: {}, weeks: {}, projects: {}, mocks: [] };
+const MAX_MOCKS = 50;
 const DAY = 24 * 60 * 60 * 1000;
 export const INTERVAL_DAYS = [0, 1, 3, 7, 16, 35];
 export const KNOWN_BOX = 3;
@@ -36,7 +49,12 @@ function read(): Progress {
   try {
     const raw = localStorage.getItem(KEY);
     const parsed = raw ? (JSON.parse(raw) as Partial<Progress>) : {};
-    cache = { cards: parsed.cards ?? {}, weeks: parsed.weeks ?? {}, projects: parsed.projects ?? {} };
+    cache = {
+      cards: parsed.cards ?? {},
+      weeks: parsed.weeks ?? {},
+      projects: parsed.projects ?? {},
+      mocks: Array.isArray(parsed.mocks) ? parsed.mocks : [],
+    };
   } catch {
     cache = EMPTY;
   }
@@ -128,6 +146,23 @@ export function rateCard(id: string, rating: Rating, now = Date.now()) {
   });
 }
 
+/** Puts cards back to the first box, due now (used for weak mock answers). */
+export function queueForReview(ids: string[], now = Date.now()) {
+  const p = read();
+  const cards = { ...p.cards };
+  for (const id of ids) {
+    const prev = cards[id];
+    cards[id] = { box: 0, due: now, reviews: prev?.reviews ?? 0, last: prev?.last ?? now };
+  }
+  write({ ...p, cards });
+}
+
+/** Saves a finished mock, newest first, keeping the last MAX_MOCKS. */
+export function saveMock(record: MockRecord) {
+  const p = read();
+  write({ ...p, mocks: [record, ...p.mocks].slice(0, MAX_MOCKS) });
+}
+
 export function resetCard(id: string) {
   const p = read();
   const cards = { ...p.cards };
@@ -168,5 +203,10 @@ export function importProgress(json: string) {
   if (typeof parsed !== "object" || parsed === null || typeof parsed.cards !== "object") {
     throw new Error("This file isn't a progress export: it has no cards section.");
   }
-  write({ cards: parsed.cards ?? {}, weeks: parsed.weeks ?? {}, projects: parsed.projects ?? {} });
+  write({
+    cards: parsed.cards ?? {},
+    weeks: parsed.weeks ?? {},
+    projects: parsed.projects ?? {},
+    mocks: Array.isArray(parsed.mocks) ? parsed.mocks : [],
+  });
 }
