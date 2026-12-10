@@ -1,6 +1,6 @@
 # Hands-on projects
 
-Projects are defined in [`projects.json`](projects.json) (requirements, stretch goals, objective acceptance criteria, interview talking points). Detailed step-by-step labs go in `labs/<project-id>.md` (Phase 1, task T-108).
+Projects are defined in [`projects.json`](projects.json) (requirements, stretch goals, objective acceptance criteria, interview talking points). Each project has a step-by-step lab in `labs/<project-id>.md` (milestones, tested code for the tricky parts, common mistakes and how to prove it's done). The GenAI labs include Python versions.
 
 ## The portfolio you'll end with
 
