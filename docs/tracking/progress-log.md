@@ -2,6 +2,15 @@
 
 Newest first. One entry per working session: what changed, why, and what's next.
 
+## 2026-12-10: Sprint 16 done: ml-fundamentals 11 → 30 (coverage plan complete)
+
+- 19 new questions (ml-012..ml-030): 5 junior, 7 mid, 6 senior, 1 staff. Bank now 8/12/8/2, on target.
+- New areas: bias-variance, regularisation, BPE tokenisation, embeddings and contrastive training, softmax/cross-entropy, sampling and LLM non-determinism, encoder vs decoder attention and causal masks, positional encodings/RoPE and context limits, ROC vs PR and calibration, data leakage, optimisers and LR schedules, residuals and normalisation, statistically sound evals, mixture-of-experts, LLM serving (continuous batching, PagedAttention, speculative decoding), drift monitoring, training memory and parallelism, scaling laws, and an org-wide model upgrade process. Topics already in the GenAI bank (tokens and cost, temperature usage, RAG vs fine-tuning, LLM judges) were deepened, not repeated.
+- **Code tested with numpy:** 12 code blocks, incl. ridge regression (held-out error 78 → 8 with λ = 5), BPE merges, InfoNCE, stable cross-entropy, sampling (top-k/top-p sets checked), causal attention (future rows unaffected), RoPE relative-position invariance, ROC-AUC against brute force, paired bootstrap, PSI, training-memory arithmetic (112 GB → 14 GB with ZeRO-3 on 8 GPUs; LoRA 16.8M params), and 6ND/Chinchilla numbers. Testing caught that the first ridge demo didn't actually overfit, and that the BPE text described the wrong merge order; both fixed.
+- 7 reported tags: Amazon applied scientist, Bengaluru, May 2025 (bias-variance; sampling and stochasticity; QKV in BERT vs GPT and causal masking), Expedia ML scientist III (bias-variance, regularisation), Mastercard AI engineer (embeddings in RAG), Kotak Mahindra (context window), Google Gemini hiring-manager round (golden-set evaluation). LeetCode still blocks direct fetches, so tags rest on search-result excerpts of first-hand posts, as in Sprint 15.
+- **Coverage: 530/530 (100%). All 16 banks are on target; the coverage plan is complete.**
+- **Next:** no sprint queued. Options: re-verify the Sprint 15–16 tags when LeetCode pages can be read, raise reported-tag counts in sql (1) and devops (2), or start the review cycle (`reviewEveryDays`).
+
 ## 2026-12-10: Sprint 15 done: cs-fundamentals 12 → 30
 
 - 18 new questions (cs-013..cs-030): 5 junior, 9 mid, 4 senior. Bank now 10/14/6/0, on target.

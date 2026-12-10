@@ -457,8 +457,8 @@
       "stream": "content",
       "title": "Sprint 16: ml-fundamentals bank 11 → 30",
       "priority": "P1",
-      "status": "todo",
-      "notes": ""
+      "status": "done",
+      "notes": "ml-fundamentals 30/30 (8/12/8/2), 7 tagged (Amazon 2025 x3, Expedia x2, Mastercard, Kotak, Google). 12 numpy code blocks tested. All 16 banks on target: 530/530."
     }
   ]
 }

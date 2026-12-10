@@ -1,107 +1,920 @@
 {
   "domain": "ml-fundamentals",
   "title": "ML & LLM fundamentals",
-  "version": "1",
-  "lastReviewed": "2026-12-09",
+  "version": "2",
+  "lastReviewed": "2026-12-10",
   "questions": [
     {
-      "id": "ml-001", "level": "junior", "topic": "ML basics", "type": "concept",
+      "id": "ml-001",
+      "level": "junior",
+      "topic": "ML basics",
+      "type": "concept",
       "question": "Supervised vs unsupervised vs reinforcement learning, with examples. Where do LLMs fit?",
       "answer": "- **Supervised:** learn from labelled input → output pairs. Classification (spam or not), regression (house price).\n- **Unsupervised:** find structure without labels. Clustering customers, dimensionality reduction, anomaly detection.\n- **Self-supervised:** labels come from the data itself, such as predicting the next token or a masked word. This is how LLMs are **pretrained** on huge text corpora.\n- **Reinforcement learning:** an agent learns a policy by acting and receiving rewards. Games, robotics.\n\n**LLMs** combine them: self-supervised pretraining (next-token prediction) → **supervised fine-tuning** on instruction/response examples → **preference optimisation** (RLHF or methods like DPO) to align outputs with human preferences; newer reasoning models also use RL with verifiable rewards (e.g. correct maths answers, passing tests).",
-      "keyPoints": ["Clear definitions with examples", "Self-supervised learning", "LLM training stages", "RL with human or verifiable rewards"],
-      "followUps": ["Why does next-token prediction lead to general capabilities?"],
-      "redFlags": ["'LLMs are trained with supervised learning on Q&A pairs only'"],
-      "askedAt": ["ai-lab", "startup"]
+      "keyPoints": [
+        "Clear definitions with examples",
+        "Self-supervised learning",
+        "LLM training stages",
+        "RL with human or verifiable rewards"
+      ],
+      "followUps": [
+        "Why does next-token prediction lead to general capabilities?"
+      ],
+      "redFlags": [
+        "'LLMs are trained with supervised learning on Q&A pairs only'"
+      ],
+      "askedAt": [
+        "ai-lab",
+        "startup"
+      ]
     },
     {
-      "id": "ml-002", "level": "junior", "topic": "ML basics", "type": "concept",
+      "id": "ml-002",
+      "level": "junior",
+      "topic": "ML basics",
+      "type": "concept",
       "question": "What are overfitting and underfitting? Why do we split data into train/validation/test sets?",
       "answer": "- **Underfitting (high bias):** the model is too simple to capture the pattern; poor on training **and** test data.\n- **Overfitting (high variance):** the model memorises the training data, including noise; great on training data, poor on unseen data.\n\n**Splits:** **train** to fit parameters, **validation** to choose hyperparameters/prompts/models and decide when to stop, **test** touched **once** at the end for an unbiased estimate. If you tune on the test set, it stops being a test set (leakage).\n\n**Fixes for overfitting:** more data, regularisation (L2, dropout), simpler model, early stopping, data augmentation, cross-validation for small datasets.\n\nThe same discipline applies to LLM work: keep a held-out eval set you don't iterate prompts against, or your eval scores become optimistic.",
-      "keyPoints": ["Bias vs variance framing", "Role of each split", "Data leakage", "Regularisation and early stopping", "Applies to prompt/eval iteration too"],
-      "followUps": ["What is k-fold cross-validation and when is it useful?"],
-      "redFlags": ["Tuning on the test set"],
-      "askedAt": ["ai-lab", "startup"]
+      "keyPoints": [
+        "Bias vs variance framing",
+        "Role of each split",
+        "Data leakage",
+        "Regularisation and early stopping",
+        "Applies to prompt/eval iteration too"
+      ],
+      "followUps": [
+        "What is k-fold cross-validation and when is it useful?"
+      ],
+      "redFlags": [
+        "Tuning on the test set"
+      ],
+      "askedAt": [
+        "ai-lab",
+        "startup"
+      ]
     },
     {
-      "id": "ml-003", "level": "junior", "topic": "Evaluation & metrics", "type": "concept",
+      "id": "ml-003",
+      "level": "junior",
+      "topic": "Evaluation & metrics",
+      "type": "concept",
       "question": "Precision, recall and F1: when does each matter? Why is accuracy misleading?",
       "answer": "For a binary classifier:\n- **Precision** = TP / (TP + FP): of everything flagged, how much was right?\n- **Recall** = TP / (TP + FN): of everything that should be flagged, how much did we catch?\n- **F1** = harmonic mean of the two; useful when you need a single number and classes are imbalanced.\n\n**Accuracy misleads with imbalance:** if 1% of transactions are fraud, predicting 'not fraud' always is 99% accurate and useless.\n\n**Which matters depends on the cost of errors:**\n- Fraud or cancer screening → **recall** (missing a case is expensive), then review false positives.\n- Spam filter, auto-actions by an agent → **precision** (false positives annoy or harm users).\n\nUse the precision-recall curve to choose a **threshold**; for LLM classifiers, measure these on a labelled eval set rather than eyeballing outputs.",
-      "keyPoints": ["Formulas", "Accuracy fails on imbalance", "Choose by cost of FP vs FN", "Threshold tuning", "Applies to LLM classifiers/judges"],
-      "followUps": ["What is ROC-AUC vs PR-AUC?"],
-      "redFlags": ["Reporting only accuracy on an imbalanced dataset"],
-      "askedAt": ["ai-lab", "startup", "fintech"]
+      "keyPoints": [
+        "Formulas",
+        "Accuracy fails on imbalance",
+        "Choose by cost of FP vs FN",
+        "Threshold tuning",
+        "Applies to LLM classifiers/judges"
+      ],
+      "followUps": [
+        "What is ROC-AUC vs PR-AUC?"
+      ],
+      "redFlags": [
+        "Reporting only accuracy on an imbalanced dataset"
+      ],
+      "askedAt": [
+        "ai-lab",
+        "startup",
+        "fintech"
+      ]
     },
     {
-      "id": "ml-004", "level": "mid", "topic": "Deep learning", "type": "concept",
+      "id": "ml-004",
+      "level": "mid",
+      "topic": "Deep learning",
+      "type": "concept",
       "question": "Explain gradient descent and backpropagation intuitively. What does the learning rate do?",
       "answer": "Training minimises a **loss** (how wrong the model is). **Gradient descent:** compute the gradient (the direction in which the loss increases fastest) with respect to every parameter, and step each parameter a little in the **opposite** direction: `w = w - lr * dL/dw`. Repeat over many batches (**stochastic/mini-batch** gradient descent).\n\n**Backpropagation** computes all those gradients efficiently by applying the **chain rule** backwards through the network, layer by layer, reusing intermediate results from the forward pass.\n\n**Learning rate:** too high → loss oscillates or diverges; too low → slow training or stuck. Practice uses warmup + decay schedules and adaptive optimisers (**Adam/AdamW**), which keep per-parameter step sizes based on gradient history.\n\nIssues: vanishing/exploding gradients in deep networks (mitigated by residual connections, normalisation layers, gradient clipping).",
-      "keyPoints": ["Loss minimisation by stepping against the gradient", "Mini-batches", "Backprop = chain rule backwards", "Learning rate effects and schedules", "Adam/AdamW", "Vanishing/exploding gradients and fixes"],
-      "followUps": ["Why do transformers use residual connections and layer norm?"],
-      "redFlags": ["Confusing backprop with gradient descent itself"],
-      "askedAt": ["ai-lab"]
+      "keyPoints": [
+        "Loss minimisation by stepping against the gradient",
+        "Mini-batches",
+        "Backprop = chain rule backwards",
+        "Learning rate effects and schedules",
+        "Adam/AdamW",
+        "Vanishing/exploding gradients and fixes"
+      ],
+      "followUps": [
+        "Why do transformers use residual connections and layer norm?"
+      ],
+      "redFlags": [
+        "Confusing backprop with gradient descent itself"
+      ],
+      "askedAt": [
+        "ai-lab"
+      ]
     },
     {
-      "id": "ml-005", "level": "mid", "topic": "Transformers", "type": "concept",
+      "id": "ml-005",
+      "level": "mid",
+      "topic": "Transformers",
+      "type": "concept",
       "question": "Explain the transformer architecture and self-attention (Q, K, V) at the level an AI engineer needs.",
       "answer": "Input text → **tokens** → **embeddings** + **positional information** (learned positions or rotary embeddings, RoPE). Then a stack of identical **blocks**, each with:\n1. **Self-attention:** each token creates a **Query**, **Key** and **Value** vector. Attention weights = softmax(Q·Kᵀ / √d): how much each token should 'look at' every other token. The output is the weighted sum of Values. **Multi-head** attention runs several of these in parallel to capture different relationships.\n2. A **feed-forward network** applied per token (where much of the 'knowledge' sits).\n3. **Residual connections** and **layer normalisation** around both, for stable training of deep stacks.\n\n**Decoder-only LLMs** (GPT/Claude-style) use **causal masking**: a token can only attend to earlier tokens, which allows next-token prediction. The final layer produces a probability distribution over the vocabulary.\n\nEngineering consequences: attention cost grows with sequence length squared (long contexts are expensive), the **KV cache** stores past Keys/Values to speed up generation, and context-window limits come from this design.",
-      "keyPoints": ["Tokens, embeddings, positional encoding", "Q/K/V attention formula intuition", "Multi-head attention", "FFN, residuals, layer norm", "Causal masking in decoder-only models", "Quadratic cost and KV cache implications"],
-      "followUps": ["What is grouped-query attention and why does it reduce memory?"],
-      "redFlags": ["'Attention means the model understands what's important' with no mechanism"],
-      "askedAt": ["ai-lab", "faang"]
+      "keyPoints": [
+        "Tokens, embeddings, positional encoding",
+        "Q/K/V attention formula intuition",
+        "Multi-head attention",
+        "FFN, residuals, layer norm",
+        "Causal masking in decoder-only models",
+        "Quadratic cost and KV cache implications"
+      ],
+      "followUps": [
+        "What is grouped-query attention and why does it reduce memory?"
+      ],
+      "redFlags": [
+        "'Attention means the model understands what's important' with no mechanism"
+      ],
+      "askedAt": [
+        "ai-lab",
+        "faang"
+      ]
     },
     {
-      "id": "ml-006", "level": "mid", "topic": "Training & fine-tuning", "type": "concept",
+      "id": "ml-006",
+      "level": "mid",
+      "topic": "Training & fine-tuning",
+      "type": "concept",
       "question": "Pretraining vs supervised fine-tuning vs RLHF/DPO: what does each stage do?",
       "answer": "1. **Pretraining:** next-token prediction on trillions of tokens (web, code, books). Produces a **base model** with broad knowledge and capabilities but no instruction-following behaviour. Extremely expensive.\n2. **Supervised fine-tuning (SFT / instruction tuning):** train on curated prompt → ideal response examples, so the model follows instructions, uses a chat format, and calls tools.\n3. **Preference optimisation:**\n   - **RLHF:** humans rank responses → train a **reward model** → optimise the LLM against it with RL (e.g. PPO), with a penalty to stay close to the SFT model.\n   - **DPO** and similar methods optimise directly on preference pairs without a separate reward model or RL loop: simpler and more stable.\n   - AI feedback (e.g. constitutional approaches) can replace some human labels.\n4. **RL for reasoning:** rewards from verifiable outcomes (correct answers, passing tests) train longer, more reliable reasoning.\n\nAs an application engineer you mostly do **SFT/LoRA** on top of existing models, or none at all (prompting + RAG).",
-      "keyPoints": ["Base model from next-token prediction", "SFT for instruction following", "RLHF with reward model", "DPO as a simpler alternative", "RL with verifiable rewards", "What app engineers actually do"],
-      "followUps": ["What is reward hacking?"],
-      "redFlags": ["Thinking fine-tuning is how models learn most of their knowledge"],
-      "askedAt": ["ai-lab"]
+      "keyPoints": [
+        "Base model from next-token prediction",
+        "SFT for instruction following",
+        "RLHF with reward model",
+        "DPO as a simpler alternative",
+        "RL with verifiable rewards",
+        "What app engineers actually do"
+      ],
+      "followUps": [
+        "What is reward hacking?"
+      ],
+      "redFlags": [
+        "Thinking fine-tuning is how models learn most of their knowledge"
+      ],
+      "askedAt": [
+        "ai-lab"
+      ]
     },
     {
-      "id": "ml-007", "level": "mid", "topic": "Training & fine-tuning", "type": "concept",
+      "id": "ml-007",
+      "level": "mid",
+      "topic": "Training & fine-tuning",
+      "type": "concept",
       "question": "What is LoRA, and why is it so much cheaper than full fine-tuning?",
       "answer": "Full fine-tuning updates **all** weights: you need optimiser state for billions of parameters (Adam keeps ~2 extra values per parameter), many GPUs, and you store a full model copy per task.\n\n**LoRA (Low-Rank Adaptation):** freeze the original weights W and learn a small update ΔW = **B·A**, where A and B are thin matrices of rank r (e.g. 8–64). Only A and B are trained, often well under 1% of the parameters.\n\nBenefits: far less GPU memory and time; **adapters are small files** (MBs) so you can keep many per task/customer and swap them at serving time on one base model; little impact on the base model's general abilities.\n\n**QLoRA:** keep the frozen base model in 4-bit quantised form while training LoRA adapters, so even large models fit on a single GPU.\n\nKnobs: rank r, scaling α, which layers get adapters (attention projections and often MLP layers), learning rate. Quality is often close to full fine-tuning for narrow tasks.",
-      "keyPoints": ["Cost of full fine-tuning", "Low-rank update B·A on frozen weights", "Tiny trainable parameter count", "Swappable adapters", "QLoRA with 4-bit base", "Key hyperparameters"],
-      "followUps": ["How do you serve 100 customer-specific LoRA adapters efficiently?"],
-      "redFlags": ["Saying LoRA compresses the model for inference"],
-      "askedAt": ["ai-lab", "startup"]
+      "keyPoints": [
+        "Cost of full fine-tuning",
+        "Low-rank update B·A on frozen weights",
+        "Tiny trainable parameter count",
+        "Swappable adapters",
+        "QLoRA with 4-bit base",
+        "Key hyperparameters"
+      ],
+      "followUps": [
+        "How do you serve 100 customer-specific LoRA adapters efficiently?"
+      ],
+      "redFlags": [
+        "Saying LoRA compresses the model for inference"
+      ],
+      "askedAt": [
+        "ai-lab",
+        "startup"
+      ]
     },
     {
-      "id": "ml-008", "level": "mid", "topic": "Inference", "type": "concept",
+      "id": "ml-008",
+      "level": "mid",
+      "topic": "Inference",
+      "type": "concept",
       "question": "Explain prefill vs decode, and the KV cache. Why is LLM inference often memory-bandwidth-bound?",
       "answer": "**Prefill:** the model processes the whole prompt in parallel and fills the **KV cache** (Keys and Values for every token at every layer). Compute-heavy; determines **time to first token (TTFT)**.\n\n**Decode:** generates one token at a time. Each step reads **all model weights** plus the growing KV cache from GPU memory to produce a single token. That's very little arithmetic per byte moved, so decode speed (tokens/s) is limited by **memory bandwidth**, not compute.\n\n**KV cache:** without it, each new token would recompute attention over all previous tokens from scratch. With it, generation is incremental, but it uses memory proportional to layers × context length × batch size.\n\n**Implications:** batching many requests together raises throughput (weights are read once per step for the whole batch) at some latency cost; continuous batching and paged KV cache (vLLM-style) keep GPUs busy; long prompts raise TTFT (prompt caching helps); quantisation reduces bytes moved, so decode gets faster.",
-      "keyPoints": ["Prefill vs decode phases", "TTFT vs tokens/s", "KV cache purpose and memory cost", "Memory-bandwidth-bound decode", "Batching, paged attention, prompt caching, quantisation"],
-      "followUps": ["What is speculative decoding?"],
-      "redFlags": ["Thinking output tokens are generated in parallel"],
-      "askedAt": ["ai-lab", "faang"]
+      "keyPoints": [
+        "Prefill vs decode phases",
+        "TTFT vs tokens/s",
+        "KV cache purpose and memory cost",
+        "Memory-bandwidth-bound decode",
+        "Batching, paged attention, prompt caching, quantisation"
+      ],
+      "followUps": [
+        "What is speculative decoding?"
+      ],
+      "redFlags": [
+        "Thinking output tokens are generated in parallel"
+      ],
+      "askedAt": [
+        "ai-lab",
+        "faang"
+      ]
     },
     {
-      "id": "ml-009", "level": "senior", "topic": "Inference", "type": "concept",
+      "id": "ml-009",
+      "level": "senior",
+      "topic": "Inference",
+      "type": "concept",
       "question": "What are the trade-offs of quantising an LLM (INT8, 4-bit, FP8)?",
       "answer": "**Quantisation** stores weights (and sometimes activations or the KV cache) in fewer bits than FP16/BF16.\n\n**Benefits:** 2–4× less memory (a 70B model drops from ~140 GB to ~35–40 GB at 4-bit), faster decoding (less memory traffic), cheaper or fewer GPUs, models fit on consumer hardware.\n\n**Costs:** some quality loss, larger for small models, aggressive bit-widths and certain tasks (maths, code, long reasoning, non-English). Outlier values in activations make naive quantisation hurt.\n\n**Methods:** post-training weight-only quantisation such as **GPTQ** and **AWQ** (activation-aware: protect the important weights); GGUF formats for llama.cpp; **FP8** on newer GPUs for both weights and activations with minimal loss; quantisation-aware training for best quality.\n\n**How to decide:** evaluate the quantised model on **your** eval set, not just public benchmarks; check latency/throughput on the target hardware; consider quantising the KV cache for long contexts. Common sweet spot: 8-bit/FP8 nearly lossless; 4-bit good for many tasks with a measurable drop.",
-      "keyPoints": ["Memory and speed benefits with numbers", "Quality loss patterns", "GPTQ/AWQ/GGUF/FP8", "Outlier problem", "Evaluate on own task", "KV cache quantisation"],
-      "followUps": ["Would you rather run a 70B model at 4-bit or a 30B model at FP16?"],
-      "redFlags": ["'Quantisation is free'"],
-      "askedAt": ["ai-lab"]
+      "keyPoints": [
+        "Memory and speed benefits with numbers",
+        "Quality loss patterns",
+        "GPTQ/AWQ/GGUF/FP8",
+        "Outlier problem",
+        "Evaluate on own task",
+        "KV cache quantisation"
+      ],
+      "followUps": [
+        "Would you rather run a 70B model at 4-bit or a 30B model at FP16?"
+      ],
+      "redFlags": [
+        "'Quantisation is free'"
+      ],
+      "askedAt": [
+        "ai-lab"
+      ]
     },
     {
-      "id": "ml-010", "level": "senior", "topic": "Evaluation & metrics", "type": "concept",
+      "id": "ml-010",
+      "level": "senior",
+      "topic": "Evaluation & metrics",
+      "type": "concept",
       "question": "How much should you trust public LLM benchmarks when choosing a model?",
       "answer": "Use them as a **rough filter**, never as the decision.\n\n**Problems:**\n- **Contamination:** test questions leak into training data, inflating scores.\n- **Saturation:** top models cluster near the ceiling, so small differences are noise.\n- **Mismatch:** benchmarks (multiple-choice knowledge, competition maths) rarely match your task (support answers grounded in your docs, tool use in your API).\n- **Setup sensitivity:** prompt format, few-shot examples, and sampling settings swing scores; vendors report favourable setups.\n- Arena-style human preference leaderboards measure style/likability as much as correctness.\n\n**What to do instead:** build a task-specific eval set (50–300 real cases with graders), run the shortlisted models with your actual prompts and tools, and compare quality **with** cost and latency (cost per successful task). Re-run when new model versions ship; keep a private, held-out set so your own evals don't get contaminated by prompt over-tuning.",
-      "keyPoints": ["Contamination", "Saturation and noise", "Task mismatch", "Setup sensitivity", "Own eval set with cost/latency", "Private held-out data"],
-      "followUps": ["Design the model-selection process for a new support assistant"],
-      "redFlags": ["Picking the model with the highest leaderboard score"],
-      "askedAt": ["ai-lab", "startup", "faang"]
+      "keyPoints": [
+        "Contamination",
+        "Saturation and noise",
+        "Task mismatch",
+        "Setup sensitivity",
+        "Own eval set with cost/latency",
+        "Private held-out data"
+      ],
+      "followUps": [
+        "Design the model-selection process for a new support assistant"
+      ],
+      "redFlags": [
+        "Picking the model with the highest leaderboard score"
+      ],
+      "askedAt": [
+        "ai-lab",
+        "startup",
+        "faang"
+      ]
     },
     {
-      "id": "ml-011", "level": "staff", "topic": "Training & fine-tuning", "type": "scenario",
+      "id": "ml-011",
+      "level": "staff",
+      "topic": "Training & fine-tuning",
+      "type": "scenario",
       "question": "Your company spends a lot on a frontier model API for one high-volume task. Build the case for (or against) fine-tuning and self-hosting an open model.",
       "answer": "**Model the economics:** current monthly API cost = requests × (input + output tokens) × price (after prompt caching and batch discounts). Self-hosted cost = GPU hours for peak + headroom (utilisation is rarely above 50–60%), plus engineering and on-call time, plus data labelling and periodic retraining, plus evaluation infrastructure. Include a **break-even volume** and sensitivity to API price drops, which happen often.\n\n**Quality:** distil the frontier model into a smaller open model (see ai-026); measure on the task eval set and on edge cases; plan a **cascade** routing low-confidence cases back to the frontier API.\n\n**Non-cost factors:** data residency and privacy (self-hosting can be required), latency (a small model on dedicated GPUs can be faster), vendor dependency, but also losing access to frontier model improvements and taking on reliability work.\n\n**Recommendation shape:** pilot with a managed fine-tuning or hosted open-model provider first (no GPU ops), shadow-test for 2–4 weeks, and only self-host when volume is stable, the eval gap is acceptable, and the savings exceed the people cost. Revisit quarterly.",
-      "keyPoints": ["Full cost model incl. utilisation and people", "Break-even and price-drop sensitivity", "Distillation + cascade for quality", "Non-cost factors both ways", "Staged path: managed → shadow → self-host", "Periodic re-evaluation"],
-      "followUps": ["What utilisation assumptions would make this fail?"],
-      "redFlags": ["Comparing token price to GPU price only", "Ignoring the eval gap"],
-      "askedAt": ["ai-lab", "faang", "product"]
+      "keyPoints": [
+        "Full cost model incl. utilisation and people",
+        "Break-even and price-drop sensitivity",
+        "Distillation + cascade for quality",
+        "Non-cost factors both ways",
+        "Staged path: managed → shadow → self-host",
+        "Periodic re-evaluation"
+      ],
+      "followUps": [
+        "What utilisation assumptions would make this fail?"
+      ],
+      "redFlags": [
+        "Comparing token price to GPU price only",
+        "Ignoring the eval gap"
+      ],
+      "askedAt": [
+        "ai-lab",
+        "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "ml-012",
+      "level": "junior",
+      "topic": "ML basics",
+      "type": "concept",
+      "question": "Explain the bias-variance trade-off. With very little training data, would you rather have a high-bias or a high-variance model, and why?",
+      "answer": "A model's expected error on new data splits into three parts: **bias²** (error from wrong assumptions: the model is too simple to capture the pattern), **variance** (error from sensitivity to the particular training sample: the model fits noise) and **irreducible noise**.\n\n- **High bias → underfitting:** training and validation error are both high (a straight line through a curved relationship).\n- **High variance → overfitting:** training error is low, validation error much higher (a deep tree memorising the training rows).\n- Increasing model capacity usually lowers bias and raises variance; the best model sits where validation error is lowest (ml-002).\n\n**With little data, prefer the higher-bias (simpler, more constrained) model.** Variance shrinks as you add data, so with few examples a flexible model has nothing to pin it down and fits noise; a simpler model with strong assumptions (linear model, shallow tree, heavy regularisation) generalises better. As data grows, you can afford more capacity.\n\n**Ways to move along the trade-off:**\n- Reduce variance: more data, data augmentation, regularisation (ml-013), dropout, early stopping, bagging/ensembles (random forests), fewer features.\n- Reduce bias: richer features, a more expressive model, less regularisation, boosting.\n- Use **pretrained models** with little data: transfer learning brings in prior knowledge, which is why fine-tuning or few-shot prompting a large model can beat training a small model from scratch on 500 examples.\n\n**Modern caveat:** very large neural networks can show **double descent**: test error falls again past the point where the model can fit the training set exactly. The classic U-shaped curve is a guide, not a law; always validate.",
+      "keyPoints": [
+        "Error = bias² + variance + noise",
+        "Symptoms: underfitting vs overfitting via train/val error",
+        "Capacity trades bias for variance",
+        "Low data favours simpler, constrained models",
+        "Levers: data, regularisation, ensembles, features",
+        "Transfer learning for small data",
+        "Double descent caveat"
+      ],
+      "followUps": [
+        "How do learning curves (error vs training-set size) tell you whether more data will help?"
+      ],
+      "redFlags": [
+        "Saying more complex models are always better",
+        "Mixing up which of train/val error signals bias vs variance"
+      ],
+      "askedAt": [
+        "ai-lab",
+        "faang"
+      ],
+      "market": [
+        "india",
+        "us-remote"
+      ],
+      "reported": [
+        {
+          "company": "Amazon",
+          "year": 2025,
+          "level": "Applied scientist",
+          "source": "https://leetcode.com/discuss/post/6871782/amazon-online-1st-round-bengaluru-applie-uiwk/",
+          "round": "Online round 1 (bias-variance trade-off; preference in a low-data regime)"
+        },
+        {
+          "company": "Expedia",
+          "level": "ML scientist III",
+          "source": "https://leetcode.com/discuss/post/7269603/expedia-ml-scientist-iii-interview-exper-gsfk/",
+          "round": "ML fundamentals round (bias-variance trade-off, regularisation)"
+        }
+      ]
+    },
+    {
+      "id": "ml-013",
+      "level": "junior",
+      "topic": "ML basics",
+      "type": "coding",
+      "question": "What is regularisation? Compare L1 and L2, and explain dropout and early stopping. Show L2 regularisation reducing overfitting.",
+      "answer": "Regularisation adds a preference for **simpler models** so they generalise instead of memorising (it trades a little bias for less variance, ml-012).\n\n- **L2 (ridge, weight decay):** add λ·Σw² to the loss. Shrinks all weights smoothly towards zero; handles correlated features well. In deep learning it's **weight decay** (use AdamW, which applies it correctly with Adam).\n- **L1 (lasso):** add λ·Σ|w|. Drives many weights to **exactly zero**, so it also does feature selection; less stable with correlated features. Elastic net mixes both.\n- **Dropout:** randomly zero a fraction of activations during training, so the network can't rely on any single unit (like training an ensemble). Turned off at inference.\n- **Early stopping:** stop training when validation loss stops improving and keep the best checkpoint.\n- Also: data augmentation, smaller models, label smoothing.\n\n```python\nimport numpy as np\n\ndef ridge_fit(X: np.ndarray, y: np.ndarray, lam: float) -> np.ndarray:\n    \"\"\"Closed-form L2-regularised linear regression: w = (XᵀX + λI)⁻¹ Xᵀy.\"\"\"\n    n_features = X.shape[1]\n    return np.linalg.solve(X.T @ X + lam * np.eye(n_features), X.T @ y)\n\nrng = np.random.default_rng(0)\nX = rng.normal(size=(20, 18))                       # few rows, many features: easy to overfit\ntrue_w = np.zeros(18); true_w[:3] = [3.0, -2.0, 1.0]\ny = X @ true_w + rng.normal(scale=2.0, size=20)\nX_val = rng.normal(size=(500, 18)); y_val = X_val @ true_w + rng.normal(scale=2.0, size=500)\n\ndef val_mse(lam: float) -> float:\n    w = ridge_fit(X, y, lam)\n    return float(np.mean((X_val @ w - y_val) ** 2))\n```\nWith 20 rows and 18 features, plain least squares (λ = 0) fits the training noise: held-out error `val_mse(0.0)` is about 78, versus about 8 for `val_mse(5.0)`. Too much regularisation (`val_mse(1000.0)`, about 17) underfits, so pick λ on a **validation set or by cross-validation**, never on the test set.\n\n**Practical notes:** standardise features before L1/L2 (otherwise the penalty depends on units); don't regularise the bias term; λ is a hyperparameter like any other.",
+      "keyPoints": [
+        "Regularisation prefers simpler models to cut variance",
+        "L2 shrinks smoothly; weight decay/AdamW",
+        "L1 gives sparsity/feature selection",
+        "Dropout during training only",
+        "Early stopping with best checkpoint",
+        "Tune λ on validation; too much underfits",
+        "Standardise features first"
+      ],
+      "followUps": [
+        "Why does L1 produce exact zeros while L2 doesn't? Explain geometrically."
+      ],
+      "redFlags": [
+        "Tuning λ on the test set",
+        "Leaving dropout on at inference"
+      ],
+      "askedAt": [
+        "ai-lab",
+        "faang"
+      ],
+      "reported": [
+        {
+          "company": "Expedia",
+          "level": "ML scientist III",
+          "source": "https://leetcode.com/discuss/post/7269603/expedia-ml-scientist-iii-interview-exper-gsfk/",
+          "round": "ML fundamentals round (regularisation, bias-variance)"
+        }
+      ]
+    },
+    {
+      "id": "ml-014",
+      "level": "junior",
+      "topic": "Transformers",
+      "type": "coding",
+      "question": "How does byte-pair encoding (BPE) tokenisation work? Implement a tiny version, and explain why token counts differ across languages and why models struggle to count letters.",
+      "answer": "Models work on **tokens**, not characters or words (ai-001 covers cost). BPE builds the vocabulary from data:\n1. Start with a base vocabulary of characters (real tokenisers use the 256 **bytes**, so any text, emoji or language is representable).\n2. Count adjacent symbol pairs across the corpus; **merge the most frequent pair** into a new symbol.\n3. Repeat until the vocabulary reaches the target size (e.g. 50k–200k tokens). Encoding new text applies the learned merges in order.\n\n```python\nfrom collections import Counter\n\ndef learn_bpe(corpus: list[str], num_merges: int) -> list[tuple[str, str]]:\n    \"\"\"Learn byte-pair-encoding merges from a tiny corpus (characters as the base vocabulary).\"\"\"\n    words = Counter(tuple(word) for text in corpus for word in text.split())\n    merges = []\n    for _ in range(num_merges):\n        pairs = Counter()\n        for symbols, freq in words.items():\n            for pair in zip(symbols, symbols[1:]):\n                pairs[pair] += freq\n        if not pairs:\n            break\n        best = max(pairs, key=lambda p: (pairs[p], p))      # most frequent adjacent pair\n        merges.append(best)\n        new_words = Counter()\n        for symbols, freq in words.items():\n            out, i = [], 0\n            while i < len(symbols):\n                if i + 1 < len(symbols) and (symbols[i], symbols[i + 1]) == best:\n                    out.append(symbols[i] + symbols[i + 1]); i += 2\n                else:\n                    out.append(symbols[i]); i += 1\n            new_words[tuple(out)] += freq\n        words = new_words\n    return merges\n\ndef tokenize(word: str, merges: list[tuple[str, str]]) -> list[str]:\n    symbols = list(word)\n    for a, b in merges:                                       # apply merges in learned order\n        i, out = 0, []\n        while i < len(symbols):\n            if i + 1 < len(symbols) and symbols[i] == a and symbols[i + 1] == b:\n                out.append(a + b); i += 2\n            else:\n                out.append(symbols[i]); i += 1\n        symbols = out\n    return symbols\n```\nOn a small corpus of \"low\", \"lower\", \"lowest\", \"newest\" and \"widest\", the first merges are `o+w`, `l+ow`, `s+t` and `e+st`, so `tokenize(\"lowest\", merges)` gives `['low', 'est']`, while an unseen word like \"zebra\" stays split into single characters.\n\n**Consequences engineers notice:**\n- **Language cost:** vocabularies are learned mostly from English-heavy data, so Hindi, Tamil or other scripts often need **several times more tokens** for the same meaning: higher cost, latency and context usage. Newer tokenisers with larger multilingual vocabularies narrow the gap; measure with your real text.\n- **Spelling and counting:** \"strawberry\" may be 2–3 tokens; the model never sees individual letters, so counting letters or reversing strings is surprisingly hard.\n- **Numbers** split inconsistently (`12345` → `123` + `45`), one reason arithmetic is unreliable without tools.\n- **Whitespace and casing** change tokens (`\" Hello\"` ≠ `\"Hello\"`), which matters for prompt formatting and token-level tricks like logit bias.\n- Each model family has its own tokeniser: count tokens with the right one when budgeting.",
+      "keyPoints": [
+        "Base vocabulary of bytes",
+        "Iteratively merge most frequent adjacent pair",
+        "Encoding applies merges in learned order",
+        "Token inflation for non-English scripts",
+        "Letter counting and arithmetic weaknesses",
+        "Whitespace/casing effects; model-specific tokenisers"
+      ],
+      "followUps": [
+        "How would you estimate the monthly cost difference of serving Hindi vs English users for the same feature?"
+      ],
+      "redFlags": [
+        "Thinking one token equals one word",
+        "Using one model's tokeniser to count another model's tokens"
+      ],
+      "askedAt": [
+        "ai-lab",
+        "startup"
+      ],
+      "market": [
+        "india"
+      ]
+    },
+    {
+      "id": "ml-015",
+      "level": "junior",
+      "topic": "Deep learning",
+      "type": "coding",
+      "question": "What is an embedding, and how are text-embedding models trained? Explain cosine similarity, and what to check when choosing an embedding model for search.",
+      "answer": "An **embedding** is a dense vector (e.g. 768 or 1,536 numbers) representing an input so that **similar meanings are close together**. Search, RAG retrieval, clustering, deduplication and recommendations all compare embeddings.\n\n**How text-embedding models are trained:** usually a transformer encoder trained with **contrastive learning** on pairs that should match (question ↔ answer passage, query ↔ clicked document, paraphrases). In each batch, a pair's own partner is the positive and the other items are **in-batch negatives**; the InfoNCE loss pushes positives together and negatives apart. **Hard negatives** (similar-looking but wrong passages) make the model sharper.\n\n```python\nimport numpy as np\n\ndef normalize(v: np.ndarray) -> np.ndarray:\n    return v / np.linalg.norm(v, axis=-1, keepdims=True)\n\ndef cosine_scores(query: np.ndarray, docs: np.ndarray) -> np.ndarray:\n    return normalize(docs) @ normalize(query)          # for unit vectors, dot product == cosine\n\ndef info_nce(q: np.ndarray, d: np.ndarray, temperature: float = 0.05) -> float:\n    \"\"\"Contrastive loss used to train embedding models.\n    Row i of q should match row i of d; every other row in the batch is a negative.\"\"\"\n    logits = normalize(q) @ normalize(d).T / temperature      # (batch, batch) similarities\n    logits -= logits.max(axis=1, keepdims=True)                # numerical stability\n    log_probs = logits - np.log(np.exp(logits).sum(axis=1, keepdims=True))\n    return float(-np.mean(np.diag(log_probs)))                 # cross-entropy on the diagonal\n```\n**Cosine similarity** measures the angle between vectors, ignoring length. Many models output normalised vectors, so dot product equals cosine and vector databases can use either.\n\n**Choosing a model for search:**\n- Evaluate on **your own queries and documents** (recall@k on a labelled set; ai-033), not only on leaderboards like MTEB.\n- Language and domain coverage (Indian languages, code, legal text).\n- Max input length (chunks longer than it are truncated silently).\n- Dimension and cost: larger vectors cost more storage and latency; models trained with **Matryoshka** representation learning let you truncate dimensions with modest quality loss.\n- Asymmetric models need query/document prefixes or separate encoders: use them as documented.\n- **Changing the embedding model means re-embedding everything**: vectors from different models aren't comparable.",
+      "keyPoints": [
+        "Embeddings place similar meanings close together",
+        "Contrastive training with in-batch and hard negatives",
+        "InfoNCE as cross-entropy over similarities",
+        "Cosine vs dot product with normalised vectors",
+        "Evaluate on own data, not only MTEB",
+        "Language, length, dimension/Matryoshka, prefixes",
+        "Model change requires re-embedding"
+      ],
+      "followUps": [
+        "Search works for paraphrases but fails for exact product codes like 'SKU-88213'. Why, and what do you add?"
+      ],
+      "redFlags": [
+        "Mixing vectors from two embedding models in one index",
+        "Choosing a model only by leaderboard rank"
+      ],
+      "askedAt": [
+        "ai-lab",
+        "startup",
+        "product"
+      ],
+      "reported": [
+        {
+          "company": "Mastercard",
+          "level": "AI engineer (SWE-1)",
+          "round": "GenAI round (RAG: ingestion, chunking, embeddings, vector databases)",
+          "source": "https://leetcode.com/discuss/post/8539984/mastercard-ai-engineer-interview-experie-u5ak/"
+        }
+      ]
+    },
+    {
+      "id": "ml-016",
+      "level": "junior",
+      "topic": "Deep learning",
+      "type": "coding",
+      "question": "What do softmax and cross-entropy loss do, and why is cross-entropy used for classification (and for training LLMs) instead of mean squared error? Implement them stably.",
+      "answer": "- **Logits** are a model's raw scores per class (or per vocabulary token for an LLM).\n- **Softmax** turns logits into probabilities: exponentiate and divide by the sum. Larger logits get disproportionately more probability.\n- **Cross-entropy loss** = −log(probability assigned to the correct class). Confident and right → near 0; confident and wrong → very large.\n\n```python\nimport numpy as np\n\ndef softmax(logits: np.ndarray) -> np.ndarray:\n    z = logits - logits.max(axis=-1, keepdims=True)    # subtracting the max avoids overflow\n    e = np.exp(z)\n    return e / e.sum(axis=-1, keepdims=True)\n\ndef cross_entropy(logits: np.ndarray, targets: np.ndarray) -> float:\n    \"\"\"Mean negative log-likelihood of the correct class, computed stably via log-sum-exp.\"\"\"\n    z = logits - logits.max(axis=-1, keepdims=True)\n    log_probs = z - np.log(np.exp(z).sum(axis=-1, keepdims=True))\n    return float(-log_probs[np.arange(len(targets)), targets].mean())\n\ndef mse(pred: np.ndarray, target: np.ndarray) -> float:\n    return float(np.mean((pred - target) ** 2))\n```\n**Why cross-entropy for classification:**\n- It's the negative log-likelihood: minimising it is maximum-likelihood training of a probabilistic classifier.\n- Its gradient with respect to the logits is simply `probabilities − one_hot(target)`: strong when the model is wrong, small when it's right. MSE on top of softmax gives tiny gradients when the model is confidently wrong, so learning stalls.\n- Use **MSE** (or MAE/Huber) for **regression** (predicting a number), where the error size is what matters.\n\n**LLMs:** pretraining is next-token prediction with cross-entropy over the vocabulary at every position. **Perplexity** = exp(mean cross-entropy): roughly 'how many tokens the model is choosing between'; lower is better (comparable only with the same tokeniser).\n\n**Numerical stability:** `exp(1000)` overflows; subtracting the max logit first (log-sum-exp trick) gives identical results safely. Frameworks provide fused, stable versions (`CrossEntropyLoss` takes logits, not probabilities).",
+      "keyPoints": [
+        "Logits → softmax probabilities",
+        "Cross-entropy as −log p(correct)",
+        "Maximum likelihood interpretation",
+        "Gradient = p − one-hot; MSE gradients vanish when confidently wrong",
+        "MSE/MAE/Huber for regression",
+        "LLM next-token cross-entropy and perplexity",
+        "Log-sum-exp stability"
+      ],
+      "followUps": [
+        "Why is perplexity not comparable between two models with different tokenisers?"
+      ],
+      "redFlags": [
+        "Applying softmax before a loss function that expects logits",
+        "Using MSE for multi-class classification"
+      ],
+      "askedAt": [
+        "ai-lab",
+        "faang"
+      ]
+    },
+    {
+      "id": "ml-017",
+      "level": "mid",
+      "topic": "Inference",
+      "type": "coding",
+      "question": "Implement temperature, top-k and top-p sampling for next-token selection. Even at temperature 0, an LLM API can return different outputs for the same prompt. Why?",
+      "answer": "At each step the model outputs a logit per vocabulary token; **decoding** chooses one (ai-011 covers usage).\n```python\nimport numpy as np\n\ndef sample_next_token(logits: np.ndarray, temperature: float = 1.0, top_k: int | None = None,\n                      top_p: float | None = None, rng: np.random.Generator | None = None) -> int:\n    if temperature == 0:\n        return int(np.argmax(logits))                     # greedy decoding\n    rng = rng or np.random.default_rng()\n    scaled = logits / temperature                         # <1 sharpens, >1 flattens\n    order = np.argsort(scaled)[::-1]                      # token ids, most likely first\n    if top_k is not None:\n        order = order[:top_k]                             # keep the k most likely tokens\n    probs = np.exp(scaled[order] - scaled[order].max())\n    probs /= probs.sum()\n    if top_p is not None:                                 # nucleus: smallest set with mass >= p\n        keep = np.searchsorted(np.cumsum(probs), top_p) + 1\n        order, probs = order[:keep], probs[:keep] / probs[:keep].sum()\n    return int(rng.choice(order, p=probs))\n```\n- **Greedy (temperature 0):** always the most likely token: deterministic in principle, but prone to repetition.\n- **Temperature:** divides logits before softmax: below 1 concentrates probability on top tokens; above 1 flattens towards random.\n- **Top-k:** sample only among the k most likely tokens.\n- **Top-p (nucleus):** sample among the smallest set whose probabilities add up to p, so the candidate count adapts: few when the model is confident, more when it isn't.\n- Others: min-p, repetition/frequency penalties, beam search (common in translation, rare for chat).\n\n**Sources of randomness at inference:**\n1. **Sampling** itself when temperature > 0 (fix a seed where the API supports one).\n2. **Floating-point non-associativity on GPUs:** (a + b) + c ≠ a + (b + c) in floating point. Results depend on how the computation is split across threads, and servers **batch your request with others**, so batch size and composition change the kernel paths and the logits slightly. When two tokens are nearly tied, a tiny change flips the argmax, and from then on the whole continuation differs.\n3. **Mixture-of-experts routing** (ml-025) can be affected by those same small differences.\n4. Provider-side changes: model version updates, different hardware or replicas.\n\n**Engineering response:** don't rely on bit-exact reproducibility from hosted APIs; pin model versions, log prompts, parameters and outputs, design evals with several samples per case (ml-024), and enforce structure with schemas and validation rather than hoping for identical text.",
+      "keyPoints": [
+        "Greedy decoding",
+        "Temperature scaling of logits",
+        "Top-k vs adaptive top-p",
+        "Implementation: sort, truncate, renormalise, sample",
+        "Floating-point non-associativity and batching",
+        "Near-ties amplify tiny differences; MoE routing; provider changes",
+        "Pin versions, log, multi-sample evals, schemas"
+      ],
+      "followUps": [
+        "Which decoding settings would you use for code generation vs brainstorming, and why?"
+      ],
+      "redFlags": [
+        "Claiming temperature 0 guarantees identical outputs from an API",
+        "Thinking top-p and top-k are the same"
+      ],
+      "askedAt": [
+        "ai-lab",
+        "faang"
+      ],
+      "market": [
+        "india",
+        "us-remote"
+      ],
+      "reported": [
+        {
+          "company": "Amazon",
+          "year": 2025,
+          "level": "Applied scientist",
+          "source": "https://leetcode.com/discuss/post/6871782/amazon-online-1st-round-bengaluru-applie-uiwk/",
+          "round": "Online round 1 (sources of stochastic behaviour in LLM inference; temperature, top-k, top-p)"
+        }
+      ]
+    },
+    {
+      "id": "ml-018",
+      "level": "mid",
+      "topic": "Transformers",
+      "type": "coding",
+      "question": "How do BERT-style encoders and GPT-style decoders differ in how attention works? Why do decoders use a causal mask, and why is it applied before the softmax?",
+      "answer": "Both use self-attention (ml-005); the difference is **which positions each token may look at**.\n```python\nimport numpy as np\n\ndef attention(Q: np.ndarray, K: np.ndarray, V: np.ndarray, causal: bool) -> tuple[np.ndarray, np.ndarray]:\n    \"\"\"Scaled dot-product attention for one head. Q, K, V: (seq_len, d).\"\"\"\n    d = Q.shape[-1]\n    scores = Q @ K.T / np.sqrt(d)                       # (seq, seq): how much each position attends to each other\n    if causal:\n        future = np.triu(np.ones_like(scores, dtype=bool), k=1)\n        scores = np.where(future, -np.inf, scores)      # mask BEFORE softmax: future gets probability 0\n    scores -= scores.max(axis=-1, keepdims=True)\n    weights = np.exp(scores)\n    weights /= weights.sum(axis=-1, keepdims=True)\n    return weights @ V, weights\n```\n- **Encoder (BERT):** bidirectional: every token attends to every other token, left and right. Trained with **masked language modelling** (predict hidden tokens from both sides). Great for understanding tasks: classification, named-entity recognition, embeddings and rerankers.\n- **Decoder (GPT, Llama, Claude-style models):** **causal**: position i attends only to positions ≤ i. Trained to predict the next token, which makes it a natural **generator**.\n- **Encoder-decoder (T5, original transformer):** the encoder reads the input bidirectionally; the decoder generates causally and cross-attends to the encoder output (translation, summarisation).\n\n**Why the causal mask:** during training the whole sequence is processed in parallel, and each position predicts its next token. Without the mask, position i could simply look at token i + 1, the answer, and learn nothing useful. The mask makes training match generation, where future tokens don't exist yet. It also makes the **KV cache** possible (ml-008): earlier positions never change when new tokens are added.\n\n**Why before the softmax:** setting future scores to −∞ makes their softmax weight exactly 0 and the remaining weights still sum to 1. Zeroing weights **after** the softmax would leave rows that no longer sum to 1 (and would still have let future scores influence the normalisation).\n\nScaling by √d keeps scores from growing with dimension, which would push the softmax into saturated, tiny-gradient regions.",
+      "keyPoints": [
+        "Encoders bidirectional, MLM, understanding tasks",
+        "Decoders causal, next-token prediction, generation",
+        "Encoder-decoder with cross-attention",
+        "Mask prevents seeing the answer during parallel training",
+        "Causality enables KV caching",
+        "Mask with −∞ before softmax so rows sum to 1",
+        "√d scaling"
+      ],
+      "followUps": [
+        "Why are most modern LLMs decoder-only rather than encoder-decoder?"
+      ],
+      "redFlags": [
+        "Saying GPT can't see earlier tokens",
+        "Masking by zeroing attention weights after the softmax"
+      ],
+      "askedAt": [
+        "ai-lab",
+        "faang"
+      ],
+      "market": [
+        "india",
+        "us-remote"
+      ],
+      "reported": [
+        {
+          "company": "Amazon",
+          "year": 2025,
+          "level": "Applied scientist",
+          "source": "https://leetcode.com/discuss/post/6871782/amazon-online-1st-round-bengaluru-applie-uiwk/",
+          "round": "Online round 1 (Q, K, V in BERT vs GPT; why GPT uses causal masking)"
+        }
+      ]
+    },
+    {
+      "id": "ml-019",
+      "level": "mid",
+      "topic": "Transformers",
+      "type": "coding",
+      "question": "Attention has no built-in notion of word order. How do transformers encode position (absolute, learned, RoPE), and what limits how long a model's context window can be?",
+      "answer": "Self-attention treats its input as a **set**: shuffle the tokens and each output just shuffles with them. Position must be injected.\n\n- **Sinusoidal absolute** (original transformer): add fixed sine/cosine patterns of different frequencies to each token embedding.\n- **Learned absolute** (BERT, GPT-2): a trained vector per position; can't go beyond the trained maximum length.\n- **RoPE (rotary)** (Llama, Qwen, Mistral and most modern LLMs): rotate query and key vectors by angles proportional to their position. The dot product between a query at position m and a key at n then depends only on **m − n**, the relative distance.\n```python\nimport numpy as np\n\ndef rope(x: np.ndarray, positions: np.ndarray, base: float = 10000.0) -> np.ndarray:\n    \"\"\"Rotary position embedding: rotate each pair of dimensions by an angle proportional to position.\"\"\"\n    d = x.shape[-1]\n    freqs = base ** (-np.arange(0, d, 2) / d)                 # one frequency per dimension pair\n    angles = positions[:, None] * freqs[None, :]              # (seq, d/2)\n    cos, sin = np.cos(angles), np.sin(angles)\n    x1, x2 = x[..., 0::2], x[..., 1::2]\n    out = np.empty_like(x)\n    out[..., 0::2] = x1 * cos - x2 * sin\n    out[..., 1::2] = x1 * sin + x2 * cos\n    return out\n```\n  `rope(q, [m]) · rope(k, [n])` equals `rope(q, [m+5]) · rope(k, [n+5])`: shifting both positions leaves the attention score unchanged.\n- **ALiBi:** add a distance-based penalty to attention scores.\n\n**What limits context length:**\n1. **Compute:** attention cost grows with the **square** of sequence length in prefill (FlashAttention reduces memory traffic, not the quadratic FLOPs).\n2. **KV cache memory** grows linearly with length × layers × heads (ml-008): long contexts cut how many users fit on a GPU.\n3. **Training:** models don't generalise well to positions far beyond what they were trained on. **Context extension** (RoPE scaling such as position interpolation, NTK-aware scaling or YaRN, plus fine-tuning on long sequences) stretches it.\n4. **Effective vs advertised context:** quality often drops for information in the middle of long inputs or with many distractors; test with realistic long-context evals, not just 'needle in a haystack'.\n\n**Practical upshot:** a long context window doesn't replace retrieval; cost, latency and accuracy still favour sending the relevant parts (ai-017).",
+      "keyPoints": [
+        "Attention is permutation-equivariant; needs position info",
+        "Sinusoidal vs learned absolute embeddings",
+        "RoPE rotates Q/K so scores depend on relative distance",
+        "ALiBi",
+        "Quadratic attention compute, linear KV memory",
+        "Context extension via RoPE scaling + long fine-tuning",
+        "Effective vs advertised context; retrieval still matters"
+      ],
+      "followUps": [
+        "A model trained with 8k context is run at 32k without changes. What happens and why?"
+      ],
+      "redFlags": [
+        "Saying transformers process tokens sequentially so order is implicit",
+        "Assuming a 1M-token window means perfect recall"
+      ],
+      "askedAt": [
+        "ai-lab",
+        "faang"
+      ],
+      "market": [
+        "india"
+      ],
+      "reported": [
+        {
+          "company": "Kotak Mahindra Bank",
+          "level": "Data scientist",
+          "round": "GenAI fundamentals round (context window, embeddings and grounding, RAG vs fine-tuning)",
+          "source": "https://leetcode.com/discuss/post/8149507/kotak-mahindra-bank-data-scientist-inter-t6nh/"
+        }
+      ]
+    },
+    {
+      "id": "ml-020",
+      "level": "mid",
+      "topic": "Evaluation & metrics",
+      "type": "coding",
+      "question": "Your fraud model reports ROC-AUC 0.95, but 0.2% of transactions are fraud and the fraud team says alerts are mostly false. Explain ROC-AUC vs precision-recall, thresholds and calibration.",
+      "answer": "**ROC-AUC** is the probability that a random positive is ranked above a random negative. It uses the **false-positive rate** = FP / all negatives. With 99.8% legitimate transactions, the negative pool is huge, so even a tiny FPR means many false alerts, and ROC-AUC still looks excellent.\n```python\nimport numpy as np\n\ndef roc_auc(y_true: np.ndarray, scores: np.ndarray) -> float:\n    \"\"\"Probability that a random positive is scored above a random negative (ties count half).\"\"\"\n    pos, neg = scores[y_true == 1], scores[y_true == 0]\n    greater = (pos[:, None] > neg[None, :]).sum()\n    ties = (pos[:, None] == neg[None, :]).sum()\n    return float((greater + 0.5 * ties) / (len(pos) * len(neg)))\n\ndef precision_recall_at(y_true: np.ndarray, scores: np.ndarray, threshold: float) -> tuple[float, float]:\n    pred = scores >= threshold\n    tp = int((pred & (y_true == 1)).sum())\n    precision = tp / max(int(pred.sum()), 1)\n    recall = tp / max(int((y_true == 1).sum()), 1)\n    return precision, recall\n```\n**Worked example:** 1,000,000 transactions, 2,000 fraud. At a threshold catching 80% of fraud (1,600) with a 1% FPR, you also flag about 9,980 legitimate ones: precision ≈ 1,600 / 11,580 ≈ **14%**. ROC looks great; the fraud team sees six false alerts per real one.\n\n**Better tools for rare positives:**\n- **Precision-recall curve / PR-AUC (average precision):** precision is directly hurt by false positives, and its baseline equals the positive rate (0.002), so improvements are visible.\n- Report **precision and recall at the operating threshold**, or recall at a fixed alert budget ('top 500 alerts a day').\n- **Choose the threshold from costs**, not 0.5: cost of a missed fraud vs cost of reviewing an alert (and customer friction).\n\n**Calibration:** does a score of 0.8 mean 80% fraud? Many models (boosted trees, neural nets trained with resampling) are mis-calibrated. Check with a **reliability diagram** or Brier score; fix with Platt scaling or isotonic regression on held-out data. Calibration matters when scores feed decisions or other systems (expected-loss calculations, combining models).\n\n**Also:** if you oversample positives or use class weights during training, predicted probabilities are skewed: recalibrate. Evaluate on a time-based split (ml-021).",
+      "keyPoints": [
+        "ROC-AUC as ranking probability",
+        "FPR hides false positives when negatives dominate",
+        "Worked precision calculation at low base rate",
+        "PR curve/average precision and its baseline",
+        "Metrics at the operating threshold or alert budget",
+        "Cost-based threshold selection",
+        "Calibration: reliability diagrams, Platt/isotonic; resampling skews probabilities"
+      ],
+      "followUps": [
+        "How would you set the alert threshold if the review team can handle 300 alerts a day?"
+      ],
+      "redFlags": [
+        "Celebrating high ROC-AUC on heavily imbalanced data",
+        "Using a 0.5 threshold by default"
+      ],
+      "askedAt": [
+        "fintech",
+        "ai-lab",
+        "product"
+      ],
+      "market": [
+        "india",
+        "us-remote"
+      ]
+    },
+    {
+      "id": "ml-021",
+      "level": "mid",
+      "topic": "Evaluation & metrics",
+      "type": "debugging",
+      "question": "A churn model scored 0.97 AUC offline but performs barely better than random after launch. What kinds of data leakage would you look for, and how do you set up validation to prevent them?",
+      "answer": "A big offline-online gap almost always means the evaluation was **leaking information** that won't exist at prediction time.\n\n**Common leaks:**\n- **Target leakage:** features computed *after* the outcome or caused by it. For churn: `account_closed_at`, `last_login` measured after the churn date, 'number of retention calls' (made because the customer was already leaving), support tickets tagged 'cancellation'.\n- **Temporal leakage:** random train/test splits on time-ordered data let the model learn from the future (e.g. trained on March data, tested on January).\n- **Group leakage:** the same customer appears in both train and test (several rows per customer), so the model memorises customers instead of generalising.\n- **Preprocessing leakage:** scaling, imputation, target encoding or feature selection fitted on the **full** dataset before splitting.\n- **Duplicates / near-duplicates** across splits (very common with scraped text and LLM fine-tuning data; also benchmark contamination, ml-010).\n- **Tuning on the test set:** repeated evaluation and selection on the test set until it's effectively training data.\n\n**Validation set-up that prevents them:**\n1. Define the **prediction moment** ('on the 1st of each month, predict churn in the next 30 days') and build every feature as of that moment (**point-in-time** joins; feature stores help).\n2. **Split by time** (train on earlier months, validate on later ones; rolling/forward-chaining CV) and **by group** (GroupKFold by customer).\n3. Put all preprocessing inside a **pipeline** fitted only on training folds.\n4. Keep a final untouched test period; look at it once.\n5. Be suspicious of near-perfect scores and inspect **feature importance**: a single dominant feature is often a leak.\n6. After launch, compare offline vs online metrics and **shadow-score** new models before switching.\n\nAlso check for **training-serving skew**: the feature computed differently in the batch pipeline than in the live service.",
+      "keyPoints": [
+        "Offline-online gap signals leakage",
+        "Target leakage examples",
+        "Temporal and group leakage",
+        "Preprocessing fitted before split",
+        "Duplicates and benchmark contamination",
+        "Point-in-time features at a defined prediction moment",
+        "Time/group splits, pipelines, untouched test, feature-importance sanity, shadow scoring, training-serving skew"
+      ],
+      "followUps": [
+        "How would you build point-in-time-correct features from an events table in SQL?"
+      ],
+      "redFlags": [
+        "Random splits on time-series data",
+        "Fitting scalers or encoders on the full dataset"
+      ],
+      "askedAt": [
+        "ai-lab",
+        "fintech",
+        "product"
+      ]
+    },
+    {
+      "id": "ml-022",
+      "level": "mid",
+      "topic": "Training & fine-tuning",
+      "type": "concept",
+      "question": "Compare SGD, momentum, Adam and AdamW. Why do LLM training runs use learning-rate warmup, cosine decay and gradient clipping, and what does a loss spike tell you?",
+      "answer": "**Optimisers** decide how to update weights from gradients (ml-004):\n- **SGD:** w ← w − lr · g. Simple; noisy; one learning rate for every parameter.\n- **Momentum:** keep a running average of gradients (velocity) and step along it: smooths noise and speeds up progress along consistent directions.\n- **Adam:** momentum (first moment) **plus** a per-parameter scale from the running average of squared gradients (second moment), so parameters with small or rare gradients still move. Robust defaults; the standard for transformers. Costs **two extra values per parameter** in memory (ml-028).\n- **AdamW:** applies weight decay directly to the weights instead of through the gradient. With plain Adam, L2 regularisation gets divided by the adaptive scale and behaves inconsistently; AdamW fixes that and is the default for LLMs.\n\n**Learning-rate schedule:**\n- **Warmup** (linearly increase lr over the first few hundred to few thousand steps): early on, Adam's second-moment estimates are unreliable and weights are random; a full learning rate immediately can blow up training.\n- **Cosine (or linear) decay** to a small value: big steps early to make progress, small steps late to settle into a good minimum. Some recent runs use warmup-stable-decay schedules for flexibility.\n\n**Gradient clipping** (e.g. global norm 1.0): caps the size of any single update so one bad batch can't throw the weights far away.\n\n**Loss spikes** (sudden jumps in training loss): caused by bad or extreme data batches, too high a learning rate, numerical issues in low precision (overflow in attention logits), or optimizer instability. Responses: inspect the batch, roll back to a checkpoint and skip the data, lower the learning rate, use bf16 rather than fp16, add QK-normalisation or tighter clipping. Persistent divergence (loss → NaN) means something is fundamentally off: check data, learning rate and precision first.\n\n**For fine-tuning:** use a learning rate 10–100× smaller than pretraining, short warmup, and watch validation loss for overfitting after one or two epochs.",
+      "keyPoints": [
+        "SGD and momentum",
+        "Adam's first and second moments; memory cost",
+        "AdamW decoupled weight decay",
+        "Warmup rationale",
+        "Cosine/linear decay; warmup-stable-decay",
+        "Gradient clipping",
+        "Loss spike causes and responses; fine-tuning LR"
+      ],
+      "followUps": [
+        "Your LoRA fine-tune's validation loss falls for one epoch, then rises. What do you change?"
+      ],
+      "redFlags": [
+        "Using the pretraining learning rate for fine-tuning",
+        "Not knowing why warmup exists"
+      ],
+      "askedAt": [
+        "ai-lab",
+        "faang"
+      ]
+    },
+    {
+      "id": "ml-023",
+      "level": "mid",
+      "topic": "Deep learning",
+      "type": "concept",
+      "question": "Why were very deep networks hard to train, and how do residual connections, normalisation layers and activation choices make 100-layer transformers trainable?",
+      "answer": "**The problem: vanishing and exploding gradients.** Backpropagation multiplies gradients through every layer (ml-004). If each layer's factor is a bit below 1, the gradient reaching early layers shrinks exponentially (they stop learning); a bit above 1 and it explodes. Saturating activations (sigmoid, tanh) made this worse: their derivatives are near 0 for large inputs.\n\n**Fixes that modern architectures combine:**\n- **Residual (skip) connections:** each block computes `x + f(x)` instead of `f(x)`. The identity path lets gradients flow straight back through the network, and each block only needs to learn a correction. This is what made 100+ layer ResNets and deep transformers practical.\n- **Normalisation:** keep activations at a stable scale.\n  - **BatchNorm** normalises across the batch: great for CNNs, awkward for variable-length sequences and small batches.\n  - **LayerNorm** normalises across features within each token: the transformer standard. **RMSNorm** (just divides by the root mean square) is cheaper and used in Llama-family models.\n  - **Pre-norm** (normalise before each attention/MLP block) trains more stably at depth than the original post-norm arrangement, which needed careful warmup.\n- **Activations:** ReLU avoids saturation for positive inputs; transformers use smooth variants such as **GELU** and gated units like **SwiGLU** in the MLP blocks.\n- **Initialisation:** schemes such as Xavier/He keep activation variance roughly constant across layers; transformers often scale down residual-branch initialisation by depth.\n- **Training tricks:** gradient clipping, warmup and AdamW (ml-022); bf16 mixed precision for range.\n\n**Interview-level summary:** residuals keep a clean gradient path, normalisation keeps scales stable, non-saturating activations and good initialisation keep gradients alive, and the optimiser settings keep updates sane.",
+      "keyPoints": [
+        "Vanishing/exploding gradients from repeated multiplication",
+        "Saturating activations",
+        "Residual connections as gradient highways",
+        "BatchNorm vs LayerNorm vs RMSNorm",
+        "Pre-norm vs post-norm stability",
+        "ReLU/GELU/SwiGLU",
+        "Initialisation and training tricks"
+      ],
+      "followUps": [
+        "Where exactly are the residual connections and norms in a pre-norm transformer block? Sketch it."
+      ],
+      "redFlags": [
+        "Saying normalisation exists to speed up inference",
+        "Not knowing why residual connections help"
+      ],
+      "askedAt": [
+        "ai-lab",
+        "faang"
+      ]
+    },
+    {
+      "id": "ml-024",
+      "level": "senior",
+      "topic": "Evaluation & metrics",
+      "type": "coding",
+      "question": "A new prompt scores 84% vs the old one's 81% on your 200-case golden set. Is it actually better? How do you build evaluation that supports decisions like this across several domains?",
+      "answer": "**Not necessarily.** With 200 cases, a 3-point difference can easily be noise. Treat evals as **measurements with uncertainty**.\n\n```python\nimport numpy as np\n\ndef bootstrap_diff_ci(a: np.ndarray, b: np.ndarray, n_boot: int = 10_000, seed: int = 0) -> tuple[float, float, float]:\n    \"\"\"Paired bootstrap: a[i], b[i] are scores (0/1 or graded) of models A and B on the same test case i.\n    Returns the mean difference (B - A) and a 95% confidence interval.\"\"\"\n    rng = np.random.default_rng(seed)\n    diffs = b - a\n    idx = rng.integers(0, len(diffs), size=(n_boot, len(diffs)))   # resample test cases with replacement\n    boot_means = diffs[idx].mean(axis=1)\n    low, high = np.percentile(boot_means, [2.5, 97.5])\n    return float(diffs.mean()), float(low), float(high)\n```\n- Use a **paired** comparison (both versions on the same cases): it removes case difficulty from the noise. If the 95% interval for B − A includes 0, you haven't shown an improvement.\n- Rough sense of scale: the standard error of an 80% pass rate on 200 cases is about √(0.8·0.2/200) ≈ 2.8 points, so per-version intervals are ±5.5 points; pairing narrows this, but small gains need **more cases**.\n- **LLM outputs are stochastic** (ml-017): run several samples per case and average, or you're measuring luck.\n- **Multiple comparisons:** if you try 20 prompt variants and pick the best on the same set, you'll overfit the golden set; hold out a final set.\n\n**Building evaluation that supports decisions:**\n1. **Golden datasets per domain / segment** (billing, technical, Hindi queries…), built from real traffic, with expert-agreed labels and rubrics. Report **per-segment** scores: an overall gain can hide a regression in a smaller domain.\n2. **Grading:** exact or programmatic checks where possible; LLM-as-judge for open-ended answers, **calibrated against human labels** with measured agreement (ai-020); periodic human audits.\n3. **Label quality:** measure inter-annotator agreement (Cohen's kappa); ambiguous cases poison the metric.\n4. **Coverage over time:** add production failures to the set; keep some **fresh, unseen** cases to detect overfitting to the golden set.\n5. **Decision rules agreed up front:** e.g. ship if the overall gain's CI excludes 0 and no segment drops more than 2 points; latency and cost within budget.\n6. **Online confirmation:** A/B or staged rollout with product metrics (resolution rate, escalations, thumbs-down), because offline evals are proxies.",
+      "keyPoints": [
+        "Differences need confidence intervals",
+        "Paired bootstrap on the same cases",
+        "Standard error scale for small sets",
+        "Multiple samples per case for stochastic outputs",
+        "Overfitting the golden set via repeated selection",
+        "Per-domain golden sets and segment reporting",
+        "Graders calibrated to humans; label agreement",
+        "Fresh cases, pre-agreed decision rules, online confirmation"
+      ],
+      "followUps": [
+        "How many test cases would you need to detect a 2-point improvement reliably? How would you estimate it?"
+      ],
+      "redFlags": [
+        "Declaring a winner from a small difference on a small set",
+        "Reporting only one aggregate score"
+      ],
+      "askedAt": [
+        "ai-lab",
+        "faang",
+        "product"
+      ],
+      "reported": [
+        {
+          "company": "Google",
+          "level": "Gemini applications role",
+          "round": "Hiring manager round (evaluating a multi-domain system; golden datasets)",
+          "source": "https://leetcode.com/discuss/post/7936329/google-hiring-manager-round-gemini-appli-mb5k/"
+        }
+      ]
+    },
+    {
+      "id": "ml-025",
+      "level": "senior",
+      "topic": "Transformers",
+      "type": "concept",
+      "question": "What is a mixture-of-experts (MoE) model? Explain routing, total vs active parameters, and the trade-offs MoE creates for training and serving.",
+      "answer": "**Idea:** replace the single feed-forward (MLP) block in some or all transformer layers with **many expert MLPs** plus a small **router**. For each token, the router scores the experts and sends the token to the **top-k** (often 1–2 of 8, or 8 of 64+ with fine-grained experts); their outputs are combined using the router weights.\n\n**Total vs active parameters:** a model may have hundreds of billions of **total** parameters but use only a fraction per token (**active** parameters). Examples: Mixtral 8×7B has ~47B total and ~13B active; DeepSeek-V3 has 671B total and ~37B active. Compute per token (FLOPs) scales with **active** parameters; knowledge capacity grows with **total**.\n\n**Why it's popular:** better quality for the same training and inference **compute**: more parameters without proportionally more FLOPs.\n\n**Training challenges:**\n- **Load balancing:** routers tend to collapse onto a few favourite experts. Remedies: auxiliary load-balancing loss, router noise, expert capacity limits (excess tokens dropped or rerouted), or bias-based balancing without an auxiliary loss.\n- Training instability in the router; communication cost when experts live on different GPUs (**expert parallelism** with all-to-all exchanges).\n\n**Serving trade-offs:**\n- **Memory:** all experts must be loaded, so memory is set by **total** parameters: a 47B-total model needs 47B parameters' worth of GPU memory even though it computes like a 13B one.\n- At **small batch sizes**, decode is memory-bandwidth-bound (ml-008) and each token may touch different experts, so the speed advantage shrinks; at high batch, many experts are active anyway and the compute advantage shows.\n- Multi-GPU deployments need expert parallelism and good batching; quantisation (ml-009) helps fit the experts.\n- Routing can make outputs slightly batch-dependent (ml-017).\n\n**When it matters to an engineer:** choosing or self-hosting a model: compare **active** parameters for speed/cost per token and **total** parameters for memory and hardware.",
+      "keyPoints": [
+        "Experts replace MLP blocks; router picks top-k",
+        "Total vs active parameters with examples",
+        "Compute scales with active, capacity with total",
+        "Load balancing and router collapse",
+        "Expert parallelism and all-to-all communication",
+        "Memory set by total params; small-batch decode advantage shrinks",
+        "Implications for model selection and self-hosting"
+      ],
+      "followUps": [
+        "Would you self-host a 47B-total / 13B-active MoE model or a dense 13B model for a low-traffic internal tool? Why?"
+      ],
+      "redFlags": [
+        "Thinking MoE reduces memory needs to the active parameter count",
+        "Not knowing about load balancing"
+      ],
+      "askedAt": [
+        "ai-lab",
+        "faang"
+      ]
+    },
+    {
+      "id": "ml-026",
+      "level": "senior",
+      "topic": "Inference",
+      "type": "design",
+      "question": "You self-host an open-weights LLM and throughput is poor: GPUs are underused while requests queue. Explain continuous batching, PagedAttention, prefix caching and speculative decoding, and how you'd tune the server.",
+      "answer": "**Why naive serving is slow:** decode generates one token per request per step and is **memory-bandwidth-bound** (ml-008): each step reads all the weights to produce one token. Serving one request at a time leaves compute idle. **Batching** many requests shares each weight read across them.\n\n**Continuous (in-flight) batching:** static batching waits until every sequence in a batch finishes, so short answers sit idle behind long ones. Continuous batching **adds and removes requests at every decode step**, keeping the batch full. Standard in vLLM, TGI, TensorRT-LLM and SGLang.\n\n**PagedAttention (vLLM):** KV caches have unpredictable lengths; reserving max-length contiguous memory per request wastes most of it. PagedAttention stores KV caches in fixed-size **blocks** with a page table (like OS virtual memory, cs-003), nearly eliminating fragmentation, so many more concurrent sequences fit, which means bigger batches and higher throughput.\n\n**Prefix caching:** requests sharing a prefix (the same long system prompt, few-shot examples, a document being asked several questions) reuse its KV cache instead of recomputing prefill. Big wins for RAG and agents; order prompts with **static content first**.\n\n**Speculative decoding:** a small **draft** model (or extra prediction heads, e.g. Medusa/EAGLE) proposes several tokens; the large model verifies them in **one** forward pass and keeps the longest accepted prefix. Output distribution is unchanged; latency drops 2–3× when the draft agrees often (code, structured text). Most useful at low batch sizes, where the GPU has spare compute.\n\n**Other levers:** quantisation (ml-009) to fit more KV cache; **chunked prefill** so long prompts don't stall everyone's decoding; tensor parallelism across GPUs for big models; separating prefill and decode onto different workers (disaggregated serving) at scale.\n\n**Tuning process:**\n1. Measure **time to first token**, **inter-token latency**, tokens/s per GPU, queue time, KV-cache utilisation and batch size, with a realistic prompt/output length mix.\n2. Raise max concurrent sequences / KV memory fraction until latency SLOs are at risk.\n3. Enable prefix caching and chunked prefill; restructure prompts for shared prefixes.\n4. Try speculative decoding if latency matters more than peak throughput.\n5. Autoscale on queue depth or KV utilisation, not CPU.",
+      "keyPoints": [
+        "Decode is bandwidth-bound; batching amortises weight reads",
+        "Continuous batching adds/removes requests per step",
+        "PagedAttention blocks reduce KV fragmentation",
+        "Prefix caching and static-first prompts",
+        "Speculative decoding: draft and verify, same distribution",
+        "Quantisation, chunked prefill, tensor parallelism, disaggregation",
+        "Metrics (TTFT, ITL, KV utilisation) and tuning loop"
+      ],
+      "followUps": [
+        "Throughput is great but p99 time to first token is 8 seconds. What's happening, and what do you change?"
+      ],
+      "redFlags": [
+        "Serving requests one at a time on a GPU",
+        "Thinking speculative decoding changes output quality"
+      ],
+      "askedAt": [
+        "ai-lab",
+        "startup"
+      ]
+    },
+    {
+      "id": "ml-027",
+      "level": "senior",
+      "topic": "Evaluation & metrics",
+      "type": "coding",
+      "question": "A credit-risk model that worked well for a year is quietly getting worse. Explain data drift, concept drift and label delay, and design monitoring that catches the problem early.",
+      "answer": "**Kinds of change:**\n- **Covariate (data) drift:** the input distribution shifts: new customer segments, a marketing campaign bringing younger applicants, a partner app sending a field in different units.\n- **Prior/label shift:** the base rate changes (default rates rise in a downturn).\n- **Concept drift:** the relationship between inputs and outcome changes: the same income and history now mean a different risk (new regulations, economic shock, fraudsters adapting).\n- **Upstream breakage:** not real-world change at all: a pipeline bug, a renamed category, a default value filling nulls. The most common cause in practice.\n\n**The label-delay problem:** whether a loan defaults is known months later, so you can't wait for accuracy to drop. Monitor **leading indicators**:\n1. **Data quality:** null rates, ranges, category values, schema, volume per source.\n2. **Input drift per feature** against the training reference, e.g. Population Stability Index:\n```python\nimport numpy as np\n\ndef psi(expected: np.ndarray, actual: np.ndarray, bins: int = 10) -> float:\n    \"\"\"Population Stability Index between a reference sample (training) and a live sample.\"\"\"\n    edges = np.quantile(expected, np.linspace(0, 1, bins + 1))\n    edges[0], edges[-1] = -np.inf, np.inf\n    e = np.histogram(expected, edges)[0] / len(expected)\n    a = np.histogram(actual, edges)[0] / len(actual)\n    e, a = np.clip(e, 1e-6, None), np.clip(a, 1e-6, None)\n    return float(np.sum((a - e) * np.log(a / e)))\n    # rule of thumb: < 0.1 stable, 0.1–0.25 moderate shift, > 0.25 significant shift\n```\n   Also KS tests for continuous features, chi-squared for categorical; with huge volumes, tests flag trivial changes, so use effect sizes like PSI with thresholds.\n3. **Prediction drift:** distribution of scores and of the approval rate.\n4. **Early proxy labels:** first-payment default, 30-days-past-due, before final default.\n5. **Performance by segment** once labels arrive (AUC, calibration per channel, region, product), plus fairness metrics where regulated.\n\n**Responding:** alert owners with which features moved; check upstream pipelines first; analyse whether the shift hurts performance (not all drift matters); **retrain** on recent data with a validated pipeline (or recalibrate if only the base rate shifted); champion/challenger comparison before switching; document for model-risk governance.\n\n**For LLM features** the same ideas apply: monitor input topics and languages, output lengths, refusal and tool-error rates, and judge scores on sampled traffic.",
+      "keyPoints": [
+        "Covariate, prior and concept drift",
+        "Upstream pipeline breakage as the common cause",
+        "Label delay requires leading indicators",
+        "Data quality checks",
+        "Feature drift with PSI/KS and effect sizes",
+        "Prediction drift and proxy labels",
+        "Segment performance, retrain/recalibrate, champion-challenger, governance; LLM analogues"
+      ],
+      "followUps": [
+        "PSI alerts on 'income' every month but performance is stable. What do you do with the alert?"
+      ],
+      "redFlags": [
+        "Waiting for final labels before noticing problems",
+        "Retraining automatically on any drift alert without investigation"
+      ],
+      "askedAt": [
+        "fintech",
+        "ai-lab",
+        "product"
+      ],
+      "market": [
+        "india",
+        "us-remote",
+        "europe-uk"
+      ]
+    },
+    {
+      "id": "ml-028",
+      "level": "senior",
+      "topic": "Training & fine-tuning",
+      "type": "coding",
+      "question": "Estimate the GPU memory needed to fully fine-tune a 7B-parameter model with Adam. Then explain data, tensor and pipeline parallelism, ZeRO/FSDP, and how LoRA and QLoRA change the numbers.",
+      "answer": "**Memory for full fine-tuning (mixed precision, Adam):** about **16 bytes per parameter** before activations:\n```python\ndef training_memory_gb(params_billion: float, gpus: int = 1, zero_stage: int = 0) -> float:\n    \"\"\"Approximate per-GPU memory for weights, gradients and Adam state in mixed precision\n    (activations excluded). Bytes per parameter: 2 (bf16 weights) + 2 (bf16 grads)\n    + 12 (fp32 master weights + Adam m + v) = 16.\"\"\"\n    p = params_billion * 1e9\n    weights, grads, optimizer = 2 * p, 2 * p, 12 * p\n    if zero_stage >= 1: optimizer /= gpus      # ZeRO-1: shard optimizer state\n    if zero_stage >= 2: grads /= gpus          # ZeRO-2: also shard gradients\n    if zero_stage >= 3: weights /= gpus        # ZeRO-3 / FSDP: also shard weights\n    return (weights + grads + optimizer) / 1e9\n\ndef lora_trainable_params(d_model: int, layers: int, rank: int, matrices_per_layer: int = 4) -> int:\n    \"\"\"LoRA adds A (d×r) and B (r×d) per adapted square matrix.\"\"\"\n    return layers * matrices_per_layer * 2 * d_model * rank\n```\n- `training_memory_gb(7)` ≈ **112 GB**: doesn't fit on one 80 GB GPU, before even counting **activations**, which grow with batch size × sequence length × layers (reduced by **activation checkpointing**, recomputing them in the backward pass).\n- With **ZeRO-3 / FSDP** over 8 GPUs: `training_memory_gb(7, gpus=8, zero_stage=3)` ≈ **14 GB** per GPU, plus activations.\n\n**Parallelism strategies:**\n- **Data parallelism (DDP):** each GPU has a full copy, processes different batches, gradients are averaged (all-reduce). Simple; requires the model to fit on one GPU.\n- **ZeRO / FSDP:** data parallelism that **shards** optimizer state, gradients and finally weights across GPUs, gathering weights layer by layer when needed. More communication, much less memory.\n- **Tensor parallelism:** split individual matrix multiplications across GPUs (within a node; needs fast NVLink).\n- **Pipeline parallelism:** put different layers on different GPUs and stream micro-batches through; watch for idle 'bubbles'.\n- Large runs combine them ('3D parallelism'), plus **sequence/context parallelism** for long sequences and expert parallelism for MoE (ml-025).\n\n**LoRA and QLoRA** (ml-007):\n- **LoRA** freezes the base weights (bf16, 2 bytes/param = 14 GB for 7B, no gradients or optimizer state for them) and trains small adapters: `lora_trainable_params(4096, 32, 16)` ≈ **17M** parameters (~0.25% of 7B), whose optimizer state is tiny. Fits on a single 24–48 GB GPU with modest batch sizes.\n- **QLoRA** stores the frozen base in **4-bit** (~3.5–4 GB for 7B) and trains LoRA adapters in higher precision: fine-tuning on a single consumer GPU, slightly slower and with small quality differences.\n\n**Interview tip:** show the arithmetic, then name what you'd actually do: for a 7B domain fine-tune, LoRA/QLoRA on one GPU first; full fine-tuning with FSDP only if evals prove adapters insufficient.",
+      "keyPoints": [
+        "16 bytes/param breakdown for mixed-precision Adam",
+        "Activations and checkpointing",
+        "ZeRO stages/FSDP sharding arithmetic",
+        "Data vs tensor vs pipeline parallelism and their communication needs",
+        "3D, sequence and expert parallelism",
+        "LoRA trainable parameter count and frozen base memory",
+        "QLoRA 4-bit base; practical recommendation"
+      ],
+      "followUps": [
+        "Training runs out of memory only for 8k-token sequences, not 2k. Which memory component is growing, and what are your options?"
+      ],
+      "redFlags": [
+        "Estimating training memory as just the model weights",
+        "Using tensor parallelism across slow inter-node links"
+      ],
+      "askedAt": [
+        "ai-lab",
+        "faang"
+      ]
+    },
+    {
+      "id": "ml-029",
+      "level": "senior",
+      "topic": "Training & fine-tuning",
+      "type": "coding",
+      "question": "What do scaling laws say about model size, data and compute? Estimate the compute for training a 7B model on 2 trillion tokens, and explain why modern small models are trained far past 'compute-optimal'.",
+      "answer": "**Scaling laws:** for transformer language models, loss falls smoothly and predictably (roughly a power law) as you increase **parameters (N)**, **training tokens (D)** and **compute (C)**, as long as none is the bottleneck. Labs fit these curves on small runs to predict large ones and choose configurations before spending millions.\n\n**Compute estimate:** training costs about **6 · N · D** FLOPs.\n```python\ndef training_flops(params: float, tokens: float) -> float:\n    \"\"\"Common approximation: ~6 FLOPs per parameter per training token (2 forward + 4 backward).\"\"\"\n    return 6 * params * tokens\n\ndef chinchilla_optimal(compute_flops: float, tokens_per_param: float = 20.0) -> tuple[float, float]:\n    \"\"\"Compute-optimal model size and data for a budget, using C = 6·N·D with D ≈ 20·N.\"\"\"\n    params = (compute_flops / (6 * tokens_per_param)) ** 0.5\n    return params, tokens_per_param * params\n\ndef gpu_days(compute_flops: float, peak_flops: float = 989e12, utilization: float = 0.4) -> float:\n    \"\"\"Days on one GPU at a given model-FLOPs utilisation (default ~ H100 dense bf16 peak).\"\"\"\n    return compute_flops / (peak_flops * utilization) / 86_400\n```\n- 7B parameters × 2T tokens → `training_flops(7e9, 2e12)` = 8.4 × 10²² FLOPs.\n- On H100s at ~40% utilisation: `gpu_days(8.4e22)` ≈ **2,500 GPU-days**, i.e. about 10 days on 256 GPUs.\n\n**Chinchilla (2022):** for a **fixed training budget**, parameters and tokens should grow together, about **20 tokens per parameter**. Earlier models such as GPT-3 (175B params, 300B tokens) were undertrained. A 7B model is 'compute-optimal' at roughly 140B tokens.\n\n**Why small models are now trained on 1–15+ trillion tokens (100–2,000 tokens per parameter):**\n- Chinchilla minimises **training** cost only. Models are trained once and **served billions of times**; inference cost scales with model size. Spending extra training compute to make a **small model stronger** lowers total cost (training + lifetime inference) and enables phones/laptops and cheap APIs.\n- Loss keeps improving with more data, with diminishing returns.\n\n**Limits and current themes:**\n- **Data constraints:** high-quality text is finite; data filtering, deduplication, synthetic data and multi-epoch training matter more.\n- Loss isn't everything: downstream abilities don't always improve smoothly, and benchmarks (ml-010) are noisy proxies.\n- **Inference-time compute scaling:** reasoning models improve by spending more tokens 'thinking' at inference, a second axis to trade off against model size.\n\n**Why an engineer cares:** it explains model families (why an 8B model trained on 15T tokens beats an older 70B model), pricing, and when a smaller fine-tuned model can replace a frontier one (ml-011).",
+      "keyPoints": [
+        "Predictable power-law loss vs N, D, C",
+        "6ND FLOPs estimate with worked numbers",
+        "GPU-days at realistic utilisation",
+        "Chinchilla ~20 tokens/param for training-optimal",
+        "Over-training small models to cut inference cost",
+        "Data limits, synthetic data, dedup",
+        "Inference-time compute scaling; practical implications"
+      ],
+      "followUps": [
+        "Your budget is fixed at 10²² FLOPs and the model must run on a laptop. How do you choose N and D?"
+      ],
+      "redFlags": [
+        "Thinking bigger models are always better for the same budget",
+        "Not knowing the 6ND rule of thumb"
+      ],
+      "askedAt": [
+        "ai-lab",
+        "faang"
+      ]
+    },
+    {
+      "id": "ml-030",
+      "level": "staff",
+      "topic": "Evaluation & metrics",
+      "type": "scenario",
+      "question": "Your company has 20 product features built on LLMs from two providers, and providers retire model versions every few months. Design the organisation-wide process for upgrading models safely and quickly.",
+      "answer": "**The goal:** turn model upgrades from risky, ad-hoc migrations into a routine, measured process: faster adoption of better and cheaper models, no surprise regressions.\n\n**1. Inventory and abstraction**\n- A **model registry**: every feature's model, version (pinned, never 'latest'), prompts, parameters, owner, and the provider's retirement dates.\n- Call models through a **shared gateway/client** (routing, fallbacks, logging, cost tracking), so switching a version is configuration, not code.\n\n**2. Evaluation as a prerequisite**\n- Each feature owns a **golden set** per segment with agreed graders and decision rules (ml-024), versioned with the prompts. A feature without an eval can't be upgraded quickly, so make the eval a launch requirement.\n- A shared **eval harness** runs any candidate model across all features' suites, reporting quality (with confidence intervals), latency, cost per task, format/tool-call validity and safety checks.\n\n**3. Upgrade pipeline**\n1. **Candidate screening:** when a provider ships a model, the platform team runs all suites within days and publishes a report.\n2. **Prompt adaptation:** feature teams adjust prompts where the new model behaves differently (models aren't drop-in replacements); re-run evals.\n3. **Shadow traffic:** run the new model on a sample of live requests, compare outputs and judge scores without showing them.\n4. **Staged rollout** with feature flags: 1% → 10% → 50% → 100%, watching product metrics, error rates, cost and latency; instant rollback.\n5. **Decommission** the old version; update the registry.\n\n**4. Policy and governance**\n- Retirement calendar with deadlines planned back from the provider's dates (start at least 2–3 months ahead).\n- Risk tiers: high-risk features (finance, medical, legal, customer-facing actions) need human review of samples and sign-off; low-risk ones can auto-promote when gates pass.\n- Data-handling and regional requirements checked per provider and model (retention, residency, EU AI Act obligations for high-risk use).\n\n**5. Organisation**\n- A small **platform team** owns the gateway, harness, registry and dashboards; **feature teams** own their evals, prompts and the go/no-go call.\n- Track: time from model release to adoption, regressions caught pre-production vs post, cost per task over time, number of features without adequate evals.\n\n**Trade-off to state:** keeping two providers improves resilience and bargaining power but doubles prompt maintenance and eval work; standardising on one primary with a tested fallback is often the pragmatic middle.",
+      "keyPoints": [
+        "Registry with pinned versions and retirement dates",
+        "Shared gateway makes switching configuration",
+        "Per-feature golden sets as launch requirement",
+        "Shared eval harness across quality, latency, cost, validity, safety",
+        "Screen, adapt prompts, shadow, staged rollout, rollback, decommission",
+        "Risk tiers, retirement calendar, data/regulatory checks",
+        "Platform vs feature team ownership and metrics; multi-provider trade-off"
+      ],
+      "followUps": [
+        "A new model is 40% cheaper and better on 18 features but worse on 2. What do you do?"
+      ],
+      "redFlags": [
+        "Swapping model versions without evals",
+        "Pointing production at an unpinned 'latest' alias"
+      ],
+      "askedAt": [
+        "ai-lab",
+        "product",
+        "faang"
+      ]
     }
   ]
 }
