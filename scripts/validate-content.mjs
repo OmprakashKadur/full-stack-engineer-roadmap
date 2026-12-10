@@ -138,6 +138,15 @@ if (dsa) {
     if (!dsa.problems.some((pr) => pr.pattern === id)) err("practice/dsa-problems.json", `pattern "${id}" has no problems`);
 }
 
+// ---------- Weekly plan cross-references ----------
+const dsaPatternIds = new Set((dsa?.patterns ?? []).map((p) => p.id));
+for (const w of plan?.weeks ?? []) {
+  const where = `week ${w.week}`;
+  for (const l of w.labs ?? []) if (!projectIds.has(l)) err("roadmap/weekly-plan.json", `${where}: unknown lab "${l}"`);
+  for (const pt of w.problemPatterns ?? []) if (!dsaPatternIds.has(pt)) err("roadmap/weekly-plan.json", `${where}: unknown problem pattern "${pt}"`);
+  if (w.caseStudy && !existsSync(join(content, "case-studies", `${w.caseStudy}.md`))) err("roadmap/weekly-plan.json", `${where}: case study "${w.caseStudy}" not found`);
+}
+
 // ---------- docs/ task tracker ----------
 try {
   const tasks = JSON.parse(readFileSync(join(root, "docs/tracking/tasks.json"), "utf8"));
