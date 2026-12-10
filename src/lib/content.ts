@@ -1,7 +1,7 @@
 import "server-only";
 import fs from "node:fs";
 import path from "node:path";
-import type { Bank, BankMeta, Project, Resource, Track, Week } from "./types";
+import type { Bank, BankMeta, DsaList, Project, Resource, Track, Week } from "./types";
 
 // Content is read with fs.readFileSync, which completes during prerender,
 // so every page built from it lands in the static shell.
@@ -43,12 +43,30 @@ export function getResources(): { lastReviewed: string; resources: Resource[] } 
   return readJson("resources/resources.json");
 }
 
+export function getDsaList(): DsaList {
+  return readJson("practice/dsa-problems.json");
+}
+
 export function getWeeklyPlan(): { plan: string; hoursPerWeek: string | number; notes: string[] | string; weeks: Week[] } {
   return readJson("roadmap/weekly-plan.json");
 }
 
-/** Markdown guides exposed at /guides/[slug]. */
-export const GUIDES: { slug: string; file: string; title: string; group: "Roadmap" | "Interview" }[] = [
+export type GuideGroup = "Roadmap" | "Interview" | "Markets" | "Case studies" | "Labs";
+export const GUIDE_GROUPS: GuideGroup[] = ["Roadmap", "Interview", "Markets", "Case studies", "Labs"];
+export type Guide = { slug: string; file: string; title: string; group: GuideGroup };
+
+/** System design case studies, in the order they're best read. */
+export const CASE_STUDIES: { id: string; title: string }[] = [
+  { id: "url-shortener", title: "URL shortener" },
+  { id: "chat", title: "Chat and messaging" },
+  { id: "news-feed", title: "News feed" },
+  { id: "rag-platform", title: "RAG platform" },
+  { id: "ci-system", title: "CI system" },
+  { id: "multi-tenant-saas", title: "Multi-tenant SaaS" },
+];
+
+/** Markdown guides exposed at /guides/[slug]. Labs follow projects.json, one per project. */
+export const GUIDES: Guide[] = [
   { slug: "strategy", file: "roadmap/strategy.md", title: "Strategy", group: "Roadmap" },
   { slug: "full-stack", file: "roadmap/full-stack.md", title: "Full stack roadmap", group: "Roadmap" },
   { slug: "gen-ai-agentic", file: "roadmap/gen-ai-agentic.md", title: "GenAI & agentic roadmap", group: "Roadmap" },
@@ -59,6 +77,21 @@ export const GUIDES: { slug: string; file: string; title: string; group: "Roadma
   { slug: "resume", file: "interview/resume.md", title: "Resume", group: "Interview" },
   { slug: "company-targeting", file: "interview/company-targeting.md", title: "Company targeting", group: "Interview" },
   { slug: "negotiation", file: "interview/negotiation.md", title: "Negotiation", group: "Interview" },
+  { slug: "market-india", file: "interview/markets/india.md", title: "India", group: "Markets" },
+  { slug: "market-us-remote", file: "interview/markets/us-remote.md", title: "US and remote", group: "Markets" },
+  { slug: "market-europe-uk", file: "interview/markets/europe-uk.md", title: "Europe and UK", group: "Markets" },
+  ...CASE_STUDIES.map((c) => ({
+    slug: `case-${c.id}`,
+    file: `case-studies/${c.id}.md`,
+    title: c.title,
+    group: "Case studies" as const,
+  })),
+  ...getProjects().map((p) => ({
+    slug: `lab-${p.id}`,
+    file: `projects/labs/${p.id}.md`,
+    title: p.title,
+    group: "Labs" as const,
+  })),
 ];
 
 export function guideSlugForFile(file: string): string | undefined {

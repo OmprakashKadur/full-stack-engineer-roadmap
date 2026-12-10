@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { GUIDES, readMarkdown } from "@/lib/content";
+import { GUIDE_GROUPS, GUIDES, readMarkdown } from "@/lib/content";
 import { Markdown } from "@/components/Markdown";
 
 export function generateStaticParams() {
@@ -40,12 +40,11 @@ export default async function GuidePage({ params }: PageProps<"/guides/[slug]">)
   const guide = GUIDES.find((g) => g.slug === slug);
   if (!guide) notFound();
   const md = rewriteLinks(readMarkdown(guide.file));
-  const groups = ["Roadmap", "Interview"] as const;
 
   return (
     <div className="grid gap-10 lg:grid-cols-[13rem_1fr]">
       <nav aria-label="Guides" className="space-y-5 lg:sticky lg:top-24 lg:self-start">
-        {groups.map((group) => (
+        {GUIDE_GROUPS.map((group) => (
           <div key={group}>
             <h2 className="mb-1.5 font-display font-semibold">{group}</h2>
             <ul className="space-y-0.5">

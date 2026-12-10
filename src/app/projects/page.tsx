@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { getProjects, getTracks } from "@/lib/content";
 import { ProjectStatus } from "@/components/ProgressWidgets";
 
@@ -39,8 +40,11 @@ export default function ProjectsPage() {
                 <List title="Talking points for the interview" items={p.interviewTalkingPoints} />
               </div>
             </details>
-            <div className="mt-3">
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
               <ProjectStatus id={p.id} />
+              <Link href={`/guides/lab-${p.id}`} className="text-learn underline underline-offset-2">
+                Step-by-step lab
+              </Link>
             </div>
           </li>
         ))}

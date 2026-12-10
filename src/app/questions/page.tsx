@@ -16,6 +16,13 @@ export default function QuestionsIndex() {
           Each answer is what you would say out loud, followed by the points the interviewer is listening for, the
           follow-ups they’ll push on and the answers that lose the round.
         </p>
+        <p>
+          Practising coding problems? Work through the{" "}
+          <Link href="/problems" className="text-learn underline underline-offset-2">
+            150-problem DSA list
+          </Link>
+          , grouped by pattern.
+        </p>
       </header>
       <ul className="grid gap-4 md:grid-cols-2">
         {banks.map((b) => {
