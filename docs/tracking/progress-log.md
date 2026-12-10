@@ -2,6 +2,15 @@
 
 Newest first. One entry per working session: what changed, why, and what's next.
 
+## 2026-12-10: Sprint 10 done: behavioral 18 → 30
+
+- 12 new questions (beh-019..beh-030): 4 junior, 4 mid, 4 senior. Bank now 8/12/10/0, on target (beh-030 set to mid to balance levels).
+- New areas: building a story bank for principle-based loops, missed deadlines, asking for help, questions for the interviewer, using GenAI to improve a workflow, catching wrong AI-generated code, digging into data, disagree and commit, fast decisions with partial data, leading a project end to end, cutting scope, delivering bad news.
+- 4 reported tags, all from 2026 Amazon SDE-2 posts on LeetCode Discuss: Leadership Principles in every round (beh-019), GenAI workflow question (beh-023), wrong AI-generated code (beh-024), Have Backbone / Disagree and Commit (beh-026). 4 of 12 meets the one-third rule. Glassdoor and aggregator tallies were not cited.
+- Trend worth noting: 2026 loops now ask how candidates use AI tools and how they catch AI mistakes.
+- Coverage: 425/530 overall (80%).
+- **Next:** Sprint 11, devops 25 → 40 (T-130).
+
 ## 2026-12-10: Sprint 9 done: project-deep-dive 10 → 20
 
 - 10 new questions (proj-011..proj-020): 2 junior, 4 mid, 3 senior, 1 staff. Bank now 4/8/6/2, on target.

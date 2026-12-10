@@ -403,6 +403,15 @@
       "stream": "content",
       "title": "Sprint 10: behavioral bank 18 → 30",
       "priority": "P1",
+      "status": "done",
+      "notes": "behavioral 30/30 (8/12/10/0), 4 reported, all Amazon 2026 SDE-2: LPs in every round, GenAI workflow, wrong AI code, disagree and commit."
+    },
+    {
+      "id": "T-130",
+      "phase": 1,
+      "stream": "content",
+      "title": "Sprint 11: devops bank 25 → 40",
+      "priority": "P1",
       "status": "todo",
       "notes": ""
     }

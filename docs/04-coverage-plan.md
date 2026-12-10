@@ -36,7 +36,7 @@ Ordered by interview weight for a 1–4 year full stack + GenAI engineer targeti
 | 7 | dsa | ✔ 40/40 (done 2026-12-10) | Coding screens everywhere; add pattern coverage |
 | 8 | sql | ✔ 30/30 (done 2026-12-10; reported rule waived, see progress log) | Live SQL rounds at data-heavy and fintech companies |
 | 9 | project-deep-dive | ✔ 20/20 (done 2026-12-10) | Every loop has one; cheap to finish |
-| 10 | behavioral | 18 → 30 | Hiring-manager rounds |
+| 10 | behavioral | ✔ 30/30 (done 2026-12-10) | Hiring-manager rounds |
 | 11 | devops | 25 → 40 | Supporting track |
 | 12 | security | 11 → 30 | Fintech and senior loops |
 | 13 | concurrency | 10 → 25 | Senior backend loops |
