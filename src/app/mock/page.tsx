@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { getAllBanks, getBankMetas, getTracks } from "@/lib/content";
+import { getBankMetas, getTracks } from "@/lib/content";
 import { Mock } from "@/components/Mock";
 
 export const metadata: Metadata = {
@@ -12,7 +12,6 @@ export const metadata: Metadata = {
 
 export default function MockPage() {
   const banks = getBankMetas();
-  const questions = getAllBanks().flatMap((b) => b.questions.map((q) => ({ ...q, bank: b.id })));
   const tracks = getTracks().map((t) => ({ id: t.id, title: t.title }));
   return (
     <div className="space-y-8">
@@ -23,8 +22,8 @@ export default function MockPage() {
           yourself against what interviewers listen for. Weak questions go straight into your drill.
         </p>
       </header>
-      <Suspense fallback={<p className="text-ink-soft">Loading the mock…</p>}>
-        <Mock banks={banks} questions={questions} tracks={tracks} />
+      <Suspense fallback={<p className="min-h-[36rem] text-ink-soft">Loading the mock…</p>}>
+        <Mock banks={banks} tracks={tracks} />
       </Suspense>
     </div>
   );

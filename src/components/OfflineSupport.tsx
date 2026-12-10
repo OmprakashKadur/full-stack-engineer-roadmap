@@ -30,7 +30,8 @@ export function OfflineSupport() {
     try {
       const xml = await (await fetch("/sitemap.xml")).text();
       const paths = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
-      paths.push("/search-index.json");
+      paths.push("/search-index.json", "/questions.json");
+      for (const p of [...paths]) if (p.startsWith("/questions/")) paths.push(p.replace("/questions/", "/answers/"));
       const pages = await caches.open(PAGES);
       const assets = await caches.open(ASSETS);
       const seen = new Set<string>();
@@ -41,7 +42,7 @@ export function OfflineSupport() {
         if (res.ok) {
           const copy = res.clone();
           await pages.put(p, res);
-          if (p !== "/search-index.json") {
+          if (!p.endsWith(".json") && !p.startsWith("/answers/")) {
             const html = await copy.text();
             const files = [...html.matchAll(/\/_next\/static\/[^"'\s)]+/g)].map((m) => m[0]);
             const fresh = files.filter((f) => !seen.has(f));

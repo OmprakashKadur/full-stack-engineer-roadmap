@@ -3,6 +3,7 @@
 import { useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import type { BankMeta, DrillQuestion } from "@/lib/types";
+import { QuestionsGate, WithAnswer } from "./useQuestions";
 import { LEVELS } from "@/lib/types";
 import {
   cardStatus,
@@ -19,7 +20,11 @@ const SIZES = [10, 20, 40];
 
 type Session = { queue: string[]; index: number; revealed: boolean; results: Record<Rating, number> };
 
-export function Drill({ banks, questions }: { banks: BankMeta[]; questions: DrillQuestion[] }) {
+export function Drill({ banks }: { banks: BankMeta[] }) {
+  return <QuestionsGate what="drill">{(questions) => <DrillSession banks={banks} questions={questions} />}</QuestionsGate>;
+}
+
+function DrillSession({ banks, questions }: { banks: BankMeta[]; questions: DrillQuestion[] }) {
   const params = useSearchParams();
   const initialBank = params.get("bank");
   const progress = useProgress();
@@ -130,7 +135,7 @@ export function Drill({ banks, questions }: { banks: BankMeta[]; questions: Dril
             </div>
           ) : (
             <div className="space-y-6 border-t border-rule-soft pt-5">
-              <QuestionBody q={q} />
+              <WithAnswer q={q}>{(full) => <QuestionBody q={full} />}</WithAnswer>
               <div className="sticky bottom-0 -mx-5 flex flex-wrap items-center gap-3 border-t border-rule bg-sheet/95 px-5 py-3 backdrop-blur sm:-mx-7 sm:px-7">
                 <span className="text-sm text-ink-soft">How did you do?</span>
                 <RateButtons

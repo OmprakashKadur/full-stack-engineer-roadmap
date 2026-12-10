@@ -3,7 +3,7 @@
 const VERSION = "v1";
 const PAGES = `pages-${VERSION}`;
 const ASSETS = `assets-${VERSION}`;
-const CORE = ["/", "/drill", "/plan", "/questions", "/problems", "/mock", "/search-index.json"];
+const CORE = ["/", "/drill", "/plan", "/questions", "/problems", "/mock", "/search-index.json", "/questions.json"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -68,7 +68,7 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith("/_next/static/") || /^\/(icon|apple-icon)/.test(url.pathname)) {
     event.respondWith(cacheFirst(request));
-  } else if (url.pathname === "/search-index.json") {
+  } else if (url.pathname === "/search-index.json" || url.pathname === "/questions.json" || url.pathname.startsWith("/answers/")) {
     event.respondWith(staleWhileRevalidate(request));
   } else if (request.mode === "navigate") {
     event.respondWith(networkFirst(request));

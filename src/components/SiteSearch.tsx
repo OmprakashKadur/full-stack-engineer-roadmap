@@ -90,6 +90,7 @@ export function SiteSearch() {
         onClick={open}
         className="ml-auto flex items-center gap-2 rounded-md border border-rule bg-sheet px-3 py-1 text-[0.95rem] text-ink-soft hover:border-ink hover:text-ink"
         aria-keyshortcuts="Control+K Meta+K /"
+        aria-label="Search the site"
       >
         <span>Search</span>
         <kbd className="hidden rounded border border-rule px-1.5 font-mono text-xs sm:inline">⌘K</kbd>
