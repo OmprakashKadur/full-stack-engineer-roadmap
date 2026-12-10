@@ -86,7 +86,8 @@
       "id": "devops", "prefix": "ops", "order": 70, "title": "DevOps, Kubernetes, Cloud & SRE",
       "description": "Linux, networking, containers, CI/CD, Kubernetes, Terraform, cloud, SRE and platform.",
       "tracks": ["devops"],
-      "topics": ["Linux", "Networking", "Git", "Containers", "CI/CD", "Deployments", "Kubernetes", "Terraform", "AWS", "Cloud", "Security", "SRE", "Incidents", "Debugging", "Platform", "AI infrastructure"]
+      "topics": ["Linux", "Networking", "Git", "Containers", "CI/CD", "Deployments", "Kubernetes", "Terraform", "AWS", "Cloud", "Security", "SRE", "Incidents", "Debugging", "Platform", "AI infrastructure"],
+      "target": { "total": 50, "junior": 10, "mid": 20, "senior": 14, "staff": 5 }
     },
     {
       "id": "security", "prefix": "sec", "order": 75, "title": "Security",
