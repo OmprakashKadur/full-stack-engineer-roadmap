@@ -33,7 +33,7 @@ Ordered by interview weight for a 1–4 year full stack + GenAI engineer targeti
 | 4 | backend | ✔ 40/40 (done 2026-12-10) | Depth questions (auth, service-to-service, failures) |
 | 5 | frontend | ✔ 40/40 (done 2026-12-10; moved up from 7 to finish full stack first) | Full stack loops still test React/JS internals |
 | 6 | genai | ✔ 40/40 (done 2026-12-10) | Agent debugging, evals, MCP: current hot topics |
-| 7 | dsa | 20 → 40 | Coding screens everywhere; add pattern coverage |
+| 7 | dsa | ✔ 40/40 (done 2026-12-10) | Coding screens everywhere; add pattern coverage |
 | 8 | sql | 10 → 30 | Live SQL rounds at data-heavy and fintech companies |
 | 9 | project-deep-dive | 10 → 20 | Every loop has one; cheap to finish |
 | 10 | behavioral | 18 → 30 | Hiring-manager rounds |

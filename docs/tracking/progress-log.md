@@ -2,6 +2,15 @@
 
 Newest first. One entry per working session: what changed, why, and what's next.
 
+## 2026-12-10: Sprint 7 done: dsa 20 → 40
+
+- 20 new problems (dsa-021..dsa-040): 5 junior, 8 mid, 7 senior. Bank now 10/20/10/0, on target; 32 of 40 have Python solutions.
+- Patterns now covered that were missing: tries, bit manipulation, greedy, union-find, prefix sums, binary search on boundaries, 2D DP, topological sort with edge cases, two-pointer invariants.
+- Every new TypeScript and Python solution was run against test cases before merging.
+- 7 tagged from reports: Navi 2026 (Jump Game II, K Closest), Amazon 2026 (undirected cycle + streaming edges), AWS Dublin (Next Greater Element II), Upstox and Flipkart 2026 (Trie), Roblox (union-find), Amazon SDE-2 compiled list 2025 (job scheduling).
+- Coverage: 383/530 overall (72%).
+- **Next:** Sprint 8, sql 10 → 30 (T-127).
+
 ## 2026-12-10: Sprint 6 done: genai 27 → 40
 
 - 13 new questions (ai-028..ai-040): 3 junior, 5 mid, 3 senior, 2 staff. Bank now 8/16/12/4, on target.

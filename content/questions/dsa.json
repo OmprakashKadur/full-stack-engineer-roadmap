@@ -1,8 +1,8 @@
 {
   "domain": "dsa",
   "title": "DSA patterns (learn the pattern, not the problem)",
-  "version": "2",
-  "lastReviewed": "2026-12-09",
+  "version": "3",
+  "lastReviewed": "2026-12-10",
   "questions": [
     {
       "id": "dsa-001",
@@ -525,6 +525,647 @@
         "faang",
         "product"
       ]
+    },
+    {
+      "id": "dsa-021",
+      "level": "junior",
+      "topic": "Arrays & hashing",
+      "type": "coding",
+      "question": "Valid Anagram, then Group Anagrams: group a list of words that are anagrams of each other.",
+      "answer": "**Pattern:** build a **canonical key** for each item so equivalent items collide in a hash map.\n\n- *Valid anagram:* same length and the same character counts. Counting is O(n); sorting both strings is O(n log n).\n- *Group anagrams:* key = sorted word (O(k log k) per word) or a 26-count signature (O(k) per word for lowercase letters).\n\n```ts\nfunction isAnagram(s: string, t: string): boolean {\n  if (s.length !== t.length) return false;\n  const count = new Array(26).fill(0);\n  for (let i = 0; i < s.length; i++) {\n    count[s.charCodeAt(i) - 97]++;\n    count[t.charCodeAt(i) - 97]--;\n  }\n  return count.every((c) => c === 0);\n}\n\nfunction groupAnagrams(words: string[]): string[][] {\n  const groups = new Map<string, string[]>();\n  for (const w of words) {\n    const count = new Array(26).fill(0);\n    for (const ch of w) count[ch.charCodeAt(0) - 97]++;\n    const key = count.join(\",\");          // signature, O(k)\n    if (!groups.has(key)) groups.set(key, []);\n    groups.get(key)!.push(w);\n  }\n  return [...groups.values()];\n}\n```\n**Complexity:** group anagrams O(n·k) time and space with the count key (n words, length k).\n**Ask:** only lowercase a–z? Unicode? If arbitrary characters, use a Map of counts or the sorted string as the key.",
+      "keyPoints": [
+        "Canonical key idea",
+        "Counting vs sorting trade-off",
+        "Correct key construction (separator in the count key)",
+        "Complexity in n and k",
+        "Clarifies character set"
+      ],
+      "followUps": [
+        "What if the input is a stream of words and you must output groups as they complete?"
+      ],
+      "redFlags": [
+        "Comparing every pair of words (O(n²·k))",
+        "Count key without separators ('1,11' vs '11,1' collisions)"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ],
+      "codePython": "from collections import defaultdict\n\ndef group_anagrams(words):\n    groups = defaultdict(list)\n    for w in words:\n        count = [0] * 26\n        for ch in w:\n            count[ord(ch) - 97] += 1\n        groups[tuple(count)].append(w)\n    return list(groups.values())"
+    },
+    {
+      "id": "dsa-022",
+      "level": "junior",
+      "topic": "Two pointers",
+      "type": "coding",
+      "question": "Container With Most Water: given heights, pick two lines that hold the most water.",
+      "answer": "Area between i and j = `(j - i) * min(h[i], h[j])`. Brute force tries all pairs, O(n²).\n\n**Two pointers, O(n):** start at both ends (maximum width). The shorter line limits the area, and moving the taller line inward can only shrink the width without raising the limit, so **always move the shorter side**.\n\n```ts\nfunction maxArea(h: number[]): number {\n  let l = 0, r = h.length - 1, best = 0;\n  while (l < r) {\n    best = Math.max(best, (r - l) * Math.min(h[l], h[r]));\n    if (h[l] < h[r]) l++;\n    else r--;\n  }\n  return best;\n}\n```\n**Why it's correct (say this):** when `h[l] < h[r]`, every pair `(l, k)` with `k < r` has smaller width and height at most `h[l]`, so none beats the current one: we can discard `l` safely.\n\n**Pattern cue:** sorted input or a 'pair from both ends' objective → two pointers (Two Sum II, 3Sum, trapping rain water).",
+      "keyPoints": [
+        "Area formula",
+        "Start with maximum width",
+        "Move the shorter side",
+        "Argument for correctness",
+        "O(n) time, O(1) space"
+      ],
+      "followUps": [
+        "How does this differ from Trapping Rain Water (dsa-040)?"
+      ],
+      "redFlags": [
+        "Moving the taller side",
+        "Claiming correctness without a reason"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ],
+      "codePython": "def max_area(h):\n    l, r, best = 0, len(h) - 1, 0\n    while l < r:\n        best = max(best, (r - l) * min(h[l], h[r]))\n        if h[l] < h[r]:\n            l += 1\n        else:\n            r -= 1\n    return best"
+    },
+    {
+      "id": "dsa-023",
+      "level": "junior",
+      "topic": "Linked lists",
+      "type": "coding",
+      "question": "Merge two sorted linked lists, and detect whether a linked list has a cycle (and where it starts).",
+      "answer": "**Merge:** a dummy head avoids special cases; attach the smaller node each step, then the leftover tail.\n\n```ts\nclass ListNode { constructor(public val: number, public next: ListNode | null = null) {} }\n\nfunction merge(a: ListNode | null, b: ListNode | null): ListNode | null {\n  const dummy = new ListNode(0);\n  let tail = dummy;\n  while (a && b) {\n    if (a.val <= b.val) { tail.next = a; a = a.next; }\n    else { tail.next = b; b = b.next; }\n    tail = tail.next;\n  }\n  tail.next = a ?? b;\n  return dummy.next;\n}\n```\n**Cycle detection (Floyd's tortoise and hare):** slow moves 1, fast moves 2; if they meet, there's a cycle. To find the **start**, reset one pointer to head and move both by 1: they meet at the cycle entry (the distance from head to entry equals the distance from the meeting point to entry, modulo the cycle length).\n\n```ts\nfunction cycleStart(head: ListNode | null): ListNode | null {\n  let slow = head, fast = head;\n  while (fast && fast.next) {\n    slow = slow!.next; fast = fast.next.next;\n    if (slow === fast) {\n      let p = head;\n      while (p !== slow) { p = p!.next; slow = slow!.next; }\n      return p;\n    }\n  }\n  return null;\n}\n```\nBoth are O(n) time, O(1) extra space. A `Set` of visited nodes also works for cycles but uses O(n) memory.",
+      "keyPoints": [
+        "Dummy head technique",
+        "Attach remaining tail",
+        "Floyd's fast/slow pointers",
+        "Finding the cycle entry",
+        "O(1) space vs Set alternative"
+      ],
+      "followUps": [
+        "Merge K sorted lists: what changes?"
+      ],
+      "redFlags": [
+        "Creating new nodes instead of relinking (when not asked)",
+        "Null-pointer bugs on fast.next"
+      ],
+      "askedAt": [
+        "faang",
+        "product",
+        "startup"
+      ],
+      "codePython": "def cycle_start(head):\n    slow = fast = head\n    while fast and fast.next:\n        slow, fast = slow.next, fast.next.next\n        if slow is fast:\n            p = head\n            while p is not slow:\n                p, slow = p.next, slow.next\n            return p\n    return None"
+    },
+    {
+      "id": "dsa-024",
+      "level": "junior",
+      "topic": "Binary search",
+      "type": "coding",
+      "question": "Find the first and last position of a target in a sorted array. Write a lower-bound binary search you trust.",
+      "answer": "Use one **lower bound** helper: the first index `i` with `a[i] >= x` (or `n` if none). Then:\n- first position = `lowerBound(target)` if `a[first] === target`\n- last position = `lowerBound(target + 1) - 1` (for integers), or an upper-bound helper.\n\n```ts\nfunction lowerBound(a: number[], x: number): number {\n  let lo = 0, hi = a.length;           // search space [lo, hi)\n  while (lo < hi) {\n    const mid = lo + ((hi - lo) >> 1);\n    if (a[mid] < x) lo = mid + 1;      // answer is to the right\n    else hi = mid;                      // mid could be the answer\n  }\n  return lo;\n}\n\nfunction searchRange(a: number[], t: number): [number, number] {\n  const first = lowerBound(a, t);\n  if (first === a.length || a[first] !== t) return [-1, -1];\n  return [first, lowerBound(a, t + 1) - 1];\n}\n```\n**Template rules that prevent bugs:** a half-open interval `[lo, hi)`, loop while `lo < hi`, and one branch that keeps `mid` (`hi = mid`) and one that excludes it (`lo = mid + 1`). Every iteration shrinks the range, so it always terminates.\n\n**Pattern cue:** any monotonic yes/no condition → binary search the boundary ('binary search on the answer': minimum capacity to ship in D days, Koko eating bananas).",
+      "keyPoints": [
+        "Lower-bound definition",
+        "Half-open interval template",
+        "First/last via two lower bounds",
+        "Overflow-safe mid",
+        "Binary search on the answer pattern"
+      ],
+      "followUps": [
+        "Minimum ship capacity to deliver all packages in D days: how is that binary search?"
+      ],
+      "redFlags": [
+        "Linear scan after finding one match (O(n) worst case)",
+        "Off-by-one infinite loops from mixed templates"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ],
+      "codePython": "from bisect import bisect_left\n\ndef search_range(a, t):\n    first = bisect_left(a, t)\n    if first == len(a) or a[first] != t:\n        return [-1, -1]\n    return [first, bisect_left(a, t + 1) - 1]"
+    },
+    {
+      "id": "dsa-025",
+      "level": "junior",
+      "topic": "Bit manipulation",
+      "type": "coding",
+      "question": "Bit manipulation basics: find the single number that appears once when every other appears twice, count set bits for 0..n, and check for a power of two.",
+      "answer": "**XOR tricks:** `x ^ x = 0`, `x ^ 0 = x`, XOR is commutative. XOR all numbers and the pairs cancel, leaving the single one. O(n) time, O(1) space.\n\n```ts\nconst singleNumber = (nums: number[]) => nums.reduce((acc, x) => acc ^ x, 0);\n\n// Count bits for every i in 0..n in O(n): i has the bits of i >> 1 plus its lowest bit\nfunction countBits(n: number): number[] {\n  const res = new Array(n + 1).fill(0);\n  for (let i = 1; i <= n; i++) res[i] = res[i >> 1] + (i & 1);\n  return res;\n}\n\n// Power of two: exactly one bit set; n & (n - 1) clears the lowest set bit\nconst isPowerOfTwo = (n: number) => n > 0 && (n & (n - 1)) === 0;\n```\n**Useful identities:** `n & (n - 1)` drops the lowest set bit (Brian Kernighan's popcount loop); `n & -n` isolates it; `1 << k` builds masks; bitmasks represent subsets of up to ~20 items (2^20 states) in DP.\n\n**JavaScript caveat:** bitwise operators work on 32-bit signed integers; use `BigInt` or arithmetic for larger values.",
+      "keyPoints": [
+        "XOR cancellation",
+        "DP relation res[i] = res[i>>1] + (i&1)",
+        "n & (n-1) for power of two / popcount",
+        "Bitmask as subset",
+        "32-bit limit in JS"
+      ],
+      "followUps": [
+        "Every number appears three times except one. How do you find it in O(1) space?"
+      ],
+      "redFlags": [
+        "Using a hash map when O(1) space was asked",
+        "Forgetting n > 0 in the power-of-two check"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ],
+      "codePython": "from functools import reduce\nfrom operator import xor\n\ndef single_number(nums):\n    return reduce(xor, nums, 0)\n\ndef count_bits(n):\n    res = [0] * (n + 1)\n    for i in range(1, n + 1):\n        res[i] = res[i >> 1] + (i & 1)\n    return res\n\ndef is_power_of_two(n):\n    return n > 0 and n & (n - 1) == 0"
+    },
+    {
+      "id": "dsa-026",
+      "level": "mid",
+      "topic": "Tries",
+      "type": "coding",
+      "question": "Implement a Trie with insert, search and startsWith. When is a trie better than a hash set?",
+      "answer": "```ts\nclass TrieNode {\n  children = new Map<string, TrieNode>();\n  isEnd = false;\n}\n\nclass Trie {\n  private root = new TrieNode();\n\n  insert(word: string): void {\n    let node = this.root;\n    for (const ch of word) {\n      if (!node.children.has(ch)) node.children.set(ch, new TrieNode());\n      node = node.children.get(ch)!;\n    }\n    node.isEnd = true;\n  }\n\n  private walk(prefix: string): TrieNode | null {\n    let node = this.root;\n    for (const ch of prefix) {\n      const next = node.children.get(ch);\n      if (!next) return null;\n      node = next;\n    }\n    return node;\n  }\n\n  search(word: string): boolean { return this.walk(word)?.isEnd ?? false; }\n  startsWith(prefix: string): boolean { return this.walk(prefix) !== null; }\n}\n```\n**Complexity:** each operation O(L) for a word of length L, independent of how many words are stored. Space: O(total characters) in the worst case.\n\n**Trie vs hash set:** a hash set answers exact lookups in O(L) too, but can't answer **prefix** queries efficiently. Tries win for autocomplete, prefix counts, word games (Word Search II, dsa-037), longest common prefix, and IP routing (binary tries).\n\n**Variants to mention:** a fixed array of 26 children (faster, more memory) vs a Map; storing counts at each node for 'how many words start with X'; deletion (unmark `isEnd`, prune childless nodes); compressed tries (radix trees) for memory.",
+      "keyPoints": [
+        "Node with children and end flag",
+        "Shared walk helper",
+        "O(L) operations",
+        "Prefix queries as the reason to use a trie",
+        "Array vs Map children; counts; deletion; radix trees"
+      ],
+      "followUps": [
+        "Add `countWordsStartingWith(prefix)` in O(L)."
+      ],
+      "redFlags": [
+        "Storing whole words at every node",
+        "Confusing search and startsWith (forgetting isEnd)"
+      ],
+      "askedAt": [
+        "product",
+        "faang"
+      ],
+      "market": [
+        "india"
+      ],
+      "codePython": "class Trie:\n    def __init__(self):\n        self.root = {}\n\n    def insert(self, word):\n        node = self.root\n        for ch in word:\n            node = node.setdefault(ch, {})\n        node['$'] = True\n\n    def _walk(self, prefix):\n        node = self.root\n        for ch in prefix:\n            if ch not in node:\n                return None\n            node = node[ch]\n        return node\n\n    def search(self, word):\n        node = self._walk(word)\n        return bool(node and node.get('$'))\n\n    def starts_with(self, prefix):\n        return self._walk(prefix) is not None",
+      "reported": [
+        {
+          "company": "Upstox",
+          "round": "Round 1 (implement a Trie from scratch)",
+          "level": "SDE-2",
+          "source": "https://leetcode.com/discuss/post/7546272/"
+        },
+        {
+          "company": "Flipkart",
+          "year": 2026,
+          "round": "Online assessment (medium Trie problem)",
+          "level": "SDE-2",
+          "source": "https://leetcode.com/discuss/post/8455829/flipkart-sde-2-interview-experience-jan-o8ngx/"
+        }
+      ]
+    },
+    {
+      "id": "dsa-027",
+      "level": "mid",
+      "topic": "Greedy",
+      "type": "coding",
+      "question": "Jump Game II: each element is the max jump length from that index. Return the minimum number of jumps to reach the last index.",
+      "answer": "**Greedy as implicit BFS:** think of 'levels': all indices reachable with `j` jumps form a window `[start, end]`. While scanning that window, track the farthest index reachable with one more jump. When you reach `end`, you must jump: increment the count and the next window ends at `farthest`.\n\n```ts\nfunction jump(nums: number[]): number {\n  let jumps = 0, end = 0, farthest = 0;\n  for (let i = 0; i < nums.length - 1; i++) {   // no jump needed from the last index\n    farthest = Math.max(farthest, i + nums[i]);\n    if (i === end) {          // finished the current level\n      jumps++;\n      end = farthest;\n      if (end >= nums.length - 1) break;\n    }\n  }\n  return jumps;\n}\n```\n**Complexity:** O(n) time, O(1) space. A DP solution (`dp[i] = min jumps to i`) is O(n²) and a good starting point to mention before optimising.\n\n**Why greedy is safe:** within a level every index costs the same number of jumps, so the only thing that matters is how far the next level reaches.\n\n**Edge cases:** a single element (0 jumps); the problem guarantees reachability; for Jump Game I (can you reach the end?), track `farthest` and fail if `i > farthest`.",
+      "keyPoints": [
+        "Level/window view of the problem",
+        "Track farthest reach",
+        "Increment when reaching the window end",
+        "Loop stops before the last index",
+        "O(n) vs DP O(n²)",
+        "Reachability variant"
+      ],
+      "followUps": [
+        "Return the actual path of indices, not just the count."
+      ],
+      "redFlags": [
+        "Always jumping to the farthest index from the current position (wrong greedy)",
+        "Off-by-one counting an extra jump at the last index"
+      ],
+      "askedAt": [
+        "product",
+        "faang"
+      ],
+      "market": [
+        "india"
+      ],
+      "codePython": "def jump(nums):\n    jumps = end = farthest = 0\n    for i in range(len(nums) - 1):\n        farthest = max(farthest, i + nums[i])\n        if i == end:\n            jumps += 1\n            end = farthest\n            if end >= len(nums) - 1:\n                break\n    return jumps",
+      "reported": [
+        {
+          "company": "Navi",
+          "year": 2026,
+          "round": "DSA",
+          "level": "SDE-2",
+          "source": "https://leetcode.com/discuss/post/8549192/navi-sde-2-2026-interview-experience-by-6u5tv/"
+        }
+      ]
+    },
+    {
+      "id": "dsa-028",
+      "level": "mid",
+      "topic": "Binary search",
+      "type": "coding",
+      "question": "Find K Closest Elements: given a sorted array, return the k elements closest to x (ties prefer the smaller value), in sorted order.",
+      "answer": "The answer is a contiguous window of length k. **Binary search the window's left edge** in `[0, n - k]`: compare the element leaving on the left (`a[mid]`) with the one that would enter on the right (`a[mid + k]`).\n\n```ts\nfunction findClosestElements(a: number[], k: number, x: number): number[] {\n  let lo = 0, hi = a.length - k;\n  while (lo < hi) {\n    const mid = (lo + hi) >> 1;\n    // if a[mid] is farther from x than a[mid + k], the window should start to the right\n    if (x - a[mid] > a[mid + k] - x) lo = mid + 1;\n    else hi = mid;\n  }\n  return a.slice(lo, lo + k);\n}\n```\n**Complexity:** O(log(n − k) + k).\n\n**Why no absolute values:** since the array is sorted and the window spans `mid..mid+k`, `x - a[mid]` and `a[mid+k] - x` compare correctly even when x lies outside the window, and using `>` (not `>=`) keeps the tie-break on the smaller value.\n\n**Alternatives to mention:** two pointers shrinking from both ends, O(n − k); a max-heap of size k by distance, O(n log k) (works for unsorted input).",
+      "keyPoints": [
+        "Answer is a contiguous window",
+        "Binary search on the left edge",
+        "Comparison without abs and tie handling",
+        "O(log n + k)",
+        "Alternatives: two pointers, heap"
+      ],
+      "followUps": [
+        "What changes if the array is unsorted or streaming?"
+      ],
+      "redFlags": [
+        "Sorting by distance (O(n log n)) when the input is already sorted",
+        "Wrong tie-breaking with >="
+      ],
+      "askedAt": [
+        "product",
+        "faang"
+      ],
+      "market": [
+        "india"
+      ],
+      "codePython": "def find_closest_elements(a, k, x):\n    lo, hi = 0, len(a) - k\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if x - a[mid] > a[mid + k] - x:\n            lo = mid + 1\n        else:\n            hi = mid\n    return a[lo:lo + k]",
+      "reported": [
+        {
+          "company": "Navi",
+          "year": 2026,
+          "round": "DSA",
+          "level": "SDE-2",
+          "source": "https://leetcode.com/discuss/post/8549192/navi-sde-2-2026-interview-experience-by-6u5tv/"
+        }
+      ]
+    },
+    {
+      "id": "dsa-029",
+      "level": "mid",
+      "topic": "Graphs",
+      "type": "coding",
+      "question": "Detect a cycle in an undirected graph. Follow-up: edges arrive one at a time; report the first edge that creates a cycle.",
+      "answer": "**Static graph: DFS with parent tracking.** In an undirected graph every edge appears twice, so reaching the node you came from isn't a cycle; reaching any *other* visited node is. Run DFS from every unvisited node (the graph may be disconnected). An iterative stack avoids recursion limits on big graphs.\n\n```ts\nfunction hasCycle(n: number, edges: [number, number][]): boolean {\n  const adj: number[][] = Array.from({ length: n }, () => []);\n  for (const [u, v] of edges) { adj[u].push(v); adj[v].push(u); }\n  const visited = new Array(n).fill(false);\n  for (let s = 0; s < n; s++) {\n    if (visited[s]) continue;\n    const stack: [number, number][] = [[s, -1]];\n    visited[s] = true;\n    while (stack.length) {\n      const [u, parent] = stack.pop()!;\n      for (const v of adj[u]) {\n        if (!visited[v]) { visited[v] = true; stack.push([v, u]); }\n        else if (v !== parent) return true;\n      }\n    }\n  }\n  return false;\n}\n```\n(With parallel edges between the same pair, treat them as a cycle explicitly, or track the edge id instead of the parent node.)\n\n**Streaming edges: Union-Find (disjoint set union).** For each new edge `(u, v)`: if `find(u) === find(v)`, they're already connected, so this edge closes a cycle; otherwise `union(u, v)`. With path compression and union by rank, each operation is nearly O(1) (inverse Ackermann). See dsa-035 for the full DSU.\n\n**Complexity:** DFS O(V + E); DSU O(E · α(V)).\n\n**Directed graphs are different:** use three colours (white/grey/black) or Kahn's topological sort (dsa-008).",
+      "keyPoints": [
+        "Parent tracking to ignore the edge just used",
+        "Handles disconnected components",
+        "Iterative DFS to avoid deep recursion",
+        "Union-Find for incremental edges",
+        "Directed vs undirected distinction",
+        "Complexities"
+      ],
+      "followUps": [
+        "How do you return the nodes that form the cycle?"
+      ],
+      "redFlags": [
+        "Using the directed-graph colouring logic without parents",
+        "Starting DFS only from node 0"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ],
+      "market": [
+        "india"
+      ],
+      "codePython": "def first_cycle_edge(n, edges):\n    parent = list(range(n))\n\n    def find(x):\n        while parent[x] != x:\n            parent[x] = parent[parent[x]]   # path halving\n            x = parent[x]\n        return x\n\n    for u, v in edges:\n        ru, rv = find(u), find(v)\n        if ru == rv:\n            return (u, v)                   # this edge closes a cycle\n        parent[ru] = rv\n    return None",
+      "reported": [
+        {
+          "company": "Amazon",
+          "year": 2026,
+          "round": "DSA (cycle detection, streaming-edges follow-up)",
+          "level": "SDE-2",
+          "source": "https://leetcode.com/discuss/post/7562840/amazon-sde-2-interview-experience-by-ano-6m0u/"
+        }
+      ]
+    },
+    {
+      "id": "dsa-030",
+      "level": "mid",
+      "topic": "Stack & monotonic stack",
+      "type": "coding",
+      "question": "Next Greater Element II: for each element of a circular array, return the next greater value (or -1).",
+      "answer": "**Monotonic stack:** keep a stack of candidate values that are **decreasing** from bottom to top. Scanning from the right, pop everything `<=` the current value (they can never be the next greater for anything to the left); the top that remains is the answer.\n\n**Circular trick:** iterate over `2n` positions (`i % n`), so every element sees the elements after it, wrapping around once. Only write answers on the second (real) pass, `i < n`.\n\n```ts\nfunction nextGreaterElements(nums: number[]): number[] {\n  const n = nums.length;\n  const res = new Array(n).fill(-1);\n  const stack: number[] = [];                 // values, decreasing from bottom to top\n  for (let i = 2 * n - 1; i >= 0; i--) {\n    const x = nums[i % n];\n    while (stack.length && stack[stack.length - 1] <= x) stack.pop();\n    if (i < n && stack.length) res[i] = stack[stack.length - 1];\n    stack.push(x);\n  }\n  return res;\n}\n```\n**Complexity:** O(n): each value is pushed and popped at most twice. O(n) space.\n\n**Variants:** return pairs `(element, nextGreater | -1)`; store indices instead of values to get distances (Daily Temperatures, dsa-014); 'previous smaller' for Largest Rectangle in Histogram.",
+      "keyPoints": [
+        "Decreasing monotonic stack invariant",
+        "Pop <= current",
+        "2n iteration for circular arrays",
+        "Assign only for i < n",
+        "Amortised O(n) argument",
+        "Related variants"
+      ],
+      "followUps": [
+        "Return the index distance to the next greater element instead of its value."
+      ],
+      "redFlags": [
+        "O(n²) nested loops without trying a stack",
+        "Concatenating the array physically and miscounting"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ],
+      "market": [
+        "europe-uk"
+      ],
+      "codePython": "def next_greater_elements(nums):\n    n = len(nums)\n    res = [-1] * n\n    stack = []\n    for i in range(2 * n - 1, -1, -1):\n        x = nums[i % n]\n        while stack and stack[-1] <= x:\n            stack.pop()\n        if i < n and stack:\n            res[i] = stack[-1]\n        stack.append(x)\n    return res",
+      "reported": [
+        {
+          "company": "Amazon (AWS Dublin)",
+          "round": "Phone screen",
+          "level": "SDE-2",
+          "source": "https://leetcode.com/discuss/interview-experience/6801242"
+        }
+      ]
+    },
+    {
+      "id": "dsa-031",
+      "level": "mid",
+      "topic": "Arrays & hashing",
+      "type": "coding",
+      "question": "Subarray Sum Equals K: count contiguous subarrays whose sum is k (values can be negative).",
+      "answer": "**Prefix sums + hash map:** the sum of `a[i+1..j]` is `prefix[j] - prefix[i]`. So for each position j, the number of subarrays ending at j with sum k equals the number of earlier prefixes equal to `prefix[j] - k`.\n\n```ts\nfunction subarraySum(nums: number[], k: number): number {\n  const seen = new Map<number, number>([[0, 1]]);   // empty prefix\n  let prefix = 0, count = 0;\n  for (const x of nums) {\n    prefix += x;\n    count += seen.get(prefix - k) ?? 0;\n    seen.set(prefix, (seen.get(prefix) ?? 0) + 1);\n  }\n  return count;\n}\n```\n**Complexity:** O(n) time and space.\n\n**Why not a sliding window:** a window only works when all numbers are non-negative (expanding increases the sum, shrinking decreases it). Negatives break that monotonicity, which is why the prefix-sum map is needed.\n\n**Pattern family:** longest subarray with sum k (store the first index of each prefix), subarrays divisible by k (store prefix mod k, careful with negative mods), equal 0s and 1s (map 0 → −1).",
+      "keyPoints": [
+        "Prefix sum difference identity",
+        "Seed map with prefix 0",
+        "Count lookups before inserting",
+        "Why sliding window fails with negatives",
+        "Related variants"
+      ],
+      "followUps": [
+        "Return the length of the longest subarray with sum k instead of the count."
+      ],
+      "redFlags": [
+        "Sliding window with negative numbers",
+        "Forgetting the initial {0: 1}"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ],
+      "codePython": "from collections import defaultdict\n\ndef subarray_sum(nums, k):\n    seen = defaultdict(int)\n    seen[0] = 1\n    prefix = count = 0\n    for x in nums:\n        prefix += x\n        count += seen[prefix - k]\n        seen[prefix] += 1\n    return count"
+    },
+    {
+      "id": "dsa-032",
+      "level": "mid",
+      "topic": "Sliding window",
+      "type": "coding",
+      "question": "Longest Repeating Character Replacement: you can replace at most k characters; find the longest substring of one repeated letter.",
+      "answer": "A window is valid if `windowLength - countOfMostFrequentChar <= k` (replace everything else). Expand right; when invalid, shrink left by one.\n\n```ts\nfunction characterReplacement(s: string, k: number): number {\n  const count = new Array(26).fill(0);\n  let left = 0, maxFreq = 0, best = 0;\n  for (let right = 0; right < s.length; right++) {\n    const c = s.charCodeAt(right) - 65;\n    maxFreq = Math.max(maxFreq, ++count[c]);\n    while (right - left + 1 - maxFreq > k) {\n      count[s.charCodeAt(left) - 65]--;\n      left++;\n    }\n    best = Math.max(best, right - left + 1);\n  }\n  return best;\n}\n```\n**Complexity:** O(n) time, O(26) space.\n\n**Subtle point interviewers probe:** `maxFreq` is never decreased when shrinking. That's fine: the answer only grows when a window with a *higher* max frequency appears, so a stale `maxFreq` can't produce a wrong larger answer; it only means the window doesn't shrink more than needed.\n\n**Sliding window template:** expand right, update state, while the window is invalid shrink left, record the answer. Works when validity is monotonic as the window grows/shrinks.",
+      "keyPoints": [
+        "Validity condition length - maxFreq <= k",
+        "Expand/shrink template",
+        "Why stale maxFreq is safe",
+        "O(n)",
+        "General template statement"
+      ],
+      "followUps": [
+        "Solve 'longest subarray of 1s after flipping at most k zeros' with the same template."
+      ],
+      "redFlags": [
+        "Recomputing max frequency over 26 letters inside the inner loop without reason",
+        "Trying all substrings O(n²)"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ],
+      "codePython": "def character_replacement(s, k):\n    count = [0] * 26\n    left = max_freq = best = 0\n    for right, ch in enumerate(s):\n        i = ord(ch) - 65\n        count[i] += 1\n        max_freq = max(max_freq, count[i])\n        while right - left + 1 - max_freq > k:\n            count[ord(s[left]) - 65] -= 1\n            left += 1\n        best = max(best, right - left + 1)\n    return best"
+    },
+    {
+      "id": "dsa-033",
+      "level": "mid",
+      "topic": "Trees",
+      "type": "coding",
+      "question": "Validate a binary search tree, then find the lowest common ancestor of two nodes in a (non-BST) binary tree.",
+      "answer": "**Validate BST:** every node must lie within bounds inherited from its ancestors, not just compare with its direct children.\n\n```ts\ntype Node = { val: number; left: Node | null; right: Node | null };\n\nfunction isValidBST(n: Node | null, lo = -Infinity, hi = Infinity): boolean {\n  if (!n) return true;\n  if (n.val <= lo || n.val >= hi) return false;\n  return isValidBST(n.left, lo, n.val) && isValidBST(n.right, n.val, hi);\n}\n```\n(Alternative: an in-order traversal must be strictly increasing.)\n\n**LCA in a binary tree:** recurse; return the node if it is p or q; if both sides return non-null, the current node is the LCA; otherwise pass up whichever side found something.\n\n```ts\nfunction lca(root: Node | null, p: Node, q: Node): Node | null {\n  if (!root || root === p || root === q) return root;\n  const left = lca(root.left, p, q);\n  const right = lca(root.right, p, q);\n  if (left && right) return root;\n  return left ?? right;\n}\n```\n**Complexity:** both O(n) time, O(h) recursion stack (h = height; O(n) for a skewed tree, so mention an iterative version for very deep trees).\n\n**BST shortcut for LCA:** walk from the root: if both values are smaller go left, both larger go right, else you're at the LCA: O(h).",
+      "keyPoints": [
+        "Bounds passed down, not only child comparison",
+        "In-order alternative",
+        "LCA recursion returning found nodes",
+        "Both sides non-null means LCA",
+        "O(n) time, O(h) space; deep-tree caveat",
+        "BST-specific LCA"
+      ],
+      "followUps": [
+        "What if p or q might not be in the tree?"
+      ],
+      "redFlags": [
+        "Checking only node.left.val < node.val < node.right.val",
+        "Storing full root-to-node paths without noting extra memory"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ],
+      "codePython": "def is_valid_bst(node, lo=float('-inf'), hi=float('inf')):\n    if not node:\n        return True\n    if not lo < node.val < hi:\n        return False\n    return is_valid_bst(node.left, lo, node.val) and is_valid_bst(node.right, node.val, hi)\n\ndef lca(root, p, q):\n    if not root or root is p or root is q:\n        return root\n    left, right = lca(root.left, p, q), lca(root.right, p, q)\n    if left and right:\n        return root\n    return left or right"
+    },
+    {
+      "id": "dsa-034",
+      "level": "senior",
+      "topic": "Dynamic programming",
+      "type": "coding",
+      "question": "Maximum Profit in Job Scheduling: jobs have start, end and profit; choose non-overlapping jobs for maximum total profit.",
+      "answer": "**Weighted interval scheduling.** Sort jobs by end time. `dp[i]` = best profit using the first i jobs. For job i, either skip it (`dp[i-1]`) or take it plus the best among jobs that end by its start, found by **binary search** on the sorted end times.\n\n```ts\nfunction jobScheduling(start: number[], end: number[], profit: number[]): number {\n  const jobs = start.map((s, i) => [s, end[i], profit[i]]).sort((a, b) => a[1] - b[1]);\n  const ends = jobs.map((j) => j[1]);\n  const dp = new Array(jobs.length + 1).fill(0);\n  for (let i = 1; i <= jobs.length; i++) {\n    const [s, , p] = jobs[i - 1];\n    // number of jobs (among the first i-1) whose end <= s\n    let lo = 0, hi = i - 1;\n    while (lo < hi) {\n      const mid = (lo + hi) >> 1;\n      if (ends[mid] <= s) lo = mid + 1; else hi = mid;\n    }\n    dp[i] = Math.max(dp[i - 1], dp[lo] + p);\n  }\n  return dp[jobs.length];\n}\n```\n**Complexity:** O(n log n) for sorting plus n binary searches; O(n) space.\n\n**How to present it:** start from the recursion (take or skip job i), show overlapping subproblems, then the bottom-up table and the binary search for the 'previous compatible job'. Clarify whether a job ending at time t can be followed by one starting at t (here: yes, `<=`).\n\n**Variant:** unweighted (max number of meetings) → greedy by earliest end time, no DP needed: explain why weights break the greedy.",
+      "keyPoints": [
+        "Recognises weighted interval scheduling",
+        "Sort by end time",
+        "Take/skip recurrence",
+        "Binary search for previous compatible job",
+        "O(n log n)",
+        "Boundary condition on touching intervals",
+        "Why greedy fails with weights"
+      ],
+      "followUps": [
+        "Return the chosen jobs, not just the profit.",
+        "What if you can run at most 2 jobs at the same time?"
+      ],
+      "redFlags": [
+        "Greedy by profit or by end time",
+        "O(n²) scan for the previous compatible job without mentioning binary search"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ],
+      "codePython": "from bisect import bisect_right\n\ndef job_scheduling(start, end, profit):\n    jobs = sorted(zip(start, end, profit), key=lambda j: j[1])\n    ends = [e for _, e, _ in jobs]\n    dp = [0] * (len(jobs) + 1)\n    for i, (s, _, p) in enumerate(jobs, 1):\n        j = bisect_right(ends, s, 0, i - 1)   # jobs ending <= s\n        dp[i] = max(dp[i - 1], dp[j] + p)\n    return dp[-1]",
+      "reported": [
+        {
+          "company": "Amazon",
+          "year": 2025,
+          "round": "DSA (compiled list of SDE-2 questions, Jun–Sep 2025)",
+          "level": "SDE-2",
+          "source": "https://leetcode.com/discuss/post/7178524/amazon-sde2-all-dsa-asked-since-june-202-uywx/"
+        }
+      ]
+    },
+    {
+      "id": "dsa-035",
+      "level": "senior",
+      "topic": "Graphs",
+      "type": "coding",
+      "question": "Implement Union-Find (disjoint set union) with path compression and union by rank, and use it for connected components and dynamic connectivity.",
+      "answer": "```ts\nclass DSU {\n  private parent: number[];\n  private rank: number[];\n  components: number;\n  constructor(n: number) {\n    this.parent = Array.from({ length: n }, (_, i) => i);\n    this.rank = new Array(n).fill(0);\n    this.components = n;\n  }\n  find(x: number): number {\n    while (this.parent[x] !== x) {\n      this.parent[x] = this.parent[this.parent[x]];   // path halving\n      x = this.parent[x];\n    }\n    return x;\n  }\n  union(a: number, b: number): boolean {\n    let ra = this.find(a), rb = this.find(b);\n    if (ra === rb) return false;                       // already connected\n    if (this.rank[ra] < this.rank[rb]) [ra, rb] = [rb, ra];\n    this.parent[rb] = ra;                              // attach shorter tree under taller\n    if (this.rank[ra] === this.rank[rb]) this.rank[ra]++;\n    this.components--;\n    return true;\n  }\n  connected(a: number, b: number) { return this.find(a) === this.find(b); }\n}\n```\n**Complexity:** with both optimisations, amortised O(α(n)) per operation (effectively constant).\n\n**Uses:**\n- Number of connected components / provinces: union every edge, read `components`.\n- Redundant connection: the first edge whose `union` returns false.\n- **Dynamic connectivity** with only additions (friend networks, 'are these two servers connected yet?', percolation): answer queries online as edges arrive.\n- Kruskal's minimum spanning tree: sort edges by weight, add if `union` succeeds.\n- Grid problems (islands with additions: Number of Islands II) by mapping (r, c) → r·cols + c.\n\n**Limits to mention:** DSU doesn't support deleting edges efficiently; for deletions, process offline in reverse (turn deletions into additions) or use more advanced structures.",
+      "keyPoints": [
+        "Correct find with compression",
+        "Union by rank/size",
+        "Component count tracking",
+        "α(n) amortised complexity",
+        "Applications: components, redundant edge, MST, dynamic connectivity",
+        "No efficient deletions; reverse-offline trick"
+      ],
+      "followUps": [
+        "Number of Islands II: land is added cell by cell; return the island count after each addition."
+      ],
+      "redFlags": [
+        "Union without find (linking non-roots)",
+        "Recursive find blowing the stack on deep chains without compression"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ],
+      "market": [
+        "us-remote"
+      ],
+      "codePython": "class DSU:\n    def __init__(self, n):\n        self.parent = list(range(n))\n        self.size = [1] * n\n        self.components = n\n\n    def find(self, x):\n        while self.parent[x] != x:\n            self.parent[x] = self.parent[self.parent[x]]\n            x = self.parent[x]\n        return x\n\n    def union(self, a, b):\n        ra, rb = self.find(a), self.find(b)\n        if ra == rb:\n            return False\n        if self.size[ra] < self.size[rb]:\n            ra, rb = rb, ra\n        self.parent[rb] = ra\n        self.size[ra] += self.size[rb]\n        self.components -= 1\n        return True",
+      "reported": [
+        {
+          "company": "Roblox",
+          "round": "Virtual onsite (dynamic connectivity, Union-Find expected)",
+          "level": "SDE",
+          "source": "https://medium.com/@yourxc943/roblox-sde-vo-experience-three-rounds-easier-than-i-expected-55decb0744f8"
+        }
+      ]
+    },
+    {
+      "id": "dsa-036",
+      "level": "senior",
+      "topic": "Sliding window",
+      "type": "coding",
+      "question": "Minimum Window Substring: find the smallest substring of s that contains all characters of t (with multiplicity).",
+      "answer": "**Variable sliding window with a 'formed' counter:** track how many distinct characters currently meet their required count. Expand right until the window is valid, then shrink left as far as possible while it stays valid, recording the best window.\n\n```ts\nfunction minWindow(s: string, t: string): string {\n  if (!t.length || t.length > s.length) return \"\";\n  const need = new Map<string, number>();\n  for (const ch of t) need.set(ch, (need.get(ch) ?? 0) + 1);\n  const have = new Map<string, number>();\n  let formed = 0, left = 0, bestLen = Infinity, bestStart = 0;\n\n  for (let right = 0; right < s.length; right++) {\n    const c = s[right];\n    if (need.has(c)) {\n      have.set(c, (have.get(c) ?? 0) + 1);\n      if (have.get(c) === need.get(c)) formed++;\n    }\n    while (formed === need.size) {\n      if (right - left + 1 < bestLen) { bestLen = right - left + 1; bestStart = left; }\n      const d = s[left++];\n      if (need.has(d)) {\n        have.set(d, have.get(d)! - 1);\n        if (have.get(d)! < need.get(d)!) formed--;\n      }\n    }\n  }\n  return bestLen === Infinity ? \"\" : s.slice(bestStart, bestStart + bestLen);\n}\n```\n**Complexity:** O(|s| + |t|) time: each index enters and leaves the window once. O(alphabet) space.\n\n**What makes it 'senior':** handling multiplicity correctly (`formed` increments only when a count *reaches* the requirement), the shrink loop placement, and explaining the amortised bound. Optimisation for |t| ≪ |s|: pre-filter s to positions of characters in t.",
+      "keyPoints": [
+        "Need/have counts with multiplicity",
+        "formed counter for O(1) validity checks",
+        "Expand then shrink while valid",
+        "Record best inside the shrink loop",
+        "Amortised O(|s| + |t|)",
+        "Edge cases: empty t, t longer than s, no answer"
+      ],
+      "followUps": [
+        "What if t can contain characters that must appear in order (subsequence)?"
+      ],
+      "redFlags": [
+        "Re-checking all counts for validity on every step (O(26·n) is fine, O(|t|·n) with maps may not be)",
+        "Incrementing formed every time a needed char appears"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ],
+      "codePython": "from collections import Counter\n\ndef min_window(s, t):\n    if not t or len(t) > len(s):\n        return ''\n    need, have = Counter(t), Counter()\n    formed, left, best = 0, 0, (float('inf'), 0)\n    for right, c in enumerate(s):\n        if c in need:\n            have[c] += 1\n            if have[c] == need[c]:\n                formed += 1\n        while formed == len(need):\n            if right - left + 1 < best[0]:\n                best = (right - left + 1, left)\n            d = s[left]\n            left += 1\n            if d in need:\n                have[d] -= 1\n                if have[d] < need[d]:\n                    formed -= 1\n    return '' if best[0] == float('inf') else s[best[1]:best[1] + best[0]]"
+    },
+    {
+      "id": "dsa-037",
+      "level": "senior",
+      "topic": "Tries",
+      "type": "coding",
+      "question": "Word Search II: given a letter grid and a list of words, return all words that can be formed by adjacent cells (each cell used once per word).",
+      "answer": "Running a separate DFS per word is O(words × cells × 4^L). Instead, **build a trie of all words and DFS the grid once**, walking the trie in step with the path so impossible prefixes are cut off immediately.\n\n```ts\ntype T = { next: Map<string, T>; word: string | null };\n\nfunction findWords(board: string[][], words: string[]): string[] {\n  const root: T = { next: new Map(), word: null };\n  for (const w of words) {\n    let n = root;\n    for (const ch of w) {\n      if (!n.next.has(ch)) n.next.set(ch, { next: new Map(), word: null });\n      n = n.next.get(ch)!;\n    }\n    n.word = w;\n  }\n  const rows = board.length, cols = board[0].length, found: string[] = [];\n\n  const dfs = (r: number, c: number, parent: T) => {\n    const ch = board[r][c];\n    const node = parent.next.get(ch);\n    if (!node) return;\n    if (node.word) { found.push(node.word); node.word = null; }   // avoid duplicates\n    board[r][c] = \"#\";                                              // mark visited\n    for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {\n      const nr = r + dr, nc = c + dc;\n      if (nr >= 0 && nc >= 0 && nr < rows && nc < cols && board[nr][nc] !== \"#\") dfs(nr, nc, node);\n    }\n    board[r][c] = ch;                                               // restore\n    if (node.next.size === 0 && !node.word) parent.next.delete(ch); // prune exhausted branches\n  };\n\n  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) dfs(r, c, root);\n  return found;\n}\n```\n**Complexity:** worst case O(cells × 4 × 3^(L−1)) for max word length L, but trie pruning makes it far faster in practice. Space: O(total characters in words).\n\n**Key techniques to name:** trie + backtracking, in-place visited marking with restore, clearing `word` to avoid duplicates, and **pruning leaf nodes** so later searches skip completed branches.",
+      "keyPoints": [
+        "Why per-word DFS is too slow",
+        "Trie built from all words",
+        "DFS walking grid and trie together",
+        "Visited marking and restore",
+        "Duplicate avoidance",
+        "Leaf pruning optimisation",
+        "Complexity discussion"
+      ],
+      "followUps": [
+        "How would you parallelise this across many boards on a server?"
+      ],
+      "redFlags": [
+        "Running Word Search I for every word",
+        "Using a visited set that isn't restored on backtrack"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ],
+      "codePython": "def find_words(board, words):\n    root = {}\n    for w in words:\n        node = root\n        for ch in w:\n            node = node.setdefault(ch, {})\n        node['$'] = w\n    rows, cols, found = len(board), len(board[0]), []\n\n    def dfs(r, c, parent):\n        ch = board[r][c]\n        node = parent.get(ch)\n        if not node:\n            return\n        word = node.pop('$', None)\n        if word:\n            found.append(word)\n        board[r][c] = '#'\n        for nr, nc in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):\n            if 0 <= nr < rows and 0 <= nc < cols and board[nr][nc] != '#':\n                dfs(nr, nc, node)\n        board[r][c] = ch\n        if not node:\n            parent.pop(ch)\n\n    for r in range(rows):\n        for c in range(cols):\n            dfs(r, c, root)\n    return found"
+    },
+    {
+      "id": "dsa-038",
+      "level": "senior",
+      "topic": "Dynamic programming",
+      "type": "coding",
+      "question": "Edit Distance: minimum insertions, deletions and substitutions to turn word1 into word2. Then reduce memory to O(min(m, n)).",
+      "answer": "**State:** `dp[i][j]` = edit distance between the first i chars of `a` and the first j chars of `b`.\n- Base: `dp[i][0] = i` (delete all), `dp[0][j] = j` (insert all).\n- If `a[i-1] === b[j-1]`: `dp[i][j] = dp[i-1][j-1]`.\n- Else `1 + min(dp[i-1][j] (delete), dp[i][j-1] (insert), dp[i-1][j-1] (replace))`.\n\n**Rolling array (O(n) space):** each row only needs the previous row and the diagonal value.\n\n```ts\nfunction minDistance(a: string, b: string): number {\n  if (a.length < b.length) [a, b] = [b, a];        // keep the row short\n  const n = b.length;\n  let prev = Array.from({ length: n + 1 }, (_, j) => j);\n  for (let i = 1; i <= a.length; i++) {\n    const cur = new Array(n + 1);\n    cur[0] = i;\n    for (let j = 1; j <= n; j++) {\n      cur[j] = a[i - 1] === b[j - 1]\n        ? prev[j - 1]\n        : 1 + Math.min(prev[j], cur[j - 1], prev[j - 1]);\n    }\n    prev = cur;\n  }\n  return prev[n];\n}\n```\n**Complexity:** O(m·n) time, O(min(m, n)) space.\n\n**How to present a 2D DP:** define the state in words, write base cases, the transition with the meaning of each move, fill order, then optimise space. Mention reconstruction (keep the full table and walk back) when the actual edit script is needed, which rules out the rolling array.\n\n**Related:** Longest Common Subsequence (same table shape), diff tools, spell checkers (with a trie or BK-tree to search candidates).",
+      "keyPoints": [
+        "Clear state definition",
+        "Base cases",
+        "Three operations in the transition",
+        "Rolling-array space optimisation",
+        "Reconstruction trade-off",
+        "Related problems and real uses"
+      ],
+      "followUps": [
+        "Return the sequence of edits, not just the count. What memory does that need?"
+      ],
+      "redFlags": [
+        "Plain recursion without memoization (exponential)",
+        "Mixing up which neighbour means insert vs delete"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ],
+      "codePython": "def min_distance(a, b):\n    if len(a) < len(b):\n        a, b = b, a\n    prev = list(range(len(b) + 1))\n    for i in range(1, len(a) + 1):\n        cur = [i] + [0] * len(b)\n        for j in range(1, len(b) + 1):\n            if a[i - 1] == b[j - 1]:\n                cur[j] = prev[j - 1]\n            else:\n                cur[j] = 1 + min(prev[j], cur[j - 1], prev[j - 1])\n        prev = cur\n    return prev[-1]"
+    },
+    {
+      "id": "dsa-039",
+      "level": "senior",
+      "topic": "Graphs",
+      "type": "coding",
+      "question": "Alien Dictionary: given words sorted in an unknown alphabet, derive a valid letter order (or report that none exists).",
+      "answer": "**Build a graph from adjacent word pairs:** the first position where two consecutive words differ gives an edge `c1 → c2` (c1 comes before c2). Nothing else can be inferred from that pair. Then **topologically sort** the letters.\n\n```ts\nfunction alienOrder(words: string[]): string {\n  const adj = new Map<string, Set<string>>();\n  const indeg = new Map<string, number>();\n  for (const w of words) for (const ch of w) { adj.set(ch, adj.get(ch) ?? new Set()); indeg.set(ch, indeg.get(ch) ?? 0); }\n\n  for (let i = 0; i + 1 < words.length; i++) {\n    const [a, b] = [words[i], words[i + 1]];\n    if (a.length > b.length && a.startsWith(b)) return \"\";       // 'abc' before 'ab' is invalid\n    for (let k = 0; k < Math.min(a.length, b.length); k++) {\n      if (a[k] !== b[k]) {\n        if (!adj.get(a[k])!.has(b[k])) {\n          adj.get(a[k])!.add(b[k]);\n          indeg.set(b[k], indeg.get(b[k])! + 1);\n        }\n        break;                                                     // only the first difference matters\n      }\n    }\n  }\n\n  const queue = [...indeg].filter(([, d]) => d === 0).map(([c]) => c);\n  const order: string[] = [];\n  while (queue.length) {\n    const c = queue.shift()!;\n    order.push(c);\n    for (const n of adj.get(c)!) {\n      indeg.set(n, indeg.get(n)! - 1);\n      if (indeg.get(n) === 0) queue.push(n);\n    }\n  }\n  return order.length === indeg.size ? order.join(\"\") : \"\";      // cycle → no valid order\n}\n```\n**Complexity:** O(C) where C is the total number of characters across all words (building edges) plus O(V + E) for the sort.\n\n**Traps that separate strong answers:** the prefix case, adding duplicate edges (inflated in-degrees), letters that appear with no edges (must still be included), detecting cycles via the output length, and stopping at the first differing character.",
+      "keyPoints": [
+        "Edges only from first differing character of adjacent words",
+        "Invalid prefix case",
+        "Include isolated letters",
+        "Kahn's algorithm with in-degrees",
+        "Cycle detection via result length",
+        "Avoid duplicate edges",
+        "Complexity"
+      ],
+      "followUps": [
+        "How would you return all valid orders, or say whether the order is unique?"
+      ],
+      "redFlags": [
+        "Comparing every pair of words, or every character position",
+        "Missing the prefix-invalid case"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ],
+      "codePython": "from collections import deque\n\ndef alien_order(words):\n    adj = {c: set() for w in words for c in w}\n    indeg = {c: 0 for c in adj}\n    for a, b in zip(words, words[1:]):\n        if len(a) > len(b) and a.startswith(b):\n            return ''\n        for x, y in zip(a, b):\n            if x != y:\n                if y not in adj[x]:\n                    adj[x].add(y)\n                    indeg[y] += 1\n                break\n    q = deque(c for c, d in indeg.items() if d == 0)\n    order = []\n    while q:\n        c = q.popleft()\n        order.append(c)\n        for n in adj[c]:\n            indeg[n] -= 1\n            if indeg[n] == 0:\n                q.append(n)\n    return ''.join(order) if len(order) == len(indeg) else ''"
+    },
+    {
+      "id": "dsa-040",
+      "level": "senior",
+      "topic": "Two pointers",
+      "type": "coding",
+      "question": "Trapping Rain Water: given bar heights, compute how much water is trapped after rain. Give the O(n) time, O(1) space solution.",
+      "answer": "Water above index i = `min(maxLeft[i], maxRight[i]) - height[i]`. Precomputing both arrays is O(n) space. **Two pointers** do it in O(1) space: whichever side has the smaller current max is the limiting side, so its water is already determined.\n\n```ts\nfunction trap(h: number[]): number {\n  let l = 0, r = h.length - 1, leftMax = 0, rightMax = 0, water = 0;\n  while (l < r) {\n    if (h[l] < h[r]) {\n      leftMax = Math.max(leftMax, h[l]);\n      water += leftMax - h[l];          // right side has a bar >= h[r] > h[l], so leftMax limits\n      l++;\n    } else {\n      rightMax = Math.max(rightMax, h[r]);\n      water += rightMax - h[r];\n      r--;\n    }\n  }\n  return water;\n}\n```\n**Complexity:** O(n) time, O(1) space.\n\n**Explain the invariant:** when `h[l] < h[r]`, there exists a bar on the right at least as tall as `h[r]`, so the water at `l` is bounded by `leftMax`, which we know exactly.\n\n**Other approaches to mention:** prefix/suffix max arrays (easiest to explain first), and a monotonic stack that fills water layer by layer between bounding bars. The 2D version (Trapping Rain Water II) needs a min-heap over the boundary (Dijkstra-like).",
+      "keyPoints": [
+        "Per-index water formula",
+        "Prefix/suffix max baseline",
+        "Two-pointer O(1) space solution",
+        "Invariant explanation",
+        "Stack alternative",
+        "2D variant uses a heap"
+      ],
+      "followUps": [
+        "How does the approach change for a 2D height map?"
+      ],
+      "redFlags": [
+        "O(n²) scanning left and right maxima for every index",
+        "Moving pointers without being able to justify why"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ],
+      "codePython": "def trap(h):\n    l, r = 0, len(h) - 1\n    left_max = right_max = water = 0\n    while l < r:\n        if h[l] < h[r]:\n            left_max = max(left_max, h[l])\n            water += left_max - h[l]\n            l += 1\n        else:\n            right_max = max(right_max, h[r])\n            water += right_max - h[r]\n            r -= 1\n    return water"
     }
   ]
 }

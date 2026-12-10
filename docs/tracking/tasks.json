@@ -376,6 +376,15 @@
       "stream": "content",
       "title": "Sprint 7: dsa bank 20 → 40 (pattern coverage)",
       "priority": "P1",
+      "status": "done",
+      "notes": "dsa 40/40 (10/20/10/0), 7 reported: Navi x2, Amazon x2, AWS Dublin, Upstox+Flipkart, Roblox. All TS and Python solutions run against test cases."
+    },
+    {
+      "id": "T-127",
+      "phase": 1,
+      "stream": "content",
+      "title": "Sprint 8: sql bank 10 → 30 (live SQL rounds)",
+      "priority": "P1",
       "status": "todo",
       "notes": ""
     }
