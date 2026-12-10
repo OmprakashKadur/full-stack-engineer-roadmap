@@ -412,6 +412,15 @@
       "stream": "content",
       "title": "Sprint 11: devops bank 25 → 40",
       "priority": "P1",
+      "status": "done",
+      "notes": "devops 40/40 (9/17/10/4). 2 reported (Apple SRE 2024 Linux internals, Google SRE-SE troubleshooting round): first-hand DevOps/SRE reports are scarce."
+    },
+    {
+      "id": "T-131",
+      "phase": 1,
+      "stream": "content",
+      "title": "Sprint 12: security bank 11 → 30",
+      "priority": "P1",
       "status": "todo",
       "notes": ""
     }

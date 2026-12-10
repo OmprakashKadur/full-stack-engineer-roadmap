@@ -2,6 +2,14 @@
 
 Newest first. One entry per working session: what changed, why, and what's next.
 
+## 2026-12-10: Sprint 11 done: devops 25 → 40
+
+- 15 new questions (ops-026..ops-040): 4 junior, 5 mid, 4 senior, 2 staff. Bank now 9/17/10/4, on target.
+- New areas: images vs containers, undoing a pushed commit and leaked secrets, TCP vs UDP and reading connection errors, full disks and busy ports, what `ls -l` does under the hood, probes and graceful shutdown, StatefulSets and headless Services, Terraform drift and import, metrics/logs/traces and Prometheus cardinality, a live troubleshooting round (Kubernetes DNS 5-second delays), supply-chain security, autoscaling for a flash sale, disaster recovery with RPO/RTO, GitOps for a 30-cluster fleet, and a shared GPU platform.
+- **Reported-rule shortfall:** 2 of 15 tagged. Apple SRE 2024 phone screen (Linux internals, likely first-hand; the rest of the post is paywalled) on ops-030, and a Google SRE-SE troubleshooting round (undated LeetCode post) on ops-035. Searches mostly returned prep-site guides. A Cognizant DevOps post was skipped because an instructor relays a student's interview (second-hand), though its topics (kube-proxy, probes, Terraform drift/import) match the new questions.
+- Coverage: 440/530 overall (83%).
+- **Next:** Sprint 12, security 11 → 30 (T-131).
+
 ## 2026-12-10: Sprint 10 done: behavioral 18 → 30
 
 - 12 new questions (beh-019..beh-030): 4 junior, 4 mid, 4 senior. Bank now 8/12/10/0, on target (beh-030 set to mid to balance levels).

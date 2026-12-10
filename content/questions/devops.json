@@ -1,8 +1,8 @@
 {
   "domain": "devops",
   "title": "DevOps, Kubernetes, Cloud & SRE",
-  "version": "2",
-  "lastReviewed": "2026-12-09",
+  "version": "3",
+  "lastReviewed": "2026-12-10",
   "questions": [
     {
       "id": "ops-001",
@@ -657,6 +657,461 @@
         "Cutting redundancy without risk analysis"
       ],
       "askedAt": [
+        "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "ops-026",
+      "level": "junior",
+      "topic": "Containers",
+      "type": "concept",
+      "question": "What's the difference between a Docker image and a container? What happens to data when a container is removed?",
+      "answer": "**Image:** a read-only template made of stacked **layers** (one per filesystem-changing Dockerfile instruction, such as `RUN`, `COPY` or `ADD`) plus config (entrypoint, env, exposed ports). Identified by a tag (`app:1.4`, mutable) or a **digest** (`app@sha256:…`, immutable, so pin by digest in production).\n\n**Container:** a running (or stopped) instance of an image: the image layers plus a thin **writable layer**, isolated with namespaces and limited with cgroups (ops-002). Many containers can share one image.\n\n**Everyday commands:**\n- `docker ps` lists running containers; `docker ps -a` includes stopped/exited ones (useful when a container crashes immediately: then `docker logs <id>`).\n- `docker images`, `docker rm`, `docker rmi`, `docker system df` / `prune` for disk use.\n\n**Data:** anything written to the writable layer is **lost when the container is removed**. Persist data with **volumes** (managed by Docker, `-v pgdata:/var/lib/postgresql/data`) or bind mounts (a host directory). Treat containers as disposable; state lives in volumes, databases or object storage.\n\n**Layer caching:** order the Dockerfile from least to most frequently changing (install dependencies before copying source) so rebuilds reuse cached layers (ops-003).",
+      "keyPoints": [
+        "Image = read-only layers + config",
+        "Container = image + writable layer, isolated process",
+        "Tag vs digest",
+        "ps vs ps -a and logs for crashed containers",
+        "Volumes/bind mounts for persistent data",
+        "Layer ordering for cache"
+      ],
+      "followUps": [
+        "Why is your image 1.2 GB, and how would you shrink it?"
+      ],
+      "redFlags": [
+        "Storing database data in the container's writable layer",
+        "Thinking a container is a lightweight VM with its own kernel"
+      ],
+      "askedAt": [
+        "startup",
+        "product"
+      ],
+      "market": [
+        "india"
+      ]
+    },
+    {
+      "id": "ops-027",
+      "level": "junior",
+      "topic": "Git",
+      "type": "scenario",
+      "question": "You pushed a bad commit to the shared main branch. How do you undo it? What changes if the commit contained a secret?",
+      "answer": "**On a shared branch, use `git revert`:**\n```bash\ngit revert <sha>      # creates a new commit that undoes <sha>\ngit push\n```\nHistory stays intact, so teammates who already pulled aren't affected. For a merge commit: `git revert -m 1 <merge-sha>`.\n\n**`git reset` rewrites history:** `git reset --hard HEAD~1` then a force push removes the commit, but it breaks everyone who pulled it. Only do this on your own unshared branch, and use `git push --force-with-lease` (it refuses if someone else pushed in the meantime). Protected branches usually forbid force pushes anyway.\n\n**Recovering 'lost' work:** `git reflog` shows where HEAD has been; `git reset --hard <reflog-sha>` or `git branch rescue <sha>` brings commits back.\n\n**If it contained a secret:**\n1. **Rotate/revoke the secret immediately.** Assume it's compromised: it's in clones, CI logs and possibly forks. Reverting doesn't remove it from history.\n2. Optionally purge it from history (`git filter-repo`, BFG) and coordinate a force push, but this is cleanup, not the fix.\n3. Prevent recurrence: secret scanning in pre-commit and CI (gitleaks, GitHub push protection) and secrets in a secret manager, not in code (ops-018).",
+      "keyPoints": [
+        "revert for shared branches",
+        "reset + force push only for unshared branches, with --force-with-lease",
+        "reflog to recover commits",
+        "Leaked secret: rotate first",
+        "History purge is secondary",
+        "Secret scanning to prevent recurrence"
+      ],
+      "followUps": [
+        "How do you revert a merge commit, and what happens when you later want to re-merge that branch?"
+      ],
+      "redFlags": [
+        "Force-pushing main to hide a mistake",
+        "Deleting the commit and assuming the secret is safe"
+      ],
+      "askedAt": [
+        "startup",
+        "product"
+      ]
+    },
+    {
+      "id": "ops-028",
+      "level": "junior",
+      "topic": "Networking",
+      "type": "concept",
+      "question": "TCP vs UDP: what's the difference? And when connecting to a service, what does 'connection refused' tell you compared with a timeout?",
+      "answer": "**TCP:** connection-oriented (three-way handshake SYN → SYN-ACK → ACK), reliable and ordered delivery with retransmission, flow and congestion control. Used by HTTP/1.1 and HTTP/2, databases, SSH.\n\n**UDP:** connectionless datagrams, no delivery or ordering guarantees, lower overhead. Used by DNS (mostly), video/voice, games, and **QUIC** (HTTP/3 builds reliability on top of UDP).\n\n**Reading connection errors:**\n- **Connection refused:** the host is reachable and replied with a TCP RST: nothing is listening on that port (service down, wrong port, or the app listens on `127.0.0.1` only when you connect from another machine or container).\n- **Timeout:** no reply at all: packets are dropped somewhere: a firewall or security group, wrong IP/routing, or the host is down.\n- **Name resolution failure** ('could not resolve host') is a DNS problem, before any connection.\n\n**Commands:**\n```bash\nnc -vz db.internal 5432       # can I open a TCP connection?\ncurl -v http://svc:8080/health\nss -ltnp                      # on the server: what's listening, on which address?\ndig db.internal               # DNS answer\n```",
+      "keyPoints": [
+        "TCP handshake, reliability, ordering, congestion control",
+        "UDP use cases incl. DNS and QUIC",
+        "Refused = RST, nothing listening",
+        "Timeout = packets dropped (firewall, routing, host down)",
+        "Listening on 127.0.0.1 vs 0.0.0.0",
+        "nc, curl -v, ss, dig"
+      ],
+      "followUps": [
+        "Your app in a container can't reach Postgres on the host. Walk through the checks."
+      ],
+      "redFlags": [
+        "Treating refused and timeout as the same problem",
+        "Opening all ports to fix connectivity"
+      ],
+      "askedAt": [
+        "startup",
+        "product",
+        "faang"
+      ]
+    },
+    {
+      "id": "ops-029",
+      "level": "junior",
+      "topic": "Linux",
+      "type": "debugging",
+      "question": "The disk on a server is full, and a deploy fails because port 8080 is already in use. How do you investigate both?",
+      "answer": "**Disk full:**\n```bash\ndf -h                          # which filesystem is full?\ndu -xh / --max-depth=1 | sort -h   # which directory is big? (repeat deeper)\ndf -i                          # inodes exhausted? (millions of tiny files)\nlsof +L1                       # deleted files still held open by a process\n```\n- Usual culprits: logs without rotation, old Docker images/volumes (`docker system df`), core dumps, temp files.\n- **Deleted but open:** if you `rm` a large log while a process writes to it, the space isn't freed until the process closes the file. Truncate instead (`: > app.log`) or restart/reload the process.\n- Fix the cause: `logrotate`, log shipping instead of local files, alerts at 80% disk.\n\n**Port already in use:**\n```bash\nss -ltnp 'sport = :8080'      # or: lsof -i :8080\n```\n- Often the old instance is still running (a failed restart, a second systemd unit).\n- Stop it gracefully: `kill <pid>` sends **SIGTERM** so the app can finish requests and close connections. Use `kill -9` (**SIGKILL**, can't be caught) only if it doesn't exit; it skips cleanup.\n- Prevent it: run the service under systemd or a container runtime that manages a single instance.",
+      "keyPoints": [
+        "df, du, df -i",
+        "Deleted-but-open files and lsof +L1",
+        "Truncate instead of rm for live logs",
+        "Log rotation and disk alerts",
+        "ss/lsof to find the port owner",
+        "SIGTERM before SIGKILL"
+      ],
+      "followUps": [
+        "df shows 100% but du adds up to only 40%. What's going on?"
+      ],
+      "redFlags": [
+        "kill -9 as the first move",
+        "Deleting files at random to free space"
+      ],
+      "askedAt": [
+        "startup",
+        "product"
+      ],
+      "market": [
+        "india"
+      ]
+    },
+    {
+      "id": "ops-030",
+      "level": "mid",
+      "topic": "Linux",
+      "type": "concept",
+      "question": "What happens under the hood when you run `ls -l` in a shell? Cover processes, system calls, inodes and file descriptors.",
+      "answer": "**1. The shell starts a process:** it parses the line, finds `ls` on `$PATH`, calls `fork()` (or `clone`) to create a child, and the child calls `execve(\"/usr/bin/ls\", …)` to replace itself with the `ls` program. The parent `wait`s for it to exit.\n\n**2. `ls` reads the directory:** `openat()` on the directory returns a **file descriptor** (a small integer indexing the process's fd table, which points to an open file description in the kernel). `getdents64()` reads the entries. A directory is just a mapping of **names → inode numbers**.\n\n**3. Metadata for each entry:** `lstat()`/`statx()` reads the **inode**: type and permission bits, link count, owner uid/gid, size, timestamps, and pointers to data blocks. The inode does **not** contain the file name; that's why hard links (several names, one inode, `nlink > 1`) work. For symlinks, `readlink()` gets the target.\n\n**4. Names for ids:** uid/gid are turned into user/group names through NSS (`/etc/passwd`, `/etc/group`, or LDAP/SSSD), which is why `ls -l` can be slow when a directory service is slow, and `ls -ln` is fast.\n\n**5. Output and exit:** formatted lines are written with `write()` to fd 1 (stdout, inherited from the shell: your terminal or a pipe). `ls` exits; the shell collects the exit status (`$?`).\n\n**Verify it yourself:** `strace -f ls -l` shows every system call. Related: fd 0/1/2 are stdin/stdout/stderr, `ulimit -n` caps open fds per process ('too many open files'), and `ls -i` prints inode numbers.",
+      "keyPoints": [
+        "fork + execve + wait",
+        "Directory = names → inode numbers",
+        "openat/getdents64/statx system calls",
+        "Inode metadata and hard links",
+        "File descriptors and stdout inheritance",
+        "NSS lookups for names; strace to observe"
+      ],
+      "followUps": [
+        "Why can you delete a file that a running process still has open, and where does the data go?",
+        "What does 'too many open files' mean and how do you fix it?"
+      ],
+      "redFlags": [
+        "Saying the file name is stored in the inode",
+        "No mention of system calls or the kernel boundary"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ],
+      "reported": [
+        {
+          "company": "Apple",
+          "year": 2024,
+          "round": "Phone screen (how ls -l works, inodes, file descriptors, system calls)",
+          "level": "SRE",
+          "source": "https://reliabilitywhisperer.substack.com/p/06-2024apple-sre-interview-experience"
+        }
+      ]
+    },
+    {
+      "id": "ops-031",
+      "level": "mid",
+      "topic": "Kubernetes",
+      "type": "concept",
+      "question": "Explain liveness, readiness and startup probes, and how a pod shuts down gracefully. What goes wrong when probes are misconfigured?",
+      "answer": "**Probes:**\n- **Startup probe:** runs first; until it succeeds, liveness and readiness checks are disabled. Use it for slow-starting apps instead of a long `initialDelaySeconds`.\n- **Readiness:** failing removes the pod from Service endpoints (no traffic) but doesn't restart it. Use for 'can I serve right now?' (warm-up, temporarily overloaded).\n- **Liveness:** failing **restarts** the container. Use only for 'this process is stuck and won't recover' (deadlock).\n\n**Common misconfigurations:**\n- Liveness checks a **dependency** (database): the DB blips, every pod restarts at once, and the outage gets worse. Liveness should check the process itself.\n- Timeouts too tight under load: slow responses cause restarts, which add more load (a restart storm).\n- No readiness probe: traffic reaches pods before they're ready, causing errors during deploys.\n\n**Graceful shutdown sequence:**\n1. Pod is marked terminating; the endpoint controller removes it from Services and, **at the same time**, the kubelet runs the `preStop` hook and then sends **SIGTERM**.\n2. Because endpoint removal propagates asynchronously (kube-proxy, ingress controllers), add a short `preStop` sleep (e.g. 5–10 s) so no new requests arrive after the app starts shutting down.\n3. The app handles SIGTERM: stop accepting new work, finish in-flight requests, close DB connections.\n4. After `terminationGracePeriodSeconds` (default 30 s) the kubelet sends SIGKILL.\n\nAlso make sure PID 1 in the container forwards signals (exec-form `CMD`, or `tini`).",
+      "keyPoints": [
+        "Startup gates the other probes",
+        "Readiness removes from endpoints; liveness restarts",
+        "Never check dependencies in liveness",
+        "Restart storms from tight timeouts",
+        "preStop sleep to cover endpoint propagation",
+        "SIGTERM handling, grace period, PID 1 signal forwarding"
+      ],
+      "followUps": [
+        "Users see a burst of 502s on every deploy. What do you check?"
+      ],
+      "redFlags": [
+        "Same endpoint for liveness and readiness that checks the database",
+        "App ignores SIGTERM"
+      ],
+      "askedAt": [
+        "product",
+        "startup",
+        "fintech"
+      ]
+    },
+    {
+      "id": "ops-032",
+      "level": "mid",
+      "topic": "Kubernetes",
+      "type": "concept",
+      "question": "Deployment vs StatefulSet: when do you need a StatefulSet, and what is a headless Service?",
+      "answer": "**Deployment:** for stateless, interchangeable pods: random names, any pod can replace any other, rolling updates in parallel, usually sharing no per-pod storage.\n\n**StatefulSet** gives each pod an **identity**:\n- Stable names and DNS: `db-0`, `db-1`, … reachable as `db-0.db.namespace.svc.cluster.local`.\n- **Per-pod storage** via `volumeClaimTemplates`: `db-0` always gets its own PersistentVolumeClaim back after rescheduling.\n- **Ordered** creation, scaling and rolling updates (0, 1, 2…), so a primary can start before replicas.\n\nUse it for clustered stateful systems that need stable identity and storage: databases, Kafka, ZooKeeper, Elasticsearch, often installed via an **operator** that also handles failover and backups.\n\n**Headless Service** (`clusterIP: None`): no virtual IP and no load balancing; DNS returns the **pod IPs** directly, and with a StatefulSet each pod gets its own DNS record. Clients (e.g. a database driver) can then connect to a specific member.\n\n**Senior caveat:** running databases on Kubernetes is possible, but managed services (RDS, Cloud SQL) remove the hardest parts (backups, failover, upgrades). Choose based on team expertise, not fashion.",
+      "keyPoints": [
+        "Deployment for interchangeable stateless pods",
+        "StatefulSet: stable names, per-pod PVCs, ordered operations",
+        "Headless Service returns pod IPs and per-pod DNS",
+        "Operators for stateful systems",
+        "Managed database trade-off"
+      ],
+      "followUps": [
+        "A StatefulSet pod is stuck Pending after a node failure. What could be wrong with its volume?"
+      ],
+      "redFlags": [
+        "Running a database as a Deployment with a shared volume",
+        "Thinking a StatefulSet makes an app highly available by itself"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ],
+      "market": [
+        "india"
+      ]
+    },
+    {
+      "id": "ops-033",
+      "level": "mid",
+      "topic": "Terraform",
+      "type": "scenario",
+      "question": "Someone changed a security group in the AWS console, and an S3 bucket was created by hand last year. How do you handle drift and bring existing resources under Terraform?",
+      "answer": "**Detect drift:**\n```bash\nterraform plan -refresh-only   # shows what changed outside Terraform, without proposing changes\n```\nRun a scheduled drift-detection job in CI (plan with `-detailed-exitcode`; exit code 2 means changes) and alert on it.\n\n**Resolve drift:** decide which side is right.\n- The console change was a mistake → `terraform apply` puts the code's version back.\n- The change was needed (an incident fix) → update the code to match, then plan shows no changes.\n\n**Import existing resources** (Terraform 1.5+ import blocks, reviewable in a PR):\n```hcl\nimport {\n  to = aws_s3_bucket.reports\n  id = \"company-reports-prod\"\n}\n```\n`terraform plan -generate-config-out=generated.tf` can draft the resource block; clean it up, then plan until it shows no changes.\n\n**Refactoring without destroying:** `moved` blocks when you rename or move resources into modules; `removed` blocks (1.7+) to stop managing something without deleting it.\n\n**Prevent drift:** remote state with locking (S3 backend with `use_lockfile = true` in Terraform 1.10+, or a DynamoDB lock table), read-only console access in production, all changes through PR → plan → apply in CI.",
+      "keyPoints": [
+        "plan -refresh-only to detect drift",
+        "Scheduled drift detection with detailed exit codes",
+        "Decide which side is correct",
+        "Import blocks and generated config",
+        "moved and removed blocks for refactors",
+        "Remote state locking and read-only console to prevent drift"
+      ],
+      "followUps": [
+        "A plan wants to destroy and recreate your production database. What do you do?"
+      ],
+      "redFlags": [
+        "Running apply without reading the plan",
+        "Editing the state file by hand as a first resort"
+      ],
+      "askedAt": [
+        "product",
+        "startup",
+        "fintech"
+      ]
+    },
+    {
+      "id": "ops-034",
+      "level": "mid",
+      "topic": "SRE",
+      "type": "concept",
+      "question": "How do you instrument a service with metrics, logs and traces? Explain Prometheus metric types and why label cardinality matters.",
+      "answer": "**Three signals:**\n- **Metrics:** cheap aggregated numbers over time, used for dashboards and alerts.\n- **Logs:** detailed events; structured JSON with a request/trace id.\n- **Traces:** one request's path across services, with timing per span (OpenTelemetry).\n\nLink them: the trace id in every log line, and exemplars that link metric spikes to traces.\n\n**What to measure:** **RED** for services (Rate, Errors, Duration) and **USE** for resources (Utilisation, Saturation, Errors).\n\n**Prometheus metric types:** it **pulls** (scrapes) `/metrics` from targets.\n- **Counter:** only goes up (requests_total); query with `rate()`.\n- **Gauge:** goes up and down (queue depth, memory).\n- **Histogram:** counts in buckets; percentiles computed at query time and **aggregatable across instances**:\n  ```promql\n  histogram_quantile(0.99, sum by (le) (rate(http_request_duration_seconds_bucket[5m])))\n  ```\n- **Summary:** client-side quantiles; cheap to query but **can't be aggregated** across pods, so prefer histograms.\n\n**Cardinality:** each unique label combination is a separate time series. Labels like `user_id`, `order_id` or full URLs create millions of series, exhausting memory and slowing queries. Use bounded labels (method, route template, status class); put high-cardinality detail in logs and traces.",
+      "keyPoints": [
+        "Metrics, logs, traces and how to correlate them",
+        "RED and USE",
+        "Pull-based scraping",
+        "Counter, gauge, histogram, summary",
+        "Histograms aggregate; summaries don't",
+        "Label cardinality limits"
+      ],
+      "followUps": [
+        "Write an alert for 'more than 2% of checkout requests failing for 10 minutes'."
+      ],
+      "redFlags": [
+        "Averages instead of percentiles for latency",
+        "user_id as a metric label"
+      ],
+      "askedAt": [
+        "product",
+        "faang",
+        "startup"
+      ]
+    },
+    {
+      "id": "ops-035",
+      "level": "senior",
+      "topic": "Debugging",
+      "type": "debugging",
+      "question": "Live troubleshooting round: the interviewer says 'some API calls from pods take an extra 5 seconds, randomly; you can run any command and I'll tell you the output.' How do you drive it?",
+      "answer": "In these rounds the interviewer plays the system. They grade **your method**: hypotheses, the commands you choose and why, and how you narrow down. Narrate everything.\n\n**1. Scope the symptom:** which calls (internal or external hosts?), which pods/nodes, since when, any recent change? Is the delay exactly ~5 s? A round number suggests a **timeout and retry**, not slowness.\n\n**2. Split the request into phases:**\n```bash\ncurl -w 'dns=%{time_namelookup} connect=%{time_connect} tls=%{time_appconnect} total=%{time_total}\\n' -o /dev/null -s https://api.partner.com/x\n```\nSay the answer shows `dns=5.0`: name resolution is the problem.\n\n**3. Investigate DNS in Kubernetes:**\n- `cat /etc/resolv.conf` in the pod: `ndots:5` plus several search domains means a name like `api.partner.com` (fewer than 5 dots) is tried as `api.partner.com.<ns>.svc.cluster.local`, etc. first: several extra queries per lookup.\n- The 5-second figure matches the resolver's default retry timeout: a query was lost. A known cause is a **conntrack race** when glibc sends A and AAAA queries in parallel over the same UDP socket, so one gets dropped.\n- Check CoreDNS health and load (`kubectl -n kube-system top pods`, its error metrics), and drops: `conntrack -S` (insert_failed).\n\n**4. Fixes, cheapest first:** use FQDNs with a trailing dot for external hosts, or lower `ndots` via the pod's `dnsConfig`; add `options single-request-reopen` (glibc); deploy **NodeLocal DNSCache**; scale CoreDNS; enable connection reuse so fewer lookups happen.\n\n**5. Confirm and prevent:** re-measure, add DNS latency and error metrics and alerts, and write it up.\n\nThe transferable method: **scope → split into phases → test one hypothesis per command → fix → verify**.",
+      "keyPoints": [
+        "Clarifies scope and recent changes first",
+        "Round-number latency suggests a timeout/retry",
+        "Splits request into DNS/connect/TLS/server phases",
+        "Kubernetes ndots and search domains",
+        "Conntrack race and the 5-second resolver timeout",
+        "Layered fixes incl. NodeLocal DNSCache",
+        "Verifies and adds monitoring"
+      ],
+      "followUps": [
+        "Now the DNS time is fine but connect takes 1 or 3 seconds sometimes. What does that suggest?"
+      ],
+      "redFlags": [
+        "Guessing fixes without measuring",
+        "Running commands silently without stating hypotheses"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ],
+      "reported": [
+        {
+          "company": "Google",
+          "round": "Troubleshooting round (SRE-SE)",
+          "level": "L3",
+          "source": "https://leetcode.com/discuss/interview-experience/6006265/Google-SRE-SE-or-Bangalore-or-L3-or-Rejected/"
+        }
+      ]
+    },
+    {
+      "id": "ops-036",
+      "level": "senior",
+      "topic": "Security",
+      "type": "design",
+      "question": "Secure the software supply chain from commit to production: how do you make sure only trusted, scanned images built by your CI run in your clusters?",
+      "answer": "**Threats:** compromised dependencies, malicious or hijacked CI actions, leaked CI credentials, images pushed by hand, and tampering between build and deploy.\n\n**Build:**\n- Pin dependencies with lockfiles; pin base images **by digest**; pin third-party CI actions to a **commit SHA**, not a tag.\n- Minimal base images (distroless/Alpine) and non-root users.\n- Generate an **SBOM** (Syft) and scan images and dependencies (Trivy, Grype); fail the build on critical vulnerabilities that have a fix, and track the rest with an owner and due date.\n\n**Credentials:** no long-lived cloud keys in CI. Use **OIDC federation** (GitHub Actions → AWS IAM role, GCP Workload Identity) with short-lived tokens scoped to the repo and branch.\n\n**Provenance and signing:** sign images with **cosign** (keyless via Sigstore using the CI's OIDC identity) and attach build **provenance attestations** (SLSA level 2–3: who built it, from which commit, with which workflow).\n\n**Deploy-time enforcement:** an admission controller (Kyverno, Sigstore policy-controller) only admits images that come from your registry, are referenced by digest, are signed by your CI identity, and pass policy (no root, no privileged). Break-glass exceptions are logged.\n\n**Runtime and response:** continuous rescanning of running images (new CVEs appear after build), a runtime detection tool (Falco), and the ability to answer 'which services run the vulnerable library?' within minutes from SBOMs.",
+      "keyPoints": [
+        "Threat model for the pipeline",
+        "Pin deps, base images and CI actions by digest/SHA",
+        "SBOM and vulnerability scanning with a triage policy",
+        "OIDC federation instead of static CI keys",
+        "Signing and provenance (cosign, SLSA)",
+        "Admission control enforcing signatures and policy",
+        "Continuous rescanning and SBOM-driven response"
+      ],
+      "followUps": [
+        "A critical CVE in a widely used logging library is announced. Walk through the first 24 hours."
+      ],
+      "redFlags": [
+        "Static cloud admin keys stored as CI secrets",
+        "Scanning only at build time"
+      ],
+      "askedAt": [
+        "fintech",
+        "product",
+        "faang"
+      ],
+      "market": [
+        "us-remote",
+        "europe-uk"
+      ]
+    },
+    {
+      "id": "ops-037",
+      "level": "senior",
+      "topic": "Kubernetes",
+      "type": "scenario",
+      "question": "A flash sale starts at 8 p.m. Last time, pods scaled too slowly and requests failed for 6 minutes. How do Kubernetes autoscalers work, and how do you fix this?",
+      "answer": "**Why scaling lagged:** the chain is slow.\n1. **HPA** reads metrics (CPU via metrics-server, typically 15–60 s old), compares with the target (CPU utilisation is relative to **requests**) and adds replicas.\n2. New pods are **Pending** if no node has room → **Cluster Autoscaler** (or Karpenter) provisions nodes: often 1–3+ minutes.\n3. Image pull, app start-up and readiness add more time.\n4. CPU is a **lagging** signal: by the time it rises, users already see errors.\n\n**Fixes:**\n- **Pre-scale for known events:** raise `minReplicas` before 8 p.m. (a scheduled job, or KEDA's cron scaler), and warm caches.\n- **Scale on leading signals:** requests per second or queue depth via KEDA or the custom-metrics API, instead of CPU.\n- **Faster capacity:** Karpenter for quicker, right-sized nodes; **overprovisioning** with low-priority placeholder pods that get preempted instantly when real pods need room.\n- **Faster pods:** smaller images (pre-pulled on nodes), faster start-up, a startup probe tuned correctly.\n- **HPA behaviour:** aggressive `scaleUp` policies and a longer `scaleDown` stabilisation window to avoid flapping.\n- **Protect dependencies:** the database and third-party APIs must handle the load too: connection pooling, rate limits, queueing, and load shedding when over capacity.\n\n**Validate** with a load test that replays the sale's traffic shape, and set an SLO for the event.",
+      "keyPoints": [
+        "Explains the HPA → pending → node provisioning chain",
+        "CPU utilisation relative to requests and as a lagging signal",
+        "Scheduled pre-scaling",
+        "Leading metrics via KEDA/custom metrics",
+        "Karpenter and overprovisioning placeholder pods",
+        "Faster pod start-up and HPA behaviour tuning",
+        "Dependencies and load shedding; validate with load tests"
+      ],
+      "followUps": [
+        "How do you set CPU requests so that both scheduling and HPA behave sensibly?"
+      ],
+      "redFlags": [
+        "'Just set maxReplicas higher'",
+        "Ignoring the database during scale-out"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ],
+      "market": [
+        "india"
+      ]
+    },
+    {
+      "id": "ops-038",
+      "level": "senior",
+      "topic": "Cloud",
+      "type": "design",
+      "question": "Design disaster recovery for a payments API and its Postgres database. How do RPO and RTO drive the design?",
+      "answer": "**Start with the business numbers:**\n- **RPO** (Recovery Point Objective): how much data loss is acceptable (e.g. 0 for committed payments, 5 minutes for analytics).\n- **RTO** (Recovery Time Objective): how long the service may be down (e.g. 15 minutes).\n\nThey decide the cost.\n\n**Strategies, from cheapest to most expensive:**\n| Strategy | RPO / RTO | Notes |\n|---|---|---|\n| Backup & restore | hours / hours | Snapshots + WAL archiving (point-in-time recovery) |\n| Pilot light | minutes / tens of minutes | DB replica in second region, app infra defined but scaled to zero |\n| Warm standby | seconds–minutes / minutes | Scaled-down full stack running in second region |\n| Active-active | ~0 / ~0 | Hardest: data conflicts, needs a design for multi-region writes |\n\n**For the payments API:** Multi-AZ within the region for common failures (synchronous standby, automatic failover). For regional disasters: a **cross-region asynchronous replica** (RPO = replication lag, typically seconds) plus warm standby compute. Infrastructure as code so the region can be rebuilt identically; DNS or global load balancer failover with low TTLs.\n\n**Details that matter:**\n- Async replication means committed transactions can be lost on failover; reconcile with payment providers (idempotency keys, ledger reconciliation) afterwards.\n- Avoid **split brain**: one authority decides failover, and the old primary is fenced.\n- Backups must be **restorable**: automated restore tests, copies in another account (protects against ransomware and accidental deletion).\n- Secrets, container images and config must exist in the DR region too.\n- **Practise:** regular failover drills (game days) with timed runbooks; an untested DR plan is a hope, not a plan.",
+      "keyPoints": [
+        "RPO and RTO from business requirements",
+        "Backup/restore, pilot light, warm standby, active-active",
+        "Multi-AZ vs cross-region",
+        "Async replication data-loss implications and reconciliation",
+        "Split-brain prevention and fencing",
+        "Tested, isolated backups",
+        "Regular DR drills"
+      ],
+      "followUps": [
+        "The primary region comes back after failover. How do you fail back without losing data?"
+      ],
+      "redFlags": [
+        "Claiming zero RPO with asynchronous replication",
+        "Backups never restore-tested"
+      ],
+      "askedAt": [
+        "fintech",
+        "product",
+        "faang"
+      ]
+    },
+    {
+      "id": "ops-039",
+      "level": "staff",
+      "topic": "Platform",
+      "type": "design",
+      "question": "You run 30 Kubernetes clusters across regions and environments. Design a GitOps approach: what does Terraform own, what does Argo CD own, and how do changes get promoted safely?",
+      "answer": "**Ownership boundary (avoid two tools fighting over one resource):**\n- **Terraform:** cloud foundations: accounts, networks, IAM, managed databases, the clusters themselves and their node pools, and the bootstrap that installs Argo CD.\n- **Argo CD (GitOps):** everything inside clusters: platform add-ons (ingress, cert-manager, external-secrets, monitoring, policies) and application workloads, reconciled continuously from Git.\n- Hand-off through outputs: Terraform writes cluster metadata (endpoints, IAM role ARNs) to a place Argo reads (cluster secrets/labels), not by Argo managing cloud resources or Terraform managing Deployments.\n\n**Repository and fleet structure:**\n- A platform repo with base add-ons plus overlays per environment/region (Kustomize or Helm values).\n- **ApplicationSets** generate Applications per cluster from cluster labels (`env=prod, region=eu`), so a new cluster gets the right stack automatically.\n- App teams own their own repos/paths; the platform team owns policies (Kyverno/OPA) that apply everywhere.\n\n**Safe promotion:**\n- Changes move dev → staging → canary prod clusters → all prod, each step a PR (automated by a promotion bot) gated on health checks and SLOs.\n- Pin versions (chart versions, image digests); never 'latest'.\n- Progressive delivery for apps (Argo Rollouts with automated analysis).\n- Sync waves and health checks so CRDs and dependencies install in order.\n\n**Operations:** drift is shown and self-healed (with explicit, temporary exceptions for incidents); secrets via External Secrets from a vault, never in Git; access to clusters mostly read-only because Git is the interface; audit trail is Git history; DR for Argo itself (it can rebuild a cluster from Git).\n\n**Staff-level concerns:** blast radius (one bad commit must not hit 30 clusters at once), upgrade strategy for Kubernetes versions across the fleet, cost and team ownership, and paved-road templates so teams don't each invent their own setup.",
+      "keyPoints": [
+        "Clear Terraform vs Argo CD ownership",
+        "Hand-off via outputs/cluster metadata",
+        "ApplicationSets and label-driven fleet config",
+        "Staged promotion via PRs with health gates",
+        "Pinned versions, sync waves, progressive delivery",
+        "Secrets outside Git, self-heal, audit",
+        "Blast radius and fleet upgrade strategy"
+      ],
+      "followUps": [
+        "During an incident an engineer must hot-fix a ConfigMap directly. How does your GitOps setup handle that?"
+      ],
+      "redFlags": [
+        "Both tools managing the same resources",
+        "One commit syncing to every production cluster at once"
+      ],
+      "askedAt": [
+        "product",
+        "faang"
+      ],
+      "market": [
+        "us-remote",
+        "europe-uk"
+      ]
+    },
+    {
+      "id": "ops-040",
+      "level": "staff",
+      "topic": "AI infrastructure",
+      "type": "design",
+      "question": "Design a shared GPU platform on Kubernetes for 15 teams running training jobs and inference services. How do you schedule fairly, keep utilisation high and control cost?",
+      "answer": "**Inventory and isolation:**\n- Separate **node pools** per GPU type (inference-optimised vs large training GPUs), tainted so only GPU workloads land there; NVIDIA device plugin or GPU Operator for drivers.\n- Share small workloads with **MIG** partitions or time-slicing; give large training jobs whole nodes.\n\n**Scheduling and fairness:**\n- A queueing layer such as **Kueue** (or Volcano): per-team quotas with **borrowing** of idle capacity, and **gang scheduling** so a distributed job starts only when all its GPUs are available (no half-started jobs holding GPUs).\n- **Priority classes:** production inference > interactive notebooks > batch training; training is preemptible and must **checkpoint** regularly so preemption costs minutes, not days.\n\n**Inference (cross-reference ops-012):** autoscale on queue length and tokens/s rather than GPU utilisation; continuous batching (vLLM); model weights cached on local NVMe or pulled from a fast store to cut cold starts; separate pools so training can never starve serving.\n\n**Utilisation and cost:**\n- Measure with DCGM exporter: allocated vs actually used GPU (idle notebooks holding GPUs are a classic waste; auto-stop them).\n- **Spot/preemptible** capacity for checkpointed training; reserved or committed capacity for steady inference.\n- **Chargeback/showback** per team from scheduler records, so teams see their cost.\n\n**Platform experience:** job templates and a CLI/SDK so teams submit `train --gpus 8 --spot` instead of writing raw YAML; quota requests through a self-service process; dashboards per team.\n\n**Staff concerns:** capacity planning with long GPU lead times, reliability of shared infrastructure (driver upgrades rolled out in canary node pools), and governance for data access and model artefacts.",
+      "keyPoints": [
+        "GPU node pools, taints, device plugin/operator",
+        "MIG/time-slicing for small workloads",
+        "Kueue quotas, borrowing and gang scheduling",
+        "Priority and preemption with checkpointing",
+        "Inference isolated and autoscaled on serving metrics",
+        "DCGM utilisation, idle reclamation, spot vs reserved",
+        "Chargeback and self-service platform UX"
+      ],
+      "followUps": [
+        "Two teams both claim their training job is urgent and the cluster is full. How should the platform decide?"
+      ],
+      "redFlags": [
+        "First-come-first-served GPUs with no quotas",
+        "Training and inference competing in the same pool"
+      ],
+      "askedAt": [
+        "ai-lab",
         "faang",
         "product"
       ]
