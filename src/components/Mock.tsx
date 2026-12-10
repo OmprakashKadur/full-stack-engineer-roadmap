@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import type { BankMeta, DrillQuestion, Level } from "@/lib/types";
+import { QuestionsGate, WithAnswer } from "./useQuestions";
 import { LEVELS } from "@/lib/types";
 import { queueForReview, saveMock, useHydrated, useProgress, type MockRecord } from "@/lib/progress";
 import { FORMATS, REVIEW_BELOW, levelsFor, pickQuestions, scoreQuestion, verdict, type Grade } from "@/lib/mock";
@@ -30,7 +31,15 @@ type Phase =
   | { name: "score"; run: Run; endedAt: number; grades: Grade[] }
   | { name: "report"; run: Run; record: MockRecord; grades: Grade[]; addedToDrill: boolean };
 
-export function Mock({
+export function Mock({ banks, tracks }: { banks: BankMeta[]; tracks: TrackOption[] }) {
+  return (
+    <QuestionsGate what="mock">
+      {(questions) => <MockSession banks={banks} questions={questions} tracks={tracks} />}
+    </QuestionsGate>
+  );
+}
+
+function MockSession({
   banks,
   questions,
   tracks,
@@ -430,7 +439,7 @@ function SelfScore({
               <details className="rounded-md border border-rule-soft px-3 py-2">
                 <summary className="cursor-pointer font-semibold">Model answer</summary>
                 <div className="mt-3">
-                  <Markdown>{q.answer}</Markdown>
+                  <WithAnswer q={q}>{(full) => <Markdown>{full.answer}</Markdown>}</WithAnswer>
                 </div>
               </details>
               {!g.skipped ? (

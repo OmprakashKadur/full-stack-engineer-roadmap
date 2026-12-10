@@ -97,6 +97,8 @@ const tracks = load("roadmap/tracks.json", "track");
 const trackIds = new Set((tracks?.tracks ?? []).map((t) => t.id));
 for (const t of tracks?.tracks ?? []) {
   if (t.guide && !existsSync(join(content, t.guide))) err("roadmap/tracks.json", `${t.id}: guide "${t.guide}" not found`);
+  for (const c of t.caseStudies ?? [])
+    if (!existsSync(join(content, "case-studies", `${c}.md`))) err("roadmap/tracks.json", `${t.id}: case study "${c}" not found`);
   for (const ph of t.phases ?? []) {
     for (const pid of ph.projects ?? []) if (!projectIds.has(pid)) err("roadmap/tracks.json", `${ph.id}: unknown project "${pid}"`);
     for (const b of ph.questionBanks ?? []) if (!regBanks.has(b)) err("roadmap/tracks.json", `${ph.id}: unknown question bank "${b}"`);
@@ -134,6 +136,15 @@ if (dsa) {
   }
   for (const id of patternIds)
     if (!dsa.problems.some((pr) => pr.pattern === id)) err("practice/dsa-problems.json", `pattern "${id}" has no problems`);
+}
+
+// ---------- Weekly plan cross-references ----------
+const dsaPatternIds = new Set((dsa?.patterns ?? []).map((p) => p.id));
+for (const w of plan?.weeks ?? []) {
+  const where = `week ${w.week}`;
+  for (const l of w.labs ?? []) if (!projectIds.has(l)) err("roadmap/weekly-plan.json", `${where}: unknown lab "${l}"`);
+  for (const pt of w.problemPatterns ?? []) if (!dsaPatternIds.has(pt)) err("roadmap/weekly-plan.json", `${where}: unknown problem pattern "${pt}"`);
+  if (w.caseStudy && !existsSync(join(content, "case-studies", `${w.caseStudy}.md`))) err("roadmap/weekly-plan.json", `${where}: case study "${w.caseStudy}" not found`);
 }
 
 // ---------- docs/ task tracker ----------

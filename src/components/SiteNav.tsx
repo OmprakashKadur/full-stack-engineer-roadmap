@@ -17,7 +17,7 @@ const LINKS = [
 export function SiteNav() {
   const pathname = usePathname();
   return (
-    <nav aria-label="Main" className="flex flex-wrap items-center gap-x-1 gap-y-1">
+    <nav aria-label="Main" className="-mx-1 flex items-center gap-1 overflow-x-auto px-1 pb-1 lg:flex-wrap lg:overflow-visible lg:pb-0">
       {LINKS.map((l) => {
         const active = pathname.startsWith(l.match ?? l.href);
         return (
@@ -25,7 +25,7 @@ export function SiteNav() {
             key={l.href}
             href={l.href}
             aria-current={active ? "page" : undefined}
-            className={`rounded-md px-2.5 py-1 text-[0.95rem] ${
+            className={`shrink-0 rounded-md px-2.5 py-1 text-[0.95rem] ${
               active ? "bg-ink text-paper" : "text-ink-soft hover:text-ink hover:bg-rule-soft"
             }`}
           >

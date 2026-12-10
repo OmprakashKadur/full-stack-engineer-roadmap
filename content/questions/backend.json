@@ -1,8 +1,8 @@
 {
   "domain": "backend",
   "title": "Backend, APIs & Databases",
-  "version": "3",
-  "lastReviewed": "2026-12-10",
+  "version": "4",
+  "lastReviewed": "2026-12-11",
   "questions": [
     {
       "id": "be-001",
@@ -1148,6 +1148,122 @@
         "faang",
         "fintech",
         "product"
+      ]
+    },
+    {
+      "id": "be-041",
+      "level": "mid",
+      "topic": "Caching",
+      "type": "concept",
+      "question": "How does HTTP caching work for APIs and static files? Explain Cache-Control, ETags and conditional requests, and what's safe to cache at a CDN.",
+      "answer": "**`Cache-Control` tells every cache (browser, CDN, proxies) what it may do:**\n| Directive | Meaning |\n|---|---|\n| `public` / `private` | Shared caches (CDN) may store it / only the user's browser may |\n| `max-age=N` | Fresh for N seconds in any cache |\n| `s-maxage=N` | Freshness for shared caches only (overrides max-age at the CDN) |\n| `no-cache` | May store, but must revalidate before every use |\n| `no-store` | Never store (sensitive data) |\n| `stale-while-revalidate=N` | Serve a stale copy for up to N seconds while fetching a fresh one in the background |\n| `immutable` | Won't change during its lifetime; don't revalidate |\n\n**Typical settings**\n- Hashed static assets (`app.3f9c1.js`): `public, max-age=31536000, immutable`. The file name changes when content changes.\n- HTML: `no-cache` (or a short `s-maxage` with `stale-while-revalidate` at the CDN).\n- Public API data (product list): `public, s-maxage=60, stale-while-revalidate=300`.\n- Per-user data (`/me`, cart, anything behind auth): `private, no-cache` or `no-store`. **Never `public`**, or one user's response can be served to another.\n\n**Validation with ETags**\n1. The server sends `ETag: \"v42\"` (a hash or version of the representation).\n2. When the cached copy is stale, the client sends `If-None-Match: \"v42\"`.\n3. If unchanged, the server replies **`304 Not Modified`** with no body, saving bandwidth (the server still does the work to compute the ETag unless it's cheap). `Last-Modified` / `If-Modified-Since` is the date-based version.\n\n**`Vary`:** tells caches which request headers change the response (`Vary: Accept-Encoding`, `Accept-Language`). Varying on `Cookie` or `Authorization` effectively disables shared caching.\n\n**CDN safety rules:** only cache responses that are identical for everyone who sends the same URL and varied headers; strip or ignore cookies on public paths; purge or use versioned URLs when content changes.",
+      "keyPoints": [
+        "Cache-Control directives and public vs private",
+        "s-maxage and stale-while-revalidate for CDNs",
+        "Immutable hashed assets",
+        "Per-user responses never public",
+        "ETag / If-None-Match → 304",
+        "Vary header and its effect",
+        "Purge or version URLs on change"
+      ],
+      "followUps": [
+        "A user reports seeing another user's account page. What caching mistake could cause it?"
+      ],
+      "redFlags": [
+        "Caching authenticated responses at the CDN",
+        "Long max-age on un-hashed file names"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "be-042",
+      "level": "senior",
+      "topic": "Caching",
+      "type": "design",
+      "question": "A product catalogue is read at 50,000 requests per second, but price changes must be visible within 5 seconds. Design the caching.",
+      "answer": "**Split the data by how fast it changes.** Product descriptions, images and specs change rarely; prices and stock change often. Cache them separately so a price update doesn't invalidate everything.\n\n**Layers**\n1. **CDN** for anonymous catalogue pages and API responses: `s-maxage=5, stale-while-revalidate=30` on price-bearing responses, long TTLs plus versioned URLs for static product content. Most of the 50k rps never reaches your servers.\n2. **In-process cache** in each API instance for very hot keys: a small LRU with a 1–2 second TTL. Cheap and removes network hops, but each instance can be up to the TTL behind.\n3. **Shared cache (Redis)** keyed by product: `product:{id}:v{version}` for content, `price:{id}` for prices.\n4. **Database** with read replicas as the source of truth.\n\n**Meeting the 5-second freshness target**\n- When a price changes, the pricing service writes the database and publishes an event (via an outbox, so the event isn't lost). A consumer **updates or deletes** `price:{id}` in Redis and purges the CDN key for that product.\n- TTLs are the safety net: the maximum staleness is bounded by the CDN TTL (5 s) and the in-process TTL, even if an event is lost.\n- Checkout always reads the authoritative price (database or the pricing service), never a cached one.\n\n**Protecting the backend**\n- **Stampedes:** when a hot key expires, thousands of requests miss together. Use request coalescing (single flight per key), early refresh before expiry, and jittered TTLs.\n- **Hot keys:** a flash-sale product can overload one Redis shard; the in-process layer absorbs it, or replicate hot keys.\n- **Cache failure:** if Redis is down, fall back to replicas with rate limiting rather than sending full load to the primary.\n\n**Measure:** hit ratio per layer, staleness (time from price change to visible), origin rps, p99 latency.",
+      "keyPoints": [
+        "Separate fast- and slow-changing data",
+        "CDN, in-process, Redis, database layers",
+        "Event-driven invalidation via outbox",
+        "TTLs bound worst-case staleness",
+        "Checkout reads the authoritative price",
+        "Stampede protection: coalescing, early refresh, jitter",
+        "Hot keys and cache-outage fallback",
+        "Measure hit ratio and actual staleness"
+      ],
+      "followUps": [
+        "How do you prove the 5-second target is met in production?",
+        "A price event is processed out of order. What happens and how do you prevent it?"
+      ],
+      "redFlags": [
+        "One cache key for the whole product including price",
+        "Charging customers from a cached price",
+        "No plan for cache stampedes"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "be-043",
+      "level": "mid",
+      "topic": "Performance",
+      "type": "coding",
+      "question": "An endpoint that lists 20 posts with their authors makes 21 database queries. What is the N+1 problem and how do you fix it?",
+      "answer": "**The N+1 problem:** one query for the list, then one more query per item to fetch related data. It's fast in development with 5 rows and slow in production, because each query adds a network round trip.\n\n```ts\n// 1 query for posts + 20 queries for authors = 21 round trips\nconst posts = await db.post.findMany({ take: 20, orderBy: { createdAt: \"desc\" } });\nfor (const post of posts) {\n  post.author = await db.user.findUnique({ where: { id: post.authorId } });\n}\n```\n\n**Fix 1: let the database join, or let the ORM load the relation in one go**\n```ts\nconst posts = await db.post.findMany({\n  take: 20,\n  orderBy: { createdAt: \"desc\" },\n  include: { author: { select: { id: true, name: true } } },\n});\n```\n```sql\nSELECT p.id, p.title, u.id AS author_id, u.name AS author_name\nFROM posts p JOIN users u ON u.id = p.author_id\nORDER BY p.created_at DESC\nLIMIT 20;\n```\n\n**Fix 2: batch the lookups** (2 queries regardless of page size):\n```ts\nconst posts = await db.post.findMany({ take: 20, orderBy: { createdAt: \"desc\" } });\nconst ids = [...new Set(posts.map((p) => p.authorId))];\nconst authors = await db.user.findMany({ where: { id: { in: ids } } });\nconst byId = new Map(authors.map((a) => [a.id, a]));\nconst result = posts.map((p) => ({ ...p, author: byId.get(p.authorId) }));\n```\n\n**GraphQL:** resolvers naturally cause N+1 (each `Post.author` resolver runs separately). Use **DataLoader**: it collects all keys requested in the same tick and issues one batched query, with per-request caching.\n\n**Finding it:** log the query count per request (ORM query logging, APM traces show repeated identical queries), and add a test that asserts the number of queries for a list endpoint so it doesn't come back.\n\n**Also check:** select only the columns you need, and make sure the join or `IN` lookup uses an index.",
+      "keyPoints": [
+        "One query per item causes N extra round trips",
+        "Join or ORM eager loading",
+        "Batch with IN and map in memory",
+        "DataLoader for GraphQL resolvers",
+        "Detect via query counts per request and traces",
+        "Regression test on query count",
+        "Select needed columns; index the join"
+      ],
+      "followUps": [
+        "Eager loading a one-to-many relation returned duplicate rows and huge payloads. Why?"
+      ],
+      "redFlags": [
+        "Caching each author lookup instead of fixing the query pattern",
+        "Not knowing how to see the queries an ORM runs"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "be-044",
+      "level": "mid",
+      "topic": "Performance",
+      "type": "debugging",
+      "question": "After scaling your API from 5 to 50 pods, Postgres starts rejecting connections with \"too many clients\". Why, and how do you fix it?",
+      "answer": "**Why:** each pod has its own connection pool. If every pod's pool allows 20 connections, 50 pods can open 50 × 20 = **1,000 connections**, while Postgres is often configured for a few hundred (the default `max_connections` is 100). Each Postgres connection is a separate process using memory, so raising the limit a lot makes the database slower, not faster.\n\n**Fixes, usually combined**\n1. **Right-size pools per pod.** A pod rarely needs 20 connections. Database throughput peaks with a fairly small number of active connections, roughly a small multiple of its CPU cores. Size per-pod pools from the total the database can handle: `pool_per_pod ≈ (usable connections) / (max pods)`, e.g. 300 / 60 = 5.\n2. **Put a pooler in front: PgBouncer** (or a managed proxy such as RDS Proxy). Apps open many cheap client connections to the pooler; it multiplexes them onto a small number of server connections.\n   - **Transaction pooling** gives the most sharing, but session-level features break: session `SET` commands, advisory locks held across transactions, `LISTEN/NOTIFY`, and (on older PgBouncer versions or without protocol-level support) prepared statements. Check what your driver/ORM uses.\n3. **Release connections quickly:** no network calls or slow work inside transactions; set `idle_in_transaction_session_timeout` and statement timeouts.\n4. **Serverless functions** need a pooler or a database proxy, since each instance opens its own connection.\n5. **Account for everything that connects:** migrations, cron jobs, background workers and admin tools share the same limit; reserve a few connections for superuser access.\n\n**Monitor:** active vs idle connections (`pg_stat_activity`), pool wait time in the app (requests waiting for a connection), and database CPU. Rising wait time with low database CPU means pools are too small; high CPU means the database itself is the bottleneck.",
+      "keyPoints": [
+        "Total connections = pods × pool size",
+        "Postgres connections are expensive processes",
+        "Size per-pod pools from the database's budget",
+        "PgBouncer / managed proxy; transaction pooling caveats",
+        "Short transactions and timeouts",
+        "Serverless needs a pooler",
+        "Count workers, cron and migrations",
+        "Monitor pool wait vs database CPU"
+      ],
+      "followUps": [
+        "After adding PgBouncer in transaction mode, some queries fail with errors about prepared statements. Why?"
+      ],
+      "redFlags": [
+        "Raising max_connections to 5,000",
+        "Opening a new connection per request without pooling"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
       ]
     }
   ]

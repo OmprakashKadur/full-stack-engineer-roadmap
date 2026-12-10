@@ -1,12 +1,21 @@
 import type { Metadata } from "next";
-import { getWeeklyPlan } from "@/lib/content";
+import Link from "next/link";
+import { CASE_STUDIES, getDsaList, getProjects, getWeeklyPlan } from "@/lib/content";
 import { WeekCheck, WeekDone } from "@/components/ProgressWidgets";
 
-export const metadata: Metadata = { title: "24-week plan" };
+export const metadata: Metadata = {
+  title: "24-week plan",
+  description:
+    "A 24-week, 18-hours-a-week plan with weekly deliverables, labs, DSA patterns, case studies and mock interviews.",
+  alternates: { canonical: "./" },
+};
 
 export default function PlanPage() {
   const plan = getWeeklyPlan();
   const notes = Array.isArray(plan.notes) ? plan.notes : [plan.notes];
+  const projectTitle = new Map(getProjects().map((p) => [p.id, p.title]));
+  const patternTitle = new Map(getDsaList().patterns.map((p) => [p.id, p.title]));
+  const caseTitle = new Map(CASE_STUDIES.map((c) => [c.id, c.title]));
   return (
     <div className="space-y-8">
       <header className="max-w-[65ch] space-y-3">
@@ -42,16 +51,69 @@ export default function PlanPage() {
               <dl className="grid gap-x-6 gap-y-1 text-[0.95rem] sm:grid-cols-[auto_1fr]">
                 <dt className="text-ink-soft">Deliverable</dt>
                 <dd className="font-semibold">{w.deliverable}</dd>
+                {w.labs?.length ? (
+                  <>
+                    <dt className="text-ink-soft">Lab</dt>
+                    <dd>
+                      <LinkList
+                        items={w.labs.map((id) => ({ href: `/guides/lab-${id}`, label: projectTitle.get(id) ?? id }))}
+                      />
+                    </dd>
+                  </>
+                ) : null}
                 {w.dsaPattern ? (
                   <>
                     <dt className="text-ink-soft">DSA pattern</dt>
-                    <dd>{w.dsaPattern}</dd>
+                    <dd>
+                      {w.problemPatterns?.length ? (
+                        <LinkList
+                          items={w.problemPatterns.map((id) => ({
+                            href: `/problems#${id}`,
+                            label: patternTitle.get(id) ?? id,
+                          }))}
+                        />
+                      ) : (
+                        w.dsaPattern
+                      )}
+                    </dd>
                   </>
                 ) : null}
                 {w.design ? (
                   <>
                     <dt className="text-ink-soft">Design practice</dt>
-                    <dd>{w.design}</dd>
+                    <dd>
+                      {w.design}
+                      {w.caseStudy ? (
+                        <>
+                          {" "}
+                          (
+                          <Link href={`/guides/case-${w.caseStudy}`} className="text-learn underline underline-offset-2">
+                            case study: {caseTitle.get(w.caseStudy)}
+                          </Link>
+                          )
+                        </>
+                      ) : (
+                        <>
+                          {" "}
+                          (
+                          <Link href="/questions/system-design" className="text-learn underline underline-offset-2">
+                            design questions
+                          </Link>
+                          )
+                        </>
+                      )}
+                    </dd>
+                  </>
+                ) : null}
+                {w.mock ? (
+                  <>
+                    <dt className="text-ink-soft">Mock</dt>
+                    <dd>
+                      <Link href="/mock" className="text-learn underline underline-offset-2">
+                        Run a mock interview
+                      </Link>{" "}
+                      and fix your weakest topic
+                    </dd>
                   </>
                 ) : null}
                 {w.optional?.length ? (
@@ -66,5 +128,20 @@ export default function PlanPage() {
         ))}
       </ol>
     </div>
+  );
+}
+
+function LinkList({ items }: { items: { href: string; label: string }[] }) {
+  return (
+    <>
+      {items.map((it, i) => (
+        <span key={it.href}>
+          {i > 0 ? ", " : ""}
+          <Link href={it.href} className="text-learn underline underline-offset-2">
+            {it.label}
+          </Link>
+        </span>
+      ))}
+    </>
   );
 }

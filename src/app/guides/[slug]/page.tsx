@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { GUIDE_GROUPS, GUIDES, readMarkdown } from "@/lib/content";
 import { Markdown } from "@/components/Markdown";
+import { summarise } from "@/lib/site";
 
 export function generateStaticParams() {
   return GUIDES.map((g) => ({ slug: g.slug }));
@@ -10,7 +11,13 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<"/guides/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  return { title: GUIDES.find((g) => g.slug === slug)?.title ?? "Guide" };
+  const guide = GUIDES.find((g) => g.slug === slug);
+  if (!guide) notFound();
+  return {
+    title: guide.title,
+    description: summarise(readMarkdown(guide.file)),
+    alternates: { canonical: `/guides/${slug}` },
+  };
 }
 
 /** Content data files that have their own page on the site. */

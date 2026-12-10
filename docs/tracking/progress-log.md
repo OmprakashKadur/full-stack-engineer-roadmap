@@ -2,6 +2,23 @@
 
 Newest first. One entry per working session: what changed, why, and what's next.
 
+## 2026-12-11 (later): Finish the site and fill coverage gaps
+
+Audit: `docs/audits/2026-12-11-site-and-coverage-audit.md`.
+
+**Site**
+- New content is reachable: home "Ways to practise" grid; track pages list their labs and case studies; the 24-week plan links each week's lab, problem patterns, case study and a mock every other week.
+- SEO: descriptions, canonical URLs, sitemap, robots, Open Graph image. Base URL from `NEXT_PUBLIC_SITE_URL` (set it when the custom domain is connected) or the Vercel production URL.
+- 404, error and global error pages.
+- Site-wide search (Cmd/Ctrl-K or `/`).
+- Installable app with offline reading; "Save all pages for offline reading" in the footer.
+- Performance: drill and mock no longer embed all questions (the home page was prefetching about 860 KB of them). Questions load from `/questions.json`, answers per bank from `/answers/<bank>` on reveal. Lighthouse (local production build, mobile): accessibility, best practices and SEO 100; performance 93-98.
+
+**Content** (556 -> 592 questions)
+- GenAI 50, DevOps 50, frontend 44, backend 44; staff questions added to behavioral, SQL and CS fundamentals. Code and SQL in new answers were run (Vitest, in-memory Postgres, Python).
+
+**Still open:** T-141 real-interview tags (20% of questions, target one third; needs sourced research), T-303 AI interviewer (deferred).
+
 ## 2026-12-11: Markets, case studies, DSA list, labs and senior path
 
 - **Market guides** (T-109) for India, US/remote and Europe/UK: who hires and how their loops differ, levels, how pay is structured, notice periods, visas, where to find openings and where to get pay data. No salary figures are quoted; the guides point to live sources instead. External links checked (a few job boards block automated checks but are live sites).

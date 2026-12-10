@@ -1,13 +1,17 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { getAllBanks, getBankMetas } from "@/lib/content";
+import { getBankMetas, questionStats } from "@/lib/content";
 import { Drill } from "@/components/Drill";
 
-export const metadata: Metadata = { title: "Drill" };
+export const metadata: Metadata = {
+  title: "Drill",
+  description:
+    `Spaced-repetition drill across ${questionStats().questions} interview questions. Rate each answer and the drill decides when it comes back.`,
+  alternates: { canonical: "./" },
+};
 
 export default function DrillPage() {
   const banks = getBankMetas();
-  const questions = getAllBanks().flatMap((b) => b.questions.map((q) => ({ ...q, bank: b.id })));
   return (
     <div className="space-y-8">
       <header className="max-w-[65ch] space-y-3">
@@ -17,8 +21,8 @@ export default function DrillPage() {
           Cards you know come back less often; cards you miss come back soon.
         </p>
       </header>
-      <Suspense fallback={<p className="text-ink-soft">Loading the drill…</p>}>
-        <Drill banks={banks} questions={questions} />
+      <Suspense fallback={<p className="min-h-[36rem] text-ink-soft">Loading the drill…</p>}>
+        <Drill banks={banks} />
       </Suspense>
     </div>
   );

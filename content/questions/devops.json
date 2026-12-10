@@ -1,8 +1,8 @@
 {
   "domain": "devops",
   "title": "DevOps, Kubernetes, Cloud & SRE",
-  "version": "3",
-  "lastReviewed": "2026-12-10",
+  "version": "4",
+  "lastReviewed": "2026-12-11",
   "questions": [
     {
       "id": "ops-001",
@@ -1207,6 +1207,301 @@
       ],
       "askedAt": [
         "ai-lab",
+        "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "ops-041",
+      "level": "junior",
+      "topic": "AWS",
+      "type": "concept",
+      "question": "Explain AWS IAM users, groups, roles and policies. Why should applications use roles instead of access keys?",
+      "answer": "**The pieces**\n- **User:** a long-lived identity for a person (or, historically, an app) with a password and/or access keys.\n- **Group:** a set of users that share policies.\n- **Role:** an identity with **no long-term credentials**. Something *assumes* it (an EC2 instance, a Lambda function, a Kubernetes pod, a CI job, a user from another account) and receives **temporary credentials** from STS that expire.\n- **Policy:** a JSON document of `Allow`/`Deny` statements on actions and resources, attached to a user, group or role (identity policies) or to a resource like an S3 bucket (resource policies).\n\n```json\n{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [{\n    \"Effect\": \"Allow\",\n    \"Action\": [\"s3:GetObject\"],\n    \"Resource\": \"arn:aws:s3:::invoices-prod/*\"\n  }]\n}\n```\n\n**Evaluation:** everything is denied by default; an explicit `Allow` grants; an explicit `Deny` always wins.\n\n**Why roles for applications**\n- No secrets to store, rotate or leak in code, images or CI logs; credentials expire on their own (typically within hours).\n- Each workload gets its own role with least privilege, so a compromise is contained and CloudTrail shows which workload did what.\n- Use instance profiles (EC2), execution roles (Lambda, ECS tasks), pod identity / IRSA (EKS), and OIDC federation for CI.\n\n**Best practices:** no root account usage, MFA for humans, people sign in through SSO (IAM Identity Center) rather than IAM users, least-privilege policies refined with access analysis.",
+      "keyPoints": [
+        "Users and groups for people; roles for workloads",
+        "Roles give temporary STS credentials",
+        "Policies: default deny, explicit deny wins",
+        "Identity vs resource policies",
+        "No long-lived keys in code or CI",
+        "Per-workload least-privilege roles and audit",
+        "SSO and MFA for humans"
+      ],
+      "followUps": [
+        "An access key was committed to a public repo. What do you do in the first 15 minutes?"
+      ],
+      "redFlags": [
+        "Using one admin access key for all services",
+        "Using the root account day to day"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "ops-042",
+      "level": "mid",
+      "topic": "AWS",
+      "type": "scenario",
+      "question": "Users must upload and download private files (invoices, avatars) stored in S3. How do you design access so files are never public, and the app server doesn't proxy every byte?",
+      "answer": "**Keep the bucket private**\n- Turn on **Block Public Access** at the account and bucket level; no `Principal: *` policies.\n- Encryption at rest (SSE-S3 or SSE-KMS), `aws:SecureTransport` condition to require HTTPS, versioning for accidental deletes.\n\n**Use presigned URLs for direct transfers**\n1. The client asks your API for an upload or download.\n2. The API checks the user is allowed (owns the invoice, right tenant).\n3. The API, running with an IAM role allowed to `s3:PutObject` / `s3:GetObject` on that prefix, generates a **presigned URL** for one object key with a short expiry (minutes).\n4. The browser uploads or downloads directly to S3 with that URL.\n\n**Upload details**\n- The server chooses the key (`tenant/123/invoices/uuid.pdf`), never the client.\n- Restrict content type and size (presigned POST policies support `content-length-range`); scan files if users can share them.\n- Record the object in your database after the upload completes (client callback or an S3 event).\n\n**Downloads at scale:** put **CloudFront** in front with Origin Access Control so only CloudFront can read the bucket, and use CloudFront signed URLs or cookies for private content; set `Content-Disposition` to force downloads of untrusted types.\n\n**Bucket policy vs IAM:** IAM policies say what your app's role can do; the bucket policy can additionally deny everything that isn't from your roles, CloudFront or HTTPS.",
+      "keyPoints": [
+        "Block Public Access, encryption, HTTPS-only",
+        "Authorise in the API, then presign",
+        "Short-lived, single-object presigned URLs",
+        "Server-chosen keys, size and type limits",
+        "Record uploads via callback or S3 event",
+        "CloudFront with Origin Access Control for downloads",
+        "Bucket policy as an extra deny layer"
+      ],
+      "followUps": [
+        "A presigned download link was shared publicly. How do you limit the damage?"
+      ],
+      "redFlags": [
+        "Making the bucket public with hard-to-guess names",
+        "Letting clients choose object keys",
+        "Presigned URLs valid for days"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "ops-043",
+      "level": "mid",
+      "topic": "Deployments",
+      "type": "design",
+      "question": "During a rolling deploy, old and new versions of your app run at the same time. How do you rename a database column without downtime?",
+      "answer": "**Problem:** if you rename `full_name` to `display_name` in one step, either old pods break (column gone) or new pods break (column missing), because both versions are live during the rollout and rollbacks.\n\n**Expand → migrate → contract**, each step deployable and reversible on its own:\n1. **Expand:** add the new column (nullable, no default rewrite on big tables). Old code ignores it.\n2. **Dual write:** deploy code that writes both `full_name` and `display_name`, still reads `full_name`.\n3. **Backfill:** copy existing rows in batches (e.g. 5,000 rows per transaction, with pauses) to avoid long locks and replication lag.\n4. **Switch reads:** deploy code that reads `display_name` (falling back to `full_name` if null, until the backfill is verified).\n5. **Stop writing the old column:** once no running version reads it.\n6. **Contract:** drop `full_name` in a later release.\n\n**Rules that make this safe**\n- Migrations run separately from app rollout (a job before deploy), and every migration must work with **both** the current and the previous app version.\n- Avoid locking operations on large tables: in Postgres, create indexes with `CREATE INDEX CONCURRENTLY`; add `NOT NULL` via a `CHECK ... NOT VALID` constraint, then `VALIDATE`; set a `lock_timeout` so a migration fails fast instead of blocking traffic.\n- Rollback plan: during steps 1–5 you can roll back the app without touching data.",
+      "keyPoints": [
+        "Old and new versions overlap during rollout",
+        "Expand, dual write, backfill, switch reads, contract",
+        "Batched backfills",
+        "Migrations compatible with current and previous version",
+        "Non-locking DDL patterns and lock_timeout",
+        "Each step independently reversible"
+      ],
+      "followUps": [
+        "How would you split one table into two the same way?"
+      ],
+      "redFlags": [
+        "Renaming the column in the same deploy as the code change",
+        "Backfilling millions of rows in one transaction"
+      ],
+      "askedAt": [
+        "product",
+        "faang"
+      ]
+    },
+    {
+      "id": "ops-044",
+      "level": "senior",
+      "topic": "Deployments",
+      "type": "design",
+      "question": "Design progressive delivery with automated canary analysis and rollback. Where do feature flags fit?",
+      "answer": "**Goal:** every change reaches a small slice of real traffic first, is judged automatically, and either continues or rolls back without a human watching graphs.\n\n**Canary flow**\n1. Deploy the new version alongside the stable one; route a small share of traffic (e.g. 1% → 5% → 25% → 50% → 100%) using the service mesh, ingress or load balancer weights.\n2. At each step, **compare canary with baseline** on the same time window: error rate, latency percentiles, saturation, and one or two business metrics (checkout success). Comparing against the live baseline filters out traffic patterns that affect both.\n3. Pass → promote to the next step after a bake time. Fail → shift traffic back and stop the rollout automatically, then alert the owner.\n\n**Tools:** Argo Rollouts or Flagger on Kubernetes, managed equivalents in cloud deploy services; metrics from Prometheus or your APM.\n\n**Making the analysis trustworthy**\n- Enough traffic for statistical signal: low-traffic services need longer steps or synthetic load.\n- Per-version labels on all metrics.\n- Guard against slow failures: memory leaks or cron jobs may only show after hours, so keep a final bake step.\n- Database migrations follow expand/contract so rollback is always possible.\n\n**Feature flags vs canaries**\n- **Canary** tests the *binary*: crashes, performance, regressions in existing behaviour.\n- **Feature flags** separate *deploy* from *release*: ship code dark, enable for internal users, then a percentage of customers, and turn off instantly without a redeploy.\n- Use both: canary every deploy; flags for risky features. Remove stale flags so they don't pile up.",
+      "keyPoints": [
+        "Traffic-weighted steps with bake time",
+        "Automated comparison against baseline",
+        "Technical and business metrics",
+        "Automatic rollback and alerting",
+        "Statistical signal and slow failures",
+        "Rollback-safe migrations",
+        "Flags decouple release from deploy; clean them up"
+      ],
+      "followUps": [
+        "The canary passes but users in one region see errors after full rollout. How could that slip through?",
+        "How do you canary a change to a message consumer that has no request traffic?"
+      ],
+      "redFlags": [
+        "Canary judged by someone eyeballing dashboards",
+        "Thresholds on absolute values without a baseline",
+        "Flags that never get removed"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "ops-045",
+      "level": "mid",
+      "topic": "Incidents",
+      "type": "scenario",
+      "question": "You're asked to write the postmortem for last week's outage. What goes in it, and how do you make sure the action items actually happen?",
+      "answer": "**Blameless:** describe what happened and why the system allowed it, not who made a mistake. People who fear blame hide information, and the next incident gets worse.\n\n**Structure**\n- **Summary:** what broke, for whom, for how long, in two or three sentences.\n- **Impact:** users affected, failed requests, revenue or SLO budget consumed, data affected.\n- **Timeline** (with timestamps and time zone): first bad change, detection, escalation, mitigation, resolution. Note the gaps: how long until someone noticed, how long to find the cause.\n- **Root cause and contributing factors:** usually several (a config change, a missing alert, a runbook that was out of date). Ask 'why' repeatedly, but stop at things you can change.\n- **What went well / what was hard:** detection, tools, communication.\n- **Action items:** each with an **owner, a priority and a due date**, in the team's normal ticket tracker. Mix of *prevent* (validation on config), *detect* (alert on the symptom), *mitigate* (faster rollback).\n\n**Making the actions happen**\n- Review the postmortem in a meeting with the owning teams; agree priorities there.\n- Track completion; review open items weekly or in ops reviews; escalate overdue high-priority ones.\n- Fewer, concrete items beat a long wish list (\"add a config schema check to CI\" rather than \"be more careful\").\n- Share widely so other teams learn; tag incidents to spot repeat causes.",
+      "keyPoints": [
+        "Blameless framing",
+        "Summary, impact, timeline with detection gaps",
+        "Multiple contributing factors",
+        "Prevent, detect and mitigate actions",
+        "Owners, priorities, due dates in the tracker",
+        "Review meeting and follow-up tracking",
+        "Share and look for patterns"
+      ],
+      "followUps": [
+        "The root cause was a teammate running the wrong command in production. How do you write that up?"
+      ],
+      "redFlags": [
+        "Naming a person as the root cause",
+        "Action items like 'be more careful'",
+        "No owners or dates"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "ops-046",
+      "level": "senior",
+      "topic": "Incidents",
+      "type": "scenario",
+      "question": "A major outage affects several teams' services. You're the incident commander. How do you run it?",
+      "answer": "**Incident commander's job: coordinate, decide and communicate. Not debug.** Hand the keyboard to others.\n\n**First minutes**\n1. Declare the incident and its **severity** from impact (e.g. SEV1: core flow down for many users). Open one incident channel and a video bridge.\n2. Assign roles: **operations lead(s)** doing the technical work, a **communications lead** for status page and stakeholders, a **scribe** keeping the timeline.\n3. Establish facts: what's broken, since when, what changed (deploys, config, traffic, dependencies, provider status).\n\n**Running it**\n- **Mitigate before root-causing:** roll back recent changes, fail over, shed load, disable a feature flag. Restore service first; understand later.\n- Work in short loops: every 15–30 minutes, summarise the state, current hypotheses, who is doing what and the next update time.\n- Pull in other teams' on-call explicitly by paging them, not by hoping they see the channel.\n- Keep decisions explicit and logged (\"rolling back payments to v41 at 02:14, owner: Asha\").\n- Watch people: rotate responders on long incidents; avoid too many voices in the channel.\n\n**Communication**\n- Internal updates on a fixed cadence to leadership and support.\n- External status page updates written for customers: impact and next update time, no speculation.\n\n**Closing**\n- Confirm recovery with metrics, not feelings; keep watching for a period.\n- Declare resolved, hand over any follow-up, schedule the postmortem, and make sure the timeline is saved.",
+      "keyPoints": [
+        "Commander coordinates and doesn't debug",
+        "Declare severity; one channel and bridge",
+        "Roles: ops, comms, scribe",
+        "Mitigate first (rollback, failover, flags)",
+        "Regular state summaries and logged decisions",
+        "Page other teams explicitly",
+        "Fixed-cadence internal and external updates",
+        "Verify recovery; schedule postmortem"
+      ],
+      "followUps": [
+        "Two senior engineers disagree on whether to fail over the database. How do you decide?",
+        "How do you avoid declaring 'resolved' too early?"
+      ],
+      "redFlags": [
+        "Commander deep in the logs while no one coordinates",
+        "Searching for root cause before mitigating",
+        "Silence to customers until the fix"
+      ],
+      "askedAt": [
+        "faang",
+        "fintech"
+      ]
+    },
+    {
+      "id": "ops-047",
+      "level": "mid",
+      "topic": "CI/CD",
+      "type": "debugging",
+      "question": "Your CI pipeline takes 40 minutes and developers are batching changes to avoid it. How do you make it fast?",
+      "answer": "**Measure first.** Break the pipeline into stages with timings over the last few weeks: queue time, checkout, dependency install, build, each test suite, image build and push, deploy. Fix the biggest items, not the obvious ones.\n\n**Common wins**\n- **Queue time:** not enough runners; autoscale runners or add larger machines.\n- **Dependencies:** cache package manager downloads keyed on the lockfile; use `npm ci`/`pip install` from cache; prebuilt base images with tools installed.\n- **Build caching:** incremental and remote caches (Turborepo, Nx, Bazel, Gradle build cache); Docker layer caching with dependency layers before source code, BuildKit cache mounts and a registry cache.\n- **Do less:** only build and test what changed (affected-project detection in monorepos); skip deploy stages on docs-only changes.\n- **Parallelise:** run lint, type check and tests as parallel jobs; shard slow test suites across machines by historical timing.\n- **Fix slow and flaky tests:** remove sleeps, use fakes for external services, run expensive end-to-end tests on a smaller critical set per PR and the full set on merge or nightly. Quarantine flaky tests with an owner rather than retrying everything.\n- **Fail fast:** cheapest checks first so obvious failures return in a minute or two.\n\n**Keep it fast:** track p50/p90 pipeline duration as a team metric with a target (e.g. PR checks under 10 minutes) and alert when it regresses.",
+      "keyPoints": [
+        "Measure stage timings first",
+        "Runner capacity and queue time",
+        "Dependency and build caches keyed correctly",
+        "Docker layer ordering and BuildKit caching",
+        "Affected-only builds in monorepos",
+        "Parallel jobs and test sharding",
+        "Fix or quarantine flaky and slow tests",
+        "Track duration as a metric"
+      ],
+      "followUps": [
+        "A cache made the build fast but sometimes produces wrong results. What's likely wrong?"
+      ],
+      "redFlags": [
+        "Disabling tests to save time",
+        "Optimising without measuring stages"
+      ],
+      "askedAt": [
+        "startup",
+        "product"
+      ]
+    },
+    {
+      "id": "ops-048",
+      "level": "senior",
+      "topic": "CI/CD",
+      "type": "design",
+      "question": "Deploy from GitHub Actions to AWS without storing any long-lived AWS keys in GitHub. How does it work, and how do you lock it down?",
+      "answer": "**OIDC federation:** GitHub Actions can issue a short-lived, signed OIDC token for each job. AWS trusts GitHub's OIDC provider, checks the token's claims, and returns temporary credentials for a role.\n\n**Setup**\n1. In AWS IAM, add an OIDC identity provider for `https://token.actions.githubusercontent.com` with audience `sts.amazonaws.com`.\n2. Create a deploy role whose **trust policy** only accepts tokens from your repository and branch or environment:\n```json\n{\n  \"Effect\": \"Allow\",\n  \"Principal\": { \"Federated\": \"arn:aws:iam::123456789012:oidc-provider/token.actions.githubusercontent.com\" },\n  \"Action\": \"sts:AssumeRoleWithWebIdentity\",\n  \"Condition\": {\n    \"StringEquals\": {\n      \"token.actions.githubusercontent.com:aud\": \"sts.amazonaws.com\",\n      \"token.actions.githubusercontent.com:sub\": \"repo:acme/payments-api:environment:production\"\n    }\n  }\n}\n```\n3. In the workflow, allow the job to request a token and assume the role:\n```yaml\npermissions:\n  id-token: write\n  contents: read\njobs:\n  deploy:\n    environment: production\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: aws-actions/configure-aws-credentials@v4\n        with:\n          role-to-assume: arn:aws:iam::123456789012:role/payments-deploy-prod\n          aws-region: eu-west-1\n      - run: ./deploy.sh\n```\n\n**Locking it down**\n- Pin the `sub` claim exactly (repository plus `environment:production` or `ref:refs/heads/main`). A wildcard like `repo:acme/*` lets any repo in the org deploy.\n- Use GitHub **environments** with required reviewers and branch restrictions for production.\n- Separate roles per environment and per service, each with least-privilege permissions (push to one ECR repo, update one ECS service), not `AdministratorAccess`.\n- Short session duration; CloudTrail shows the role session per workflow run.\n- Treat workflow files as sensitive: protect them with code owners, pin third-party actions to commit SHAs, and don't run deploy jobs on pull requests from forks.",
+      "keyPoints": [
+        "GitHub OIDC token exchanged for temporary STS credentials",
+        "OIDC provider and role trust policy",
+        "aud and exact sub conditions",
+        "id-token: write permission",
+        "Environments with reviewers for production",
+        "Least-privilege roles per environment and service",
+        "Pin actions; protect workflow files; no fork deploys"
+      ],
+      "followUps": [
+        "How would someone abuse a trust policy that only checks the audience?",
+        "How do you do the same for a Kubernetes cluster or GCP?"
+      ],
+      "redFlags": [
+        "Storing AWS access keys as repository secrets",
+        "Wildcard sub conditions",
+        "Admin permissions on the deploy role"
+      ],
+      "askedAt": [
+        "product",
+        "fintech"
+      ]
+    },
+    {
+      "id": "ops-049",
+      "level": "senior",
+      "topic": "SRE",
+      "type": "coding",
+      "question": "Your API has a 99.9% availability SLO over 30 days. Design burn-rate alerts that page quickly for big outages but don't page for small blips.",
+      "answer": "**Error budget:** 0.1% of requests may fail. Over 30 days that's 43.2 minutes of total outage (30 × 24 × 60 × 0.001).\n\n**Burn rate** = observed error rate ÷ budgeted error rate. Burn rate 1 uses exactly the whole budget in 30 days; burn rate 14.4 uses 2% of it in one hour (14.4 × 1 h ÷ 720 h = 0.02).\n\n**Multiwindow, multi-burn-rate alerts** (the pattern from Google's SRE workbook):\n| Severity | Burn rate | Long window | Short window | Budget used when it fires |\n|---|---|---|---|---|\n| Page | 14.4 | 1 h | 5 min | 2% |\n| Page | 6 | 6 h | 30 min | 5% |\n| Ticket | 1 | 3 days | 6 h | 10% |\n\nThe **long window** makes sure enough budget is really burning; the **short window** makes the alert stop soon after the problem is fixed.\n\nFor 99.9%, a burn rate of 14.4 means an error rate above 1.44%.\n\n```yaml\n- alert: ApiErrorBudgetBurnFast\n  expr: |\n    (\n      sum(rate(http_requests_total{job=\"api\",code=~\"5..\"}[1h]))\n      / sum(rate(http_requests_total{job=\"api\"}[1h]))\n    ) > (14.4 * 0.001)\n    and\n    (\n      sum(rate(http_requests_total{job=\"api\",code=~\"5..\"}[5m]))\n      / sum(rate(http_requests_total{job=\"api\"}[5m]))\n    ) > (14.4 * 0.001)\n  labels:\n    severity: page\n  annotations:\n    summary: API is burning its 30-day error budget 14.4x too fast\n```\nThe 6× rule is the same with 6h/30m windows; the ticket rule with 3d/6h. In practice, precompute the ratios as recording rules so alerts are cheap.\n\n**Why this beats 'error rate > 1% for 5 minutes':** it ties paging to user impact on the SLO, catches slow burns that a high static threshold misses, and ignores short spikes that barely touch the budget.\n\n**Low traffic:** at a few requests a minute, one failure looks like a huge burn; use longer windows, minimum request counts, or synthetic probes.",
+      "codePython": "def budget_minutes(slo, days=30):\n    return days * 24 * 60 * (1 - slo)\n\ndef budget_used(burn_rate, window_hours, period_hours=720):\n    return burn_rate * window_hours / period_hours\n\nprint(round(budget_minutes(0.999), 1))          # 43.2\nprint(round(budget_used(14.4, 1), 3))          # 0.02\nprint(round(budget_used(6, 6), 3))             # 0.05\nprint(round(budget_used(1, 72), 3))            # 0.1\nprint(round(14.4 * (1 - 0.999) * 100, 2))      # 1.44 (% error rate)",
+      "keyPoints": [
+        "Budget = 0.1%, 43.2 minutes over 30 days",
+        "Burn rate definition",
+        "14.4x/1h, 6x/6h page; 1x/3d ticket",
+        "Long window for significance, short window for reset",
+        "Threshold = burn rate × budget (1.44%)",
+        "Recording rules",
+        "Low-traffic caveats"
+      ],
+      "followUps": [
+        "How would you write the SLI for latency rather than availability?",
+        "The page fires during a dependency's outage you can't fix. Should it still page?"
+      ],
+      "redFlags": [
+        "Static error-rate thresholds unrelated to the SLO",
+        "Paging on every brief spike"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "ops-050",
+      "level": "staff",
+      "topic": "SRE",
+      "type": "scenario",
+      "question": "An organisation of 20 services alerts on everything, on-call engineers are burning out, and outages are still found by customers. Lead the change to SLO-based reliability.",
+      "answer": "**Diagnose with data first:** pages per week per rotation, out-of-hours pages, percentage of pages that needed action, time to detect for recent incidents, and how many incidents customers reported before alerts. This becomes the baseline you'll report against.\n\n**Start where it hurts most:** pick two or three services with the worst on-call load or most customer-visible incidents. Don't try to roll out to all 20 at once.\n\n**Define SLOs with product owners**\n- Choose SLIs from the user's view: successful requests, latency of key journeys (checkout, login), freshness for data pipelines.\n- Set targets from current performance and business need, not \"five nines\".\n- Agree the **error budget policy** in writing: when the budget is exhausted, the team prioritises reliability work over features until it recovers.\n\n**Fix alerting**\n- Page only on SLO burn rate (fast and slow burns) and on a few hard failures (data loss risk, security). Everything else becomes a ticket or a dashboard.\n- Every page links to a runbook; every page that needed no action is reviewed and tuned or deleted.\n\n**Make it stick across teams**\n- Shared tooling: SLO definitions as code, generated dashboards and burn-rate alerts, so adoption is cheap.\n- A weekly or monthly reliability review: SLO status, budget spent, top incident themes, on-call load.\n- On-call health: sensible rotation sizes, compensation or time off after bad nights, handover notes.\n\n**Report outcomes:** pages per shift down, actionable-page percentage up, incidents detected by alerts before customers, and fewer budget breaches. Then expand to the remaining services with the pilot teams as examples.",
+      "keyPoints": [
+        "Baseline on-call and detection metrics",
+        "Pilot on the worst services",
+        "User-centric SLIs and realistic targets",
+        "Written error budget policy with product",
+        "Page on burn rate; demote other alerts",
+        "Runbooks and review of non-actionable pages",
+        "SLOs as code and generated alerts",
+        "Reliability reviews and on-call health",
+        "Outcome reporting and staged expansion"
+      ],
+      "followUps": [
+        "A product team refuses to pause features after exhausting its budget. What do you do?",
+        "How do you set an SLO for a service with no historical data?"
+      ],
+      "redFlags": [
+        "Adding more alerts to catch customer-found incidents",
+        "SLO targets picked without product input",
+        "Org-wide mandate with no tooling or pilot"
+      ],
+      "askedAt": [
         "faang",
         "product"
       ]

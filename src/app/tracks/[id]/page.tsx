@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getBankMetas, getProjects, getTracks, guideSlugForFile } from "@/lib/content";
+import { CASE_STUDIES, getBankMetas, getProjects, getTracks, guideSlugForFile } from "@/lib/content";
 
 export function generateStaticParams() {
   return getTracks().map((t) => ({ id: t.id }));
@@ -9,7 +9,9 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<"/tracks/[id]">): Promise<Metadata> {
   const { id } = await params;
-  return { title: getTracks().find((t) => t.id === id)?.title ?? "Track" };
+  const t = getTracks().find((x) => x.id === id);
+  if (!t) notFound();
+  return { title: `${t.title} roadmap`, description: t.summary, alternates: { canonical: `/tracks/${id}` } };
 }
 
 export default async function TrackPage({ params }: PageProps<"/tracks/[id]">) {
@@ -20,6 +22,9 @@ export default async function TrackPage({ params }: PageProps<"/tracks/[id]">) {
   const banks = new Map(getBankMetas().map((b) => [b.id, b]));
   const projects = new Map(getProjects().map((p) => [p.id, p]));
   const guide = guideSlugForFile(track.guide);
+  const caseStudies = (track.caseStudies ?? [])
+    .map((cid) => CASE_STUDIES.find((c) => c.id === cid))
+    .filter((c) => c !== undefined);
 
   return (
     <div className="space-y-10">
@@ -83,9 +88,12 @@ export default async function TrackPage({ params }: PageProps<"/tracks/[id]">) {
                   <ul className="space-y-0.5">
                     {p.projects.map((pid) => (
                       <li key={pid}>
-                        <Link href={`/projects#${pid}`} className="underline underline-offset-2">
+                        <Link href={`/guides/lab-${pid}`} className="underline underline-offset-2">
                           {projects.get(pid)?.title ?? pid}
-                        </Link>
+                        </Link>{" "}
+                        <span className="text-sm text-ink-soft">
+                          (<Link href={`/projects#${pid}`} className="underline underline-offset-2">spec</Link>)
+                        </span>
                       </li>
                     ))}
                   </ul>
@@ -107,6 +115,27 @@ export default async function TrackPage({ params }: PageProps<"/tracks/[id]">) {
           </li>
         ))}
       </ol>
+
+      {caseStudies.length ? (
+        <section className="space-y-3">
+          <h2 className="font-display text-2xl font-bold">System design case studies for this role</h2>
+          <p className="max-w-[65ch] text-ink-soft">
+            Practise each one out loud in 45 minutes before reading the write-up, then compare.
+          </p>
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {caseStudies.map((c) => (
+              <li key={c.id}>
+                <Link
+                  href={`/guides/case-${c.id}`}
+                  className="block rounded-lg border border-rule bg-sheet px-4 py-3 font-semibold hover:border-ink"
+                >
+                  {c.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
     </div>
   );
 }

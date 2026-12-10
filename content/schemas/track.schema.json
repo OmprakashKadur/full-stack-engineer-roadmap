@@ -16,6 +16,7 @@
           "title": { "type": "string" },
           "summary": { "type": "string" },
           "guide": { "type": "string", "description": "Path to the long-form markdown guide, relative to content/" },
+          "caseStudies": { "type": "array", "items": { "type": "string" }, "description": "Case study ids (content/case-studies/<id>.md) most relevant to this role" },
           "phases": {
             "type": "array",
             "items": {

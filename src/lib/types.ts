@@ -57,6 +57,7 @@ export type Track = {
   title: string;
   summary: string;
   guide: string;
+  caseStudies?: string[];
   phases: Phase[];
 };
 
@@ -92,6 +93,10 @@ export type Week = {
   deliverable: string;
   design: string | null;
   optional?: string[];
+  labs?: string[];
+  problemPatterns?: string[];
+  caseStudy?: string;
+  mock?: boolean;
 };
 
 /** Slim question shape shipped to the drill page (all banks at once). */

@@ -23,7 +23,11 @@
           "tasks": { "type": "array", "minItems": 1, "items": { "type": "string" } },
           "deliverable": { "type": "string" },
           "design": { "type": ["string", "null"] },
-          "optional": { "type": "boolean" }
+          "optional": { "type": "boolean" },
+          "labs": { "type": "array", "items": { "type": "string" }, "description": "Project ids whose lab this week works on" },
+          "problemPatterns": { "type": "array", "items": { "type": "string" }, "description": "Pattern ids from practice/dsa-problems.json" },
+          "caseStudy": { "type": "string", "description": "Case study id (content/case-studies/<id>.md)" },
+          "mock": { "type": "boolean", "description": "Run a mock interview this week" }
         }
       }
     }

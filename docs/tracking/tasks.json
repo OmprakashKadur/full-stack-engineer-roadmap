@@ -516,6 +516,124 @@
       "priority": "P1",
       "status": "done",
       "notes": "New fde track (5 phases, guide, fde-pilot project), fde bank 26 (6/11/7/2), 7 tagged (Palantir 2019/2022/2025, Teradata 2026, Mastercard 2026): below the one-third rule; few first-hand FDE reports exist. Code tested: TS, Python, SQLite."
+    },
+    {
+      "id": "T-208",
+      "phase": 2,
+      "stream": "platform",
+      "title": "Wire new content into the journey: home page links to mock, problems, case studies, labs and market guides; track pages list their labs and case studies",
+      "priority": "P0",
+      "status": "done",
+      "done": "2026-12-11",
+      "note": "Home \"Ways to practise\" grid (drill, mock, problems, case studies, labs, market guides); track pages list labs and role-specific case studies (caseStudies in tracks.json, validated)."
+    },
+    {
+      "id": "T-209",
+      "phase": 2,
+      "stream": "content",
+      "title": "Weekly plan: link each week to its lab, case study, problem-list patterns and a mock every other week",
+      "priority": "P0",
+      "status": "done",
+      "done": "2026-12-11",
+      "note": "Weekly plan weeks link labs, problem-list patterns, case studies and a mock every other week from week 8; schema and validator check every reference."
+    },
+    {
+      "id": "T-210",
+      "phase": 2,
+      "stream": "platform",
+      "title": "SEO basics: page descriptions, sitemap.ts, robots.ts, Open Graph image, metadataBase from the production URL",
+      "priority": "P1",
+      "status": "done",
+      "done": "2026-12-11",
+      "note": "Page descriptions and canonical URLs, sitemap.ts (62 URLs), robots.ts, generated Open Graph image; base URL from NEXT_PUBLIC_SITE_URL or Vercel production URL."
+    },
+    {
+      "id": "T-211",
+      "phase": 2,
+      "stream": "platform",
+      "title": "not-found and error pages that point back to useful places",
+      "priority": "P1",
+      "status": "done",
+      "done": "2026-12-11",
+      "note": "not-found, error and global-error pages; unknown slugs call notFound() from generateMetadata so titles match. Streamed 404s return 200 with noindex (documented Cache Components behaviour)."
+    },
+    {
+      "id": "T-212",
+      "phase": 2,
+      "stream": "platform",
+      "title": "Site-wide search (Ctrl/Cmd-K) across questions, guides, labs and problems",
+      "priority": "P1",
+      "status": "done",
+      "done": "2026-12-11",
+      "note": "Cmd/Ctrl-K or / search over questions, guides, labs, problems and projects; prerendered /search-index.json fetched on first open; question links expand and scroll."
+    },
+    {
+      "id": "T-213",
+      "phase": 2,
+      "stream": "platform",
+      "title": "Installable app with offline reading (web manifest, icons, service worker) for phone use",
+      "priority": "P2",
+      "status": "done",
+      "done": "2026-12-11",
+      "note": "Manifest, generated icons, service worker (network-first pages, cache-first assets, offline page), \"Save all pages for offline reading\" in the footer; tested with the server stopped."
+    },
+    {
+      "id": "T-214",
+      "phase": 2,
+      "stream": "platform",
+      "title": "Lighthouse and accessibility pass on the live site (target 95+)",
+      "priority": "P1",
+      "status": "done",
+      "done": "2026-12-11",
+      "note": "Lighthouse (local prod build, mobile): accessibility, best practices and SEO 100 on all 10 pages checked; performance 93-98. Fixed home 76 -> 98 and drill/mock 90 -> 97 by moving question data to /questions.json and per-bank /answers. Live site (old main) scored 99-100 except drill 81."
+    },
+    {
+      "id": "T-137",
+      "phase": 1,
+      "stream": "content",
+      "title": "Staff-level questions where none exist: behavioral (4), sql (2), cs-fundamentals (2)",
+      "priority": "P1",
+      "status": "done",
+      "done": "2026-12-11",
+      "note": "Staff questions: behavioral 4 (beh-031..034), sql 2 (ledger, analytics at scale; run on in-memory Postgres), cs-fundamentals 2 (consistency models, latency spikes)."
+    },
+    {
+      "id": "T-138",
+      "phase": 1,
+      "stream": "content",
+      "title": "GenAI bank 40 -> 50: tool calling, serving, cost and latency, safety, model adaptation (each currently 1-2)",
+      "priority": "P0",
+      "status": "done",
+      "done": "2026-12-11",
+      "note": "GenAI 40 -> 50 (ai-041..050): tool calling, serving, safety, cost (calculator tested), model adaptation."
+    },
+    {
+      "id": "T-139",
+      "phase": 1,
+      "stream": "content",
+      "title": "DevOps bank 40 -> 50: deployments, AWS, incidents, CI/CD, SRE (each currently 1-2)",
+      "priority": "P1",
+      "status": "done",
+      "done": "2026-12-11",
+      "note": "DevOps 40 -> 50 (ops-041..050): AWS IAM and S3, zero-downtime migrations, progressive delivery, postmortems, incident command, CI speed, GitHub OIDC to AWS, burn-rate alerts (math tested), SLO adoption."
+    },
+    {
+      "id": "T-140",
+      "phase": 1,
+      "stream": "content",
+      "title": "Frontend and backend thin topics: CSS, testing, accessibility, caching, performance (+4 each bank)",
+      "priority": "P2",
+      "status": "done",
+      "done": "2026-12-11",
+      "note": "Frontend +4 (CSS x2, testing x2; RTL example run with Vitest) and backend +4 (HTTP caching, catalogue caching, N+1, connection pools)."
+    },
+    {
+      "id": "T-141",
+      "phase": 1,
+      "stream": "content",
+      "title": "Reported tags from 20% (116/592) toward one third, starting with behavioral, project-deep-dive and fde",
+      "priority": "P2",
+      "status": "todo"
     }
   ]
 }

@@ -1,0 +1,24 @@
+import type { MetadataRoute } from "next";
+import { GUIDES, getBankMetas, getTracks } from "@/lib/content";
+import { SITE_URL } from "@/lib/site";
+
+export default function sitemap(): MetadataRoute.Sitemap {
+  const paths = [
+    "/",
+    "/plan",
+    "/questions",
+    "/problems",
+    "/projects",
+    "/drill",
+    "/mock",
+    "/resources",
+    ...getTracks().map((t) => `/tracks/${t.id}`),
+    ...getBankMetas().map((b) => `/questions/${b.id}`),
+    ...GUIDES.map((g) => `/guides/${g.slug}`),
+  ];
+  return paths.map((p) => ({
+    url: `${SITE_URL}${p === "/" ? "" : p}`,
+    changeFrequency: "weekly",
+    priority: p === "/" ? 1 : p.split("/").length === 2 ? 0.8 : 0.6,
+  }));
+}

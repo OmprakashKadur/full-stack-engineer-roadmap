@@ -3,7 +3,12 @@ import Link from "next/link";
 import { getProjects, getTracks } from "@/lib/content";
 import { ProjectStatus } from "@/components/ProgressWidgets";
 
-export const metadata: Metadata = { title: "Projects" };
+export const metadata: Metadata = {
+  title: "Projects",
+  description:
+    "14 portfolio projects for full stack, GenAI, DevOps and forward deployed roles, each with acceptance criteria and a step-by-step lab.",
+  alternates: { canonical: "./" },
+};
 
 export default function ProjectsPage() {
   const projects = getProjects();

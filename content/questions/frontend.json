@@ -1,8 +1,8 @@
 {
   "domain": "frontend",
   "title": "Frontend & JavaScript",
-  "version": "3",
-  "lastReviewed": "2026-12-10",
+  "version": "4",
+  "lastReviewed": "2026-12-11",
   "questions": [
     {
       "id": "fe-001",
@@ -1142,6 +1142,121 @@
       "market": [
         "europe-uk",
         "us-remote"
+      ]
+    },
+    {
+      "id": "fe-041",
+      "level": "junior",
+      "topic": "CSS",
+      "type": "concept",
+      "question": "Explain the CSS box model, `box-sizing`, margin collapsing, and how the browser decides which rule wins when two rules target the same element.",
+      "answer": "**Box model:** every element is a box of *content* → *padding* → *border* → *margin*.\n- With the default `box-sizing: content-box`, `width: 200px` sets only the content; padding and border are added on top (200 + 2×16 padding + 2×1 border = 234px wide).\n- With `box-sizing: border-box`, `width` includes padding and border, so the box is exactly 200px. Most projects set it globally:\n```css\n*, *::before, *::after { box-sizing: border-box; }\n```\n\n**Margin collapsing:** vertical margins between adjacent block elements combine into the larger of the two (24px and 16px give 24px, not 40px). A child's top margin can also collapse through its parent if the parent has no padding, border or new formatting context. It doesn't happen in flex or grid containers, or with horizontal margins. Using `gap` in flex/grid avoids the surprise.\n\n**Which rule wins (the cascade), in order:**\n1. **Origin and importance:** user-agent < author styles; `!important` flips the order.\n2. **Cascade layers** (`@layer`): later layers beat earlier ones; unlayered styles beat layered ones.\n3. **Specificity:** inline style > IDs > classes, attributes and pseudo-classes > elements and pseudo-elements. `#nav .link` (1,1,0) beats `.nav .link.active` (0,3,0).\n4. **Source order:** if all else is equal, the later rule wins.\n\nInheritance is separate: properties like `color` and `font-family` inherit from the parent when no rule sets them; `margin` and `border` don't.\n\n**Practical habits:** keep specificity low and flat (single classes), avoid IDs and `!important` in component styles, and use `:where()` to add zero-specificity selectors.",
+      "keyPoints": [
+        "Content, padding, border, margin",
+        "content-box vs border-box with a worked width",
+        "Vertical margins collapse to the larger; not in flex/grid",
+        "Cascade order: origin/importance, layers, specificity, source order",
+        "Specificity examples",
+        "Inheritance is separate",
+        "Keep specificity low"
+      ],
+      "followUps": [
+        "Why doesn't `z-index: 9999` put my dropdown above a modal?"
+      ],
+      "redFlags": [
+        "Fixing conflicts by adding !important everywhere",
+        "Not knowing why width plus padding overflows"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "fe-042",
+      "level": "mid",
+      "topic": "CSS",
+      "type": "coding",
+      "question": "Build a card grid that adapts to its container, not just the viewport, with fluid type. When do you use container queries instead of media queries?",
+      "answer": "**Responsive grid without breakpoints:** let the grid fit as many columns as there is room for.\n```css\n.cards {\n  display: grid;\n  grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr));\n  gap: 1rem;\n}\n```\n`min(16rem, 100%)` stops a 16rem minimum from overflowing very narrow screens.\n\n**Container queries:** the card changes layout based on the space *its container* gives it, so the same component works in a sidebar and in the main column.\n```css\n.card-wrap { container-type: inline-size; container-name: card; }\n\n.card { display: grid; gap: 0.75rem; }\n\n@container card (min-width: 28rem) {\n  .card { grid-template-columns: 10rem 1fr; } /* image beside text */\n}\n```\n\n**Fluid type:** scale smoothly between a minimum and maximum instead of jumping at breakpoints.\n```css\nh2 { font-size: clamp(1.25rem, 1rem + 1.2vw, 2rem); }\n```\nKeep a `rem` part in the middle value so text still grows when users zoom (a pure `vw` value ignores browser zoom settings).\n\n**Media vs container queries**\n| Media queries | Container queries |\n|---|---|\n| Page-level layout: navigation, page columns | Reusable components placed in different-width slots |\n| User preferences: `prefers-reduced-motion`, `prefers-color-scheme`, `hover`, print | Card, table and widget layouts |\n\nContainer query units (`cqi`) also let sizes scale with the container. Container queries are supported in all current major browsers; keep a sensible default layout outside the query for older ones.",
+      "keyPoints": [
+        "auto-fill + minmax grid with min() guard",
+        "container-type: inline-size and @container",
+        "Component adapts to its slot",
+        "clamp() fluid type with a rem part for zoom",
+        "Media queries for page layout and preferences",
+        "Sensible default outside queries"
+      ],
+      "followUps": [
+        "What's the difference between auto-fill and auto-fit here?"
+      ],
+      "redFlags": [
+        "Dozens of breakpoints per component",
+        "Fluid type in pure vw that breaks zoom"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "fe-043",
+      "level": "junior",
+      "topic": "Testing",
+      "type": "coding",
+      "question": "Write tests for a search box component using React Testing Library: one for results and one for an error. Which queries should you use, and why?",
+      "answer": "**Component under test**\n```tsx\nimport { useState } from \"react\";\n\nexport function SearchBox({ onSearch }: { onSearch: (q: string) => Promise<string[]> }) {\n  const [query, setQuery] = useState(\"\");\n  const [results, setResults] = useState<string[]>([]);\n  const [error, setError] = useState<string | null>(null);\n\n  async function submit(e: React.FormEvent) {\n    e.preventDefault();\n    setError(null);\n    try {\n      setResults(await onSearch(query));\n    } catch {\n      setError(\"Search failed. Try again.\");\n    }\n  }\n\n  return (\n    <form onSubmit={submit}>\n      <label>\n        Search <input type=\"search\" value={query} onChange={(e) => setQuery(e.target.value)} />\n      </label>\n      <button type=\"submit\">Search</button>\n      {error ? <p role=\"alert\">{error}</p> : null}\n      <ul>{results.map((r) => <li key={r}>{r}</li>)}</ul>\n    </form>\n  );\n}\n```\n\n**Tests (Vitest + Testing Library + user-event)**\n```tsx\nimport { cleanup, render, screen } from \"@testing-library/react\";\nimport userEvent from \"@testing-library/user-event\";\nimport { afterEach, expect, test, vi } from \"vitest\";\nimport { SearchBox } from \"./SearchBox\";\n\nafterEach(cleanup); // unmount between tests (automatic only when Vitest globals are on)\n\ntest(\"shows results for a query\", async () => {\n  const user = userEvent.setup();\n  const onSearch = vi.fn().mockResolvedValue([\"React\", \"Redux\"]);\n  render(<SearchBox onSearch={onSearch} />);\n\n  await user.type(screen.getByRole(\"searchbox\", { name: \"Search\" }), \"re\");\n  await user.click(screen.getByRole(\"button\", { name: \"Search\" }));\n\n  const items = await screen.findAllByRole(\"listitem\");\n  expect(items.map((li) => li.textContent)).toEqual([\"React\", \"Redux\"]);\n  expect(onSearch).toHaveBeenCalledWith(\"re\");\n});\n\ntest(\"shows an error when the search fails\", async () => {\n  const user = userEvent.setup();\n  render(<SearchBox onSearch={vi.fn().mockRejectedValue(new Error(\"500\"))} />);\n\n  await user.click(screen.getByRole(\"button\", { name: \"Search\" }));\n\n  expect((await screen.findByRole(\"alert\")).textContent).toBe(\"Search failed. Try again.\");\n});\n```\n\n**Why these queries**\n- **`getByRole` with an accessible name first:** it finds elements the way users and screen readers do, so the test also checks accessibility (if the input had no label, the test would fail).\n- Then `getByLabelText`, `getByText`; `getByTestId` only as a last resort.\n- **`findBy…` for things that appear after async work** (it waits); `getBy…` for things already there; `queryBy…` to assert something is *absent*.\n- **Clean up between tests:** without `cleanup`, the first test's form is still in the DOM and the second test finds two Search buttons.\n- **`user-event`** simulates real typing and clicks (focus, key events) better than `fireEvent`.\n\nTest behaviour the user sees, not internal state or implementation details, so refactors don't break tests.",
+      "keyPoints": [
+        "Render, interact with user-event, assert visible output",
+        "Mock the dependency (onSearch) with vi.fn",
+        "getByRole with accessible name first",
+        "findBy for async, queryBy for absence",
+        "Test both success and error paths",
+        "Avoid testing implementation details"
+      ],
+      "followUps": [
+        "How would you test that a loading message appears and then disappears?"
+      ],
+      "redFlags": [
+        "Selecting by CSS class or test IDs everywhere",
+        "Asserting on component state instead of the screen",
+        "Using fixed timeouts to wait for async results"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "fe-044",
+      "level": "senior",
+      "topic": "Testing",
+      "type": "debugging",
+      "question": "Your Playwright end-to-end suite takes 35 minutes and fails randomly about one run in five. The team has started ignoring red builds. How do you fix it?",
+      "answer": "**Treat it as a reliability problem with data.** Record every test's duration and pass/fail history (Playwright's JSON reporter or your CI analytics). Find the slowest 10% and the flakiest tests; usually a small set causes most pain.\n\n**Common flakiness causes and fixes**\n- **Timing:** `waitForTimeout` sleeps and checks that don't wait. Use web-first assertions (`await expect(locator).toBeVisible()`), which retry until a timeout, and wait for the network response or UI state the test actually depends on.\n- **Brittle selectors:** CSS paths that change with markup. Use `getByRole` / `getByLabel` / `getByTestId` locators.\n- **Shared state:** tests depending on each other or on shared accounts and data. Give each test its own data (API seeding per test, unique users), and make tests runnable in any order and in parallel.\n- **Real third-party services:** payments, email, maps. Mock them at the network layer (`page.route`) or use sandboxes.\n- **Environment:** a slow or shared staging environment. Run against an ephemeral environment per pipeline when possible.\n\n**Speed**\n- Log in once and reuse authentication state (`storageState`) instead of logging in through the UI in every test.\n- Set up data through APIs, not by clicking through the UI.\n- Run in parallel workers and **shard** across CI machines.\n- **Rebalance the test pyramid:** move logic checks down to unit and component tests; keep E2E for critical user journeys (sign-up, checkout), maybe 20–40 tests per PR, with the full suite nightly.\n\n**Process so trust comes back**\n- Quarantine a flaky test (skip with an owner and ticket) instead of retrying the whole suite; limit automatic retries to 1 and report tests that passed only on retry.\n- Use traces and videos on failure (`trace: 'on-first-retry'`) so failures are debuggable.\n- Track flake rate and duration on a dashboard; agree a target (e.g. under 1% flake rate, PR suite under 10 minutes).",
+      "keyPoints": [
+        "Measure per-test duration and flakiness",
+        "Web-first assertions instead of sleeps",
+        "Role/label locators",
+        "Isolated per-test data, order-independent tests",
+        "Mock third parties; ephemeral environments",
+        "Reuse auth state; seed via API",
+        "Parallel workers and sharding",
+        "Push checks down the pyramid; small E2E set per PR",
+        "Quarantine with owners; traces; flake-rate targets"
+      ],
+      "followUps": [
+        "A test fails only in CI, never locally. How do you debug it?",
+        "Which journeys would you keep as E2E tests for an online store?"
+      ],
+      "redFlags": [
+        "Adding retries until it goes green",
+        "Increasing timeouts globally",
+        "Deleting tests without replacing their coverage"
+      ],
+      "askedAt": [
+        "product",
+        "faang"
       ]
     }
   ]
