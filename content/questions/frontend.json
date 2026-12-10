@@ -1,8 +1,8 @@
 {
   "domain": "frontend",
   "title": "Frontend & JavaScript",
-  "version": "2",
-  "lastReviewed": "2026-12-09",
+  "version": "3",
+  "lastReviewed": "2026-12-10",
   "questions": [
     {
       "id": "fe-001",
@@ -114,6 +114,14 @@
         "product",
         "startup",
         "faang"
+      ],
+      "reported": [
+        {
+          "company": "MoEngage",
+          "round": "React (virtual DOM, reconciliation, re-render causes)",
+          "level": "SDE-2 (frontend)",
+          "source": "https://leetcode.com/discuss/post/7373328/"
+        }
       ]
     },
     {
@@ -715,6 +723,425 @@
       "askedAt": [
         "faang",
         "product"
+      ]
+    },
+    {
+      "id": "fe-028",
+      "level": "junior",
+      "topic": "JavaScript",
+      "type": "coding",
+      "question": "Predict the output and explain: closures in loops, execution context and the order of setTimeout vs promises.",
+      "answer": "```js\nfor (var i = 0; i < 3; i++) setTimeout(() => console.log(\"var\", i));\nfor (let j = 0; j < 3; j++) setTimeout(() => console.log(\"let\", j));\n\nconsole.log(\"A\");\nsetTimeout(() => console.log(\"B\"), 0);\nPromise.resolve().then(() => console.log(\"C\"));\nqueueMicrotask(() => console.log(\"D\"));\n(async () => { console.log(\"E\"); await null; console.log(\"F\"); })();\nconsole.log(\"G\");\n```\n**Output:** `A`, `E`, `G`, `C`, `D`, `F`, then `var 3` ×3, `let 0`, `let 1`, `let 2`, then `B`.\n\nWhy:\n- **Synchronous code first:** `A`, then the async function runs synchronously until its first `await` (`E`), then `G`.\n- **Microtasks** (promise callbacks, `queueMicrotask`, code after `await`) run as soon as the call stack is empty, in the order they were queued: `C`, `D`, `F`.\n- **Macrotasks** (timers) run after that, in the order their timers were registered: the six loop timers, then `B`.\n- **`var` vs `let` in loops:** `var` is function-scoped, so all three callbacks close over the **same** `i`, which is 3 when they run. `let` creates a **new binding per iteration**, so each closure sees its own `j`.\n\nInterview approach: say each line's queue aloud (sync / microtask / macrotask) before writing the answer; mention that `this`, hoisting (`var` is hoisted as `undefined`, `let`/`const` are in the temporal dead zone) and closures are the usual traps in these 'guess the output' rounds.",
+      "keyPoints": [
+        "Sync → microtasks → macrotasks order",
+        "Code after await is a microtask",
+        "Async function body runs synchronously until first await",
+        "var shares one binding; let creates one per iteration",
+        "Explains reasoning, not just the answer"
+      ],
+      "followUps": [
+        "How would you fix the var loop without changing it to let?"
+      ],
+      "redFlags": [
+        "Saying setTimeout 0 runs before promise callbacks",
+        "Memorised answer without the queue reasoning"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ],
+      "market": [
+        "india"
+      ],
+      "reported": [
+        {
+          "company": "BlackBuck",
+          "round": "JavaScript (output questions on closures and execution context)",
+          "level": "SDE-2 (frontend)",
+          "source": "https://discuss.frontendlead.com/t/frontend-blackbuck-sde-2/3619"
+        }
+      ]
+    },
+    {
+      "id": "fe-029",
+      "level": "junior",
+      "topic": "Web platform",
+      "type": "concept",
+      "question": "What happens between typing a URL and seeing the page? Focus on how the browser turns HTML, CSS and JS into pixels.",
+      "answer": "**Network:** DNS lookup → TCP + TLS handshake (or QUIC for HTTP/3) → HTTP request → response, possibly from a CDN edge or the browser cache.\n\n**Critical rendering path:**\n1. **Parse HTML → DOM.** The parser streams; a classic `<script>` **blocks parsing** until downloaded and run. `defer` runs after parsing in order; `async` runs when downloaded; `type=module` is deferred by default.\n2. **Parse CSS → CSSOM.** CSS is **render-blocking**: the browser won't paint until stylesheets in the head are loaded.\n3. **Render tree:** DOM + CSSOM, only visible elements.\n4. **Layout (reflow):** compute size and position of every box.\n5. **Paint:** fill pixels for text, colours, borders, images into layers.\n6. **Composite:** the GPU combines layers into the final frame.\n\n**After load:** changing layout properties (`width`, `top`, adding DOM nodes) triggers layout → paint → composite; changing colour triggers paint → composite; `transform` and `opacity` can be **compositor-only**, which is why they're the cheap properties to animate. Reading layout (`offsetHeight`) right after writing styles forces synchronous layout (**layout thrashing**).\n\n**Practical takeaways:** inline or preload critical CSS, `defer` scripts, preload the hero image/font, avoid long JS tasks on the main thread, animate with transform/opacity, and batch DOM reads before writes.",
+      "keyPoints": [
+        "Network steps at a high level",
+        "DOM and CSSOM construction, blocking behaviour",
+        "defer vs async vs module scripts",
+        "Layout, paint, composite",
+        "Cheap vs expensive style changes, layout thrashing",
+        "Practical optimisations"
+      ],
+      "followUps": [
+        "Why does animating `left` stutter while `transform: translateX` is smooth?"
+      ],
+      "redFlags": [
+        "No mention of render-blocking CSS or parser-blocking scripts",
+        "Stopping at 'the server sends HTML'"
+      ],
+      "askedAt": [
+        "product",
+        "faang",
+        "startup"
+      ]
+    },
+    {
+      "id": "fe-030",
+      "level": "mid",
+      "topic": "React",
+      "type": "scenario",
+      "question": "Your React app feels sluggish when typing in a form and filtering a list. How do you find the cause and optimize it?",
+      "answer": "**Measure first:** React DevTools **Profiler** (record a keystroke; see which components rendered, how long, and 'why did this render'), and the browser Performance panel for long tasks and INP.\n\n**Common causes and fixes:**\n1. **State too high:** typing updates state in a parent, so the whole page re-renders per keystroke. **Move state down** to the input, or split components so expensive siblings aren't children of the state owner.\n2. **Expensive children re-render with unchanged props:** wrap them in `React.memo`; keep props stable (`useCallback` for handlers, `useMemo` for derived objects/arrays). With the **React Compiler** enabled, much of this memoization is automatic; still fix the structure.\n3. **Context with a big value object:** every consumer re-renders when anything changes. Split contexts, memoize the value, or use a store with selectors (Zustand, Redux `useSelector`).\n4. **Expensive computation per render:** filtering/sorting 10k items. `useMemo` it, or move it to a worker.\n5. **Rendering too many DOM nodes:** virtualize long lists (`react-window`, TanStack Virtual).\n6. **Urgent vs non-urgent updates:** keep the input responsive with `useDeferredValue(query)` or `startTransition` for the list update.\n7. **Unstable keys** (index or random) causing remounts.\n\n```tsx\nconst deferred = useDeferredValue(query);\nconst visible = useMemo(() => filterItems(items, deferred), [items, deferred]);\n```\nVerify the fix in the profiler; don't scatter `memo` everywhere without evidence.",
+      "keyPoints": [
+        "Profiler-driven investigation",
+        "State colocation",
+        "memo with stable props; React Compiler awareness",
+        "Context splitting or selector stores",
+        "useMemo/workers for heavy computation",
+        "Virtualization",
+        "useDeferredValue/startTransition"
+      ],
+      "followUps": [
+        "When does useMemo make things slower?"
+      ],
+      "redFlags": [
+        "Wrapping every component in memo without measuring",
+        "Not knowing why a context consumer re-renders"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ],
+      "market": [
+        "india"
+      ],
+      "reported": [
+        {
+          "company": "BlackBuck",
+          "round": "React (how React works and how to optimize an app)",
+          "level": "SDE-2 (frontend)",
+          "source": "https://discuss.frontendlead.com/t/frontend-blackbuck-sde-2/3619"
+        }
+      ]
+    },
+    {
+      "id": "fe-031",
+      "level": "mid",
+      "topic": "Performance",
+      "type": "design",
+      "question": "Fetch data from an API and show it in a table. Now the table must handle a million rows. What do you do?",
+      "answer": "**Never render a million DOM rows.** Options, combined as needed:\n\n1. **Server-side pagination/filtering/sorting:** the most scalable. The API supports `?cursor=&limit=100&sort=amount:desc&filter=…`; the browser only ever holds a page or a window of data. For 'jump to page' with stable sorts, keyset pagination on the sort column.\n2. **Virtualization (windowing):** if the product needs smooth scrolling through a huge list, render only the visible rows plus a small overscan (~30–50 DOM rows), positioned inside a spacer with the full height. Libraries: TanStack Virtual, `react-window`. Fixed row heights are simplest; variable heights need measurement.\n3. **Incremental loading:** infinite scroll that fetches the next chunk as the user nears the end, with a cap on what's kept in memory (drop far-away pages).\n4. **Heavy client work off the main thread:** if data must be sorted/filtered in the browser, do it in a **Web Worker**; transfer compact data (typed arrays, columnar format) rather than a million objects.\n5. **Rendering details:** stable keys, memoized row components, avoid per-row heavy formatting (precompute or format lazily), CSS `contain: strict` on the scroll container.\n\n**UX and accessibility:** sticky headers, keep keyboard navigation working (`aria-rowcount`/`aria-rowindex` for virtualized grids), loading skeletons, preserve scroll position.\n\nStart the answer with a basic version (fetch, loading/error states, `<table>` with keys), then scale it up: that's how these rounds are usually scored.",
+      "keyPoints": [
+        "Baseline: fetch with loading/error states",
+        "Server-side pagination, sorting, filtering",
+        "Virtualization with overscan",
+        "Infinite loading with memory cap",
+        "Web Workers for client-side processing",
+        "Accessibility of virtualized grids"
+      ],
+      "followUps": [
+        "How do you keep 'select all' and bulk actions working when only a window is loaded?"
+      ],
+      "redFlags": [
+        "Rendering all rows and blaming React",
+        "Loading a million rows into the browser by default"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ],
+      "market": [
+        "india"
+      ],
+      "reported": [
+        {
+          "company": "Quince",
+          "round": "React coding (API data in a table, then millions of rows)",
+          "level": "SDE-2 (frontend)",
+          "source": "https://leetcode.com/discuss/post/4803729/Quince-or-SDE2-(Frontend)-or-Interview-Experience-India-or-Offer/"
+        }
+      ]
+    },
+    {
+      "id": "fe-032",
+      "level": "mid",
+      "topic": "React",
+      "type": "coding",
+      "question": "Write a custom useLocalStorage hook that is type-safe, SSR-safe and stays in sync across tabs.",
+      "answer": "Use `useSyncExternalStore`: it's built for subscribing to external sources and handles server rendering via a server snapshot.\n\n```tsx\nimport { useCallback, useSyncExternalStore } from \"react\";\n\nfunction subscribe(cb: () => void) {\n  window.addEventListener(\"storage\", cb);          // other tabs\n  window.addEventListener(\"local-storage\", cb);    // this tab\n  return () => {\n    window.removeEventListener(\"storage\", cb);\n    window.removeEventListener(\"local-storage\", cb);\n  };\n}\n\nexport function useLocalStorage<T>(key: string, initial: T) {\n  const raw = useSyncExternalStore(\n    subscribe,\n    () => localStorage.getItem(key),   // client snapshot (a string: stable between renders)\n    () => null                          // server snapshot\n  );\n\n  let value = initial;\n  if (raw !== null) {\n    try { value = JSON.parse(raw) as T; } catch { /* corrupted: fall back */ }\n  }\n\n  const setValue = useCallback((next: T | ((prev: T) => T)) => {\n    const cur = localStorage.getItem(key);\n    const prev = cur !== null ? (JSON.parse(cur) as T) : initial;\n    const v = typeof next === \"function\" ? (next as (p: T) => T)(prev) : next;\n    try {\n      localStorage.setItem(key, JSON.stringify(v));\n    } catch { /* quota exceeded or storage blocked */ }\n    window.dispatchEvent(new Event(\"local-storage\"));\n  }, [key, initial]);\n\n  return [value, setValue] as const;\n}\n```\nPoints to explain:\n- The snapshot returns the **raw string**, so React compares strings, not freshly parsed objects (which would loop).\n- The `storage` event only fires in *other* tabs, hence the custom event for this tab.\n- Server snapshot `null` → the initial value renders on the server and during hydration, avoiding mismatches.\n- Errors: private mode/quota (`setItem` throws), corrupted JSON, and non-serialisable values (Dates become strings: add a schema or `zod` parse if it matters).\n- Don't store secrets or tokens in localStorage (XSS-readable).",
+      "keyPoints": [
+        "useSyncExternalStore with subscribe/snapshot/server snapshot",
+        "Stable string snapshot to avoid render loops",
+        "Cross-tab via storage event, same-tab via custom event",
+        "Functional updates",
+        "Error handling: quota, corrupted JSON, serialisation",
+        "Security note on storage"
+      ],
+      "followUps": [
+        "Why might the naive useState + useEffect version cause a hydration mismatch or a flash of the default value?"
+      ],
+      "redFlags": [
+        "Reading localStorage during render without guarding for the server",
+        "Parsing JSON in the snapshot function (new object every time)"
+      ],
+      "askedAt": [
+        "startup",
+        "product"
+      ],
+      "market": [
+        "india"
+      ]
+    },
+    {
+      "id": "fe-033",
+      "level": "mid",
+      "topic": "Next.js",
+      "type": "concept",
+      "question": "In the Next.js App Router, how do data fetching and caching work? Explain static vs dynamic rendering, revalidation and Server Actions.",
+      "answer": "**Rendering:**\n- **Static (prerendered):** HTML generated at build or on revalidation and served from cache/CDN. Fast and cheap; right for marketing pages, docs, product pages.\n- **Dynamic:** rendered per request, needed when output depends on cookies, headers, search params or always-fresh data.\n- **Partial prerendering / Cache Components** (newer Next.js versions): a static shell is served instantly while dynamic parts stream in behind `<Suspense>`. You mark what can be cached (e.g. the `\"use cache\"` directive with `cacheLife`/`cacheTag`) and the rest stays dynamic.\n\n**Data fetching:** Server Components fetch directly (`await db.query()` or `fetch`) on the server; no `useEffect` + API route round trip. Parallelise independent fetches; stream slow ones with `<Suspense>` and `loading.tsx`.\n\n**Revalidation:**\n- **Time-based:** cached data is refreshed after N seconds.\n- **On-demand:** after a mutation, call `revalidateTag('products')` or `revalidatePath('/products')` so the next request gets fresh data.\n\n**Server Actions:** async functions marked `\"use server\"`, callable from forms/components; they run on the server, can mutate data and then revalidate. Treat them as **public endpoints**: validate input, check auth and authorization inside every action.\n\n**Client-side:** the router cache keeps visited segments for fast back/forward; `router.refresh()` re-fetches server components.\n\nAPIs and defaults have changed across Next.js versions (13 → 15 → 16), so in an interview say which version you've used and check the docs for the version in front of you.",
+      "keyPoints": [
+        "Static vs dynamic and what triggers dynamic",
+        "Streaming with Suspense; partial prerendering/cache directives",
+        "Server Components fetch directly",
+        "Time-based vs on-demand revalidation",
+        "Server Actions as public endpoints needing auth/validation",
+        "Version awareness"
+      ],
+      "followUps": [
+        "A product's price updates in the admin but the public page shows the old one for an hour. Where do you look?"
+      ],
+      "redFlags": [
+        "Fetching everything client-side in useEffect in an App Router app",
+        "Skipping auth checks inside Server Actions"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "fe-034",
+      "level": "mid",
+      "topic": "TypeScript",
+      "type": "coding",
+      "question": "Model API request states and a reducer with TypeScript discriminated unions, generics and utility types so impossible states can't be represented.",
+      "answer": "```ts\n// One union instead of loose booleans (isLoading, error, data) that can contradict each other\ntype RemoteData<T, E = string> =\n  | { status: \"idle\" }\n  | { status: \"loading\" }\n  | { status: \"success\"; data: T }\n  | { status: \"error\"; error: E };\n\ntype Action<T> =\n  | { type: \"fetch\" }\n  | { type: \"resolve\"; data: T }\n  | { type: \"reject\"; error: string };\n\nfunction reducer<T>(state: RemoteData<T>, action: Action<T>): RemoteData<T> {\n  switch (action.type) {\n    case \"fetch\": return { status: \"loading\" };\n    case \"resolve\": return { status: \"success\", data: action.data };\n    case \"reject\": return { status: \"error\", error: action.error };\n    default: {\n      const _exhaustive: never = action;   // compile error if a case is missing\n      return state;\n    }\n  }\n}\n\n// Narrowing in the UI: data only exists when status is success\nfunction view(s: RemoteData<User[]>) {\n  if (s.status === \"success\") return s.data.length;   // s.data is typed here\n  if (s.status === \"error\") return s.error;\n  return null;\n}\n\n// Utility types for API shapes\ntype User = { id: string; name: string; email: string; createdAt: string };\ntype CreateUserInput = Omit<User, \"id\" | \"createdAt\">;\ntype UserPatch = Partial<Pick<User, \"name\" | \"email\">>;\ntype UsersById = Record<User[\"id\"], User>;\n```\nTalking points: discriminated unions make impossible states unrepresentable; `never` gives exhaustiveness checks; generics keep the reducer reusable; `Omit`/`Pick`/`Partial`/`Record` derive types from one source of truth. Types vanish at runtime, so validate API responses at the boundary (zod/valibot) and infer the type from the schema.",
+      "keyPoints": [
+        "Discriminated union over boolean flags",
+        "Exhaustiveness check with never",
+        "Narrowing by discriminant",
+        "Generic reusable reducer",
+        "Utility types derived from one source",
+        "Runtime validation at boundaries"
+      ],
+      "followUps": [
+        "How would you type a generic `useFetch<T>` hook that validates with a zod schema?"
+      ],
+      "redFlags": [
+        "isLoading/isError/data all optional and independent",
+        "Casting API responses with `as` without validation"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "fe-035",
+      "level": "senior",
+      "topic": "Frontend system design",
+      "type": "design",
+      "question": "Design the frontend of a chat application (like WhatsApp Web or Slack): real-time messages, history, offline sending and large conversations.",
+      "answer": "**Requirements:** conversation list with unread counts; message view with infinite history; send with optimistic UI; delivery/read receipts; typing indicators; works through flaky networks; thousands of messages per chat.\n\n**Architecture:**\n- **Transport:** one WebSocket per client (with heartbeat, exponential-backoff reconnect); REST/GraphQL for history and initial loads. On reconnect, fetch missed events since the last seen sequence/cursor per conversation.\n- **Client store (normalised):** `conversations: Record<id, Conversation>`, `messages: Record<id, Message>`, `messageIdsByConversation: Record<id, string[]>` ordered by server sequence. Socket events and API responses both feed the same store, deduped by id.\n- **Sending:** create a message with a client-generated id (`clientId`), status `sending`, render immediately; send over the socket; the server ack maps `clientId → serverId` and status `sent`; failures show retry. Unsent messages are kept in an **outbox in IndexedDB** and flushed on reconnect, so nothing is lost on refresh or offline.\n- **Ordering:** sort by server sequence, not client clock; optimistic messages go at the end until acked.\n- **History:** cursor pagination upwards when scrolling to the top, preserving scroll position (anchor to the first visible message). **Virtualize** the message list; keep a bounded window in memory.\n- **Unread and read receipts:** mark read when messages are visible (IntersectionObserver), batched and debounced.\n- **Typing indicators:** throttled outgoing events, expiring incoming ones.\n- **Performance:** code-split heavy features (media viewer, emoji picker), lazy-load images with dimensions to avoid layout shift, cache recent conversations in IndexedDB for instant load.\n- **Accessibility:** `role=log`/live region for new messages, keyboard navigation, focus management when switching chats.\n- **Notifications:** browser notifications + title badge when the tab is hidden.",
+      "keyPoints": [
+        "WebSocket with reconnect and gap-filling by sequence",
+        "Normalised client store with dedupe",
+        "Optimistic send with client ids and IndexedDB outbox",
+        "Server-sequence ordering",
+        "Upward pagination with scroll anchoring and virtualization",
+        "Read receipts via visibility, throttled typing",
+        "Accessibility and notifications"
+      ],
+      "followUps": [
+        "The same user has the chat open in two tabs. How do you avoid duplicate sockets and keep both in sync?"
+      ],
+      "redFlags": [
+        "Polling every second for new messages",
+        "Ordering by the client's clock"
+      ],
+      "askedAt": [
+        "product",
+        "faang"
+      ],
+      "market": [
+        "india"
+      ],
+      "reported": [
+        {
+          "company": "BlackBuck",
+          "round": "Frontend system design (chat app)",
+          "level": "SDE-2 (frontend)",
+          "source": "https://discuss.frontendlead.com/t/frontend-blackbuck-sde-2/3619"
+        }
+      ]
+    },
+    {
+      "id": "fe-036",
+      "level": "senior",
+      "topic": "Frontend system design",
+      "type": "design",
+      "question": "Design a reusable org-hierarchy tree component: expand/collapse, lazy-loaded children, search with highlighting, and keyboard accessibility.",
+      "answer": "**Data model:** keep nodes **normalised**: `nodes: Record<id, {id, name, title, parentId, childIds?: string[], hasChildren}>` plus `rootIds`. Expanded state as a `Set<id>`; loading state per node. A flat map makes updates, search and moves O(1) per node instead of deep cloning nested trees.\n\n**Component API:**\n```tsx\n<Tree\n  rootIds={rootIds}\n  getNode={(id) => nodes[id]}\n  loadChildren={(id) => api.children(id)}   // lazy\n  renderNode={(node, state) => <PersonRow node={node} {...state} />}\n  expandedIds={expanded} onExpandedChange={setExpanded}   // controlled or uncontrolled\n  selectedId={sel} onSelect={setSel}\n/>\n```\nHeadless logic (a `useTree` hook) separated from rendering, so teams can restyle it.\n\n**Lazy loading:** expanding a node with `hasChildren && !childIds` calls `loadChildren`, shows a spinner row, caches the result, handles errors with retry.\n\n**Large trees:** flatten the **visible** nodes (depth-first over expanded ids) into an array and **virtualize** it; indentation from depth.\n\n**Search:** server-side search returns matches with their **ancestor path**; expand those ancestors, highlight matched text (split on the match, wrap in `<mark>`), and move to next/previous match. Debounce the input.\n\n**Accessibility (WAI-ARIA tree pattern):** `role=tree`, `role=treeitem` with `aria-expanded`, `aria-level`, `aria-setsize`, `aria-posinset`, `aria-selected`; roving tabindex; keys: ↑/↓ move, → expand or go to first child, ← collapse or go to parent, Home/End, type-ahead.\n\n**Extras:** drag-and-drop re-parenting with a guard against dropping a node into its own subtree; tests for keyboard behaviour and lazy loading.",
+      "keyPoints": [
+        "Normalised node map with expanded set",
+        "Clear, controllable component API; headless logic",
+        "Lazy loading with loading/error per node",
+        "Flatten visible nodes + virtualization",
+        "Search with ancestor expansion and highlighting",
+        "ARIA tree pattern and keyboard support",
+        "Re-parenting guard against cycles"
+      ],
+      "followUps": [
+        "How would you support selecting a manager and all their reports with tri-state checkboxes?"
+      ],
+      "redFlags": [
+        "Deeply nested state updated by recursive cloning on every toggle",
+        "Clickable divs with no keyboard support"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ],
+      "reported": [
+        {
+          "company": "UiPath",
+          "round": "LLD (org hierarchy tree)",
+          "level": "SDE-2 (frontend)",
+          "source": "https://medium.com/@vaibhav11t/i-interviewed-at-uipath-frontend-sde-2-react-machine-coding-lld-dsa-one-brutal-reality-check-cbd08859e99d"
+        }
+      ]
+    },
+    {
+      "id": "fe-037",
+      "level": "senior",
+      "topic": "Accessibility",
+      "type": "coding",
+      "question": "Build an accessible modal dialog (or combobox). What do focus management, ARIA and keyboard support require, and when do native elements save you the work?",
+      "answer": "**Modal dialog requirements:**\n- Opening moves focus **into** the dialog (first focusable element or the dialog itself); closing **returns focus** to the element that opened it.\n- **Focus is trapped** inside while open; the rest of the page is inert (`inert` attribute on siblings, or the native `<dialog>` with `showModal()`, which does this for you).\n- `Escape` closes it; there's a visible close button.\n- Semantics: `role=\"dialog\"` + `aria-modal=\"true\"` + `aria-labelledby` pointing at the title (and `aria-describedby` if useful).\n- Prevent background scroll; ensure it works with screen readers and zoom.\n\n```tsx\nfunction Modal({ open, onClose, title, children }: Props) {\n  const ref = useRef<HTMLDialogElement>(null);\n  useEffect(() => {\n    const d = ref.current!;\n    if (open && !d.open) d.showModal();          // focus moves in, background inert, Esc fires 'cancel'\n    if (!open && d.open) d.close();\n  }, [open]);\n  return (\n    <dialog ref={ref} aria-labelledby=\"dlg-title\" onClose={onClose}>\n      <h2 id=\"dlg-title\">{title}</h2>\n      {children}\n      <button onClick={onClose}>Close</button>\n    </dialog>\n  );\n}\n```\nThe native `<dialog>` restores focus to the opener on close in modern browsers; verify, and handle it manually if you support older ones.\n\n**Combobox (autocomplete):** input with `role=\"combobox\"`, `aria-expanded`, `aria-controls` the listbox, `aria-activedescendant` pointing at the highlighted `role=\"option\"`; ↑/↓ move, Enter selects, Esc closes; announce result counts via a polite live region.\n\n**Rule:** prefer native elements (`<button>`, `<dialog>`, `<select>`, `<details>`) and follow the **WAI-ARIA Authoring Practices** pattern when you must build custom widgets. Test with a keyboard only, a screen reader (VoiceOver/NVDA) and axe in CI.",
+      "keyPoints": [
+        "Focus in, trap, restore",
+        "Inert background / native dialog",
+        "Escape to close, labelled dialog",
+        "Combobox ARIA: activedescendant, expanded, controls",
+        "Prefer native elements; follow APG patterns",
+        "Testing with keyboard, screen reader, axe"
+      ],
+      "followUps": [
+        "Why is `aria-hidden` on the rest of the page not enough to stop keyboard users leaving the modal?"
+      ],
+      "redFlags": [
+        "A div modal with no focus management",
+        "Adding ARIA roles to elements that already have native semantics"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ],
+      "market": [
+        "us-remote",
+        "europe-uk"
+      ]
+    },
+    {
+      "id": "fe-038",
+      "level": "senior",
+      "topic": "Performance",
+      "type": "scenario",
+      "question": "Real-user monitoring shows poor INP (Interaction to Next Paint) on your product page, but lab tests look fine. How do you diagnose and fix it?",
+      "answer": "**Why lab tests miss it:** INP measures responsiveness across **real interactions** over the whole visit, on real devices (often mid-range Android), with real third-party scripts, data sizes and extensions. Lighthouse loads the page once on a fast machine and doesn't click around.\n\n**Diagnose:**\n- Field data by page, interaction and device: the `web-vitals` library with **attribution** (which element was interacted with, and the split into input delay, processing time and presentation delay), sent to your RUM.\n- **Long Animation Frames API** (LoAF) to see which scripts caused long frames in the field.\n- Reproduce on a throttled CPU (4–6× slowdown) in DevTools Performance; record the slow interaction and look at long tasks.\n\n**Typical causes → fixes:**\n- **Input delay** (main thread busy when the user clicks): hydration or third-party scripts running → defer/lazy-load third parties, reduce JS shipped, split hydration, move work to idle time.\n- **Processing time** (your handler is slow): heavy state updates re-rendering large trees → state colocation, memoization, virtualization; do the urgent visual update first and **yield** (`await scheduler.yield()` or `setTimeout`) before non-urgent work like analytics; `startTransition` for non-urgent React updates.\n- **Presentation delay** (rendering the next frame is expensive): huge DOM, layout thrashing, expensive CSS → reduce DOM size, `content-visibility: auto`, avoid forced synchronous layout.\n\n**Prevent regressions:** performance budgets in CI (JS size), RUM dashboards with p75 INP per route, alerts, and an owner for third-party scripts.",
+      "keyPoints": [
+        "Lab vs field data differences",
+        "web-vitals attribution: input delay, processing, presentation",
+        "LoAF and CPU-throttled reproduction",
+        "Fixes per phase incl. yielding and transitions",
+        "Third-party script control",
+        "Budgets and RUM monitoring"
+      ],
+      "followUps": [
+        "Marketing wants three more tag-manager scripts on the page. How do you respond?"
+      ],
+      "redFlags": [
+        "Optimising only the Lighthouse score",
+        "Not knowing INP replaced FID"
+      ],
+      "askedAt": [
+        "product",
+        "faang"
+      ]
+    },
+    {
+      "id": "fe-039",
+      "level": "staff",
+      "topic": "Architecture",
+      "type": "design",
+      "question": "Your company is starting three new web products (a marketing site, a logged-in dashboard, a content-heavy help centre). How do you choose rendering strategies and a shared frontend stack?",
+      "answer": "**Decide per product from its needs, not from fashion:**\n| Product | Needs | Strategy |\n|---|---|---|\n| Marketing site | SEO, fastest first load, edited by non-engineers | Static generation (SSG) + CDN, CMS with on-demand revalidation; minimal JS, islands for interactive bits |\n| Help centre | SEO, thousands of pages, frequent edits, search | Static/ISR with on-demand revalidation by tag; server-rendered search results; streaming for slow parts |\n| Dashboard | Auth, personalised, data-heavy, interactive, no SEO | Server-rendered shell + client data fetching or Server Components with streaming; SPA-like navigation; caching per user |\n\n**Criteria to state:** SEO, time-to-first-content on target devices, personalisation, data freshness, interactivity, team skills, hosting cost, and operational complexity (SSR needs servers; SSG doesn't).\n\n**Shared stack (to avoid three different worlds):**\n- One meta-framework that supports all three modes (e.g. Next.js, Remix/React Router, Astro for content + React islands), so hiring, tooling and knowledge transfer.\n- Shared **design system** package (tokens, components, accessibility baked in), shared auth/session library, API client generated from contracts, observability SDK, lint/test/CI templates.\n- A monorepo (or a shared packages repo) with clear ownership and versioning.\n\n**Guardrails:** performance budgets per product, Core Web Vitals targets, accessibility checks in CI, a documented decision record (ADR) per choice with criteria to revisit.\n\n**Staff-level framing:** recommend, list the risks (framework lock-in, SSR cost, cache complexity), and propose a small spike or prototype to validate the riskiest assumption before committing teams.",
+      "keyPoints": [
+        "Per-product requirements drive SSG/ISR/SSR/CSR choice",
+        "Explicit decision criteria",
+        "One meta-framework supporting multiple modes",
+        "Shared design system, auth, API clients, tooling",
+        "Budgets and ADRs as guardrails",
+        "Risks and validation spike"
+      ],
+      "followUps": [
+        "Six months later the dashboard team wants to switch frameworks. How do you evaluate the request?"
+      ],
+      "redFlags": [
+        "One rendering mode for everything",
+        "Choosing by popularity without criteria"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "fe-040",
+      "level": "staff",
+      "topic": "Security",
+      "type": "scenario",
+      "question": "A large site loads 40 third-party scripts (analytics, ads, chat, A/B testing) and has no Content Security Policy. How do you reduce the risk without breaking the business?",
+      "answer": "**Why it matters:** every third-party script runs with full access to the page: it can read form inputs (card details, passwords), cookies not marked httpOnly and the DOM. Supply-chain compromises of such scripts (Magecart-style skimming) are a real attack pattern; scripts also hurt performance.\n\n**Plan:**\n1. **Inventory:** list every script, where it loads, who owns it, what data it can see, and the business value. Remove unused ones (there are usually several).\n2. **Govern loading:** a single loading mechanism (tag manager with an approval workflow, or code-reviewed config); no ad-hoc tags in production.\n3. **Reduce exposure:** keep third parties **off sensitive pages** (checkout, login, account); isolate payment fields in the provider's iframes; load widgets in sandboxed iframes where possible; move analytics server-side (server-side tagging) to limit what runs in the browser.\n4. **Integrity:** Subresource Integrity (`integrity=` hashes) for versioned scripts; self-host where licences allow.\n5. **Content Security Policy rollout:**\n   - Start with `Content-Security-Policy-Report-Only` and a reporting endpoint; collect violations for a few weeks.\n   - Move to a **nonce- or hash-based** policy with `'strict-dynamic'` (rather than long domain allow-lists that are easy to bypass), plus `object-src 'none'`, `base-uri 'none'`, `frame-ancestors`.\n   - Enforce page by page, starting with the most sensitive; keep monitoring reports.\n6. **Performance:** load non-critical scripts after interaction or idle; set budgets.\n\n**Organisational:** an owner and review process for new vendors (security + performance + privacy/GDPR consent), periodic re-review, and an incident runbook for a compromised vendor (kill switch in the tag manager).",
+      "keyPoints": [
+        "Threat model of third-party scripts",
+        "Inventory and removal",
+        "Governed loading and vendor review",
+        "Isolation of sensitive pages and iframes",
+        "SRI and server-side tagging",
+        "Report-only → nonce/strict-dynamic CSP rollout",
+        "Kill switch and incident runbook"
+      ],
+      "followUps": [
+        "CSP reports show thousands of violations from browser extensions. How do you separate noise from real problems?"
+      ],
+      "redFlags": [
+        "Turning on a strict CSP in enforce mode on day one",
+        "Allow-listing whole CDNs like *.googleapis.com as the CSP strategy"
+      ],
+      "askedAt": [
+        "faang",
+        "product",
+        "fintech"
+      ],
+      "market": [
+        "europe-uk",
+        "us-remote"
       ]
     }
   ]

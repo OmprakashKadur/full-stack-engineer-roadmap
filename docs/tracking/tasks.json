@@ -356,10 +356,19 @@
       "id": "T-124",
       "phase": 1,
       "stream": "content",
-      "title": "Sprint 5: genai bank 27 → 40 (agent debugging, evals, MCP)",
+      "title": "Sprint 6: genai bank 27 → 40 (agent debugging, evals, MCP)",
       "priority": "P1",
       "status": "todo",
       "notes": ""
+    },
+    {
+      "id": "T-125",
+      "phase": 1,
+      "stream": "content",
+      "title": "Sprint 5: frontend bank 27 → 40 (moved up from sprint 7)",
+      "priority": "P1",
+      "status": "done",
+      "notes": "frontend 40/40 (10/16/10/4), 6 reported: BlackBuck x3, Quince, UiPath, MoEngage."
     }
   ]
 }

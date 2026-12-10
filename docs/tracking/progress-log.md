@@ -2,6 +2,15 @@
 
 Newest first. One entry per working session: what changed, why, and what's next.
 
+## 2026-12-10: Sprint 5 done: frontend 27 → 40 (moved up)
+
+- At the owner's request, frontend moved up from sprint 7 so full stack coverage finishes first; genai is now sprint 6 and dsa sprint 7.
+- 13 new questions (fe-028..fe-040): 2 junior, 5 mid, 4 senior, 2 staff. Bank now 10/16/10/4, on target.
+- New areas: output-prediction (event loop, closures), critical rendering path, React optimization, million-row tables, useLocalStorage with useSyncExternalStore, Next.js caching and Server Actions, TypeScript unions, chat and org-tree frontend design, accessible dialogs, INP in the field, rendering strategy per product, third-party scripts and CSP.
+- 6 questions tagged from interview reports (BlackBuck, Quince, UiPath, MoEngage on fe-004). These posts are undated in search results, so no year is recorded.
+- Coverage: 350/530 overall (66%). Full stack banks (frontend, backend, system-design, lld, machine-coding) all complete.
+- **Next:** Sprint 6, genai 27 → 40 (T-124).
+
 ## 2026-12-10: Sprint 4 done: backend 25 → 40
 
 - 15 new questions (be-026..be-040): 4 junior, 6 mid, 4 senior, 1 staff. Bank now 8/17/11/4, on target.
