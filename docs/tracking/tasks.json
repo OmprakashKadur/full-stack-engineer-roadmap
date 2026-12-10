@@ -430,6 +430,15 @@
       "stream": "content",
       "title": "Sprint 13: concurrency bank 10 → 25",
       "priority": "P1",
+      "status": "done",
+      "notes": "concurrency 25/25 (5/10/8/2), 6 reported (Rubrik 2026, Nykaa 2026 x2, Safe Security 2026, MakeMyTrip, Databricks). All code tested: Python with real threads/asyncio, TypeScript strict."
+    },
+    {
+      "id": "T-133",
+      "phase": 1,
+      "stream": "content",
+      "title": "Sprint 14: python bank 11 → 30",
+      "priority": "P1",
       "status": "todo",
       "notes": ""
     }

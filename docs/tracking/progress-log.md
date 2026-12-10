@@ -2,6 +2,15 @@
 
 Newest first. One entry per working session: what changed, why, and what's next.
 
+## 2026-12-10: Sprint 13 done: concurrency 10 → 25
+
+- 15 new questions (conc-011..conc-025): 2 junior, 7 mid, 5 senior, 1 staff. Bank now 5/10/8/2, on target.
+- New areas: processes vs threads and pools, Promise combinators, thread-safe singleton, atomics vs locks vs immutability, concurrency-limited map, retries with backoff and jitter, building a thread pool, deadlock/livelock/starvation, the Node event loop, a thread-safe parking lot, concurrent inventory reservation, single-flight against cache stampedes, memory models, cancellation and structured concurrency, and scaling an ordered ledger consumer.
+- **All code tested:** Python with real threads and asyncio (singleton under 50 threads, counter, pool with failures and shutdown, opposite-direction transfers without deadlock, the parking lot under 8 concurrent gates with invariant checks, 25 concurrent orders against 10 buns in sqlite, single-flight with 20 threads, TaskGroup timeouts) and TypeScript in strict mode (dashboard timing, mapLimit peak concurrency and early stop, retry, single-flight incl. errors not cached, AbortSignal deadline and client abort). The event-loop puzzle was run in Node; the answer notes that ES modules print a different order than CommonJS.
+- 6 reported tags (meets the one-third rule): Rubrik 2026 (parking lot), Nykaa 2026 (singleton; concurrent ingredient stock), Safe Security 2026 (processes vs threads), MakeMyTrip (thread-safe builder, atomics expected), Databricks (thread pool).
+- Coverage: 474/530 overall (89%).
+- **Next:** Sprint 14, python 11 → 30 (T-133).
+
 ## 2026-12-10: Sprint 12 done: security 11 → 30
 
 - 19 new questions (sec-012..sec-030): 4 junior, 8 mid, 5 senior, 2 staff. Bank now 6/12/9/3, on target.
