@@ -1,99 +1,808 @@
 {
   "domain": "sql",
   "title": "SQL (hands-on queries)",
-  "version": "1",
-  "lastReviewed": "2026-12-09",
+  "version": "2",
+  "lastReviewed": "2026-12-10",
   "notes": "Queries use PostgreSQL syntax. Practise by running them on a local Postgres with seeded data.",
   "questions": [
     {
-      "id": "sql-001", "level": "junior", "topic": "Subqueries & CTEs", "type": "coding",
+      "id": "sql-001",
+      "level": "junior",
+      "topic": "Subqueries & CTEs",
+      "type": "coding",
       "question": "Find the second-highest distinct salary from employees(id, name, salary). Return NULL if there isn't one.",
       "answer": "```sql\nSELECT MAX(salary) AS second_highest\nFROM employees\nWHERE salary < (SELECT MAX(salary) FROM employees);\n```\n`MAX` over an empty set returns NULL, which satisfies the 'return NULL' requirement.\n\nGeneral Nth highest with a window function:\n```sql\nSELECT salary FROM (\n  SELECT DISTINCT salary, DENSE_RANK() OVER (ORDER BY salary DESC) AS rnk\n  FROM employees\n) t\nWHERE rnk = 2;\n```\nOr `SELECT DISTINCT salary FROM employees ORDER BY salary DESC OFFSET 1 LIMIT 1` (but then wrap it to return NULL when empty). Clarify ties: 'second-highest distinct' means DENSE_RANK, not ROW_NUMBER.",
-      "keyPoints": ["Correct handling of duplicates/ties", "NULL when absent", "Window-function generalisation", "DENSE_RANK vs ROW_NUMBER"],
-      "followUps": ["Second-highest salary per department"],
-      "redFlags": ["ORDER BY … LIMIT 1 OFFSET 1 without DISTINCT (wrong with ties)"],
-      "askedAt": ["product", "startup"]
+      "keyPoints": [
+        "Correct handling of duplicates/ties",
+        "NULL when absent",
+        "Window-function generalisation",
+        "DENSE_RANK vs ROW_NUMBER"
+      ],
+      "followUps": [
+        "Second-highest salary per department"
+      ],
+      "redFlags": [
+        "ORDER BY … LIMIT 1 OFFSET 1 without DISTINCT (wrong with ties)"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ]
     },
     {
-      "id": "sql-002", "level": "junior", "topic": "Aggregation", "type": "coding",
+      "id": "sql-002",
+      "level": "junior",
+      "topic": "Aggregation",
+      "type": "coding",
       "question": "WHERE vs HAVING: list departments with more than 5 employees earning over 50,000.",
       "answer": "`WHERE` filters **rows before** grouping; `HAVING` filters **groups after** aggregation.\n\n```sql\nSELECT department_id, COUNT(*) AS high_earners\nFROM employees\nWHERE salary > 50000          -- row filter\nGROUP BY department_id\nHAVING COUNT(*) > 5           -- group filter\nORDER BY high_earners DESC;\n```\nLogical order of evaluation: FROM/JOIN → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT. That's why you can't use a SELECT alias in WHERE, and why aggregates can't appear in WHERE. Put row-level conditions in WHERE so less data is grouped.",
-      "keyPoints": ["Row vs group filtering", "Logical evaluation order", "Aggregates only in HAVING/SELECT", "Filter early for performance"],
-      "followUps": ["Why can't you reference a SELECT alias in WHERE?"],
-      "redFlags": ["Putting salary > 50000 in HAVING"],
-      "askedAt": ["product", "startup"]
+      "keyPoints": [
+        "Row vs group filtering",
+        "Logical evaluation order",
+        "Aggregates only in HAVING/SELECT",
+        "Filter early for performance"
+      ],
+      "followUps": [
+        "Why can't you reference a SELECT alias in WHERE?"
+      ],
+      "redFlags": [
+        "Putting salary > 50000 in HAVING"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ],
+      "reported": [
+        {
+          "company": "Walmart",
+          "round": "Technical round 2 (one GROUP BY + HAVING query)",
+          "level": "SDE",
+          "source": "https://leetcode.com/discuss/interview-experience/7039649"
+        }
+      ]
     },
     {
-      "id": "sql-003", "level": "junior", "topic": "Aggregation", "type": "coding",
+      "id": "sql-003",
+      "level": "junior",
+      "topic": "Aggregation",
+      "type": "coding",
       "question": "Find duplicate emails in users(id, email), then delete duplicates keeping the lowest id.",
       "answer": "Find them:\n```sql\nSELECT lower(email) AS email, COUNT(*)\nFROM users\nGROUP BY lower(email)\nHAVING COUNT(*) > 1;\n```\nDelete duplicates, keeping the smallest id per email:\n```sql\nDELETE FROM users u\nUSING users keep\nWHERE lower(u.email) = lower(keep.email)\n  AND u.id > keep.id;\n```\nOr with a window function:\n```sql\nDELETE FROM users WHERE id IN (\n  SELECT id FROM (\n    SELECT id, ROW_NUMBER() OVER (PARTITION BY lower(email) ORDER BY id) AS rn FROM users\n  ) t WHERE rn > 1\n);\n```\nThen prevent recurrence: `CREATE UNIQUE INDEX ON users (lower(email));`. In production, check foreign keys first, run inside a transaction, and back up.",
-      "keyPoints": ["GROUP BY + HAVING for duplicates", "Case normalisation", "Delete with self-join or ROW_NUMBER", "Unique index to prevent recurrence", "Production safety"],
-      "followUps": ["How would you merge the duplicate accounts' orders instead of deleting?"],
-      "redFlags": ["Deleting without a uniqueness constraint afterwards"],
-      "askedAt": ["product", "startup"]
+      "keyPoints": [
+        "GROUP BY + HAVING for duplicates",
+        "Case normalisation",
+        "Delete with self-join or ROW_NUMBER",
+        "Unique index to prevent recurrence",
+        "Production safety"
+      ],
+      "followUps": [
+        "How would you merge the duplicate accounts' orders instead of deleting?"
+      ],
+      "redFlags": [
+        "Deleting without a uniqueness constraint afterwards"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ]
     },
     {
-      "id": "sql-004", "level": "mid", "topic": "Window functions", "type": "coding",
+      "id": "sql-004",
+      "level": "mid",
+      "topic": "Window functions",
+      "type": "coding",
       "question": "Top 3 earners in each department (with ties), from employees(id, name, department_id, salary).",
       "answer": "```sql\nSELECT department_id, name, salary\nFROM (\n  SELECT e.*,\n         DENSE_RANK() OVER (PARTITION BY department_id ORDER BY salary DESC) AS rnk\n  FROM employees e\n) ranked\nWHERE rnk <= 3\nORDER BY department_id, salary DESC;\n```\n- `PARTITION BY` restarts ranking per department; window functions don't collapse rows like GROUP BY does.\n- **ROW_NUMBER:** exactly 3 rows, ties broken arbitrarily. **RANK:** ties share a rank and leave gaps (1,1,3). **DENSE_RANK:** no gaps (1,1,2), so 'top 3 salaries' may return more than 3 people.\n- You must filter in an outer query/CTE because window functions are evaluated after WHERE.\n\nPostgres alternative for top-N per group at scale: `LATERAL` join with `ORDER BY … LIMIT 3` using an index on `(department_id, salary DESC)`.",
-      "keyPoints": ["PARTITION BY", "Ranking function choice and ties", "Outer query filter", "LATERAL alternative with index"],
-      "followUps": ["Find employees earning more than their department's average"],
-      "redFlags": ["Using a window function directly in WHERE"],
-      "askedAt": ["product", "faang", "startup"]
+      "keyPoints": [
+        "PARTITION BY",
+        "Ranking function choice and ties",
+        "Outer query filter",
+        "LATERAL alternative with index"
+      ],
+      "followUps": [
+        "Find employees earning more than their department's average"
+      ],
+      "redFlags": [
+        "Using a window function directly in WHERE"
+      ],
+      "askedAt": [
+        "product",
+        "faang",
+        "startup"
+      ]
     },
     {
-      "id": "sql-005", "level": "mid", "topic": "Window functions", "type": "coding",
+      "id": "sql-005",
+      "level": "mid",
+      "topic": "Window functions",
+      "type": "coding",
       "question": "From orders(id, created_at, amount), compute daily revenue, a running total and a 7-day moving average.",
       "answer": "```sql\nWITH daily AS (\n  SELECT date_trunc('day', created_at)::date AS day, SUM(amount) AS revenue\n  FROM orders\n  GROUP BY 1\n)\nSELECT day,\n       revenue,\n       SUM(revenue) OVER (ORDER BY day) AS running_total,\n       ROUND(AVG(revenue) OVER (ORDER BY day ROWS BETWEEN 6 PRECEDING AND CURRENT ROW), 2) AS ma_7d\nFROM daily\nORDER BY day;\n```\nCaveat: days with no orders are missing, so `ROWS 6 PRECEDING` spans more than 7 calendar days. Fix by generating a calendar:\n```sql\nSELECT d::date AS day FROM generate_series('2026-01-01'::date, '2026-12-31', interval '1 day') d\n```\nand LEFT JOIN daily revenue with `COALESCE(revenue, 0)`. Also mention time zones: truncate in the business's time zone (`created_at AT TIME ZONE 'Asia/Kolkata'`).",
-      "keyPoints": ["Aggregate then window", "Running SUM over ORDER BY", "ROWS frame for moving average", "Missing days via generate_series", "Time zone awareness"],
-      "followUps": ["ROWS vs RANGE frames: what's the difference?"],
-      "redFlags": ["Ignoring days with zero orders"],
-      "askedAt": ["product", "fintech"]
+      "keyPoints": [
+        "Aggregate then window",
+        "Running SUM over ORDER BY",
+        "ROWS frame for moving average",
+        "Missing days via generate_series",
+        "Time zone awareness"
+      ],
+      "followUps": [
+        "ROWS vs RANGE frames: what's the difference?"
+      ],
+      "redFlags": [
+        "Ignoring days with zero orders"
+      ],
+      "askedAt": [
+        "product",
+        "fintech"
+      ]
     },
     {
-      "id": "sql-006", "level": "mid", "topic": "Window functions", "type": "coding",
+      "id": "sql-006",
+      "level": "mid",
+      "topic": "Window functions",
+      "type": "coding",
       "question": "Compute month-over-month revenue growth percentage.",
       "answer": "```sql\nWITH monthly AS (\n  SELECT date_trunc('month', created_at) AS month, SUM(amount) AS revenue\n  FROM orders\n  GROUP BY 1\n)\nSELECT month,\n       revenue,\n       LAG(revenue) OVER (ORDER BY month) AS prev_revenue,\n       ROUND(100.0 * (revenue - LAG(revenue) OVER (ORDER BY month))\n             / NULLIF(LAG(revenue) OVER (ORDER BY month), 0), 1) AS mom_growth_pct\nFROM monthly\nORDER BY month;\n```\n- `LAG` reads the previous row in the window order (`LEAD` reads the next).\n- `NULLIF(…, 0)` avoids division by zero; the first month returns NULL.\n- Multiply by `100.0` to force decimal division (integer division truncates).\n- Use a named window (`WINDOW w AS (ORDER BY month)`) to avoid repeating the clause.",
-      "keyPoints": ["LAG usage", "Division-by-zero guard", "Decimal vs integer division", "First-row NULL behaviour"],
-      "followUps": ["Year-over-year growth for the same month"],
-      "redFlags": ["Self-joining on month - 1 with string arithmetic"],
-      "askedAt": ["product", "startup"]
+      "keyPoints": [
+        "LAG usage",
+        "Division-by-zero guard",
+        "Decimal vs integer division",
+        "First-row NULL behaviour"
+      ],
+      "followUps": [
+        "Year-over-year growth for the same month"
+      ],
+      "redFlags": [
+        "Self-joining on month - 1 with string arithmetic"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ]
     },
     {
-      "id": "sql-007", "level": "mid", "topic": "Window functions", "type": "coding",
+      "id": "sql-007",
+      "level": "mid",
+      "topic": "Window functions",
+      "type": "coding",
       "question": "Find users who logged in on at least 3 consecutive days (gaps-and-islands).",
       "answer": "Trick: for consecutive dates, `date - row_number()` is constant, which identifies each 'island'.\n\n```sql\nWITH days AS (\n  SELECT DISTINCT user_id, login_at::date AS d FROM logins\n),\ngrp AS (\n  SELECT user_id, d,\n         d - (ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY d))::int AS island\n  FROM days\n)\nSELECT user_id, MIN(d) AS streak_start, MAX(d) AS streak_end, COUNT(*) AS streak_len\nFROM grp\nGROUP BY user_id, island\nHAVING COUNT(*) >= 3;\n```\n`DISTINCT` first: several logins on one day must count once. The same pattern solves 'longest streak', session detection (gap > 30 minutes starts a new session using `LAG` + a running sum of 'new session' flags), and grouping consecutive statuses.",
-      "keyPoints": ["Deduplicate per day", "date minus row_number island key", "Group by island with HAVING", "Generalises to sessionisation"],
-      "followUps": ["Sessionise page views with a 30-minute inactivity gap"],
-      "redFlags": ["Self-join for each of the 3 days (doesn't generalise)"],
-      "askedAt": ["faang", "product"]
+      "keyPoints": [
+        "Deduplicate per day",
+        "date minus row_number island key",
+        "Group by island with HAVING",
+        "Generalises to sessionisation"
+      ],
+      "followUps": [
+        "Sessionise page views with a 30-minute inactivity gap"
+      ],
+      "redFlags": [
+        "Self-join for each of the 3 days (doesn't generalise)"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
     },
     {
-      "id": "sql-008", "level": "mid", "topic": "Subqueries & CTEs", "type": "coding",
+      "id": "sql-008",
+      "level": "mid",
+      "topic": "Subqueries & CTEs",
+      "type": "coding",
       "question": "Given employees(id, name, manager_id), list everyone in a manager's reporting chain with their depth.",
       "answer": "Recursive CTE: an anchor query plus a recursive part joined to the previous level.\n\n```sql\nWITH RECURSIVE org AS (\n  SELECT id, name, manager_id, 0 AS depth, ARRAY[id] AS path\n  FROM employees\n  WHERE id = 42                       -- the manager\n  UNION ALL\n  SELECT e.id, e.name, e.manager_id, o.depth + 1, o.path || e.id\n  FROM employees e\n  JOIN org o ON e.manager_id = o.id\n  WHERE NOT e.id = ANY(o.path)        -- cycle guard\n)\nSELECT id, name, depth FROM org ORDER BY depth, name;\n```\nUses: org charts, category trees, threaded comments, bill of materials, graph reachability. Guard against cycles (bad data) with a path array (or Postgres 14+ `CYCLE` clause) and cap depth. For very deep/hot trees, consider materialised paths, closure tables or `ltree`.",
-      "keyPoints": ["Anchor + recursive member with UNION ALL", "Depth tracking", "Cycle protection", "Alternative tree models"],
-      "followUps": ["Find the chain from an employee up to the CEO"],
-      "redFlags": ["Hard-coding N self-joins"],
-      "askedAt": ["product", "startup"]
+      "keyPoints": [
+        "Anchor + recursive member with UNION ALL",
+        "Depth tracking",
+        "Cycle protection",
+        "Alternative tree models"
+      ],
+      "followUps": [
+        "Find the chain from an employee up to the CEO"
+      ],
+      "redFlags": [
+        "Hard-coding N self-joins"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ]
     },
     {
-      "id": "sql-009", "level": "senior", "topic": "Query performance", "type": "debugging",
+      "id": "sql-009",
+      "level": "senior",
+      "topic": "Query performance",
+      "type": "debugging",
       "question": "This query is slow: SELECT * FROM orders WHERE status = 'pending' AND created_at > now() - interval '7 days' ORDER BY created_at DESC LIMIT 50. How do you diagnose and fix it?",
       "answer": "1. **`EXPLAIN (ANALYZE, BUFFERS)`** — look for Seq Scan on a big table, rows estimated vs actual (bad estimates mean stale stats → `ANALYZE`), sort nodes spilling to disk, buffers read.\n2. **Index to match filter + sort:** `CREATE INDEX CONCURRENTLY idx_orders_status_created ON orders (status, created_at DESC);` Equality column first, then the range/sort column, so Postgres can read the first 50 matching rows in order and stop (no sort).\n3. If 'pending' is a small fraction of rows, a **partial index** is smaller and faster: `ON orders (created_at DESC) WHERE status = 'pending'`.\n4. Avoid `SELECT *`: fetch needed columns; consider a covering index (`INCLUDE (amount, user_id)`) for index-only scans.\n5. Check for functions/casts on the column that prevent index use, and type mismatches.\n6. Verify again with EXPLAIN ANALYZE, then monitor via `pg_stat_statements`.\n\nAlso consider the write cost of extra indexes on a hot table.",
-      "keyPoints": ["EXPLAIN ANALYZE with BUFFERS", "Estimates vs actuals / ANALYZE", "Composite index column order matching filter+sort", "Partial and covering indexes", "CONCURRENTLY in production", "Verify and monitor"],
-      "followUps": ["Why might Postgres ignore your new index?", "What does pg_stat_statements tell you?"],
-      "redFlags": ["Adding separate single-column indexes on each column and hoping"],
-      "askedAt": ["product", "faang", "fintech"]
+      "keyPoints": [
+        "EXPLAIN ANALYZE with BUFFERS",
+        "Estimates vs actuals / ANALYZE",
+        "Composite index column order matching filter+sort",
+        "Partial and covering indexes",
+        "CONCURRENTLY in production",
+        "Verify and monitor"
+      ],
+      "followUps": [
+        "Why might Postgres ignore your new index?",
+        "What does pg_stat_statements tell you?"
+      ],
+      "redFlags": [
+        "Adding separate single-column indexes on each column and hoping"
+      ],
+      "askedAt": [
+        "product",
+        "faang",
+        "fintech"
+      ]
     },
     {
-      "id": "sql-010", "level": "senior", "topic": "Data modeling", "type": "design",
+      "id": "sql-010",
+      "level": "senior",
+      "topic": "Data modeling",
+      "type": "design",
       "question": "Design the relational schema for an e-commerce order system (customers, products, orders, payments). Which constraints matter?",
       "answer": "```sql\nCREATE TABLE customers (\n  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n  email text NOT NULL,\n  created_at timestamptz NOT NULL DEFAULT now()\n);\nCREATE UNIQUE INDEX ON customers (lower(email));\n\nCREATE TABLE products (\n  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n  sku text NOT NULL UNIQUE,\n  name text NOT NULL,\n  price_minor bigint NOT NULL CHECK (price_minor >= 0),\n  currency char(3) NOT NULL,\n  stock int NOT NULL CHECK (stock >= 0)\n);\n\nCREATE TABLE orders (\n  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n  customer_id bigint NOT NULL REFERENCES customers(id),\n  status text NOT NULL CHECK (status IN ('pending','paid','shipped','cancelled','refunded')),\n  total_minor bigint NOT NULL CHECK (total_minor >= 0),\n  currency char(3) NOT NULL,\n  idempotency_key text UNIQUE,\n  created_at timestamptz NOT NULL DEFAULT now()\n);\nCREATE INDEX ON orders (customer_id, created_at DESC);\n\nCREATE TABLE order_items (\n  order_id bigint NOT NULL REFERENCES orders(id) ON DELETE CASCADE,\n  product_id bigint NOT NULL REFERENCES products(id),\n  quantity int NOT NULL CHECK (quantity > 0),\n  unit_price_minor bigint NOT NULL,  -- snapshot of price at purchase time\n  PRIMARY KEY (order_id, product_id)\n);\n\nCREATE TABLE payments (\n  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n  order_id bigint NOT NULL REFERENCES orders(id),\n  provider_ref text NOT NULL UNIQUE,\n  amount_minor bigint NOT NULL,\n  status text NOT NULL,\n  created_at timestamptz NOT NULL DEFAULT now()\n);\n```\nKey decisions: integer minor units + currency; **price snapshot** on order items; CHECK constraints so stock never goes negative (the DB enforces invariants even if app code has bugs); unique `idempotency_key` and `provider_ref` to stop duplicates; `timestamptz`; indexes on access paths (customer's orders); payments as their own table (multiple attempts/refunds per order).",
-      "keyPoints": ["Normalised core entities", "Money as integer minor units with currency", "Price snapshot on order lines", "CHECK/UNIQUE/FK constraints enforce invariants", "Idempotency and provider uniqueness", "Indexes for access patterns"],
-      "followUps": ["How do you prevent overselling stock under concurrency?", "How would you add multi-tenant support?"],
-      "redFlags": ["Float columns for money", "Order items referencing the live product price"],
-      "askedAt": ["product", "fintech", "startup"]
+      "keyPoints": [
+        "Normalised core entities",
+        "Money as integer minor units with currency",
+        "Price snapshot on order lines",
+        "CHECK/UNIQUE/FK constraints enforce invariants",
+        "Idempotency and provider uniqueness",
+        "Indexes for access patterns"
+      ],
+      "followUps": [
+        "How do you prevent overselling stock under concurrency?",
+        "How would you add multi-tenant support?"
+      ],
+      "redFlags": [
+        "Float columns for money",
+        "Order items referencing the live product price"
+      ],
+      "askedAt": [
+        "product",
+        "fintech",
+        "startup"
+      ]
+    },
+    {
+      "id": "sql-011",
+      "level": "junior",
+      "topic": "Joins",
+      "type": "coding",
+      "question": "Find customers who have never placed an order. Why can `NOT IN` silently return nothing?",
+      "answer": "Tables: `customers(id, name)`, `orders(id, customer_id, amount)`; some orders have a NULL `customer_id` (guest checkout).\n\n**Preferred: `NOT EXISTS`** (an anti-join):\n```sql\nSELECT c.id, c.name\nFROM customers c\nWHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.id)\nORDER BY c.id;\n```\n**Equivalent: `LEFT JOIN … IS NULL`:**\n```sql\nSELECT c.id, c.name\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id\nWHERE o.id IS NULL;\n```\n**The `NOT IN` trap:**\n```sql\nSELECT id FROM customers WHERE id NOT IN (SELECT customer_id FROM orders);  -- returns 0 rows!\n```\n`x NOT IN (1, 3, NULL)` means `x <> 1 AND x <> 3 AND x <> NULL`; the last comparison is UNKNOWN, so no row ever qualifies. `NOT EXISTS` doesn't have this problem. If you must use `NOT IN`, filter `WHERE customer_id IS NOT NULL` in the subquery.\n\nPerformance: modern planners turn both `NOT EXISTS` and `LEFT JOIN … IS NULL` into an anti-join; an index on `orders(customer_id)` helps.",
+      "keyPoints": [
+        "Anti-join with NOT EXISTS",
+        "LEFT JOIN … IS NULL equivalent",
+        "NOT IN with NULLs returns nothing (three-valued logic)",
+        "Index on the foreign key"
+      ],
+      "followUps": [
+        "Find customers who ordered in January but not in February."
+      ],
+      "redFlags": [
+        "Using NOT IN on a nullable column without a NULL filter",
+        "Checking o.customer_id IS NULL instead of the joined row's key"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "sql-012",
+      "level": "junior",
+      "topic": "Aggregation",
+      "type": "coding",
+      "question": "For every customer, show the number of orders and total spent, including customers with zero orders.",
+      "answer": "```sql\nSELECT c.id, c.name,\n       COUNT(o.id)               AS order_count,\n       COALESCE(SUM(o.amount), 0) AS total_spent\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id\nGROUP BY c.id, c.name\nORDER BY c.id;\n```\n**Details interviewers check:**\n- `LEFT JOIN` keeps customers with no orders; an inner join would drop them.\n- `COUNT(o.id)` counts only matched orders (NULLs are skipped) → 0 for Ben. `COUNT(*)` would count the NULL-extended row and wrongly return 1.\n- `SUM` over no rows is NULL, so wrap it in `COALESCE(…, 0)`.\n- Every non-aggregated column in `SELECT` must be in `GROUP BY` (Postgres allows grouping by the primary key alone).\n- If you filter orders (e.g. only 2026), put the condition **in the `ON` clause**, not `WHERE`: a `WHERE o.created_at >= …` turns the LEFT JOIN back into an inner join by removing NULL rows.",
+      "keyPoints": [
+        "LEFT JOIN to keep zero-order customers",
+        "COUNT(column) vs COUNT(*)",
+        "COALESCE on SUM",
+        "GROUP BY rules",
+        "Filters on the right table belong in ON"
+      ],
+      "followUps": [
+        "Show only customers whose total is below 100, including those with zero orders."
+      ],
+      "redFlags": [
+        "COUNT(*) with a LEFT JOIN",
+        "Putting a right-table filter in WHERE after a LEFT JOIN"
+      ],
+      "askedAt": [
+        "product",
+        "startup",
+        "fintech"
+      ]
+    },
+    {
+      "id": "sql-013",
+      "level": "junior",
+      "topic": "Joins",
+      "type": "coding",
+      "question": "Self-join: list employees who earn more than their manager.",
+      "answer": "A **self-join** joins a table to itself with different aliases: one copy plays 'employee', the other 'manager'.\n\n```sql\nSELECT e.name AS employee, e.salary, m.name AS manager, m.salary AS manager_salary\nFROM employees e\nJOIN employees m ON m.id = e.manager_id\nWHERE e.salary > m.salary\nORDER BY e.name;\n```\n- The inner join naturally excludes the CEO (`manager_id IS NULL`). Use a LEFT JOIN if you need everyone listed with their manager or NULL.\n- Aliases are essential; name them by role (`e`, `m`) so the query reads clearly.\n- For the full chain of managers (all levels), use a recursive CTE (sql-008).",
+      "keyPoints": [
+        "Self-join with role-based aliases",
+        "Join condition m.id = e.manager_id",
+        "Inner vs left join for the top of the hierarchy",
+        "Pointer to recursive CTE for multiple levels"
+      ],
+      "followUps": [
+        "Count how many direct reports each manager has, including managers with none."
+      ],
+      "redFlags": [
+        "Joining on e.id = m.id",
+        "Subquery per row when a join is simpler"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "sql-014",
+      "level": "junior",
+      "topic": "Aggregation",
+      "type": "coding",
+      "question": "Pivot with conditional aggregation: for each day, count delivered, cancelled and total orders in one row.",
+      "answer": "**Conditional aggregation** turns row values into columns. Postgres has `FILTER`:\n```sql\nSELECT created_at::date AS day,\n       COUNT(*) FILTER (WHERE status = 'DELIVERED') AS delivered,\n       COUNT(*) FILTER (WHERE status = 'CANCELLED') AS cancelled,\n       COUNT(*)                                       AS total\nFROM orders\nGROUP BY created_at::date\nORDER BY day;\n```\n**Portable version** (MySQL, SQL Server, SQLite):\n```sql\nSUM(CASE WHEN status = 'DELIVERED' THEN 1 ELSE 0 END) AS delivered\n```\nExtensions:\n- Rates: `ROUND(100.0 * COUNT(*) FILTER (WHERE status = 'CANCELLED') / COUNT(*), 1) AS cancel_pct` (multiply by `100.0` to avoid integer division).\n- Days with no orders don't appear; join to a calendar (`generate_series`, see sql-020) if the report must show every day.\n- Grouping by `created_at::date` uses the database time zone; for a business in IST, convert first (`(created_at AT TIME ZONE 'Asia/Kolkata')::date` on a `timestamptz`).",
+      "keyPoints": [
+        "FILTER or SUM(CASE…) pivot",
+        "Group by date cast",
+        "Integer division trap in percentages",
+        "Missing days need a calendar",
+        "Time zone awareness"
+      ],
+      "followUps": [
+        "Add the cancellation rate and show only days where it exceeded 10%."
+      ],
+      "redFlags": [
+        "Running one query per status and combining in code",
+        "Integer division producing 0%"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ],
+      "market": [
+        "india"
+      ]
+    },
+    {
+      "id": "sql-015",
+      "level": "junior",
+      "topic": "Subqueries & CTEs",
+      "type": "coding",
+      "question": "Find customers whose total spend is above the average customer's total spend. Use a CTE.",
+      "answer": "Two levels of aggregation: total per customer, then the average of those totals. You can't nest `AVG(SUM(…))` directly, so compute the first level in a **CTE**:\n\n```sql\nWITH spend AS (\n  SELECT customer_id, SUM(amount) AS total\n  FROM orders\n  WHERE customer_id IS NOT NULL\n  GROUP BY customer_id\n)\nSELECT customer_id, total\nFROM spend\nWHERE total > (SELECT AVG(total) FROM spend)\nORDER BY customer_id;\n```\nHere the totals are 150 and 20, the average is 85, so only customer 1 qualifies.\n\n**Clarify the definition:** 'average customer' might include customers with **zero** orders. Then build `spend` from `customers LEFT JOIN orders` with `COALESCE(SUM(amount), 0)`, which lowers the average (to 56.67 here). Asking this is exactly what interviewers want.\n\n**Alternative with a window function** (one pass, no second scan):\n```sql\nSELECT customer_id, total\nFROM (SELECT customer_id, SUM(amount) AS total, AVG(SUM(amount)) OVER () AS avg_total\n      FROM orders WHERE customer_id IS NOT NULL GROUP BY customer_id) t\nWHERE total > avg_total;\n```\n(Window functions run after `GROUP BY`, so `AVG(SUM(amount)) OVER ()` is allowed.)",
+      "keyPoints": [
+        "Two-level aggregation via CTE",
+        "Scalar subquery for the average",
+        "Clarifies whether zero-spend customers count",
+        "Window-function alternative and evaluation order"
+      ],
+      "followUps": [
+        "Return each customer's percentile rank by spend instead."
+      ],
+      "redFlags": [
+        "Comparing against AVG(amount) per order instead of per customer",
+        "Not asking about zero-order customers"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "sql-016",
+      "level": "mid",
+      "topic": "Window functions",
+      "type": "coding",
+      "question": "Deduplicate: keep only the latest address per customer (ties broken deterministically), then delete the older rows.",
+      "answer": "**Select the latest row per key with `ROW_NUMBER()`:**\n```sql\nSELECT id, customer_id, address\nFROM (\n  SELECT a.*,\n         ROW_NUMBER() OVER (PARTITION BY customer_id\n                            ORDER BY updated_at DESC, id DESC) AS rn\n  FROM addresses a\n) t\nWHERE rn = 1\nORDER BY customer_id;\n```\n- `ROW_NUMBER` gives exactly one row per customer; `RANK` would keep ties.\n- Always add a **tie-breaker** (`id DESC`) so results are deterministic when timestamps match.\n\n**Postgres shortcut:** `SELECT DISTINCT ON (customer_id) * FROM addresses ORDER BY customer_id, updated_at DESC, id DESC;`\n\n**Delete the rest:**\n```sql\nDELETE FROM addresses a\nUSING (\n  SELECT id, ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY updated_at DESC, id DESC) AS rn\n  FROM addresses\n) d\nWHERE a.id = d.id AND d.rn > 1;\n```\nFor big tables, delete in batches, then add a constraint (e.g. a unique index or an `is_current` flag with a partial unique index) so duplicates can't come back.",
+      "keyPoints": [
+        "ROW_NUMBER partitioned by key",
+        "Deterministic tie-breaker",
+        "ROW_NUMBER vs RANK",
+        "DISTINCT ON shortcut",
+        "DELETE … USING with window subquery",
+        "Prevent recurrence with constraints"
+      ],
+      "followUps": [
+        "How would you do this on a 500M-row table without long locks?"
+      ],
+      "redFlags": [
+        "GROUP BY customer_id with MAX(updated_at) and then joining back (breaks on ties)",
+        "No tie-breaker"
+      ],
+      "askedAt": [
+        "product",
+        "fintech"
+      ]
+    },
+    {
+      "id": "sql-017",
+      "level": "mid",
+      "topic": "Window functions",
+      "type": "coding",
+      "question": "Sessionization: group each user's events into sessions, where a gap of more than 30 minutes starts a new session.",
+      "answer": "Classic **'flag then running sum'** pattern:\n1. Compare each event with the previous one (`LAG`). Mark `1` when it starts a session (first event, or gap > 30 min).\n2. A running `SUM` of the flags numbers the sessions.\n3. Aggregate per session.\n\n```sql\nWITH flagged AS (\n  SELECT user_id, ts,\n         CASE WHEN ts - LAG(ts) OVER (PARTITION BY user_id ORDER BY ts) <= INTERVAL '30 minutes'\n              THEN 0 ELSE 1 END AS new_session\n  FROM events\n), numbered AS (\n  SELECT *, SUM(new_session) OVER (PARTITION BY user_id ORDER BY ts) AS session_no\n  FROM flagged\n)\nSELECT user_id, session_no, MIN(ts) AS started_at, MAX(ts) AS ended_at, COUNT(*) AS events\nFROM numbered\nGROUP BY user_id, session_no\nORDER BY user_id, session_no;\n```\nFor the first event, `LAG` is NULL, the comparison is unknown, and the `ELSE 1` correctly starts a session.\n\n**Follow-ups to be ready for:** average session length and events per session (aggregate over this result); sessions crossing midnight (fine, nothing is date-based); very large tables (partitioned processing in a warehouse, or computed incrementally in a stream processor).\n\nThe same pattern solves 'gaps and islands' (sql-007) and grouping consecutive statuses.",
+      "keyPoints": [
+        "LAG to compare with previous event",
+        "Flag new sessions incl. first event",
+        "Running SUM to assign session numbers",
+        "Aggregate per session",
+        "Recognised as gaps-and-islands family"
+      ],
+      "followUps": [
+        "Compute the median session duration per user."
+      ],
+      "redFlags": [
+        "Bucketing by fixed 30-minute clock windows",
+        "Self-joins with correlated subqueries for every event"
+      ],
+      "askedAt": [
+        "product",
+        "faang"
+      ]
+    },
+    {
+      "id": "sql-018",
+      "level": "mid",
+      "topic": "Aggregation",
+      "type": "coding",
+      "question": "Cohort retention: for each signup month, what percentage of users were active in the following month?",
+      "answer": "Steps: assign each user a **cohort** (signup month) → find users with activity in cohort + 1 month → count per cohort.\n\n```sql\nWITH cohorts AS (\n  SELECT id, date_trunc('month', signup_date)::date AS cohort\n  FROM users\n), retained AS (\n  SELECT DISTINCT c.id\n  FROM cohorts c\n  JOIN activity a\n    ON a.user_id = c.id\n   AND date_trunc('month', a.day) = c.cohort + INTERVAL '1 month'\n)\nSELECT c.cohort,\n       COUNT(*)                                    AS cohort_size,\n       COUNT(r.id)                                 AS retained_next_month,\n       ROUND(100.0 * COUNT(r.id) / COUNT(*), 1)    AS retention_pct\nFROM cohorts c\nLEFT JOIN retained r ON r.id = c.id\nGROUP BY c.cohort\nORDER BY c.cohort;\n```\nResult: the January cohort has 2 users and 1 retained (50.0%); February has 1 of 1 (100.0%). User 2 was active in January only, which doesn't count as next-month retention.\n\n**Points to raise:**\n- `DISTINCT` in `retained` so many activity rows per user don't inflate counts.\n- `100.0 *` avoids integer division.\n- Define 'active' with the interviewer (any event? a purchase?), and whether the latest cohort is complete yet (its next month may not have finished).\n- Full retention matrix (month 0, 1, 2, …): compute `months_since_signup` per activity row and pivot with conditional aggregation.",
+      "keyPoints": [
+        "Cohort assignment with date_trunc",
+        "Activity in the following month only",
+        "DISTINCT to avoid double counting",
+        "LEFT JOIN so cohorts with zero retention appear",
+        "Percentage without integer division",
+        "Clarifies definitions and incomplete cohorts"
+      ],
+      "followUps": [
+        "Extend it to a full retention matrix for months 0–6."
+      ],
+      "redFlags": [
+        "Counting activity rows instead of users",
+        "Comparing day numbers instead of calendar months"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "sql-019",
+      "level": "mid",
+      "topic": "Window functions",
+      "type": "coding",
+      "question": "Find days where the order count grew by more than 20% compared with the same weekday one week earlier.",
+      "answer": "**Robust version: join on the date, not on row position.**\n```sql\nSELECT d.day, d.orders, p.orders AS orders_7d_ago,\n       ROUND(100.0 * (d.orders - p.orders) / p.orders, 1) AS growth_pct\nFROM daily_orders d\nJOIN daily_orders p ON p.day = d.day - 7\nWHERE d.orders > 1.2 * p.orders\nORDER BY d.day;\n```\n**With `LAG`:** `LAG(orders, 7) OVER (ORDER BY day)` is shorter, but it looks 7 **rows** back. If any day is missing (no orders, an outage), it silently compares with the wrong date. Either fill gaps first with a calendar (`generate_series`, sql-020) or use the date join above. Say this out loud: it's the point of the question.\n\n**Other details:**\n- Division by zero if the previous week had 0 orders: guard with `NULLIF(p.orders, 0)`.\n- Weekly seasonality is why '7 days earlier' is better than 'yesterday' for retail and food delivery.\n- For noisy metrics, compare against a 7-day moving average instead of a single day.",
+      "keyPoints": [
+        "Date-based self-join for the comparison day",
+        "LAG offset counts rows, not days",
+        "Gap filling as an alternative",
+        "Avoid integer division and divide-by-zero",
+        "Seasonality reasoning"
+      ],
+      "followUps": [
+        "Flag days that are more than 3 standard deviations from the trailing 28-day mean."
+      ],
+      "redFlags": [
+        "LAG(…, 7) on data with missing days",
+        "Integer division hiding growth"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "sql-020",
+      "level": "mid",
+      "topic": "Window functions",
+      "type": "coding",
+      "question": "Running total of payments per merchant per day, including days with no payments (shown as 0).",
+      "answer": "Aggregating only the payment rows skips quiet days, which breaks charts and day-over-day comparisons. Build a **date spine** (calendar) × merchants, then left-join the daily totals.\n\n```sql\nWITH days AS (\n  SELECT generate_series(DATE '2026-01-01', DATE '2026-01-03', INTERVAL '1 day')::date AS day\n), merchants AS (\n  SELECT DISTINCT merchant_id FROM payments\n), daily AS (\n  SELECT merchant_id, paid_at::date AS day, SUM(amount) AS amount\n  FROM payments\n  GROUP BY merchant_id, paid_at::date\n)\nSELECT m.merchant_id, d.day,\n       COALESCE(x.amount, 0) AS day_amount,\n       SUM(COALESCE(x.amount, 0)) OVER (PARTITION BY m.merchant_id ORDER BY d.day) AS running_total\nFROM merchants m\nCROSS JOIN days d\nLEFT JOIN daily x ON x.merchant_id = m.merchant_id AND x.day = d.day\nORDER BY m.merchant_id, d.day;\n```\n- `generate_series` builds the calendar in Postgres; in other databases use a calendar table (most warehouses keep one) or a recursive CTE.\n- `CROSS JOIN` merchants × days gives every combination; `LEFT JOIN` fills in amounts.\n- The window frame: with `ORDER BY` and no explicit frame, the default is `RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`, i.e. a running total. Use `ROWS BETWEEN 6 PRECEDING AND CURRENT ROW` for a 7-day rolling sum.\n- Money: store integer minor units (paise/cents) or `numeric`, never float.",
+      "keyPoints": [
+        "Date spine via generate_series or calendar table",
+        "Cross join entities × dates",
+        "LEFT JOIN + COALESCE for zero days",
+        "Running total via window SUM",
+        "Frame clause knowledge",
+        "Money types"
+      ],
+      "followUps": [
+        "Change it to a 7-day rolling sum and a 7-day rolling average per merchant."
+      ],
+      "redFlags": [
+        "Running total that skips days with no rows",
+        "Using float for money"
+      ],
+      "askedAt": [
+        "fintech",
+        "product"
+      ],
+      "market": [
+        "india"
+      ]
+    },
+    {
+      "id": "sql-021",
+      "level": "mid",
+      "topic": "Aggregation",
+      "type": "coding",
+      "question": "Report the median and 90th percentile order value per city. Why are percentiles often more useful than averages?",
+      "answer": "```sql\nSELECT city,\n       COUNT(*)                                                 AS orders,\n       percentile_cont(0.5) WITHIN GROUP (ORDER BY amount)      AS median,\n       percentile_cont(0.9) WITHIN GROUP (ORDER BY amount)      AS p90\nFROM orders\nGROUP BY city\nORDER BY city;\n```\nBLR returns median 250 and p90 370 (interpolated); DEL returns 50 for both.\n\n- `percentile_cont` **interpolates** between values; `percentile_disc` returns an actual value from the data (the first value at or above the percentile). Choose based on whether a value that never occurred is acceptable.\n- **Why percentiles:** averages are pulled by outliers (one ₹50,000 order). Medians describe the typical order; p90/p99 describe the tail, which is what latency SLOs and fraud thresholds care about.\n- MySQL has no `percentile_cont`: emulate with `ROW_NUMBER` and `COUNT` (pick the middle row(s)), or compute in the application.\n- At warehouse scale, use approximate functions (`approx_percentile`, `APPROX_QUANTILES`, t-digest) which are much cheaper.",
+      "keyPoints": [
+        "Ordered-set aggregate syntax",
+        "cont vs disc",
+        "Why medians and tails beat averages",
+        "Portability (MySQL emulation)",
+        "Approximate percentiles at scale"
+      ],
+      "followUps": [
+        "Compute p95 API latency per endpoint per hour from a requests table."
+      ],
+      "redFlags": [
+        "Using AVG for a skewed metric without comment",
+        "Sorting all rows in the application to find medians at scale"
+      ],
+      "askedAt": [
+        "product",
+        "faang"
+      ]
+    },
+    {
+      "id": "sql-022",
+      "level": "mid",
+      "topic": "Joins",
+      "type": "coding",
+      "question": "Find all pairs of users who follow each other, listing each pair once.",
+      "answer": "Join the table to itself on the **reversed** relationship; keep one ordering to avoid listing (1, 2) and (2, 1).\n\n```sql\nSELECT a.follower AS user_a, a.followee AS user_b\nFROM follows a\nJOIN follows b\n  ON b.follower = a.followee\n AND b.followee = a.follower\nWHERE a.follower < a.followee\nORDER BY user_a, user_b;\n```\n**Variants:**\n- 'Users you may know': friends of friends who aren't already followed:\n  ```sql\n  SELECT DISTINCT f2.followee\n  FROM follows f1\n  JOIN follows f2 ON f2.follower = f1.followee\n  WHERE f1.follower = 1\n    AND f2.followee <> 1\n    AND NOT EXISTS (SELECT 1 FROM follows x WHERE x.follower = 1 AND x.followee = f2.followee);\n  ```\n- Count mutual friends between two users: intersect their followee sets.\n\n**Indexing:** the primary key `(follower, followee)` serves the lookup; add an index on `(followee, follower)` for 'who follows me' queries. At social-network scale, graph queries move to specialised stores or precomputed tables, but the SQL logic is what's tested.",
+      "keyPoints": [
+        "Self-join on reversed edge",
+        "Deduplicate symmetric pairs with a < b",
+        "Friend-of-friend extension with anti-join",
+        "Indexes for both directions"
+      ],
+      "followUps": [
+        "Rank suggested users by number of mutual connections."
+      ],
+      "redFlags": [
+        "Returning both (a,b) and (b,a)",
+        "Using IN with a correlated subquery for every row without thinking about cost"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "sql-023",
+      "level": "mid",
+      "topic": "Window functions",
+      "type": "coding",
+      "question": "For each user, show the first order time, the second order time and the time between them (NULL if there's no second order).",
+      "answer": "Number each user's orders, then **pivot** the first two into columns:\n\n```sql\nWITH ranked AS (\n  SELECT user_id, created_at,\n         ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY created_at) AS n\n  FROM orders\n)\nSELECT user_id,\n       MAX(created_at) FILTER (WHERE n = 1) AS first_order,\n       MAX(created_at) FILTER (WHERE n = 2) AS second_order,\n       MAX(created_at) FILTER (WHERE n = 2) - MAX(created_at) FILTER (WHERE n = 1) AS time_to_second\nFROM ranked\nWHERE n <= 2\nGROUP BY user_id\nORDER BY user_id;\n```\nUser 1 gets `3 days 02:00:00`; user 2 has no second order, so those columns are NULL.\n\n**Alternative with `LEAD`:**\n```sql\nSELECT user_id, created_at AS first_order,\n       LEAD(created_at) OVER w AS second_order,\n       LEAD(created_at) OVER w - created_at AS time_to_second\nFROM orders\nWINDOW w AS (PARTITION BY user_id ORDER BY created_at)\nQUALIFY ROW_NUMBER() OVER w = 1;   -- QUALIFY exists in Snowflake/BigQuery/DuckDB; in Postgres wrap in a subquery\n```\n**Product angle:** 'time to second purchase' is a key retention metric; follow up with the median per signup cohort (combine with sql-018 and sql-021).",
+      "keyPoints": [
+        "ROW_NUMBER per user",
+        "Pivot first/second with FILTER or CASE",
+        "Interval arithmetic",
+        "LEAD alternative",
+        "QUALIFY portability",
+        "Product metric context"
+      ],
+      "followUps": [
+        "Compute the median time to second order per signup month."
+      ],
+      "redFlags": [
+        "Self-join producing many rows per user",
+        "Using MIN twice and missing the second order"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "sql-024",
+      "level": "mid",
+      "topic": "Query performance",
+      "type": "concept",
+      "question": "Design the index for `WHERE user_id = ? AND status = ? ORDER BY created_at DESC LIMIT 20`, and explain how to confirm it's used.",
+      "answer": "**Rule of thumb for composite indexes:** equality columns first, then the column used for range or sort. Here:\n```sql\nCREATE INDEX orders_user_status_created\n  ON orders (user_id, status, created_at DESC) INCLUDE (id, total);\n```\n- `user_id, status` narrow to one contiguous slice of the index.\n- `created_at DESC` means that slice is already sorted, so the database reads the first 20 entries and stops: **no sort step**, no matter how many orders the user has.\n- `INCLUDE (id, total)` stores the other selected columns in the leaf pages. When every selected column is in the index, Postgres can do an **index-only scan** and skip the table (this needs a recently vacuumed table; without `id` in the index it falls back to a plain Index Scan, which is still fine).\n\n**Confirm with the plan:**\n```sql\nEXPLAIN (COSTS OFF)\nSELECT id, created_at, total\nFROM orders\nWHERE user_id = 42 AND status = 'PAID'\nORDER BY created_at DESC\nLIMIT 20;\n```\nLook for `Index Only Scan using orders_user_status_created` (or `Index Scan`) with `Limit` above it and **no `Sort` node**. In real investigations use `EXPLAIN (ANALYZE, BUFFERS)` to see actual rows, time and pages read.\n\n**Common mistakes:** column order `(created_at, user_id, status)` (can't seek by user), separate single-column indexes (may need a bitmap combine and a sort), and functions on columns (`WHERE date(created_at) = …`) that prevent index use unless you index the expression. Every index costs write time and storage, so add them for real query patterns.",
+      "keyPoints": [
+        "Equality columns before sort/range column",
+        "Index order matching ORDER BY avoids Sort",
+        "LIMIT stops early",
+        "INCLUDE and index-only scans",
+        "Reading EXPLAIN output",
+        "Common index mistakes and write cost"
+      ],
+      "followUps": [
+        "The same table also needs `WHERE status = 'PENDING' AND created_at < now() - interval '1 hour'` for a cleanup job. Same index or a new one?"
+      ],
+      "redFlags": [
+        "Indexing every column separately",
+        "Not checking the plan"
+      ],
+      "askedAt": [
+        "product",
+        "fintech"
+      ]
+    },
+    {
+      "id": "sql-025",
+      "level": "mid",
+      "topic": "Data modeling",
+      "type": "coding",
+      "question": "Maintain a daily counter table with an atomic upsert. What goes wrong when the same event is processed twice, and how do you fix it?",
+      "answer": "**Atomic upsert** (Postgres `INSERT … ON CONFLICT`):\n```sql\nINSERT INTO page_views_daily (page_id, day, views) VALUES (7, '2026-01-01', 3)\nON CONFLICT (page_id, day) DO UPDATE SET views = page_views_daily.views + EXCLUDED.views;\nINSERT INTO page_views_daily (page_id, day, views) VALUES (7, '2026-01-01', 2)\nON CONFLICT (page_id, day) DO UPDATE SET views = page_views_daily.views + EXCLUDED.views;\nSELECT page_id, day, views FROM page_views_daily;\n```\nResult: one row with `views = 5`. The unique key `(page_id, day)` makes the insert-or-update atomic; there's no race between 'check if row exists' and 'insert'. MySQL: `INSERT … ON DUPLICATE KEY UPDATE views = views + VALUES(views)`. Standard SQL: `MERGE`.\n\n**The duplicate problem:** consumers of queues are at-least-once (sd-026), so the same event can be applied twice and the counter over-counts. Options:\n1. **Dedupe table** in the same transaction:\n   ```sql\n   INSERT INTO processed_events (event_id) VALUES ($1) ON CONFLICT DO NOTHING;\n   -- only if a row was inserted, apply the counter upsert\n   ```\n2. Store raw events with a unique `event_id` and compute counts from them (or rebuild the aggregate periodically).\n3. Accept approximate counts where it doesn't matter (view counters) and say so explicitly.\n\n**Hot rows:** a viral page means one row gets thousands of updates per second (lock contention). Buffer increments in memory/Redis and flush periodically, or shard the counter (`page_id, day, shard`) and sum on read.",
+      "keyPoints": [
+        "ON CONFLICT … DO UPDATE with EXCLUDED",
+        "Unique key makes it atomic",
+        "Dialect equivalents and MERGE",
+        "At-least-once duplicates and dedupe table",
+        "Raw events as source of truth",
+        "Hot-row contention strategies"
+      ],
+      "followUps": [
+        "How would you make the daily total correct if events arrive up to 2 days late?"
+      ],
+      "redFlags": [
+        "SELECT then INSERT or UPDATE in application code (race)",
+        "Ignoring duplicate deliveries"
+      ],
+      "askedAt": [
+        "product",
+        "fintech"
+      ]
+    },
+    {
+      "id": "sql-026",
+      "level": "senior",
+      "topic": "Query performance",
+      "type": "coding",
+      "question": "Page through 50 million orders newest-first. Why does `OFFSET` get slow, and how do you implement keyset (cursor) pagination correctly?",
+      "answer": "**Why OFFSET is slow:** `OFFSET 1000000 LIMIT 20` still reads and discards a million rows; cost grows with the page number. It also produces duplicates or gaps when rows are inserted or deleted between page loads.\n\n**Keyset pagination:** remember where the last page ended and seek directly to it using an index. The sort key must be **unique**, so add the primary key as a tie-breaker.\n\n```sql\nCREATE INDEX orders_created_id ON orders (created_at DESC, id DESC);\n\n-- page 2: the client sends the last row of page 1 as the cursor (created_at = 2026-01-03, id = 4)\nSELECT id, created_at\nFROM orders\nWHERE (created_at, id) < (TIMESTAMP '2026-01-03', 4)\nORDER BY created_at DESC, id DESC\nLIMIT 3;\n```\n- The **row-value comparison** `(created_at, id) < (…, …)` handles ties correctly; writing `created_at < $1` alone would skip rows sharing the timestamp. (MySQL also supports row values; otherwise expand to `created_at < $1 OR (created_at = $1 AND id < $2)`.)\n- Each page is an index seek plus 20 rows: constant time regardless of depth.\n- The API returns an **opaque cursor** (base64 of `created_at` and `id`), and `nextCursor = null` at the end.\n\n**Trade-offs:** no 'jump to page 500' (offer filters or date jumps instead); the cursor depends on the sort, so changing sort order means a new cursor; with filters, the index should start with the filter columns (`(merchant_id, created_at DESC, id DESC)`).",
+      "keyPoints": [
+        "Why OFFSET cost grows and causes duplicates/gaps",
+        "Unique sort key with tie-breaker",
+        "Row-value comparison and its expansion",
+        "Matching composite index",
+        "Opaque cursor in the API",
+        "Limitations and filtered variants"
+      ],
+      "followUps": [
+        "How do you support 'previous page' with keyset pagination?"
+      ],
+      "redFlags": [
+        "Cursor on created_at alone (skips ties)",
+        "Exposing raw SQL values as the cursor without validation"
+      ],
+      "askedAt": [
+        "product",
+        "faang",
+        "fintech"
+      ]
+    },
+    {
+      "id": "sql-027",
+      "level": "senior",
+      "topic": "Window functions",
+      "type": "coding",
+      "question": "Fintech reconciliation: find accounts whose stored balance doesn't match the sum of their ledger entries, and find the first moment each account went negative.",
+      "answer": "Schema: `accounts(id, balance)` (a cached balance) and `ledger(id, account_id, amount, created_at)` (append-only; credits positive, debits negative; amounts in paise as `bigint`).\n\n**1. Stored balance vs ledger:**\n```sql\nSELECT a.id, a.balance AS stored_balance, COALESCE(SUM(l.amount), 0) AS ledger_balance\nFROM accounts a\nLEFT JOIN ledger l ON l.account_id = a.id\nGROUP BY a.id, a.balance\nHAVING a.balance <> COALESCE(SUM(l.amount), 0)\nORDER BY a.id;\n```\n`LEFT JOIN` + `COALESCE` so accounts with no entries are still checked (their balance should be 0).\n\n**2. First time the running balance went negative:**\n```sql\nWITH running AS (\n  SELECT account_id, created_at,\n         SUM(amount) OVER (PARTITION BY account_id ORDER BY created_at, id) AS balance_after\n  FROM ledger\n)\nSELECT account_id, MIN(created_at) AS first_negative_at\nFROM running\nWHERE balance_after < 0\nGROUP BY account_id\nORDER BY account_id;\n```\nAccount 3 drops to −10 at 11:00 (then recovers), so it's flagged even though its final balance is positive: an intermediate overdraft is exactly what such audits look for.\n\n**What a senior answer adds:**\n- The tie-breaker `id` in the window `ORDER BY`, so entries with the same timestamp have a deterministic order.\n- Run reconciliation against a **consistent snapshot** (`REPEATABLE READ` transaction or a replica snapshot) so in-flight transfers don't create false mismatches.\n- At scale, reconcile incrementally (per day, from the last checkpoint balance) rather than summing all history every time.\n- Prevention beats detection: update `balance` and insert the ledger row in the same transaction, add `CHECK (balance >= 0)` where overdrafts aren't allowed, and make the ledger append-only (no UPDATE/DELETE grants).",
+      "keyPoints": [
+        "Aggregate comparison with HAVING",
+        "LEFT JOIN for accounts without entries",
+        "Running balance with window SUM and tie-breaker",
+        "Detects intermediate negatives",
+        "Consistent snapshot for reconciliation",
+        "Incremental checks and preventive constraints"
+      ],
+      "followUps": [
+        "Ledger rows can arrive late with past timestamps. How does that affect the overdraft check?"
+      ],
+      "redFlags": [
+        "Float amounts",
+        "Running sum without a deterministic order"
+      ],
+      "askedAt": [
+        "fintech"
+      ],
+      "market": [
+        "india"
+      ]
+    },
+    {
+      "id": "sql-028",
+      "level": "senior",
+      "topic": "Data modeling",
+      "type": "coding",
+      "question": "Model price history so you can answer 'what was the price when this order was placed?' (slowly changing dimension type 2).",
+      "answer": "**SCD type 2:** never overwrite; each change closes the current row and inserts a new one with a validity range `[valid_from, valid_to)`; `valid_to IS NULL` marks the current price.\n\n```sql\nCREATE TABLE product_prices (\n  product_id int, price int, valid_from timestamp NOT NULL, valid_to timestamp\n);\n-- change: in ONE transaction\nUPDATE product_prices SET valid_to = '2026-02-01' WHERE product_id = 1 AND valid_to IS NULL;\nINSERT INTO product_prices VALUES (1, 120, '2026-02-01', NULL);\n```\n**Point-in-time ('as of') join:**\n```sql\nSELECT o.id, o.ordered_at, p.price\nFROM orders o\nJOIN product_prices p\n  ON p.product_id = o.product_id\n AND o.ordered_at >= p.valid_from\n AND (p.valid_to IS NULL OR o.ordered_at < p.valid_to)\nORDER BY o.id;\n```\nHalf-open ranges (`>= from`, `< to`) mean an order exactly at the change instant gets exactly one price (order 2 → 120).\n\n**Make overlaps impossible** in Postgres with an exclusion constraint:\n```sql\nCREATE EXTENSION IF NOT EXISTS btree_gist;\nALTER TABLE product_prices ADD CONSTRAINT no_overlap\n  EXCLUDE USING gist (product_id WITH =, tsrange(valid_from, valid_to) WITH &&);\n```\n**Design notes:** for orders you'd usually also **snapshot the price onto the order line** at purchase time (that's the legal record), and use SCD2 for analytics and audits. Index `(product_id, valid_from)`. Warehouses (dbt snapshots) implement the same pattern.",
+      "keyPoints": [
+        "Close-and-insert history rows in one transaction",
+        "Half-open validity ranges",
+        "As-of range join",
+        "Exclusion constraint against overlaps",
+        "Snapshot on order line vs history table",
+        "Indexing and warehouse equivalents"
+      ],
+      "followUps": [
+        "How would you correct a wrong historical price without losing the audit trail (bitemporal modelling)?"
+      ],
+      "redFlags": [
+        "Updating the price in place and losing history",
+        "Inclusive ranges that match two prices at the boundary"
+      ],
+      "askedAt": [
+        "product",
+        "fintech"
+      ]
+    },
+    {
+      "id": "sql-029",
+      "level": "senior",
+      "topic": "Query performance",
+      "type": "coding",
+      "question": "Build a reliable job queue on Postgres: many workers must claim jobs concurrently without double-processing or blocking each other.",
+      "answer": "**Claim jobs atomically with `FOR UPDATE SKIP LOCKED`:**\n```sql\nCREATE INDEX jobs_ready ON jobs (run_at, id) WHERE status = 'QUEUED';\n\nWITH picked AS (\n  UPDATE jobs\n  SET status = 'RUNNING', locked_at = now(), attempts = attempts + 1\n  WHERE id IN (\n    SELECT id FROM jobs\n    WHERE status = 'QUEUED' AND run_at <= now()\n    ORDER BY run_at, id\n    LIMIT 2\n    FOR UPDATE SKIP LOCKED\n  )\n  RETURNING id\n)\nSELECT id FROM picked ORDER BY id;\n```\n- `FOR UPDATE` locks the selected rows; `SKIP LOCKED` makes other workers **skip** rows already locked instead of waiting, so N workers grab different jobs in parallel.\n- The claim and the status change happen in one statement/transaction: no window where two workers take the same job.\n- The **partial index** on queued jobs keeps the lookup fast as completed jobs pile up.\n\n**Completing and failing:**\n- Success: `UPDATE jobs SET status = 'DONE' WHERE id = $1`.\n- Failure: set `status = 'QUEUED', run_at = now() + backoff` until `attempts` reaches a limit, then `'DEAD'`.\n- **Crashed workers:** a reaper resets `RUNNING` jobs whose `locked_at` is older than the visibility timeout. Jobs must therefore be **idempotent** (they can run twice).\n\n**When to use it:** great for moderate throughput (hundreds to a few thousand jobs/s) when you already run Postgres and want transactional enqueue (insert the job in the same transaction as the business change; no outbox needed). Beyond that, or for fan-out streams, use a broker (SQS, RabbitMQ, Kafka). Watch for table bloat: delete or archive finished jobs and keep autovacuum healthy.",
+      "keyPoints": [
+        "FOR UPDATE SKIP LOCKED semantics",
+        "Atomic claim via UPDATE … WHERE id IN (subquery)",
+        "Partial index for ready jobs",
+        "Retry with backoff and dead state",
+        "Visibility timeout reaper and idempotent jobs",
+        "When to switch to a broker; bloat management"
+      ],
+      "followUps": [
+        "Two job types must never run concurrently for the same customer. How do you enforce that?"
+      ],
+      "redFlags": [
+        "SELECT then UPDATE in separate statements without locking",
+        "Plain FOR UPDATE that serialises all workers"
+      ],
+      "askedAt": [
+        "product",
+        "fintech",
+        "startup"
+      ]
+    },
+    {
+      "id": "sql-030",
+      "level": "senior",
+      "topic": "Data modeling",
+      "type": "coding",
+      "question": "Find overlapping bookings for the same room, then make overlaps impossible at the database level, even under concurrent requests.",
+      "answer": "**Overlap test:** two intervals `[s1, e1)` and `[s2, e2)` overlap exactly when `s1 < e2 AND s2 < e1`. Bookings that merely touch (one ends at 11:30, the next starts at 11:30) don't overlap.\n\n```sql\nSELECT a.id AS booking_a, b.id AS booking_b\nFROM bookings a\nJOIN bookings b\n  ON a.room_id = b.room_id\n AND a.id < b.id\n AND a.starts_at < b.ends_at\n AND b.starts_at < a.ends_at\nORDER BY booking_a, booking_b;\n```\n(`a.id < b.id` lists each pair once.) Here only bookings 1 and 2 overlap.\n\n**Prevention, not just detection:** an application check ('SELECT overlapping; if none, INSERT') races under concurrency. Two requests can both see no overlap and both insert. Postgres can enforce it with an **exclusion constraint**:\n```sql\nCREATE EXTENSION IF NOT EXISTS btree_gist;\nALTER TABLE bookings ADD CONSTRAINT no_overlap\n  EXCLUDE USING gist (room_id WITH =, tsrange(starts_at, ends_at) WITH &&);\n```\nA conflicting insert then fails with an `exclusion_violation` error (SQLSTATE 23P01), which the API turns into **409 Conflict**.\n\n**Other databases:** lock the room row (`SELECT … FROM rooms WHERE id = $1 FOR UPDATE`) before checking and inserting, so bookings for one room are serialised; or model time as discrete slots with a unique constraint on `(room_id, slot)`.\n\n**Senior extras:** cancelled bookings shouldn't block: add `WHERE (status <> 'CANCELLED')` to the constraint; time zones (store `timestamptz`); indexes for 'free rooms between X and Y' queries.",
+      "keyPoints": [
+        "Correct half-open overlap condition",
+        "Self-join listing each pair once",
+        "Check-then-insert race explained",
+        "Exclusion constraint with btree_gist and tsrange",
+        "Error mapping to 409",
+        "Portable alternatives: row lock or slot table",
+        "Partial constraint for cancelled bookings"
+      ],
+      "followUps": [
+        "Find the free time slots of at least 30 minutes for a room on a given day."
+      ],
+      "redFlags": [
+        "Overlap condition that misses containment (one booking inside another)",
+        "Relying on an application-level check alone"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ]
     }
   ]
 }

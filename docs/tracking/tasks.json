@@ -385,6 +385,15 @@
       "stream": "content",
       "title": "Sprint 8: sql bank 10 → 30 (live SQL rounds)",
       "priority": "P1",
+      "status": "done",
+      "notes": "sql 30/30 (8/15/7/0). Only 1 reported (Walmart, on sql-002): first-hand SQL-round reports are scarce. All 20 new queries tested on Postgres 16."
+    },
+    {
+      "id": "T-128",
+      "phase": 1,
+      "stream": "content",
+      "title": "Sprint 9: project-deep-dive bank 10 → 20",
+      "priority": "P1",
       "status": "todo",
       "notes": ""
     }

@@ -2,6 +2,15 @@
 
 Newest first. One entry per working session: what changed, why, and what's next.
 
+## 2026-12-10: Sprint 8 done: sql 10 → 30
+
+- 20 new problems (sql-011..sql-030): 5 junior, 10 mid, 5 senior. Bank now 8/15/7/0, on target.
+- Covers anti-joins and the NOT IN NULL trap, LEFT JOIN counting, self-joins, conditional aggregation, CTEs, dedupe with ROW_NUMBER, sessionization, cohort retention, week-over-week growth, date spines, percentiles, mutual follows, first/second order, composite index design, upserts, keyset pagination, ledger reconciliation, SCD type 2, SKIP LOCKED job queues and exclusion constraints.
+- **Every new query ran on Postgres 16 against sample data, and its output matched the expected rows (22 tests).** The test database was a throwaway instance in the scratchpad; the owner's own Postgres server wasn't touched.
+- **Reported-rule shortfall:** searches found almost no first-hand SQL-round reports from 2026 (results were prep-site guides). Only one tag was added: Walmart GROUP BY/HAVING on the existing sql-002 (undated). The coverage plan now records this exception instead of inventing sources.
+- Coverage: 403/530 overall (76%).
+- **Next:** Sprint 9, project-deep-dive 10 → 20 (T-128).
+
 ## 2026-12-10: Sprint 7 done: dsa 20 → 40
 
 - 20 new problems (dsa-021..dsa-040): 5 junior, 8 mid, 7 senior. Bank now 10/20/10/0, on target; 32 of 40 have Python solutions.
