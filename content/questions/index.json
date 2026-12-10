@@ -1,0 +1,119 @@
+{
+  "version": "1",
+  "description": "Registry of question banks. Every content/questions/<id>.json must be listed here; the validator enforces prefixes, topics, tags and targets from this file.",
+  "askedAt": ["faang", "product", "startup", "ai-lab", "fintech"],
+  "defaults": {
+    "target": { "total": 40, "junior": 8, "mid": 15, "senior": 10, "staff": 4 },
+    "reviewEveryDays": 365
+  },
+  "banks": [
+    {
+      "id": "frontend", "prefix": "fe", "order": 10, "title": "Frontend & JavaScript",
+      "description": "JS/TS internals, React and Next.js, browser, performance, accessibility, frontend architecture.",
+      "tracks": ["full-stack"],
+      "topics": ["JavaScript", "TypeScript", "React", "Next.js", "CSS", "Web platform", "Performance", "Accessibility", "Testing", "Security", "Frontend system design", "Architecture", "Platform"]
+    },
+    {
+      "id": "backend", "prefix": "be", "order": 20, "title": "Backend, APIs & Databases",
+      "description": "Node.js, API design, databases, caching, messaging, reliability and backend architecture.",
+      "tracks": ["full-stack"],
+      "topics": ["Node.js", "Web", "API design", "Auth", "Databases", "Caching", "Messaging", "Distributed systems", "Reliability", "Performance", "Security", "Architecture"]
+    },
+    {
+      "id": "sql", "prefix": "sql", "order": 25, "title": "SQL (hands-on queries)",
+      "description": "Live SQL round practice: joins, aggregation, window functions, CTEs, query performance, modelling.",
+      "tracks": ["full-stack"],
+      "topics": ["Joins", "Aggregation", "Window functions", "Subqueries & CTEs", "Query performance", "Data modeling"],
+      "target": { "total": 30, "junior": 8, "mid": 14, "senior": 6, "staff": 0 }
+    },
+    {
+      "id": "lld", "prefix": "lld", "order": 30, "title": "Low-Level Design",
+      "description": "OOP, SOLID, design patterns and classic machine-coding LLD problems.",
+      "tracks": ["full-stack"],
+      "topics": ["Approach", "Principles", "Patterns", "Classic problems", "Concurrency", "Architecture"]
+    },
+    {
+      "id": "machine-coding", "prefix": "mc", "order": 35, "title": "Machine-coding prompts (timed builds)",
+      "description": "60–120 minute build prompts with scoring rubrics: UI components, APIs, agents, CLIs.",
+      "tracks": ["full-stack", "genai"],
+      "topics": ["Frontend", "Backend API", "Agent", "CLI & tooling"],
+      "target": { "total": 25, "junior": 4, "mid": 12, "senior": 7, "staff": 0 }
+    },
+    {
+      "id": "system-design", "prefix": "sd", "order": 40, "title": "System Design (classic + AI systems)",
+      "description": "High-level design: fundamentals, classic problems, reliability and AI systems.",
+      "tracks": ["full-stack", "genai", "devops"],
+      "topics": ["Fundamentals", "Classic", "Reliability", "AI systems"]
+    },
+    {
+      "id": "cs-fundamentals", "prefix": "cs", "order": 45, "title": "CS Fundamentals (OS, networks, DBMS)",
+      "description": "Operating systems, networking and DBMS theory, common in early rounds of Indian SDE loops.",
+      "tracks": ["full-stack", "devops"],
+      "topics": ["Operating systems", "Networking", "DBMS", "Runtimes & compilers"],
+      "target": { "total": 30, "junior": 10, "mid": 14, "senior": 6, "staff": 0 }
+    },
+    {
+      "id": "concurrency", "prefix": "conc", "order": 47, "title": "Concurrency",
+      "description": "Threads, locks, race conditions, async patterns and distributed coordination.",
+      "tracks": ["full-stack", "devops"],
+      "topics": ["Fundamentals", "Locks & synchronization", "Async patterns", "Distributed coordination", "Debugging"],
+      "target": { "total": 25, "junior": 5, "mid": 10, "senior": 8, "staff": 2 }
+    },
+    {
+      "id": "python", "prefix": "py", "order": 50, "title": "Python for engineers",
+      "description": "Language internals, async, typing, performance and web APIs, for AI roles that screen in Python.",
+      "tracks": ["genai"],
+      "topics": ["Language core", "Concurrency & async", "Typing", "Performance", "Web & APIs", "Testing"],
+      "target": { "total": 30, "junior": 8, "mid": 14, "senior": 7, "staff": 1 }
+    },
+    {
+      "id": "genai", "prefix": "ai", "order": 60, "title": "GenAI & Agentic Engineering",
+      "description": "LLM fundamentals, RAG, agents, MCP, evals, safety, cost and AI system design.",
+      "tracks": ["genai"],
+      "topics": ["LLM fundamentals", "RAG", "Agents", "Tool calling", "MCP", "Evals", "Safety & security", "Cost & latency", "Model adaptation", "Serving", "Product engineering", "AI system design", "Strategy"],
+      "reviewEveryDays": 90
+    },
+    {
+      "id": "ml-fundamentals", "prefix": "ml", "order": 65, "title": "ML & LLM fundamentals",
+      "description": "The ML below the API: training vs inference, transformers, fine-tuning, metrics.",
+      "tracks": ["genai"],
+      "topics": ["ML basics", "Deep learning", "Transformers", "Training & fine-tuning", "Inference", "Evaluation & metrics"],
+      "target": { "total": 30, "junior": 8, "mid": 12, "senior": 8, "staff": 2 },
+      "reviewEveryDays": 180
+    },
+    {
+      "id": "devops", "prefix": "ops", "order": 70, "title": "DevOps, Kubernetes, Cloud & SRE",
+      "description": "Linux, networking, containers, CI/CD, Kubernetes, Terraform, cloud, SRE and platform.",
+      "tracks": ["devops"],
+      "topics": ["Linux", "Networking", "Git", "Containers", "CI/CD", "Deployments", "Kubernetes", "Terraform", "AWS", "Cloud", "Security", "SRE", "Incidents", "Debugging", "Platform", "AI infrastructure"]
+    },
+    {
+      "id": "security", "prefix": "sec", "order": 75, "title": "Security",
+      "description": "AuthN/Z, web and API security, cloud security, threat modelling, supply chain and AI security.",
+      "tracks": ["full-stack", "devops", "genai"],
+      "topics": ["Authentication", "Authorization", "Web security", "Cloud & infra security", "Cryptography", "Threat modeling", "Supply chain", "AI security"],
+      "target": { "total": 30, "junior": 6, "mid": 12, "senior": 9, "staff": 3 }
+    },
+    {
+      "id": "dsa", "prefix": "dsa", "order": 80, "title": "DSA patterns",
+      "description": "Pattern-first data structures and algorithms with TS and Python solutions.",
+      "tracks": ["full-stack", "genai", "devops"],
+      "topics": ["Arrays & hashing", "Two pointers", "Sliding window", "Stack & monotonic stack", "Binary search", "Linked lists", "Trees", "Tries", "Heaps", "Graphs", "Backtracking", "Dynamic programming", "Greedy", "Intervals", "Bit manipulation", "Design"],
+      "target": { "total": 40, "junior": 10, "mid": 20, "senior": 10, "staff": 0 }
+    },
+    {
+      "id": "project-deep-dive", "prefix": "proj", "order": 85, "title": "Project deep-dive & resume grilling",
+      "description": "Questions interviewers ask about your own projects, with answer frameworks tied to the capstone.",
+      "tracks": ["full-stack", "genai", "devops"],
+      "topics": ["Walkthrough", "Decisions & trade-offs", "Failures", "Impact & metrics", "Scale & next steps"],
+      "target": { "total": 20, "junior": 4, "mid": 8, "senior": 6, "staff": 2 }
+    },
+    {
+      "id": "behavioral", "prefix": "beh", "order": 90, "title": "Behavioral & hiring manager",
+      "description": "STAR stories mapped to the 8-story bank.",
+      "tracks": ["full-stack", "genai", "devops"],
+      "topics": ["Intro", "Motivation", "Self-awareness", "Failure", "Conflict", "Collaboration", "Feedback", "Learning", "Ambiguity", "Ownership", "Prioritization", "Leadership", "Influence", "Judgment", "Quality"],
+      "target": { "total": 30, "junior": 8, "mid": 12, "senior": 10, "staff": 0 }
+    }
+  ]
+}

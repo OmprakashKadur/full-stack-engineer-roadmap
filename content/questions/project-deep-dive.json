@@ -1,0 +1,99 @@
+{
+  "domain": "project-deep-dive",
+  "title": "Project deep-dive & resume grilling",
+  "version": "1",
+  "lastReviewed": "2026-12-09",
+  "notes": "Answers are frameworks with examples from the capstone (capstone-ai-saas). Replace with your real project details and numbers.",
+  "questions": [
+    {
+      "id": "proj-001", "level": "junior", "topic": "Walkthrough", "type": "scenario",
+      "question": "Walk me through a project you're proud of.",
+      "answer": "Use a 3–4 minute structure, then let them dig in:\n1. **Problem and users** (30 s): 'Small teams lose track of tasks across tools; I built a multi-tenant task app with an AI assistant that answers questions over the team's tasks and docs.'\n2. **Your role** (15 s): solo, or exactly which parts you owned.\n3. **Architecture** (60–90 s): draw it. 'Next.js frontend, Node API, Postgres with pgvector, Redis for cache and jobs, LLM calls through a small gateway with fallbacks, deployed on Kubernetes via Terraform and GitHub Actions, OpenTelemetry for traces.'\n4. **One or two hard problems** (60 s): 'Keeping retrieval tenant-isolated; getting time-to-first-token under 2 s.'\n5. **Results** (20 s): numbers: eval score, latency, cost per user, users.\n6. **What's next / what you'd change** (15 s).\n\nPrepare a one-page sheet per project (see content/projects/README.md) and practise it out loud with a timer.",
+      "keyPoints": ["Structured: problem, role, architecture, hard parts, results, next", "Draws the architecture", "Quantified results", "Time-boxed, invites follow-up"],
+      "followUps": ["Which part would you redesign first?"],
+      "redFlags": ["Listing technologies with no problem or outcome", "Talking for 10 minutes unprompted"],
+      "askedAt": ["faang", "product", "startup", "ai-lab"]
+    },
+    {
+      "id": "proj-002", "level": "junior", "topic": "Walkthrough", "type": "scenario",
+      "question": "What exactly was your contribution? (in a team project)",
+      "answer": "Interviewers probe this because 'we built' hides who did what. Be precise and honest:\n\n- Name the parts **you designed and wrote** ('I owned the ingestion pipeline and the retrieval API'), the parts you **contributed to** ('reviewed and fixed bugs in the auth flow'), and what **others** owned.\n- Give one decision you made and why, and one problem you personally debugged.\n- Mention collaboration: how you coordinated interfaces with others, code reviews, docs.\n\nExample: 'There were four of us. I designed the background job system: the queue, retries and the dead-letter dashboard, about 40% of the backend code. A teammate owned the frontend. I also set up CI, which cut our pipeline from 25 to 8 minutes.'\n\nOverclaiming is a red flag that deep follow-ups will expose.",
+      "keyPoints": ["Clear ownership boundaries", "Specific decisions and debugging", "Credits others", "Quantified contribution", "Honesty under follow-up"],
+      "followUps": ["What would have happened if you weren't on the team?"],
+      "redFlags": ["Only 'we'", "Claiming everything"],
+      "askedAt": ["faang", "product", "startup"]
+    },
+    {
+      "id": "proj-003", "level": "mid", "topic": "Decisions & trade-offs", "type": "scenario",
+      "question": "Why did you choose X over Y (e.g. Postgres + pgvector over a dedicated vector database)?",
+      "answer": "Answer with **context → options → criteria → decision → cost of the decision → when you'd revisit**.\n\nExample: 'At our scale (~2M chunks) I compared pgvector, a managed vector DB, and an in-memory index. Criteria: operational simplicity, ability to filter by tenant and permissions in the same query, transactional consistency with the source data, cost, and query latency. pgvector won: one database to run, metadata filters and joins in SQL, chunks updated in the same transaction as documents, and p95 retrieval around 40 ms with an HNSW index. The cost: tuning HNSW and Postgres memory myself, and scaling limits beyond tens of millions of vectors. I'd revisit if we passed ~50M vectors or needed very high QPS of pure vector search.'\n\nPrepare this for every major choice: framework, database, queue, hosting, model provider, agent vs workflow.",
+      "keyPoints": ["Options actually considered", "Explicit criteria", "Evidence (benchmarks/numbers)", "Acknowledged downsides", "Conditions for revisiting"],
+      "followUps": ["What benchmark did you run?"],
+      "redFlags": ["'It's what I knew' or 'it's popular' as the only reason"],
+      "askedAt": ["faang", "product", "startup", "ai-lab"]
+    },
+    {
+      "id": "proj-004", "level": "mid", "topic": "Failures", "type": "scenario",
+      "question": "What was the hardest bug in this project and how did you find it?",
+      "answer": "Tell it as a short detective story: **symptom → impact → investigation steps → root cause → fix → prevention**.\n\nExample: 'Users occasionally saw another team's task titles in AI answers, about once in a few hundred requests. That's a data leak, so I stopped the feature behind a flag first. Traces showed retrieval always filtered by tenant, so I looked at caching: the semantic response cache was keyed by the embedding of the question **without the tenant id**, so similar questions from different tenants got the cached answer. I added the tenant to the cache key, purged the cache, added a cross-tenant test to the eval suite and a check that fails CI if any cache key lacks a tenant prefix.'\n\nShow your method (hypotheses, narrowing down with data), not just the answer.",
+      "keyPoints": ["Clear symptom and impact", "Mitigation first if serious", "Systematic investigation", "Root cause, not just the fix", "Prevention through tests/guards"],
+      "followUps": ["How long did it take, and what would have found it faster?"],
+      "redFlags": ["A trivial typo bug", "No prevention step"],
+      "askedAt": ["faang", "product", "startup"]
+    },
+    {
+      "id": "proj-005", "level": "mid", "topic": "Impact & metrics", "type": "scenario",
+      "question": "How did you measure whether the project worked?",
+      "answer": "Show you defined success **before** building and measured it honestly.\n\n- **Product/business metrics:** activation, retention, tasks completed, tickets deflected, time saved.\n- **Quality metrics:** for AI features, eval scores (retrieval recall@5, faithfulness, task success) on a golden set; user feedback rate (thumbs up/down).\n- **Engineering metrics:** p95 latency, error rate, availability vs SLO, cost per request/user.\n- **Baseline and comparison:** before/after or A/B, and note confounders.\n\nExample: 'The goal was answering task questions without opening five pages. On a 60-question eval set, retrieval recall@5 went from 0.71 to 0.89 after adding hybrid search and reranking; faithfulness stayed above 0.9. In the demo cohort, 38% of sessions used the assistant and thumbs-up rate was 81%. p95 time-to-first-token was 1.4 s at about $0.002 per question.'\n\nIf it's a side project without users, say so and lead with quality, performance and cost metrics.",
+      "keyPoints": ["Pre-defined success criteria", "Product, quality and engineering metrics", "Baselines", "Honest about scale and limitations", "Specific numbers"],
+      "followUps": ["What metric got worse, and what did you do?"],
+      "redFlags": ["'Users liked it' with no data"],
+      "askedAt": ["faang", "product", "ai-lab"]
+    },
+    {
+      "id": "proj-006", "level": "mid", "topic": "Decisions & trade-offs", "type": "scenario",
+      "question": "How did you test this project, and how confident are you it works?",
+      "answer": "Describe the layers and **why** each exists:\n- Unit tests for pure logic (parsers, permission checks, pricing).\n- Integration tests against a real Postgres/Redis in containers, including **cross-tenant access tests** on every endpoint.\n- E2E tests (Playwright) for 3–5 critical flows.\n- For AI parts: deterministic tests with a fake model for the loop/tool logic, plus an **eval suite** in CI that gates merges on score drops, plus prompt-injection test cases.\n- Load test results (k6/Locust) for the main endpoints.\n- Production signals: error tracking, SLO alerts, a postmortem from an injected failure.\n\nBe honest about gaps: 'Coverage is ~75%; the weakest area is the billing webhook path, which I'd cover with contract tests next.'",
+      "keyPoints": ["Layered strategy with reasons", "Real dependencies in integration tests", "Security/isolation tests", "Evals for AI behaviour", "Load and production signals", "Honest gaps"],
+      "followUps": ["What's one bug your tests didn't catch?"],
+      "redFlags": ["'I tested it manually'"],
+      "askedAt": ["product", "startup"]
+    },
+    {
+      "id": "proj-007", "level": "senior", "topic": "Scale & next steps", "type": "design",
+      "question": "What breaks first if this project gets 100× more users? How would you scale it?",
+      "answer": "Do quick estimates, then go bottleneck by bottleneck:\n\n'At 100× we'd see roughly 500 requests/s peak and 300M chunks.'\n1. **Database:** connection limits hit first → PgBouncer; read replicas for read-heavy endpoints; partition the largest tables by tenant/time; move vectors to a dedicated store or shard pgvector by tenant once we pass tens of millions.\n2. **LLM cost and rate limits:** quotas per provider become the real ceiling → routing to smaller models, prompt caching, response caching per tenant, a second provider for failover, per-tenant budgets.\n3. **Background jobs:** ingestion backlog → autoscale workers on queue depth; prioritise interactive work over bulk.\n4. **Stateless API tier:** scale horizontally with HPA; already fine.\n5. **Noisy tenants:** per-tenant rate limits and isolation for the largest customers.\n6. **Operations:** SLOs per tier, capacity planning, load tests in CI.\n\nThen give the order: 'I'd fix connection pooling and LLM cost controls first because those fail earliest.'",
+      "keyPoints": ["Back-of-envelope numbers", "Identifies the real first bottleneck", "DB, LLM, queue, tenant isolation", "Prioritised order", "Operational readiness"],
+      "followUps": ["How would you reshard without downtime?"],
+      "redFlags": ["'Add more servers' for everything", "Microservices as the answer"],
+      "askedAt": ["faang", "product", "ai-lab"]
+    },
+    {
+      "id": "proj-008", "level": "senior", "topic": "Failures", "type": "scenario",
+      "question": "If you started this project again, what would you do differently?",
+      "answer": "Pick 2–3 **substantive** changes, each with the lesson behind it. This shows judgement and growth.\n\nExample:\n1. 'I'd build the **eval set in week one**. I tuned prompts by feel for three weeks and later found two of my changes had made things worse.'\n2. 'I'd start with a **fixed workflow** instead of a free-form agent for the main Q&A path; the agent added latency and cost for little gain, so I eventually rewrote it as retrieve → answer, keeping the agent only for multi-step actions.'\n3. 'I'd put **tenant id in every key from day one** (cache, vector metadata, object storage paths). Retrofitting it caused the hardest bug of the project.'\n\nAvoid trivial answers ('better variable names') and avoid trashing the whole project.",
+      "keyPoints": ["Substantive changes", "Lesson behind each", "Evidence of what went wrong", "Balanced, not self-dismissive"],
+      "followUps": ["Which of these would you push for at a new job on day one?"],
+      "redFlags": ["'Nothing, it went perfectly'"],
+      "askedAt": ["faang", "product", "startup"]
+    },
+    {
+      "id": "proj-009", "level": "senior", "topic": "Scale & next steps", "type": "scenario",
+      "question": "How would you hand this project to another team to run in production?",
+      "answer": "Operational readiness checklist:\n- **Docs:** architecture overview, ADRs for key decisions, local setup in one command, runbooks for each alert.\n- **Observability:** dashboards (RED metrics, LLM tokens/cost/latency), SLOs with burn-rate alerts routed to the new owners.\n- **Delivery:** CI/CD with tests and eval gates, one-click rollback, feature flags documented.\n- **Security:** secrets in a manager, least-privilege roles, dependency scanning, data retention policy.\n- **Ownership:** CODEOWNERS, on-call rotation, an escalation path to me for the first weeks.\n- **Knowledge transfer:** walkthrough sessions, pairing on the first incident or release, a list of known issues and tech debt with priorities.\n- **Exit criteria:** the new team ran a release and handled an alert without help.",
+      "keyPoints": ["Docs and ADRs", "Runbooks tied to alerts", "Rollback and gates", "Security hygiene", "Ownership and on-call", "Explicit handover exit criteria"],
+      "followUps": ["What's the riskiest part to hand over and why?"],
+      "redFlags": ["'They can read the code'"],
+      "askedAt": ["faang", "product"]
+    },
+    {
+      "id": "proj-010", "level": "staff", "topic": "Impact & metrics", "type": "scenario",
+      "question": "Beyond the code, what impact did this project have on your team or organisation?",
+      "answer": "Staff-level signal: your work **changed how others work**.\n\nShow multiplier effects:\n- **Reusable assets:** 'The tenant-aware retrieval library and the eval harness became the default for two other teams, saving each several weeks.'\n- **Practices:** 'Eval gates in CI became a team standard; prompt regressions dropped to zero in the following quarter.'\n- **Decisions:** 'My cost analysis led leadership to adopt model routing across products, cutting LLM spend by about a third.'\n- **People:** 'I mentored two engineers who now own parts of the system.'\n- **Strategy:** 'The project proved the AI assistant concept, which became a funded roadmap item.'\n\nFor a side project, frame it as community impact (open-source users, a blog post that others referenced) or as what it changed in how you work.",
+      "keyPoints": ["Reusable assets adopted by others", "New practices/standards", "Influenced decisions", "Grew people", "Measured organisational impact"],
+      "followUps": ["Who disagreed with the direction and how did you handle it?"],
+      "redFlags": ["Only describing your own code output"],
+      "askedAt": ["faang", "product"]
+    }
+  ]
+}

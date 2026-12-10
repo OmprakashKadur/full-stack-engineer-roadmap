@@ -1,26 +1,202 @@
 @import "tailwindcss";
 
+/*
+  Engineering-notebook palette: cool ruled paper, navy ink,
+  a highlighter for what you know, a correction red for red flags.
+*/
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --paper: #f2f5f9;
+  --sheet: #fbfcfe;
+  --ink: #1a2847;
+  --ink-soft: #4a5876;
+  --rule: #c8d3e4;
+  --rule-soft: #e1e8f2;
+  --marker: #ffe45c;
+  --marker-ink: #3b3200;
+  --correct: #c2412d;
+  --learn: #3767c9;
+  --ok: #1f7a4d;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --paper: #0f1626;
+    --sheet: #152036;
+    --ink: #e4eaf5;
+    --ink-soft: #9aa8c2;
+    --rule: #2c3b5a;
+    --rule-soft: #1f2b45;
+    --marker: #e8cf3a;
+    --marker-ink: #1d1800;
+    --correct: #f07a62;
+    --learn: #7ea4f0;
+    --ok: #5cc58f;
   }
 }
 
+@theme inline {
+  --color-paper: var(--paper);
+  --color-sheet: var(--sheet);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-rule: var(--rule);
+  --color-rule-soft: var(--rule-soft);
+  --color-marker: var(--marker);
+  --color-marker-ink: var(--marker-ink);
+  --color-correct: var(--correct);
+  --color-learn: var(--learn);
+  --color-ok: var(--ok);
+  --font-display: var(--font-bricolage);
+  --font-sans: var(--font-atkinson);
+  --font-mono: var(--font-jetbrains);
+}
+
+html {
+  background: var(--paper);
+  color: var(--ink);
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-atkinson), system-ui, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+/* Faint ruled-paper grid on the page background only. */
+.ruled {
+  background-image: linear-gradient(var(--rule-soft) 1px, transparent 1px);
+  background-size: 100% 2rem;
+}
+
+/* The one loud element: a highlighter swipe. */
+.marker {
+  background: linear-gradient(
+    100deg,
+    transparent 0.2em,
+    var(--marker) 0.35em,
+    var(--marker) calc(100% - 0.35em),
+    transparent calc(100% - 0.2em)
+  );
+  color: var(--marker-ink);
+  padding: 0 0.3em;
+  border-radius: 0.2em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+:focus-visible {
+  outline: 2px solid var(--learn);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Markdown answers */
+.prose-notes {
+  max-width: 72ch;
+}
+.prose-notes > * + * {
+  margin-top: 0.85em;
+}
+.prose-notes h1,
+.prose-notes h2,
+.prose-notes h3 {
+  font-family: var(--font-bricolage);
+  line-height: 1.2;
+  margin-top: 1.6em;
+}
+.prose-notes h1 {
+  font-size: 2rem;
+  font-weight: 700;
+}
+.prose-notes h2 {
+  font-size: 1.45rem;
+  font-weight: 650;
+}
+.prose-notes h3 {
+  font-size: 1.15rem;
+  font-weight: 650;
+}
+.prose-notes ul,
+.prose-notes ol {
+  padding-left: 1.3em;
+}
+.prose-notes ul {
+  list-style: disc;
+}
+.prose-notes ol {
+  list-style: decimal;
+}
+.prose-notes li + li {
+  margin-top: 0.3em;
+}
+.prose-notes a {
+  color: var(--learn);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.prose-notes strong {
+  font-weight: 700;
+}
+.prose-notes code {
+  font-family: var(--font-jetbrains);
+  font-size: 0.86em;
+  background: var(--rule-soft);
+  padding: 0.1em 0.35em;
+  border-radius: 4px;
+}
+.prose-notes pre {
+  font-family: var(--font-jetbrains);
+  font-size: 0.85rem;
+  line-height: 1.55;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 1rem 1.1rem;
+  border-radius: 8px;
+  overflow-x: auto;
+  max-width: 100%;
+}
+@media (prefers-color-scheme: dark) {
+  .prose-notes pre {
+    background: #0a101d;
+    color: var(--ink);
+    border: 1px solid var(--rule);
+  }
+}
+.prose-notes pre code {
+  background: none;
+  padding: 0;
+  font-size: inherit;
+}
+.prose-notes table {
+  border-collapse: collapse;
+  font-size: 0.93rem;
+  display: block;
+  overflow-x: auto;
+}
+.prose-notes th,
+.prose-notes td {
+  border: 1px solid var(--rule);
+  padding: 0.35rem 0.6rem;
+  text-align: left;
+  vertical-align: top;
+}
+.prose-notes th {
+  background: var(--rule-soft);
+  font-weight: 700;
+}
+.prose-notes blockquote {
+  border-left: 3px solid var(--marker);
+  padding-left: 1rem;
+  color: var(--ink-soft);
+}
+.prose-notes hr {
+  border: 0;
+  border-top: 1px solid var(--rule);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
 }

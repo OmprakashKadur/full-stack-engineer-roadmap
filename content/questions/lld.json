@@ -1,0 +1,429 @@
+{
+  "domain": "lld",
+  "title": "Low-Level Design (OOP, patterns, machine-coding LLD)",
+  "version": "1",
+  "lastReviewed": "2026-12-09",
+  "notes": "Common in SDE-2 loops, especially in India. Code in TypeScript; codePython gives the Python equivalent where code is central.",
+  "questions": [
+    {
+      "id": "lld-001",
+      "level": "junior",
+      "topic": "Approach",
+      "type": "design",
+      "market": [
+        "india"
+      ],
+      "question": "How do you approach a low-level design (LLD) interview in 60–90 minutes?",
+      "answer": "1. **Clarify requirements (5–10 min):** list core use cases, actors, and what's out of scope. Write them down.\n2. **Identify entities (nouns)** → classes; **behaviours (verbs)** → methods; relationships (has-a, is-a, uses).\n3. **Sketch a class diagram:** key classes, interfaces, enums, and the 2–3 **design patterns** that fit (Strategy for interchangeable algorithms, Observer for notifications, Factory for creation, State for lifecycles).\n4. **Code the core flow** end to end first (e.g. park → pay → exit), runnable with a small driver/`main`.\n5. **Handle edge cases and concurrency** (two users booking the same seat).\n6. **Extensibility check:** show how a new requirement (new vehicle type, new payment method) needs a new class, not edits everywhere (Open/Closed).\n\nInterviewers grade: clean abstractions, SOLID, naming, working code, and how you handle change.",
+      "keyPoints": [
+        "Requirements first, written down",
+        "Entities → classes, verbs → methods",
+        "Patterns chosen for a reason",
+        "Working core flow before extras",
+        "Concurrency + extensibility discussion"
+      ],
+      "followUps": [
+        "How do you decide between an interface and an abstract class?",
+        "When is a pattern overkill?"
+      ],
+      "redFlags": [
+        "Starting with a database schema instead of the domain model",
+        "God class that does everything"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "lld-002",
+      "level": "junior",
+      "topic": "Principles",
+      "type": "concept",
+      "question": "Explain the SOLID principles with one practical example each.",
+      "answer": "- **S — Single Responsibility:** a class has one reason to change. `InvoiceCalculator` computes totals; `InvoicePrinter` formats them.\n- **O — Open/Closed:** open for extension, closed for modification. Add a `UpiPayment` class implementing `PaymentMethod` instead of adding another `if` in a switch.\n- **L — Liskov Substitution:** subtypes must work wherever the base type is expected. A `Square` that breaks `Rectangle.setWidth` expectations violates it, so prefer separate types.\n- **I — Interface Segregation:** many small interfaces over one fat one. A `Printer` shouldn't be forced to implement `fax()`.\n- **D — Dependency Inversion:** depend on abstractions; inject them. `OrderService` takes a `NotificationSender` interface, so tests can pass a fake and production can pass email or SMS.\n\nThe point of SOLID is to make code **easy to change and test**, not to add layers for their own sake.",
+      "keyPoints": [
+        "All five correctly named",
+        "A concrete example per principle",
+        "Liskov example is a behavioural contract",
+        "Dependency injection for testability",
+        "Pragmatism: not layers for their own sake"
+      ],
+      "followUps": [
+        "Show a violation of Open/Closed in code you've written",
+        "How does DI work in your framework?"
+      ],
+      "redFlags": [
+        "Reciting definitions with no examples"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "lld-003",
+      "level": "junior",
+      "topic": "Principles",
+      "type": "concept",
+      "question": "Composition vs inheritance: when do you use each?",
+      "answer": "**Inheritance** (is-a) shares behaviour through a class hierarchy. It's tightly coupled: subclasses depend on parent internals, deep hierarchies get fragile, and you can't change behaviour at runtime.\n\n**Composition** (has-a) builds behaviour by holding other objects behind interfaces. It's flexible: swap parts at runtime, combine behaviours, and test with fakes.\n\nDefault to **composition**. Use inheritance for a genuine, stable is-a relationship with shared behaviour (for example an abstract `Vehicle` with common fields), usually only one level deep.\n\nExample: rather than `FlyingDuck extends Duck`, `RubberDuck extends Duck`, give `Duck` a `FlyBehavior` and a `QuackBehavior` (the Strategy pattern).",
+      "keyPoints": [
+        "is-a vs has-a",
+        "Coupling and fragility of hierarchies",
+        "Runtime flexibility of composition",
+        "Favour composition, shallow inheritance",
+        "Concrete example"
+      ],
+      "followUps": [
+        "What is the fragile base class problem?"
+      ],
+      "redFlags": [
+        "Using inheritance purely for code reuse across unrelated types"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "lld-004",
+      "level": "mid",
+      "topic": "Patterns",
+      "type": "coding",
+      "question": "Implement payment processing that supports card, UPI and wallet, and makes adding new methods easy.",
+      "answer": "Use the **Strategy** pattern behind an interface, plus a small **registry/factory**, so adding a method means adding a class and not editing the checkout code.\n\n```ts\ninterface PaymentMethod {\n  readonly id: string;\n  pay(amountPaise: number, ctx: { orderId: string }): Promise<{ ok: boolean; ref?: string }>;\n}\n\nclass CardPayment implements PaymentMethod {\n  readonly id = 'card';\n  async pay(amount: number, ctx: { orderId: string }) { /* call gateway */ return { ok: true, ref: `card-${ctx.orderId}` }; }\n}\nclass UpiPayment implements PaymentMethod {\n  readonly id = 'upi';\n  async pay(amount: number, ctx: { orderId: string }) { return { ok: true, ref: `upi-${ctx.orderId}` }; }\n}\n\nclass PaymentRegistry {\n  private methods = new Map<string, PaymentMethod>();\n  register(m: PaymentMethod) { this.methods.set(m.id, m); }\n  get(id: string) {\n    const m = this.methods.get(id);\n    if (!m) throw new Error(`Unsupported payment method: ${id}`);\n    return m;\n  }\n}\n\nclass CheckoutService {\n  constructor(private payments: PaymentRegistry) {}\n  checkout(orderId: string, amount: number, methodId: string) {\n    return this.payments.get(methodId).pay(amount, { orderId });\n  }\n}\n```\nMoney is kept in integer minor units (paise/cents) to avoid floating-point errors. Real systems also add idempotency keys and retries.",
+      "codePython": "from abc import ABC, abstractmethod\nfrom dataclasses import dataclass\n\n@dataclass\nclass PaymentResult:\n    ok: bool\n    ref: str | None = None\n\nclass PaymentMethod(ABC):\n    id: str\n    @abstractmethod\n    def pay(self, amount_paise: int, order_id: str) -> PaymentResult: ...\n\nclass CardPayment(PaymentMethod):\n    id = 'card'\n    def pay(self, amount_paise, order_id):\n        return PaymentResult(True, f'card-{order_id}')\n\nclass UpiPayment(PaymentMethod):\n    id = 'upi'\n    def pay(self, amount_paise, order_id):\n        return PaymentResult(True, f'upi-{order_id}')\n\nclass PaymentRegistry:\n    def __init__(self):\n        self._methods: dict[str, PaymentMethod] = {}\n    def register(self, m: PaymentMethod):\n        self._methods[m.id] = m\n    def get(self, method_id: str) -> PaymentMethod:\n        if method_id not in self._methods:\n            raise ValueError(f'Unsupported payment method: {method_id}')\n        return self._methods[method_id]\n\nclass CheckoutService:\n    def __init__(self, payments: PaymentRegistry):\n        self.payments = payments\n    def checkout(self, order_id: str, amount_paise: int, method_id: str) -> PaymentResult:\n        return self.payments.get(method_id).pay(amount_paise, order_id)",
+      "keyPoints": [
+        "Strategy behind an interface",
+        "Registry/factory removes switch statements",
+        "Open/Closed demonstrated",
+        "Integer minor units for money",
+        "Mentions idempotency"
+      ],
+      "followUps": [
+        "How would you add a retry and fallback to another method?",
+        "Where does the idempotency key live?"
+      ],
+      "redFlags": [
+        "A big switch on a string type inside checkout",
+        "Floats for money"
+      ],
+      "askedAt": [
+        "product",
+        "fintech"
+      ]
+    },
+    {
+      "id": "lld-005",
+      "level": "mid",
+      "topic": "Patterns",
+      "type": "coding",
+      "question": "Implement a type-safe event bus (Observer / pub-sub) for an application.",
+      "answer": "Observers subscribe to typed events; publishers emit without knowing who listens, which decouples modules.\n\n```ts\ntype Events = {\n  orderPlaced: { orderId: string; total: number };\n  userSignedUp: { userId: string };\n};\n\ntype Handler<T> = (payload: T) => void | Promise<void>;\n\nclass EventBus<E extends Record<string, unknown>> {\n  private handlers = new Map<keyof E, Set<Handler<any>>>();\n\n  on<K extends keyof E>(event: K, h: Handler<E[K]>): () => void {\n    if (!this.handlers.has(event)) this.handlers.set(event, new Set());\n    this.handlers.get(event)!.add(h);\n    return () => this.handlers.get(event)!.delete(h); // unsubscribe\n  }\n\n  async emit<K extends keyof E>(event: K, payload: E[K]) {\n    const hs = [...(this.handlers.get(event) ?? [])];\n    const results = await Promise.allSettled(hs.map((h) => h(payload)));\n    results.forEach((r) => r.status === 'rejected' && console.error(event, r.reason));\n  }\n}\n\nconst bus = new EventBus<Events>();\nconst off = bus.on('orderPlaced', ({ orderId }) => console.log('email for', orderId));\n```\nDesign points: one failing handler must not break the others; return an unsubscribe function to avoid memory leaks; in-process buses lose events on crash, so use a durable queue for anything important.",
+      "codePython": "from collections import defaultdict\nfrom typing import Any, Callable\nimport logging\n\nclass EventBus:\n    def __init__(self):\n        self._handlers: dict[str, set[Callable[[Any], None]]] = defaultdict(set)\n\n    def on(self, event: str, handler: Callable[[Any], None]) -> Callable[[], None]:\n        self._handlers[event].add(handler)\n        return lambda: self._handlers[event].discard(handler)\n\n    def emit(self, event: str, payload: Any) -> None:\n        for h in list(self._handlers[event]):\n            try:\n                h(payload)\n            except Exception:\n                logging.exception('handler failed for %s', event)\n\nbus = EventBus()\noff = bus.on('order_placed', lambda p: print('email for', p['order_id']))\nbus.emit('order_placed', {'order_id': 'o1', 'total': 500})",
+      "keyPoints": [
+        "Typed event map",
+        "Unsubscribe to prevent leaks",
+        "Isolate handler failures",
+        "Copy the handler set before iterating",
+        "In-process vs durable queue trade-off"
+      ],
+      "followUps": [
+        "How do you guarantee ordering?",
+        "When would you move this to Kafka or SQS?"
+      ],
+      "redFlags": [
+        "One handler exception stops the rest",
+        "No way to unsubscribe"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "lld-006",
+      "level": "mid",
+      "topic": "Classic problems",
+      "type": "design",
+      "market": [
+        "india"
+      ],
+      "question": "Design a parking lot system.",
+      "answer": "**Requirements:** multiple floors; spot types (bike, car, truck/large, EV); issue a ticket on entry; assign the nearest suitable spot; pay on exit (hourly, by vehicle type); show availability per floor.\n\n**Classes:**\n- `ParkingLot` (singleton-ish facade) has `Floor[]`, `EntryGate[]`, `ExitGate[]`.\n- `Floor` has `ParkingSpot[]`, plus an availability index per `SpotType`.\n- `ParkingSpot { id, type, isFree, vehicle? }`.\n- `Vehicle` (abstract) with `Bike`, `Car`, `Truck`, each mapping to the spot types it fits.\n- `Ticket { id, vehicle, spot, entryTime }`.\n- `SpotAllocationStrategy` interface: `NearestFirst`, `EvPreferred` (**Strategy**).\n- `PricingStrategy` interface: `HourlyPricing`, `WeekendPricing` (**Strategy**).\n- `PaymentMethod` (see lld-004).\n\n**Flow:** `EntryGate.issueTicket(vehicle)` → strategy finds a spot → **atomically** mark the spot taken → ticket. `ExitGate.process(ticket)` → pricing calculates the fee → payment → free the spot → notify display boards (**Observer**).\n\n**Concurrency:** two gates must not grab the same spot. Lock per floor/spot type, or use compare-and-set on the spot, or keep a free-spot queue per type taken under a lock.",
+      "keyPoints": [
+        "Clarified requirements",
+        "Vehicle/spot type mapping",
+        "Allocation and pricing as strategies",
+        "Atomic spot assignment",
+        "Observer for display boards",
+        "Extensible for new vehicle types"
+      ],
+      "followUps": [
+        "How do you support reservations?",
+        "How would this change for 100 lots with a central server?"
+      ],
+      "redFlags": [
+        "A single class with all logic",
+        "Ignoring concurrent gates"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "lld-007",
+      "level": "mid",
+      "topic": "Classic problems",
+      "type": "design",
+      "market": [
+        "india"
+      ],
+      "question": "Design an expense-sharing app (like Splitwise), including simplifying debts.",
+      "answer": "**Entities:** `User`, `Group { members }`, `Expense { paidBy, amount, splits: Split[] }`, `Split` (abstract) with `EqualSplit`, `ExactSplit`, `PercentSplit`, and a `BalanceSheet`.\n\n**Split validation:** each split type validates itself (exact amounts sum to the total; percentages sum to 100) using **Strategy/polymorphism**. Store money in integer minor units and give rounding leftovers to one person deterministically.\n\n**Balances:** keep a net balance per user per group: `net[u] = paid - owed`. Positive means they are owed money.\n\n**Simplify debts (minimise transactions):** greedy with two heaps. Repeatedly match the largest creditor with the largest debtor, settle `min(credit, debt)`, and push back any remainder. It produces at most n−1 transactions. (Finding the true minimum is NP-hard; greedy is the accepted answer.)\n\n```ts\nfunction simplify(net: Map<string, number>) {\n  const cred = [...net].filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);\n  const debt = [...net].filter(([, v]) => v < 0).map(([u, v]) => [u, -v] as [string, number]).sort((a, b) => b[1] - a[1]);\n  const tx: { from: string; to: string; amount: number }[] = [];\n  let i = 0, j = 0;\n  while (i < cred.length && j < debt.length) {\n    const amt = Math.min(cred[i][1], debt[j][1]);\n    tx.push({ from: debt[j][0], to: cred[i][0], amount: amt });\n    cred[i][1] -= amt; debt[j][1] -= amt;\n    if (cred[i][1] === 0) i++;\n    if (debt[j][1] === 0) j++;\n  }\n  return tx;\n}\n```\n(The sorted two-pointer version shown is a simplification; a max-heap re-sorts after partial settlements.)",
+      "codePython": "import heapq\n\ndef simplify(net: dict[str, int]) -> list[tuple[str, str, int]]:\n    cred = [(-v, u) for u, v in net.items() if v > 0]\n    debt = [(v, u) for u, v in net.items() if v < 0]  # v negative: most negative first\n    heapq.heapify(cred)\n    heapq.heapify(debt)\n    tx = []\n    while cred and debt:\n        c_amt, c = heapq.heappop(cred)\n        d_amt, d = heapq.heappop(debt)\n        c_amt, d_amt = -c_amt, -d_amt\n        amt = min(c_amt, d_amt)\n        tx.append((d, c, amt))\n        if c_amt > amt:\n            heapq.heappush(cred, (-(c_amt - amt), c))\n        if d_amt > amt:\n            heapq.heappush(debt, (-(d_amt - amt), d))\n    return tx",
+      "keyPoints": [
+        "Polymorphic split types with validation",
+        "Integer money and deterministic rounding",
+        "Net balance model",
+        "Greedy simplification with heaps",
+        "Knows the exact minimum is NP-hard"
+      ],
+      "followUps": [
+        "How do you handle multiple currencies?",
+        "How do you make edits to past expenses consistent?"
+      ],
+      "redFlags": [
+        "Storing a pairwise debt for every expense with no netting",
+        "Floats for money"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "lld-008",
+      "level": "mid",
+      "topic": "Concurrency",
+      "type": "coding",
+      "question": "Implement a thread-safe token-bucket rate limiter class.",
+      "answer": "Each key has a bucket of `capacity` tokens refilled at `rate` tokens/sec. A request consumes one token or is rejected. Refill **lazily** on access using elapsed time, so no background timers are needed.\n\n```ts\nclass TokenBucketLimiter {\n  private buckets = new Map<string, { tokens: number; last: number }>();\n  constructor(private capacity: number, private ratePerSec: number, private now = () => Date.now()) {}\n\n  tryAcquire(key: string): boolean {\n    const t = this.now();\n    const b = this.buckets.get(key) ?? { tokens: this.capacity, last: t };\n    b.tokens = Math.min(this.capacity, b.tokens + ((t - b.last) / 1000) * this.ratePerSec);\n    b.last = t;\n    const ok = b.tokens >= 1;\n    if (ok) b.tokens -= 1;\n    this.buckets.set(key, b);\n    return ok;\n  }\n}\n```\nIn Node, a single process is effectively atomic here because there's no `await` between read and write. In multi-threaded languages, guard each bucket with a lock (per-key locks to avoid contention). Across servers, move the logic into Redis as an atomic Lua script. The injectable clock makes it testable. Evict idle buckets (LRU/TTL) to bound memory.",
+      "codePython": "import threading, time\n\nclass TokenBucketLimiter:\n    def __init__(self, capacity: int, rate_per_sec: float, now=time.monotonic):\n        self.capacity, self.rate, self.now = capacity, rate_per_sec, now\n        self._buckets: dict[str, list[float]] = {}\n        self._lock = threading.Lock()  # per-key locks reduce contention at scale\n\n    def try_acquire(self, key: str) -> bool:\n        with self._lock:\n            t = self.now()\n            tokens, last = self._buckets.get(key, [self.capacity, t])\n            tokens = min(self.capacity, tokens + (t - last) * self.rate)\n            ok = tokens >= 1\n            if ok:\n                tokens -= 1\n            self._buckets[key] = [tokens, t]\n            return ok",
+      "keyPoints": [
+        "Lazy refill from elapsed time",
+        "Cap at capacity",
+        "Atomicity and locking discussion",
+        "Injectable clock for tests",
+        "Distributed version via Redis/Lua",
+        "Memory bound for idle keys"
+      ],
+      "followUps": [
+        "Implement sliding-window counter instead",
+        "How do you test it deterministically?"
+      ],
+      "redFlags": [
+        "setInterval refilling every bucket",
+        "Using wall-clock time that can jump backwards (prefer monotonic)"
+      ],
+      "askedAt": [
+        "product",
+        "faang",
+        "startup"
+      ]
+    },
+    {
+      "id": "lld-009",
+      "level": "mid",
+      "topic": "Classic problems",
+      "type": "design",
+      "question": "Design an elevator system for a building with multiple elevators.",
+      "answer": "**Entities:** `Building { elevators, floors }`, `Elevator { id, currentFloor, direction, state, stops: sorted sets for up/down }`, `Request` (`HallRequest { floor, direction }` and `CarRequest { elevatorId, floor }`), `Dispatcher`, `Door`, `Display`.\n\n**State pattern:** `Idle`, `MovingUp`, `MovingDown`, `DoorsOpen`, `Maintenance`. Each state handles `onTick`/`onRequest`, which keeps the logic out of giant if-else blocks.\n\n**Scheduling (Strategy):** the `Dispatcher` assigns hall calls using a `SchedulingStrategy`:\n- **SCAN/LOOK:** keep going in the current direction serving stops, then reverse (like a disk arm), which avoids starvation.\n- Cost-based assignment: pick the elevator minimising estimated arrival time (distance, direction match, number of stops, load).\n\n**Concurrency:** requests arrive from many floors at once, so use a thread-safe request queue; each elevator runs its own loop/actor and the dispatcher is the single writer of assignments.\n\n**Extensions:** VIP/express modes, capacity/weight limits, peak-hour strategies (morning up-peak), fire mode overriding everything.",
+      "keyPoints": [
+        "Separate hall vs car requests",
+        "State pattern for elevator lifecycle",
+        "SCAN/LOOK or cost-based dispatching as a strategy",
+        "Starvation avoidance",
+        "Concurrency model",
+        "Special modes as extensions"
+      ],
+      "followUps": [
+        "How do you simulate and test it?",
+        "How would you minimise average wait time in a morning rush?"
+      ],
+      "redFlags": [
+        "Nearest-elevator-only with no direction awareness",
+        "Ignoring concurrency"
+      ],
+      "askedAt": [
+        "product",
+        "faang"
+      ]
+    },
+    {
+      "id": "lld-010",
+      "level": "mid",
+      "topic": "Concurrency",
+      "type": "design",
+      "market": [
+        "india"
+      ],
+      "question": "Design a movie ticket booking system (like BookMyShow) so two users can never book the same seat.",
+      "answer": "**Entities:** `City`, `Cinema`, `Screen`, `Seat { row, number, type }`, `Movie`, `Show { movie, screen, startTime }`, `ShowSeat { show, seat, status: AVAILABLE | HELD | BOOKED, heldBy?, holdExpiresAt? }`, `Booking`, `Payment`.\n\n**Flow:** pick show → see seat map → **hold** selected seats for ~10 minutes → pay → confirm the booking (seats move to BOOKED) or let the hold expire.\n\n**No double booking:**\n- In one DB transaction: `UPDATE show_seats SET status='HELD', held_by=?, hold_expires_at=now()+10m WHERE show_id=? AND seat_id IN (...) AND (status='AVAILABLE' OR (status='HELD' AND hold_expires_at < now()))`. Succeed only if the affected row count equals the number of seats requested, otherwise roll back. This is optimistic and atomic.\n- Or `SELECT ... FOR UPDATE` on those rows (pessimistic).\n- A unique constraint on `(show_id, seat_id)` in `bookings` as the last line of defence.\n\n**Expiry:** holds are released lazily (the condition above) plus a sweeper job; payment callbacks are idempotent and check that the hold is still owned before confirming.\n\n**Scale notes:** seat maps cached and invalidated on change; hot shows may use a Redis hold layer with TTL in front of the DB.",
+      "keyPoints": [
+        "ShowSeat as the unit of contention",
+        "Hold with expiry, then confirm",
+        "Atomic conditional update or row locks",
+        "Unique constraint as safety net",
+        "Idempotent payment confirmation"
+      ],
+      "followUps": [
+        "What if payment succeeds after the hold expired?",
+        "How do you handle a flash sale with 100k users?"
+      ],
+      "redFlags": [
+        "Check-then-update in application code without locking",
+        "Holding seats without expiry"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "lld-011",
+      "level": "mid",
+      "topic": "Patterns",
+      "type": "concept",
+      "question": "Factory vs Builder vs Singleton: when do you use each, and what's wrong with Singleton?",
+      "answer": "- **Factory (method/abstract):** centralises *which* concrete class to create, based on input or config: `NotificationFactory.create('sms')`. Callers depend on the interface only.\n- **Builder:** constructs a complex object step by step with many optional parameters and validation at `build()`: `new HttpRequestBuilder().url(u).header(k, v).timeout(5000).build()`. Avoids telescoping constructors and invalid half-built objects. (In TS/Python, an options object or dataclass with defaults often replaces it.)\n- **Singleton:** exactly one instance (config, connection pool). Problems: hidden global state, hard to test (can't easily substitute), tight coupling, and concurrency issues with lazy initialisation. Prefer creating one instance at the **composition root** and passing it in (dependency injection). In Node, a module-level instance is already a singleton per process.",
+      "keyPoints": [
+        "Factory decides which class",
+        "Builder for complex optional construction",
+        "Singleton downsides: global state, testability",
+        "DI as the alternative",
+        "Language-idiomatic alternatives"
+      ],
+      "followUps": [
+        "How would you make a lazy singleton thread-safe in Java or Python?"
+      ],
+      "redFlags": [
+        "Singletons for everything"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "lld-012",
+      "level": "senior",
+      "topic": "Classic problems",
+      "type": "design",
+      "question": "Design a logging library with levels, multiple outputs (console, file, remote) and pluggable formats.",
+      "answer": "**API:** `logger.info(msg, fields)`, child loggers with bound context (`logger.child({ requestId })`), level filtering.\n\n**Classes:**\n- `Logger { name, level, appenders, context }`: builds a `LogRecord { ts, level, msg, fields, context }`.\n- `Appender` interface: `ConsoleAppender`, `FileAppender` (rotation by size/time), `HttpAppender` (batching, retries).\n- `Formatter` interface: `JsonFormatter`, `TextFormatter`. Each appender has a formatter (**Strategy**).\n- `Filter`s/level thresholds per appender (**Chain of Responsibility** for filters and processors such as redaction).\n- `LoggerFactory` caches loggers by name with hierarchical config.\n\n**Performance and reliability:** never block the request path. Appenders write to an **async bounded buffer** flushed by a background worker; under pressure drop DEBUG first and count drops; flush on shutdown. Avoid building strings for disabled levels (lazy evaluation).\n\n**Safety:** a redaction processor for secrets and PII; never throw from logging.",
+      "keyPoints": [
+        "Logger/Appender/Formatter separation",
+        "Strategy for formats, chain for filters",
+        "Child loggers with context",
+        "Async buffered, non-blocking, drop policy",
+        "Redaction and never throwing"
+      ],
+      "followUps": [
+        "How do you guarantee logs aren't lost on crash?",
+        "How do you correlate logs with traces?"
+      ],
+      "redFlags": [
+        "Synchronous network logging on every call"
+      ],
+      "askedAt": [
+        "product",
+        "faang"
+      ]
+    },
+    {
+      "id": "lld-013",
+      "level": "senior",
+      "topic": "Classic problems",
+      "type": "coding",
+      "question": "Design an in-memory key-value store with TTL and nested transactions (BEGIN / ROLLBACK / COMMIT).",
+      "answer": "**Data:** `Map<key, { value, expiresAt? }>`. TTL is enforced **lazily** on `get` (expired → delete, return null) plus a periodic sampled sweep, which is how Redis does it.\n\n**Transactions:** a **stack of change logs**. `BEGIN` pushes a new layer. Each `set`/`delete` inside a transaction records the key's *previous* value in the top layer (first write only). `ROLLBACK` pops the top layer and restores the previous values. `COMMIT` with nesting merges the top layer's undo entries into the parent (keeping the parent's older value if present), or clears everything if it's outermost.\n\n```ts\ntype Entry = { value: string; expiresAt?: number };\nclass KV {\n  private data = new Map<string, Entry>();\n  private txs: Map<string, Entry | undefined>[] = [];\n  constructor(private now = () => Date.now()) {}\n  get(k: string) {\n    const e = this.data.get(k);\n    if (e?.expiresAt && e.expiresAt <= this.now()) { this.data.delete(k); return null; }\n    return e?.value ?? null;\n  }\n  set(k: string, value: string, ttlMs?: number) {\n    this.record(k);\n    this.data.set(k, { value, expiresAt: ttlMs ? this.now() + ttlMs : undefined });\n  }\n  delete(k: string) { this.record(k); this.data.delete(k); }\n  begin() { this.txs.push(new Map()); }\n  rollback() {\n    const tx = this.txs.pop(); if (!tx) throw new Error('NO TRANSACTION');\n    for (const [k, prev] of tx) prev ? this.data.set(k, prev) : this.data.delete(k);\n  }\n  commit() {\n    const tx = this.txs.pop(); if (!tx) throw new Error('NO TRANSACTION');\n    const parent = this.txs.at(-1);\n    if (parent) for (const [k, prev] of tx) if (!parent.has(k)) parent.set(k, prev);\n  }\n  private record(k: string) {\n    const top = this.txs.at(-1);\n    if (top && !top.has(k)) top.set(k, this.data.get(k));\n  }\n}\n```",
+      "codePython": "import time\n\nclass KV:\n    def __init__(self, now=time.monotonic):\n        self.now = now\n        self.data: dict[str, tuple[str, float | None]] = {}\n        self.txs: list[dict[str, tuple[str, float | None] | None]] = []\n\n    def get(self, k):\n        e = self.data.get(k)\n        if e and e[1] is not None and e[1] <= self.now():\n            del self.data[k]\n            return None\n        return e[0] if e else None\n\n    def set(self, k, value, ttl=None):\n        self._record(k)\n        self.data[k] = (value, self.now() + ttl if ttl else None)\n\n    def delete(self, k):\n        self._record(k)\n        self.data.pop(k, None)\n\n    def begin(self):\n        self.txs.append({})\n\n    def rollback(self):\n        if not self.txs:\n            raise RuntimeError('NO TRANSACTION')\n        for k, prev in self.txs.pop().items():\n            if prev is None:\n                self.data.pop(k, None)\n            else:\n                self.data[k] = prev\n\n    def commit(self):\n        if not self.txs:\n            raise RuntimeError('NO TRANSACTION')\n        tx = self.txs.pop()\n        if self.txs:\n            for k, prev in tx.items():\n                self.txs[-1].setdefault(k, prev)\n\n    def _record(self, k):\n        if self.txs and k not in self.txs[-1]:\n            self.txs[-1][k] = self.data.get(k)",
+      "keyPoints": [
+        "Lazy TTL expiry plus sweep",
+        "Undo log per transaction layer",
+        "Record only the first previous value per layer",
+        "Nested commit merges into parent",
+        "Injectable clock for tests"
+      ],
+      "followUps": [
+        "How would you add persistence (AOF/snapshots)?",
+        "What's the memory cost of large transactions?"
+      ],
+      "redFlags": [
+        "Copying the entire map on BEGIN (works but O(n) per transaction; must at least mention the cost)"
+      ],
+      "askedAt": [
+        "product",
+        "startup",
+        "faang"
+      ]
+    },
+    {
+      "id": "lld-014",
+      "level": "senior",
+      "topic": "Patterns",
+      "type": "design",
+      "question": "Design a cache library with pluggable eviction policies (LRU, LFU, TTL) and stats.",
+      "answer": "**Interface:** `Cache<K, V> { get, put, delete, size, stats() }`, constructed with `capacity`, an `EvictionPolicy<K>` and optional `ttl`.\n\n**Separate storage from policy (Strategy):**\n- `Storage<K, V>`: a hash map.\n- `EvictionPolicy<K>`: `onAccess(k)`, `onInsert(k)`, `onRemove(k)`, `evictCandidate(): K`.\n  - `LruPolicy`: doubly linked list + map, O(1).\n  - `LfuPolicy`: frequency → doubly linked list buckets + `minFreq` pointer, O(1).\n  - `FifoPolicy`: a queue.\n- TTL as a **decorator** or a check in `get` with lazy expiry.\n\n**Put flow:** if full and the key is new → `evictCandidate()` → remove from storage and policy → insert → `onInsert`.\n\n**Extras:** stats (hits, misses, evictions) via counters; eviction listeners (**Observer**) for write-back; thread safety with a lock or segmented locks (striping); `getOrLoad(k, loader)` with single-flight to prevent stampedes.\n\nThe test of a good design is adding a new policy without touching `Cache`.",
+      "keyPoints": [
+        "Storage vs policy separation",
+        "O(1) LRU and LFU structures",
+        "TTL as decorator/lazy check",
+        "Stats and eviction listeners",
+        "Thread safety and single-flight loading"
+      ],
+      "followUps": [
+        "Implement O(1) LFU",
+        "How does Caffeine's W-TinyLFU improve hit rates?"
+      ],
+      "redFlags": [
+        "Eviction logic hard-coded inside put with a policy enum switch"
+      ],
+      "askedAt": [
+        "product",
+        "faang"
+      ]
+    },
+    {
+      "id": "lld-015",
+      "level": "staff",
+      "topic": "Architecture",
+      "type": "design",
+      "question": "How do you structure a large codebase so many teams can work in it without stepping on each other (modular monolith)?",
+      "answer": "**Organise by domain, not by layer:** `billing/`, `orders/`, `identity/`, each owning its domain model, application services, persistence and API. Not top-level `controllers/`, `services/`, `models/`.\n\n**Explicit module boundaries:**\n- Each module exposes a small **public interface** (facade or contracts package); internals are private. Enforce it with lint rules or dependency checks in CI (eslint boundaries, dependency-cruiser, ArchUnit, import-linter in Python).\n- No shared database tables across modules; communicate through interfaces or **domain events**.\n- Dependency direction: domain ← application ← infrastructure (hexagonal / ports and adapters), so business logic doesn't import frameworks.\n\n**Team process:** CODEOWNERS per module, versioned internal contracts, ADRs for cross-module changes, module-level test suites so CI runs only what changed.\n\n**Why not microservices first:** a modular monolith gives most of the decoupling without network failures, distributed transactions and ops cost. Clean modules are also exactly what you extract later when one needs independent scaling or deploys.",
+      "keyPoints": [
+        "Domain-oriented modules",
+        "Public interfaces with enforced boundaries",
+        "No shared tables; events between modules",
+        "Hexagonal dependency direction",
+        "Ownership and CI tooling",
+        "Monolith-first reasoning with an extraction path"
+      ],
+      "followUps": [
+        "What signals tell you it's time to extract a service?",
+        "How do you migrate a big-ball-of-mud toward this incrementally?"
+      ],
+      "redFlags": [
+        "'Just split into microservices'",
+        "Boundaries by convention only, not enforced"
+      ],
+      "askedAt": [
+        "product",
+        "faang"
+      ]
+    }
+  ]
+}

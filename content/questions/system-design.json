@@ -1,0 +1,610 @@
+{
+  "domain": "system-design",
+  "title": "System Design (classic + AI systems)",
+  "version": "2",
+  "lastReviewed": "2026-12-09",
+  "questions": [
+    {
+      "id": "sd-001",
+      "level": "mid",
+      "topic": "Classic",
+      "type": "design",
+      "question": "Design a URL shortener (like a link-shortening service).",
+      "answer": "**Requirements:** create short link, redirect, optional custom alias & expiry, analytics. Read-heavy (≈100:1).\n\n**Estimates:** 100M new links/month ≈ 40 writes/s; 4k redirects/s avg, peaks 10×. 5 years ≈ 6B links × ~500 B ≈ 3 TB.\n\n**Key generation:** 7 chars base62 = 3.5 trillion keys. Options: (a) counter/ID generator (Snowflake or DB sequence ranges per server) → base62 encode — no collisions; (b) hash + collision check; (c) pre-generated key pool. Prefer (a) with ranges.\n\n**Storage:** KV/wide-column or Postgres sharded by key: `short → long, owner, expires_at`.\n\n**Redirect path:** CDN/edge → cache (Redis, hot links) → DB. Return **302** if you need analytics on every hit (301 gets cached by browsers).\n\n**Analytics:** emit click event to a queue/stream → aggregate asynchronously; never block the redirect.\n\n**Other:** rate-limit creation, malware URL scanning, expiry via TTL/cleanup job.",
+      "keyPoints": [
+        "Read-heavy estimate",
+        "Collision-free key generation",
+        "Cache + CDN on redirect path",
+        "301 vs 302 trade-off",
+        "Async analytics",
+        "Abuse prevention"
+      ],
+      "followUps": [
+        "How do you generate unique IDs across many servers?",
+        "How would you support 1M redirects/s?"
+      ],
+      "redFlags": [
+        "Synchronous analytics write on redirect",
+        "Random keys with no collision handling"
+      ],
+      "askedAt": [
+        "faang",
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "sd-002",
+      "level": "mid",
+      "topic": "Classic",
+      "type": "design",
+      "question": "Design a rate limiter for an API.",
+      "answer": "**Where:** at the API gateway/middleware, keyed by user/API key/IP, with per-endpoint rules.\n\n**Algorithms:**\n- **Token bucket** — capacity B, refill r/s; allows bursts; most common.\n- **Fixed window counter** — simple; burst at window edges.\n- **Sliding window log** — exact, memory-heavy.\n- **Sliding window counter** — weighted blend of current and previous window; good accuracy, O(1) memory.\n\n**Distributed:** central Redis with atomic Lua script (read-refill-decrement in one op) so multiple gateway instances share counts; or local limits + periodic sync for very high throughput (approximate).\n\n**Response:** `429` with `Retry-After` and `RateLimit-*` headers.\n\n**Failure mode:** if Redis is down — fail open (availability) or closed (protection)? Usually fail open with local fallback limits.\n\nRules stored in config, hot-reloaded.",
+      "keyPoints": [
+        "Placement & keys",
+        "Compare algorithms",
+        "Atomic distributed counters",
+        "429 + headers",
+        "Fail-open vs fail-closed decision"
+      ],
+      "followUps": [
+        "How do you rate-limit LLM usage by tokens rather than requests?"
+      ],
+      "redFlags": [
+        "In-memory counters per instance presented as global"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "sd-003",
+      "level": "senior",
+      "topic": "Classic",
+      "type": "design",
+      "question": "Design a chat system (1:1 and group) with online presence.",
+      "answer": "**Requirements:** send/receive in real time, history, group chats up to ~500, delivery/read receipts, presence, push notifications offline; 50M DAU.\n\n**Connections:** clients hold **WebSocket** connections to stateless chat gateways behind an L4/L7 LB. A **session registry** (Redis) maps user → gateway node.\n\n**Send path:** client → gateway → chat service assigns a per-conversation **sequence number**, persists to message store → publishes to a pub/sub/stream partitioned by conversation id → gateways holding recipients' connections push it; offline recipients get push notifications.\n\n**Storage:** messages in a wide-column store (Cassandra/Scylla-like) partitioned by `conversation_id`, clustered by sequence/time — fast range reads for history. Metadata (users, groups) in SQL.\n\n**Ordering & delivery:** per-conversation ordering via sequence; client acks; at-least-once with client-side dedupe by message id; clients sync from last seen seq on reconnect.\n\n**Presence:** heartbeat to presence service with TTL; fan out presence only to friends currently online (batch/throttle).\n\n**Groups:** fan-out on write to members' connections; very large channels use fan-out on read.",
+      "keyPoints": [
+        "WebSocket gateways + session registry",
+        "Per-conversation sequencing",
+        "Partitioned message store",
+        "At-least-once + dedupe + resync",
+        "Presence via heartbeats/TTL",
+        "Group fan-out strategy"
+      ],
+      "followUps": [
+        "How do you add end-to-end encryption?",
+        "How do you handle a gateway node dying?"
+      ],
+      "redFlags": [
+        "Polling every second",
+        "Single global message order"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "sd-004",
+      "level": "senior",
+      "topic": "Classic",
+      "type": "design",
+      "question": "Design a news feed (home timeline) for a social network.",
+      "answer": "**Core trade-off:** fan-out on **write** (push post ids into each follower's precomputed feed cache) vs on **read** (pull from followees at read time and merge).\n\n- Push: fast reads, expensive for celebrities (millions of followers).\n- Pull: cheap writes, slow reads.\n- **Hybrid:** push for normal users; for celebrities, pull at read time and merge.\n\n**Components:** post service (posts in DB + object storage for media + CDN), social graph service, fan-out workers consuming a post-created stream, feed cache (Redis lists of post ids per user, capped ~800), feed service that hydrates ids → post objects (batch gets, cached), ranking service (features + model) for ranked feeds.\n\n**Pagination:** cursor by score/time. **Edge cases:** deleted posts filtered at hydration, privacy changes, inactive users skip fan-out (build lazily on return).",
+      "keyPoints": [
+        "Fan-out write vs read",
+        "Hybrid for celebrities",
+        "Feed cache of ids + hydration",
+        "Async fan-out workers",
+        "Ranking",
+        "Cursor pagination & deletes"
+      ],
+      "followUps": [
+        "How would you add ML ranking without blowing latency?"
+      ],
+      "redFlags": [
+        "Querying all followees' posts with a giant SQL join per request at scale"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "sd-005",
+      "level": "senior",
+      "topic": "AI systems",
+      "type": "design",
+      "question": "Design a RAG-based support assistant for a SaaS company with 50k help articles and private customer data.",
+      "answer": "**Requirements:** answer customer questions with citations, use account-specific data, hand off to humans, p95 first token < 2 s, no cross-tenant leaks.\n\n**Ingestion:** CMS webhooks → parser → chunker (by headings) → embeddings → hybrid index (vector + BM25) with metadata (product, version, locale, visibility). Re-index on change; nightly reconciliation.\n\n**Request flow:** auth → conversation service → **query rewriting** (use history) → **router** (FAQ / account question / action / escalate) → retrieval with tenant & visibility filters → rerank → LLM with system prompt + retrieved docs + **account data via tools** (read-only, scoped to the caller's tenant) → streamed answer with citations.\n\n**Actions:** e.g. 'reset my API key' via tools requiring confirmation; destructive actions → human.\n\n**Safety:** treat retrieved/user content as untrusted; output checks (no PII of others, no policy-violating promises); escalation when confidence is low or user is frustrated.\n\n**Evals & ops:** golden set from real tickets, retrieval recall + answer faithfulness + resolution rate; traces; cost per conversation; human review queue; feedback becomes new eval cases.\n\n**Cost:** small model for routing/rewriting, larger for answers, prompt caching for the system prompt.",
+      "keyPoints": [
+        "Ingestion & freshness",
+        "Router + hybrid retrieval + rerank",
+        "Tenant-scoped tools & filters",
+        "Human escalation",
+        "Injection & output safety",
+        "Eval metrics incl. resolution rate",
+        "Cost plan"
+      ],
+      "followUps": [
+        "How do you measure 'resolution' without a label?",
+        "What happens during an LLM provider outage?"
+      ],
+      "redFlags": [
+        "Putting all customer data into one shared vector index without filters"
+      ],
+      "askedAt": [
+        "ai-lab",
+        "startup",
+        "product"
+      ]
+    },
+    {
+      "id": "sd-006",
+      "level": "senior",
+      "topic": "Classic",
+      "type": "design",
+      "question": "Design a notification system (email, SMS, push) for 100M users.",
+      "answer": "**API:** `send(user_id, template, data, channels, priority, idempotency_key)`.\n\n**Flow:** producers → notification service (validate, idempotency check, load user preferences/opt-outs, quiet hours, rate caps) → render template (localized) → enqueue per channel & priority (separate queues so marketing blasts can't delay OTPs) → channel workers call providers (email/SMS/push vendors) with retries, backoff, and **provider failover** → record status → receive delivery webhooks.\n\n**Scale:** partitioned queues, horizontally scaled workers, per-provider rate limiting, batch sends for campaigns, scheduled sends via a delayed queue.\n\n**Data:** preferences (SQL), notification log (wide-column/time-series, TTL), templates (versioned).\n\n**Reliability:** at-least-once + idempotency keys to avoid duplicate texts; DLQ with alerting; observability per channel (send rate, failure rate, latency).",
+      "keyPoints": [
+        "Preferences/opt-outs & quiet hours",
+        "Priority-separated queues",
+        "Retries + provider failover",
+        "Idempotency to prevent duplicates",
+        "DLQ & metrics"
+      ],
+      "followUps": [
+        "How do you guarantee OTPs arrive within 10 s?"
+      ],
+      "redFlags": [
+        "Sending synchronously in the request path"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "sd-007",
+      "level": "mid",
+      "topic": "Fundamentals",
+      "type": "concept",
+      "question": "Explain the CAP theorem and PACELC with a practical example.",
+      "answer": "**CAP:** during a network **P**artition, a distributed store must choose **C**onsistency (refuse/serve errors to stay correct) or **A**vailability (serve possibly stale data). Without partitions you can have both — so CAP is really about partition behavior.\n\n**PACELC** extends it: if Partition → A or C; **E**lse → trade **L**atency vs **C**onsistency (synchronous replication across regions is consistent but slow).\n\nExamples: a bank balance or inventory reservation → prefer **CP** (better to reject than double-spend). A social feed, likes count, product catalog → **AP** with eventual consistency (stale for seconds is fine). Many systems let you choose per operation (quorum reads/writes, e.g. R + W > N).",
+      "keyPoints": [
+        "CAP is about behavior during partitions",
+        "PACELC adds latency vs consistency",
+        "Concrete CP vs AP examples",
+        "Tunable consistency/quorums"
+      ],
+      "followUps": [
+        "What is linearizability vs eventual consistency vs read-your-writes?"
+      ],
+      "redFlags": [
+        "'Pick any two of three' with no partition framing"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "sd-008",
+      "level": "mid",
+      "topic": "Fundamentals",
+      "type": "concept",
+      "question": "How do you scale a relational database as traffic grows?",
+      "answer": "In roughly this order:\n1. **Optimize:** indexes, query fixes, connection pooling (PgBouncer), remove N+1.\n2. **Vertical scaling:** bigger instance — simple, surprisingly far.\n3. **Caching:** Redis for hot reads; CDN for public data.\n4. **Read replicas:** route reads to replicas; handle **replication lag** (read-your-writes from primary after a write).\n5. **Functional partitioning:** split by domain/service into separate databases.\n6. **Sharding** (horizontal partitioning) by a key such as tenant_id/user_id: choose a key that spreads load and keeps most queries single-shard; use consistent hashing or a directory service; cross-shard queries and transactions become hard; plan resharding.\n7. Consider a distributed SQL database if you need global scale with SQL semantics.\n\nMove to the next step only when metrics show you need it.",
+      "keyPoints": [
+        "Optimize before scaling",
+        "Pooling",
+        "Replicas + lag handling",
+        "Sharding key choice & costs",
+        "Incremental, metrics-driven"
+      ],
+      "followUps": [
+        "How would you reshard with zero downtime?",
+        "What is a hot shard and how do you fix it?"
+      ],
+      "redFlags": [
+        "Sharding first"
+      ],
+      "askedAt": [
+        "faang",
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "sd-009",
+      "level": "staff",
+      "topic": "AI systems",
+      "type": "design",
+      "question": "Design an autonomous coding agent service that fixes bugs from tickets and opens pull requests.",
+      "answer": "**Flow:** ticket webhook → triage (is it in scope? which repo?) → job queue → **durable agent run** → sandbox → PR → human review.\n\n**Sandbox:** isolated microVM/container per run, repo cloned with a short-lived, **repo-scoped** token, network egress allowlisted (package registries only), CPU/time limits, no prod credentials.\n\n**Agent:** tools = read/search files, edit, run tests/linters, run commands (in sandbox), create branch/PR. Loop with max steps/time/cost budgets; plan file; compaction for long runs; checkpoints so it resumes after crashes.\n\n**Quality gates:** must reproduce the bug with a failing test first, then make it pass; full test suite + lint in CI; PR description with reasoning; never auto-merge — human review required.\n\n**Safety:** ticket text is untrusted (injection could ask to exfiltrate secrets) → no secrets in sandbox, egress limits, diff scanning for secrets/suspicious changes.\n\n**Evals:** benchmark of historical bugs with known fixes (pass@1, test pass rate, review acceptance rate), cost per resolved ticket, time-to-PR. **Ops:** traces per run, replay, feedback from reviewers into evals.",
+      "keyPoints": [
+        "Isolated sandbox with scoped creds and egress control",
+        "Durable, budgeted agent loop",
+        "Test-first verification",
+        "Human review, no auto-merge",
+        "Injection threat model",
+        "Offline benchmark + online acceptance metrics"
+      ],
+      "followUps": [
+        "How do you decide which tickets the agent should attempt?",
+        "How do you scale to 10k concurrent runs?"
+      ],
+      "redFlags": [
+        "Agent runs with production credentials",
+        "Auto-merging"
+      ],
+      "askedAt": [
+        "ai-lab",
+        "faang"
+      ]
+    },
+    {
+      "id": "sd-010",
+      "level": "senior",
+      "topic": "Classic",
+      "type": "design",
+      "question": "Design a distributed job scheduler (cron at scale).",
+      "answer": "**Requirements:** schedule one-off and recurring jobs, at-least-once execution, retries, no double execution where avoidable, visibility.\n\n**Components:** API to create jobs → jobs table (`next_run_at`, schedule, payload, status) partitioned by time bucket → **scheduler** instances that claim due jobs (`SELECT … FOR UPDATE SKIP LOCKED` or partitioned ownership via leader election) → push to a work queue → **workers** execute with **leases/heartbeats** (if a worker dies, lease expires and the job is retried) → compute next run for recurring jobs.\n\n**Correctness:** jobs must be idempotent (at-least-once); unique execution id; retries with backoff and max attempts → DLQ; time zones & DST handled by storing schedule + tz and computing in UTC.\n\n**Scale:** shard by job id hash; time-wheel/bucketed scanning instead of scanning the whole table.\n\n**Ops:** per-job history, alerts on missed schedules, pause/resume, concurrency limits per tenant.",
+      "keyPoints": [
+        "Durable job store",
+        "Claiming with SKIP LOCKED or leader election",
+        "Leases/heartbeats",
+        "Idempotency & retries/DLQ",
+        "Time zone handling",
+        "Sharding"
+      ],
+      "followUps": [
+        "How do you guarantee a job runs at most once?"
+      ],
+      "redFlags": [
+        "Single cron box as the design"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "sd-011",
+      "level": "junior",
+      "topic": "Fundamentals",
+      "type": "concept",
+      "question": "What does a load balancer do? L4 vs L7, and common algorithms?",
+      "answer": "A load balancer spreads traffic across multiple servers, giving **scalability** (add servers), **availability** (health checks remove bad servers) and a single entry point (often also terminating TLS).\n\n- **L4 (transport):** routes by IP/port on TCP/UDP connections without reading the request. Very fast, protocol-agnostic.\n- **L7 (application):** understands HTTP: routes by path, host or headers, terminates TLS, can rewrite, add headers, do sticky sessions by cookie, and apply WAF/rate limits.\n\n**Algorithms:** round robin (and weighted), least connections (good for long requests), least response time, consistent hashing on a key (cache affinity), random-of-two (pick the less loaded of two random servers).\n\nAlso: health checks (active/passive), connection draining during deploys, avoiding the LB itself as a single point of failure (redundant pairs, managed LBs, DNS/anycast in front).",
+      "keyPoints": [
+        "Purpose: scale, availability, entry point",
+        "L4 vs L7 differences",
+        "Several algorithms with use cases",
+        "Health checks and draining",
+        "LB redundancy"
+      ],
+      "followUps": [
+        "Why are sticky sessions a problem for scaling?"
+      ],
+      "redFlags": [
+        "No mention of health checks"
+      ],
+      "askedAt": [
+        "startup",
+        "product"
+      ]
+    },
+    {
+      "id": "sd-012",
+      "level": "junior",
+      "topic": "Fundamentals",
+      "type": "concept",
+      "question": "Vertical vs horizontal scaling: what are the trade-offs, and what makes a service easy to scale horizontally?",
+      "answer": "**Vertical (scale up):** a bigger machine. Simple, no code changes, but there's a ceiling, cost grows non-linearly, and it stays a single point of failure.\n\n**Horizontal (scale out):** more machines behind a load balancer. Near-unlimited and more resilient, but needs the app to support it and adds distributed-systems complexity.\n\nTo scale out easily, a service should be **stateless**: no user sessions or uploaded files on local disk/memory. Put sessions in Redis or signed cookies, files in object storage, and shared state in a database or cache. It also needs idempotent handlers (retries can land anywhere), externalised config, and fast startup with health checks.\n\nDatabases are the hard part: stateless app tiers scale out easily, while data tiers need replicas and sharding (see sd-008).",
+      "keyPoints": [
+        "Ceiling and SPOF of vertical",
+        "Complexity of horizontal",
+        "Statelessness requirements",
+        "Data tier is the hard part"
+      ],
+      "followUps": [
+        "How would you autoscale a stateless service?"
+      ],
+      "redFlags": [
+        "Storing sessions in server memory and adding more servers"
+      ],
+      "askedAt": [
+        "startup",
+        "product"
+      ]
+    },
+    {
+      "id": "sd-013",
+      "level": "junior",
+      "topic": "Fundamentals",
+      "type": "concept",
+      "question": "Where can you cache in a web system, and what is a CDN good for?",
+      "answer": "Caching layers from closest to the user:\n1. **Browser cache** via `Cache-Control`/ETag headers; hashed static assets cached 'forever'.\n2. **CDN** (edge servers worldwide): serves static assets, images and video, and cacheable API/HTML responses close to users. Cuts latency and origin load, absorbs traffic spikes and some DDoS.\n3. **Reverse proxy/gateway cache** in front of your app.\n4. **Application cache** (Redis/Memcached) for computed results, sessions and hot DB rows.\n5. **Database caches** (buffer pool, query cache, materialised views).\n\nEach layer trades **freshness** for speed. Decide per data type: what TTL is acceptable, how invalidation happens (purge, versioned URLs, delete-on-write) and whether data is user-specific (never cache private responses at a shared CDN without varying correctly; use `private` or `Vary`).",
+      "keyPoints": [
+        "Multiple cache layers",
+        "CDN benefits: latency, offload, spikes",
+        "Cache headers",
+        "Freshness vs speed",
+        "Private data safety"
+      ],
+      "followUps": [
+        "How do you invalidate a CDN cache after a deploy?"
+      ],
+      "redFlags": [
+        "Caching authenticated responses publicly"
+      ],
+      "askedAt": [
+        "startup",
+        "product"
+      ]
+    },
+    {
+      "id": "sd-014",
+      "level": "junior",
+      "topic": "Fundamentals",
+      "type": "concept",
+      "question": "How do you do back-of-the-envelope estimation in a design interview? Estimate storage for a photo-sharing app.",
+      "answer": "Use round numbers and state assumptions out loud; the goal is the **order of magnitude**, which drives design choices.\n\nUseful constants: 1 day ≈ 86,400 s ≈ **10⁵ s**; memory read ~100 ns, SSD read ~100 µs, same-region network round trip ~0.5 ms, cross-continent ~150 ms.\n\n**Example:** 100M daily active users; 10% post 1 photo/day → **10M photos/day**. Average 2 MB original + ~300 KB of resized versions ≈ 2.3 MB → **~23 TB/day**, **~8.4 PB/year** (before replication ×3). Writes ≈ 10M / 10⁵ ≈ **100 uploads/s** (peak ×3–5). Reads: if each user views 50 photos/day → 5B views/day ≈ **50k reads/s**, which says CDN-heavy delivery.\n\nConclusions: object storage plus CDN for blobs, metadata in a DB (10M rows/day ≈ 3.6B/year → plan partitioning), read-heavy (~500:1) so cache aggressively.",
+      "keyPoints": [
+        "Stated assumptions",
+        "Seconds-per-day shortcut",
+        "Storage, QPS read/write, peak factor",
+        "Conclusions that drive design"
+      ],
+      "followUps": [
+        "Estimate bandwidth for the CDN"
+      ],
+      "redFlags": [
+        "Precise arithmetic with no design conclusions"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "sd-015",
+      "level": "mid",
+      "topic": "Fundamentals",
+      "type": "concept",
+      "question": "What is consistent hashing and why is it used?",
+      "answer": "With naive `hash(key) % N`, changing the number of nodes N remaps almost **every** key: a cache cluster loses nearly all hits and data must move everywhere.\n\n**Consistent hashing** puts nodes and keys on a hash **ring**; each key belongs to the next node clockwise. Adding or removing a node only moves the keys in its neighbouring arc, about **1/N** of keys.\n\n**Virtual nodes:** each physical node appears at many points on the ring, smoothing load imbalance and spreading a failed node's keys across many nodes. Weights can be done by giving bigger machines more virtual nodes.\n\nUsed in distributed caches, DynamoDB/Cassandra-style partitioning, load balancers needing affinity, and sharded queues. Alternatives: rendezvous (highest random weight) hashing, or a directory/lookup service for explicit placement.",
+      "keyPoints": [
+        "Problem with modulo hashing",
+        "Ring and clockwise assignment",
+        "~1/N keys move",
+        "Virtual nodes for balance",
+        "Real uses"
+      ],
+      "followUps": [
+        "How do you handle a hot key that one node can't serve?"
+      ],
+      "redFlags": [
+        "Not explaining why modulo fails"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "sd-016",
+      "level": "mid",
+      "topic": "Classic",
+      "type": "design",
+      "question": "Design search autocomplete (typeahead) for a search box with 10M daily users.",
+      "answer": "**Requirements:** top 5–10 suggestions per prefix, under 100 ms end to end, ranked by popularity (optionally personalised), updated daily or hourly.\n\n**Data pipeline (offline):** search logs → aggregate query frequencies (batch/stream job) → filter (spam, offensive, PII) → build a **prefix index**: a trie where each node stores its **precomputed top-K** completions, or simply a key-value map `prefix → top-K list` for prefixes up to ~20 chars.\n\n**Serving:** stateless suggestion service holding the index **in memory** (sharded by prefix range if large), replicated across regions; results cached at CDN/edge for popular short prefixes.\n\n**Client:** debounce keystrokes (~100–150 ms), cancel stale requests, cache previous prefixes locally, keyboard navigation.\n\n**Updates:** rebuild the index periodically and hot-swap; trending queries via a streaming path with a smaller real-time layer merged at query time.\n\n**Extensions:** personalisation re-ranks a global candidate list with user history; typo tolerance via fuzzy matching.",
+      "keyPoints": [
+        "Offline aggregation pipeline",
+        "Trie/prefix map with precomputed top-K",
+        "In-memory serving, sharded and replicated",
+        "Client debounce + cancellation",
+        "Index refresh and trending path"
+      ],
+      "followUps": [
+        "How do you support multiple languages?",
+        "How do you prevent offensive suggestions?"
+      ],
+      "redFlags": [
+        "SQL LIKE 'prefix%' on the query log per keystroke"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "sd-017",
+      "level": "mid",
+      "topic": "Classic",
+      "type": "design",
+      "question": "Design a file storage and sync service (like Dropbox/Google Drive).",
+      "answer": "**Upload:** client splits files into **chunks** (e.g. 4 MB), hashes each, and asks the metadata service which chunks are missing (**dedupe**), then uploads only those directly to object storage via **pre-signed URLs**. Resumable on failure.\n\n**Metadata service + DB:** files, folders, versions, chunk lists, permissions, sharing. Strongly consistent (SQL), sharded by user/workspace.\n\n**Sync:** each change creates a new version and an entry in a per-user **change journal** with an increasing cursor. Clients long-poll or hold a WebSocket to a notification service, then fetch changes since their cursor. **Delta sync**: only changed chunks are transferred.\n\n**Conflicts:** two devices editing offline → keep both ('conflicted copy') rather than silently overwriting.\n\n**Download/sharing:** pre-signed URLs plus CDN for popular shared files; permission checks in metadata.\n\n**Other:** encryption at rest, virus scanning async, trash/retention, quotas, garbage-collecting orphan chunks with reference counts.",
+      "keyPoints": [
+        "Chunking + content hashing + dedupe",
+        "Direct-to-storage pre-signed uploads",
+        "Consistent metadata DB",
+        "Change journal with cursors + notifications",
+        "Conflict handling",
+        "Chunk GC"
+      ],
+      "followUps": [
+        "How do you sync a 10 GB file that changed by 1 byte?"
+      ],
+      "redFlags": [
+        "Uploading whole files through the app servers"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "sd-018",
+      "level": "mid",
+      "topic": "Fundamentals",
+      "type": "design",
+      "question": "How do you generate unique IDs across many servers? Compare options.",
+      "answer": "- **DB auto-increment:** simple, ordered, but a single bottleneck and reveals counts. Can be split by giving servers ID ranges/blocks.\n- **UUIDv4:** random, no coordination; 128 bits, not sortable, so it fragments B-tree indexes.\n- **UUIDv7 / ULID:** timestamp prefix + randomness → **time-sortable**, index-friendly, no coordination. A great default today.\n- **Snowflake-style 64-bit:** `timestamp (41 bits) | machine id (10) | sequence (12)` → ~4k IDs/ms per machine, sortable, compact. Needs unique machine ids (assigned via config/ZooKeeper) and handling of **clock skew** (refuse or wait if the clock goes backwards).\n\nChoose by: need for ordering, size (64-bit fits nicely in DBs and URLs), coordination cost, and whether IDs should be guessable (don't expose sequential IDs where enumeration is a risk).",
+      "keyPoints": [
+        "Several options with trade-offs",
+        "Sortability and index locality",
+        "Snowflake bit layout",
+        "Clock skew handling",
+        "Guessability concern"
+      ],
+      "followUps": [
+        "How would you design ID generation for a URL shortener specifically?"
+      ],
+      "redFlags": [
+        "Timestamp alone as an ID"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "sd-019",
+      "level": "senior",
+      "topic": "Classic",
+      "type": "design",
+      "question": "Design a video streaming platform (upload, process, watch).",
+      "answer": "**Upload:** resumable multipart upload direct to object storage → event → **transcoding pipeline** (a DAG of jobs on a queue/worker fleet): split the video into segments, transcode each to multiple **bitrates/resolutions** (the bitrate ladder) and codecs in parallel, generate thumbnails, captions, content moderation. Output **HLS/DASH** manifests + segments.\n\n**Playback:** client fetches the manifest from a CDN and uses **adaptive bitrate (ABR)**, switching quality based on bandwidth. Segments are served from the **CDN** (the majority of cost and traffic); popular content is pre-positioned and the long tail is fetched from origin on demand.\n\n**Metadata:** video info, channels, comments in SQL/NoSQL; view counts via a streaming pipeline (approximate, batched), not per-view DB writes; search index; recommendation service.\n\n**Scale and cost:** storage tiers (hot vs cold), encoding only popular videos in expensive codecs, per-title encoding.\n\n**Other:** DRM and signed URLs for paid content, live streaming as a separate low-latency path (smaller segments, LL-HLS/WebRTC), analytics for QoE (startup time, rebuffer rate).",
+      "keyPoints": [
+        "Transcoding DAG to multiple bitrates",
+        "HLS/DASH + adaptive bitrate",
+        "CDN-centric delivery",
+        "Async view counting",
+        "Storage/codec cost trade-offs",
+        "QoE metrics"
+      ],
+      "followUps": [
+        "How does live streaming change the design?",
+        "How do you reduce CDN cost?"
+      ],
+      "redFlags": [
+        "Serving video files from app servers"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "sd-020",
+      "level": "senior",
+      "topic": "Classic",
+      "type": "design",
+      "question": "Design a flash-sale system: 100k users trying to buy 1,000 items at 10:00:00.",
+      "answer": "**Problems:** a massive traffic spike, **oversell** risk, and fairness/bots.\n\n1. **Protect the core:** static/product pages served from CDN; a **virtual waiting room** (queue tokens issued at random or arrival order) admits users at a rate the backend can handle. Rate limiting and bot detection (CAPTCHA-free signals, device fingerprints, per-account limits).\n2. **Inventory as the hot spot:** keep stock in **Redis** with an atomic decrement (Lua: `if stock > 0 then decr, record reservation`) to grant a **reservation** with a TTL (e.g. 5 minutes to pay). Shard a very hot SKU's stock into N buckets to spread the load.\n3. **Order creation async:** reservation → enqueue order → workers write to the DB with a unique constraint on (user, sale) to prevent duplicate purchases → payment.\n4. **Expiry:** unpaid reservations return stock to Redis.\n5. **Source of truth:** the DB reconciles against Redis after the sale; oversell is prevented by the atomic decrement, and the DB constraint backs it up.\n6. **UX:** clear queue position, 'sold out' propagated quickly via cache/CDN.\n\nLoad-test the whole path beforehand and pre-scale.",
+      "keyPoints": [
+        "Waiting room / admission control",
+        "Atomic inventory decrement with reservations + TTL",
+        "Hot key sharding",
+        "Async order processing with DB constraints",
+        "Bot/fairness controls",
+        "Pre-scaling and load testing"
+      ],
+      "followUps": [
+        "What if Redis fails mid-sale?",
+        "How do you guarantee one item per user?"
+      ],
+      "redFlags": [
+        "SELECT stock then UPDATE in app code under load"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "sd-021",
+      "level": "senior",
+      "topic": "Classic",
+      "type": "design",
+      "question": "Design a web crawler that crawls a billion pages a month.",
+      "answer": "**Scale:** 1B pages/month ≈ 400 pages/s average; ~100 KB/page ≈ 100 TB/month raw.\n\n**Components:**\n1. **URL frontier:** prioritised queues (by page importance and freshness) plus **per-host queues** to enforce **politeness** (one connection per host, crawl delay, respect `robots.txt`, cached per host).\n2. **Fetchers:** many distributed workers doing async HTTP with timeouts, a dedicated **DNS cache** (DNS lookups are a bottleneck), and retries.\n3. **Parser:** extract links and content; normalise URLs (lowercase host, strip fragments, sort params).\n4. **Dedupe:** URL-seen check with a large **Bloom filter**/key-value store; content-level near-duplicate detection with SimHash.\n5. **Storage:** raw pages in object storage, metadata in a wide-column store; downstream indexing pipeline.\n6. **Re-crawl scheduling** based on observed change frequency.\n\n**Traps:** spider traps (infinite calendars; cap depth/URL length per host), malicious content, and being a good citizen (identify your bot, honour rate limits).\n\nPartition the frontier by host hash so each host is owned by one worker group (politeness without global locks).",
+      "keyPoints": [
+        "Frontier with priority + per-host politeness",
+        "robots.txt and crawl delays",
+        "DNS caching",
+        "URL normalisation + Bloom filter dedupe",
+        "Near-duplicate content detection",
+        "Spider-trap protection",
+        "Host-based partitioning"
+      ],
+      "followUps": [
+        "How do you prioritise which pages to crawl first?"
+      ],
+      "redFlags": [
+        "No politeness or robots.txt handling"
+      ],
+      "askedAt": [
+        "faang"
+      ]
+    },
+    {
+      "id": "sd-022",
+      "level": "staff",
+      "topic": "Reliability",
+      "type": "design",
+      "question": "How would you take a single-region service multi-region (active-active)? What are the hard parts?",
+      "answer": "**First ask why:** lower latency for global users, surviving a full region outage, or data residency. Each leads to different designs, and active-active is the most expensive option. Active-passive (warm standby) or read-local/write-home may be enough.\n\n**Stateless tier:** easy. Deploy in each region, route users with latency-based DNS/anycast and health-based failover.\n\n**Data is the hard part:**\n- **Write conflicts:** two regions writing the same record. Options: partition ownership (each user/tenant has a home region; writes route there), CRDTs/last-writer-wins for tolerant data, or a globally consistent database (Spanner-like, at the cost of cross-region commit latency).\n- Async replication lag means a stale read after failover, and possible data loss (RPO > 0).\n- Uniqueness constraints and counters across regions.\n- Caches, queues and search indexes per region need replication or rebuild strategies.\n\n**Operations:** regional isolation (no hidden cross-region dependencies), failover drills, capacity for N+1 regions (each must absorb another's load), config and deploys rolled region by region, and cost (often 2×+).\n\nDefine RTO/RPO targets explicitly and test them with game days.",
+      "keyPoints": [
+        "Clarify the motivation; consider cheaper alternatives",
+        "Routing and failover",
+        "Write-conflict strategies",
+        "Replication lag, RPO/RTO",
+        "N+1 capacity and isolation",
+        "Regular failover drills"
+      ],
+      "followUps": [
+        "How do you handle a user who travels between regions?",
+        "How do you fail back after the outage?"
+      ],
+      "redFlags": [
+        "'Just replicate the database to both regions' with no conflict strategy"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "sd-023",
+      "level": "staff",
+      "topic": "AI systems",
+      "type": "design",
+      "question": "Design a platform that lets 30 product teams build and ship LLM features safely and quickly.",
+      "answer": "Combine a **paved road** with **guardrails**:\n\n1. **LLM gateway** (see ai-010): provider abstraction, routing/fallbacks, auth, quotas, budgets and per-team cost attribution.\n2. **Retrieval service:** managed ingestion connectors, chunking/embedding pipelines, a hybrid search API with **ACL-aware filtering**, so teams don't each build RAG badly.\n3. **Prompt and config management:** versioned prompts, model config and feature flags; changes go through review.\n4. **Eval service:** shared harness, dataset management, LLM-judge templates with calibration, CI integration that gates deploys; a red-team suite for injection/jailbreaks that every feature must pass.\n5. **Agent runtime:** durable execution, tool registry (MCP servers) with permissioning, human-approval primitives, sandboxed code execution.\n6. **Observability:** tracing with token/cost/latency, transcript sampling with privacy controls, feedback capture APIs.\n7. **Governance:** data classification rules (which data may go to which model/provider), retention policies, a launch review checklist (privacy, safety, legal) that is mostly automated.\n\nMeasure: time from idea to production for an AI feature, eval coverage, incidents, cost per feature.",
+      "keyPoints": [
+        "Gateway + shared retrieval",
+        "Versioned prompts/config",
+        "Shared evals and red-teaming as release gates",
+        "Agent runtime with tool permissions",
+        "Observability and privacy",
+        "Governance as mostly automated checks"
+      ],
+      "followUps": [
+        "How do you upgrade the default model for all teams safely?",
+        "Which pieces would you buy vs build?"
+      ],
+      "redFlags": [
+        "Each team integrating providers directly with no shared evals or cost tracking"
+      ],
+      "askedAt": [
+        "faang",
+        "ai-lab",
+        "product"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,530 @@
+{
+  "domain": "dsa",
+  "title": "DSA patterns (learn the pattern, not the problem)",
+  "version": "2",
+  "lastReviewed": "2026-12-09",
+  "questions": [
+    {
+      "id": "dsa-001",
+      "level": "junior",
+      "topic": "Arrays & hashing",
+      "type": "coding",
+      "question": "Two Sum: return indices of two numbers that add up to target. What's the pattern?",
+      "answer": "**Pattern:** hash map of *value → index* to find complements in one pass.\n\n```ts\nfunction twoSum(nums: number[], target: number): [number, number] | null {\n  const seen = new Map<number, number>();\n  for (let i = 0; i < nums.length; i++) {\n    const j = seen.get(target - nums[i]);\n    if (j !== undefined) return [j, i];\n    seen.set(nums[i], i);\n  }\n  return null;\n}\n```\nO(n) time, O(n) space. Brute force is O(n²). If the array is **sorted**, use two pointers for O(1) space.\n\n**Recognize it when:** 'find a pair/complement', 'have I seen X before', counting frequencies (anagrams, duplicates).",
+      "keyPoints": [
+        "State brute force first",
+        "Hash map complement lookup",
+        "Check before insert (avoid using same element)",
+        "Complexities",
+        "Sorted variant with two pointers"
+      ],
+      "followUps": [
+        "3Sum without duplicates?",
+        "What if the input is a stream?"
+      ],
+      "redFlags": [
+        "Jumping to code without clarifying duplicates/no-solution cases"
+      ],
+      "askedAt": [
+        "faang",
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "dsa-002",
+      "level": "mid",
+      "topic": "Sliding window",
+      "type": "coding",
+      "question": "Longest substring without repeating characters. Explain the sliding window template.",
+      "answer": "**Template (variable window):** expand `right`; while the window is invalid, shrink `left`; update the answer.\n\n```ts\nfunction lengthOfLongestSubstring(s: string): number {\n  const last = new Map<string, number>();\n  let left = 0, best = 0;\n  for (let right = 0; right < s.length; right++) {\n    const c = s[right];\n    if (last.has(c) && last.get(c)! >= left) left = last.get(c)! + 1;\n    last.set(c, right);\n    best = Math.max(best, right - left + 1);\n  }\n  return best;\n}\n```\nO(n) time; O(k) space for the alphabet.\n\n**Recognize it when:** contiguous subarray/substring + 'longest/shortest/count with a constraint' (at most K distinct, sum ≥ target, contains all chars).",
+      "keyPoints": [
+        "Expand/shrink invariant",
+        "Jump left using last index",
+        "O(n) reasoning: each pointer moves forward only",
+        "Pattern recognition cues"
+      ],
+      "followUps": [
+        "Minimum window substring",
+        "Longest substring with at most K distinct characters"
+      ],
+      "redFlags": [
+        "O(n²) checking every substring without improving"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "dsa-003",
+      "level": "mid",
+      "topic": "Graphs",
+      "type": "coding",
+      "question": "Number of islands in a grid. BFS or DFS — and how do you avoid stack overflow on huge grids?",
+      "answer": "Scan the grid; each unvisited land cell starts a traversal that marks the whole island; count traversals.\n\n```ts\nfunction numIslands(grid: string[][]): number {\n  const R = grid.length, C = grid[0]?.length ?? 0;\n  let count = 0;\n  const dirs = [[1,0],[-1,0],[0,1],[0,-1]];\n  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {\n    if (grid[r][c] !== '1') continue;\n    count++;\n    const q: [number, number][] = [[r, c]];\n    grid[r][c] = '0';\n    while (q.length) {\n      const [x, y] = q.pop()!; // iterative: no recursion depth issues\n      for (const [dx, dy] of dirs) {\n        const nx = x + dx, ny = y + dy;\n        if (nx >= 0 && ny >= 0 && nx < R && ny < C && grid[nx][ny] === '1') {\n          grid[nx][ny] = '0'; q.push([nx, ny]);\n        }\n      }\n    }\n  }\n  return count;\n}\n```\nO(R·C). Recursive DFS can overflow on a 1000×1000 all-land grid; use an explicit stack/queue. Mention if mutating input is acceptable, else keep a visited set. **Union-Find** also works and suits dynamic 'add land' variants.",
+      "keyPoints": [
+        "Traversal per component",
+        "Mark visited when enqueuing",
+        "Iterative to avoid stack overflow",
+        "Mutating input trade-off",
+        "Union-Find alternative"
+      ],
+      "followUps": [
+        "Number of islands II (dynamic additions)",
+        "Shortest path in a binary matrix (BFS)"
+      ],
+      "redFlags": [
+        "Marking visited on dequeue, causing duplicates"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "dsa-004",
+      "level": "mid",
+      "topic": "Heaps",
+      "type": "coding",
+      "question": "Find the K most frequent elements. Compare heap vs bucket sort.",
+      "answer": "Count frequencies with a hash map, then:\n- **Min-heap of size K** over (freq, value): O(n log k) — great when k ≪ n or data streams.\n- **Bucket sort** by frequency (index = count, at most n): O(n) — walk buckets from high to low until you have k.\n\n```ts\nfunction topKFrequent(nums: number[], k: number): number[] {\n  const freq = new Map<number, number>();\n  for (const n of nums) freq.set(n, (freq.get(n) ?? 0) + 1);\n  const buckets: number[][] = Array.from({ length: nums.length + 1 }, () => []);\n  for (const [n, f] of freq) buckets[f].push(n);\n  const out: number[] = [];\n  for (let f = buckets.length - 1; f > 0 && out.length < k; f--) out.push(...buckets[f]);\n  return out.slice(0, k);\n}\n```\n**Pattern cue:** 'top K', 'Kth largest', 'merge K sorted', 'median of a stream' (two heaps).",
+      "keyPoints": [
+        "Frequency map",
+        "Heap of size k complexity",
+        "Bucket sort O(n)",
+        "Pattern cues for heaps"
+      ],
+      "followUps": [
+        "Median from a data stream",
+        "Merge K sorted lists"
+      ],
+      "redFlags": [
+        "Sorting everything without discussing alternatives"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "dsa-005",
+      "level": "mid",
+      "topic": "Dynamic programming",
+      "type": "coding",
+      "question": "Coin change (fewest coins). How do you approach DP problems in an interview?",
+      "answer": "**DP framework:** (1) define the state, (2) recurrence, (3) base cases, (4) order of computation, (5) optimize space.\n\nState: `dp[a]` = fewest coins to make amount `a`. Recurrence: `dp[a] = min(dp[a - c] + 1)` over coins `c ≤ a`. Base: `dp[0] = 0`, others ∞.\n\n```ts\nfunction coinChange(coins: number[], amount: number): number {\n  const dp = new Array(amount + 1).fill(Infinity);\n  dp[0] = 0;\n  for (let a = 1; a <= amount; a++)\n    for (const c of coins) if (c <= a) dp[a] = Math.min(dp[a], dp[a - c] + 1);\n  return dp[amount] === Infinity ? -1 : dp[amount];\n}\n```\nO(amount × coins). Start from the recursive brute force, add memoization, then convert to bottom-up — interviewers like seeing that progression. Greedy fails (coins [1,3,4], amount 6).",
+      "keyPoints": [
+        "State/recurrence/base cases",
+        "Recursion → memo → tabulation",
+        "Counter-example to greedy",
+        "Complexity"
+      ],
+      "followUps": [
+        "Count the number of ways (order matters vs not)",
+        "Longest common subsequence"
+      ],
+      "redFlags": [
+        "Greedy without proof"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "dsa-006",
+      "level": "mid",
+      "topic": "Binary search",
+      "type": "coding",
+      "question": "Search in a rotated sorted array. What's the general binary search template?",
+      "answer": "At each step at least one half is sorted; check if the target lies in the sorted half, else go to the other.\n\n```ts\nfunction search(nums: number[], target: number): number {\n  let lo = 0, hi = nums.length - 1;\n  while (lo <= hi) {\n    const mid = lo + ((hi - lo) >> 1);\n    if (nums[mid] === target) return mid;\n    if (nums[lo] <= nums[mid]) { // left half sorted\n      if (nums[lo] <= target && target < nums[mid]) hi = mid - 1; else lo = mid + 1;\n    } else { // right half sorted\n      if (nums[mid] < target && target <= nums[hi]) lo = mid + 1; else hi = mid - 1;\n    }\n  }\n  return -1;\n}\n```\n**General idea:** binary search on any **monotonic predicate** — 'first index where condition is true' — including searching the *answer space* (min capacity to ship packages in D days, Koko eating bananas).",
+      "keyPoints": [
+        "Identify sorted half",
+        "Correct boundary conditions",
+        "Overflow-safe mid",
+        "Binary search on answer space"
+      ],
+      "followUps": [
+        "Find minimum in rotated array",
+        "What changes with duplicates?"
+      ],
+      "redFlags": [
+        "Off-by-one infinite loops without testing small cases"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "dsa-007",
+      "level": "mid",
+      "topic": "Design",
+      "type": "coding",
+      "question": "Implement an LRU cache with O(1) get and put.",
+      "answer": "Hash map for O(1) lookup + **doubly linked list** for O(1) recency updates/evictions. In JS/TS, `Map` preserves insertion order, giving a concise version:\n\n```ts\nclass LRUCache<K, V> {\n  private map = new Map<K, V>();\n  constructor(private capacity: number) {}\n  get(key: K): V | undefined {\n    if (!this.map.has(key)) return undefined;\n    const v = this.map.get(key)!;\n    this.map.delete(key); this.map.set(key, v); // move to most-recent\n    return v;\n  }\n  put(key: K, value: V): void {\n    if (this.map.has(key)) this.map.delete(key);\n    this.map.set(key, value);\n    if (this.map.size > this.capacity) this.map.delete(this.map.keys().next().value!);\n  }\n}\n```\nBe ready to write the explicit doubly-linked-list version (sentinel head/tail nodes) — many interviewers ask for it.",
+      "keyPoints": [
+        "Map + doubly linked list",
+        "Move-to-front on access",
+        "Evict least recent",
+        "Sentinel nodes simplify edge cases"
+      ],
+      "followUps": [
+        "Make it thread-safe",
+        "LFU cache"
+      ],
+      "redFlags": [
+        "O(n) eviction by scanning timestamps"
+      ],
+      "askedAt": [
+        "faang",
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "dsa-008",
+      "level": "mid",
+      "topic": "Graphs",
+      "type": "coding",
+      "question": "Course schedule: can all courses be finished given prerequisites? (Topological sort)",
+      "answer": "Model courses as a directed graph; a valid order exists iff there's **no cycle**. Kahn's algorithm (BFS on in-degree):\n\n```ts\nfunction canFinish(n: number, prereqs: [number, number][]): boolean {\n  const adj: number[][] = Array.from({ length: n }, () => []);\n  const indeg = new Array(n).fill(0);\n  for (const [a, b] of prereqs) { adj[b].push(a); indeg[a]++; }\n  const q = [] as number[];\n  for (let i = 0; i < n; i++) if (indeg[i] === 0) q.push(i);\n  let done = 0;\n  while (q.length) {\n    const u = q.shift()!; done++;\n    for (const v of adj[u]) if (--indeg[v] === 0) q.push(v);\n  }\n  return done === n;\n}\n```\nO(V + E). Real-world: build systems, package managers, task schedulers, CI pipeline DAGs.",
+      "keyPoints": [
+        "Graph modeling",
+        "Cycle ⇔ impossible",
+        "Kahn's algorithm or DFS with colors",
+        "O(V+E)",
+        "Real-world link"
+      ],
+      "followUps": [
+        "Return the actual order",
+        "Alien dictionary"
+      ],
+      "redFlags": [
+        "Edge direction confusion"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "dsa-009",
+      "level": "junior",
+      "topic": "Stack & monotonic stack",
+      "type": "coding",
+      "question": "Valid Parentheses: check if a string of ()[]{} is balanced.",
+      "answer": "**Pattern:** stack for matching nested pairs. Push openers; on a closer, the top must be its matching opener.\n\n```ts\nfunction isValid(s: string): boolean {\n  const pair: Record<string, string> = { ')': '(', ']': '[', '}': '{' };\n  const stack: string[] = [];\n  for (const ch of s) {\n    if (ch in pair) {\n      if (stack.pop() !== pair[ch]) return false;\n    } else stack.push(ch);\n  }\n  return stack.length === 0;\n}\n```\nO(n) time and space. Edge cases: empty string (valid), only closers, leftover openers.\n\n**Recognize it when:** nesting, matching, 'most recent unmatched', undo, expression evaluation.",
+      "codePython": "def is_valid(s: str) -> bool:\n    pair = {')': '(', ']': '[', '}': '{'}\n    stack = []\n    for ch in s:\n        if ch in pair:\n            if not stack or stack.pop() != pair[ch]:\n                return False\n        else:\n            stack.append(ch)\n    return not stack",
+      "keyPoints": [
+        "Stack for matching",
+        "Check empty stack on closer",
+        "Leftover openers invalid",
+        "O(n)"
+      ],
+      "followUps": [
+        "Minimum additions to make it valid",
+        "Longest valid parentheses substring"
+      ],
+      "redFlags": [
+        "Counting brackets without order (fails on '([)]')"
+      ],
+      "askedAt": [
+        "startup",
+        "product",
+        "faang"
+      ]
+    },
+    {
+      "id": "dsa-010",
+      "level": "junior",
+      "topic": "Linked lists",
+      "type": "coding",
+      "question": "Reverse a singly linked list, iteratively and recursively.",
+      "answer": "Iterative: walk the list, pointing each node back at the previous one.\n\n```ts\nclass ListNode { constructor(public val: number, public next: ListNode | null = null) {} }\n\nfunction reverse(head: ListNode | null): ListNode | null {\n  let prev: ListNode | null = null;\n  let cur = head;\n  while (cur) {\n    const next = cur.next; // save\n    cur.next = prev;       // reverse pointer\n    prev = cur;            // advance\n    cur = next;\n  }\n  return prev;\n}\n\nfunction reverseRec(head: ListNode | null): ListNode | null {\n  if (!head || !head.next) return head;\n  const newHead = reverseRec(head.next);\n  head.next.next = head;\n  head.next = null;\n  return newHead;\n}\n```\nIterative: O(n) time, O(1) space. Recursive: O(n) stack space (can overflow for very long lists). Draw the three pointers when explaining.",
+      "codePython": "class ListNode:\n    def __init__(self, val, next=None):\n        self.val, self.next = val, next\n\ndef reverse(head):\n    prev, cur = None, head\n    while cur:\n        cur.next, prev, cur = prev, cur, cur.next\n    return prev",
+      "keyPoints": [
+        "Three-pointer iteration",
+        "Save next before rewiring",
+        "Recursive version",
+        "Space complexity difference"
+      ],
+      "followUps": [
+        "Reverse nodes in groups of k",
+        "Detect a cycle (Floyd's)"
+      ],
+      "redFlags": [
+        "Losing the rest of the list by not saving next"
+      ],
+      "askedAt": [
+        "startup",
+        "product",
+        "faang"
+      ]
+    },
+    {
+      "id": "dsa-011",
+      "level": "junior",
+      "topic": "Two pointers",
+      "type": "coding",
+      "question": "Valid Palindrome: ignoring non-alphanumeric characters and case.",
+      "answer": "**Pattern:** two pointers moving inward from both ends.\n\n```ts\nfunction isPalindrome(s: string): boolean {\n  const ok = (c: string) => /[a-z0-9]/i.test(c);\n  let i = 0, j = s.length - 1;\n  while (i < j) {\n    if (!ok(s[i])) { i++; continue; }\n    if (!ok(s[j])) { j--; continue; }\n    if (s[i].toLowerCase() !== s[j].toLowerCase()) return false;\n    i++; j--;\n  }\n  return true;\n}\n```\nO(n) time, O(1) extra space, versus building a cleaned reversed copy (O(n) space). Ask about Unicode if relevant.\n\n**Recognize it when:** sorted array pair sums, palindromes, partitioning, removing duplicates in place, container with most water.",
+      "codePython": "def is_palindrome(s: str) -> bool:\n    i, j = 0, len(s) - 1\n    while i < j:\n        if not s[i].isalnum():\n            i += 1\n        elif not s[j].isalnum():\n            j -= 1\n        elif s[i].lower() != s[j].lower():\n            return False\n        else:\n            i, j = i + 1, j - 1\n    return True",
+      "keyPoints": [
+        "Two pointers inward",
+        "Skip non-alphanumerics",
+        "Case-insensitive",
+        "O(1) space"
+      ],
+      "followUps": [
+        "Valid palindrome if you may delete at most one character"
+      ],
+      "redFlags": [
+        "Not handling skip logic correctly at the boundaries"
+      ],
+      "askedAt": [
+        "startup",
+        "product"
+      ]
+    },
+    {
+      "id": "dsa-012",
+      "level": "junior",
+      "topic": "Trees",
+      "type": "coding",
+      "question": "Maximum depth of a binary tree, plus level-order traversal.",
+      "answer": "**DFS (recursive):** depth = 1 + max(depth(left), depth(right)).\n**BFS (queue):** process level by level; the number of levels is the depth. BFS is also how you return nodes level by level.\n\n```ts\ntype Node = { val: number; left: Node | null; right: Node | null };\n\nconst maxDepth = (n: Node | null): number => (n ? 1 + Math.max(maxDepth(n.left), maxDepth(n.right)) : 0);\n\nfunction levelOrder(root: Node | null): number[][] {\n  const out: number[][] = [];\n  let level = root ? [root] : [];\n  while (level.length) {\n    out.push(level.map((n) => n.val));\n    level = level.flatMap((n) => [n.left, n.right].filter(Boolean) as Node[]);\n  }\n  return out;\n}\n```\nBoth O(n). Recursion uses O(h) stack (h = height; O(n) for a skewed tree).\n\n**Recognize it:** most tree problems are 'what does each node return to its parent?' (DFS) or 'process by levels/shortest steps' (BFS).",
+      "codePython": "from collections import deque\n\ndef max_depth(n):\n    return 1 + max(max_depth(n.left), max_depth(n.right)) if n else 0\n\ndef level_order(root):\n    out, q = [], deque([root] if root else [])\n    while q:\n        out.append([n.val for n in q])\n        for _ in range(len(q)):\n            n = q.popleft()\n            q.extend(c for c in (n.left, n.right) if c)\n    return out",
+      "keyPoints": [
+        "Recursive DFS definition",
+        "BFS by levels",
+        "Complexity incl. recursion depth",
+        "DFS vs BFS selection"
+      ],
+      "followUps": [
+        "Diameter of a binary tree",
+        "Right side view"
+      ],
+      "redFlags": [
+        "Not handling the null root"
+      ],
+      "askedAt": [
+        "startup",
+        "product",
+        "faang"
+      ]
+    },
+    {
+      "id": "dsa-013",
+      "level": "mid",
+      "topic": "Intervals",
+      "type": "coding",
+      "question": "Merge overlapping intervals.",
+      "answer": "**Pattern:** sort by start, then sweep, extending the last merged interval or starting a new one.\n\n```ts\nfunction merge(intervals: [number, number][]): [number, number][] {\n  const sorted = [...intervals].sort((a, b) => a[0] - b[0]);\n  const out: [number, number][] = [];\n  for (const [s, e] of sorted) {\n    const last = out[out.length - 1];\n    if (last && s <= last[1]) last[1] = Math.max(last[1], e);\n    else out.push([s, e]);\n  }\n  return out;\n}\n```\nO(n log n) for the sort. Clarify whether touching intervals ([1,2],[2,3]) merge. Note `Math.max`: a later interval can be fully contained in the previous one.\n\n**Recognize it:** meeting rooms, calendar free time, insert interval, minimum arrows. Often 'sort by start' or 'sort by end' plus a sweep, or a min-heap of end times for counting overlaps.",
+      "codePython": "def merge(intervals):\n    out = []\n    for s, e in sorted(intervals):\n        if out and s <= out[-1][1]:\n            out[-1][1] = max(out[-1][1], e)\n        else:\n            out.append([s, e])\n    return out",
+      "keyPoints": [
+        "Sort by start",
+        "Max for contained intervals",
+        "Touching-interval clarification",
+        "O(n log n)"
+      ],
+      "followUps": [
+        "Meeting Rooms II: minimum rooms needed",
+        "Insert an interval into a sorted list"
+      ],
+      "redFlags": [
+        "Setting end = e instead of max"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "dsa-014",
+      "level": "mid",
+      "topic": "Stack & monotonic stack",
+      "type": "coding",
+      "question": "Daily Temperatures: for each day, how many days until a warmer day? Explain monotonic stacks.",
+      "answer": "**Monotonic stack:** keep indices whose values are in decreasing order. When a new value is larger than the top, it is the 'next greater element' for that index: pop and record.\n\n```ts\nfunction dailyTemperatures(t: number[]): number[] {\n  const res = new Array(t.length).fill(0);\n  const stack: number[] = []; // indices, temperatures decreasing\n  for (let i = 0; i < t.length; i++) {\n    while (stack.length && t[i] > t[stack[stack.length - 1]]) {\n      const j = stack.pop()!;\n      res[j] = i - j;\n    }\n    stack.push(i);\n  }\n  return res;\n}\n```\nO(n): each index is pushed and popped at most once.\n\n**Recognize it:** 'next/previous greater or smaller element', stock span, largest rectangle in histogram, trapping rain water.",
+      "codePython": "def daily_temperatures(t):\n    res, stack = [0] * len(t), []\n    for i, temp in enumerate(t):\n        while stack and temp > t[stack[-1]]:\n            j = stack.pop()\n            res[j] = i - j\n        stack.append(i)\n    return res",
+      "keyPoints": [
+        "Store indices",
+        "Decreasing invariant",
+        "Amortised O(n) argument",
+        "Pattern cues"
+      ],
+      "followUps": [
+        "Largest rectangle in a histogram"
+      ],
+      "redFlags": [
+        "O(n²) nested scan with no improvement"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "dsa-015",
+      "level": "mid",
+      "topic": "Backtracking",
+      "type": "coding",
+      "question": "Generate all subsets of a set, then explain the backtracking template.",
+      "answer": "**Template:** choose → explore → un-choose, recording valid states along the way.\n\n```ts\nfunction subsets(nums: number[]): number[][] {\n  const out: number[][] = [];\n  const path: number[] = [];\n  function backtrack(start: number) {\n    out.push([...path]); // every path is a subset\n    for (let i = start; i < nums.length; i++) {\n      path.push(nums[i]);   // choose\n      backtrack(i + 1);     // explore\n      path.pop();           // un-choose\n    }\n  }\n  backtrack(0);\n  return out;\n}\n```\nO(n·2ⁿ): there are 2ⁿ subsets, each copied in O(n).\n\nVariations: **permutations** (use a `used[]` array, start from 0), **combination sum** (allow reuse by recursing with `i`), **with duplicates** (sort, then skip `nums[i] === nums[i-1]` when `i > start`), N-Queens, word search. Prune early when a partial path can't succeed.",
+      "codePython": "def subsets(nums):\n    out, path = [], []\n    def backtrack(start):\n        out.append(path[:])\n        for i in range(start, len(nums)):\n            path.append(nums[i])\n            backtrack(i + 1)\n            path.pop()\n    backtrack(0)\n    return out",
+      "keyPoints": [
+        "Choose/explore/un-choose",
+        "Copy the path when recording",
+        "Exponential complexity explained",
+        "Duplicate-skipping rule",
+        "Pruning"
+      ],
+      "followUps": [
+        "Subsets II with duplicates",
+        "N-Queens"
+      ],
+      "redFlags": [
+        "Pushing the same path reference (all results end up empty)"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "dsa-016",
+      "level": "mid",
+      "topic": "Graphs",
+      "type": "coding",
+      "question": "Shortest path in an unweighted grid/graph (e.g. Rotting Oranges or Word Ladder). Why BFS?",
+      "answer": "In an **unweighted** graph, BFS explores nodes in order of distance, so the first time you reach a node is via a shortest path. **Multi-source BFS** starts with all sources in the queue at distance 0 (e.g. all rotten oranges).\n\n```ts\nfunction orangesRotting(grid: number[][]): number {\n  const R = grid.length, C = grid[0].length;\n  let q: [number, number][] = [];\n  let fresh = 0;\n  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {\n    if (grid[r][c] === 2) q.push([r, c]);\n    else if (grid[r][c] === 1) fresh++;\n  }\n  let minutes = 0;\n  const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];\n  while (q.length && fresh > 0) {\n    const next: [number, number][] = [];\n    for (const [r, c] of q) for (const [dr, dc] of dirs) {\n      const nr = r + dr, nc = c + dc;\n      if (nr >= 0 && nc >= 0 && nr < R && nc < C && grid[nr][nc] === 1) {\n        grid[nr][nc] = 2; fresh--; next.push([nr, nc]);\n      }\n    }\n    q = next; minutes++;\n  }\n  return fresh === 0 ? minutes : -1;\n}\n```\nO(R·C). With **weights**, use Dijkstra; with 0/1 weights, a deque-based BFS.",
+      "codePython": "from collections import deque\n\ndef oranges_rotting(grid):\n    R, C = len(grid), len(grid[0])\n    q = deque((r, c) for r in range(R) for c in range(C) if grid[r][c] == 2)\n    fresh = sum(row.count(1) for row in grid)\n    minutes = 0\n    while q and fresh:\n        for _ in range(len(q)):\n            r, c = q.popleft()\n            for nr, nc in ((r+1, c), (r-1, c), (r, c+1), (r, c-1)):\n                if 0 <= nr < R and 0 <= nc < C and grid[nr][nc] == 1:\n                    grid[nr][nc] = 2\n                    fresh -= 1\n                    q.append((nr, nc))\n        minutes += 1\n    return minutes if fresh == 0 else -1",
+      "keyPoints": [
+        "BFS gives shortest paths in unweighted graphs",
+        "Multi-source initialisation",
+        "Level-by-level counting",
+        "Unreachable case",
+        "Dijkstra for weights"
+      ],
+      "followUps": [
+        "Word Ladder",
+        "Shortest path with at most k obstacle removals"
+      ],
+      "redFlags": [
+        "Using DFS for shortest path"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "dsa-017",
+      "level": "mid",
+      "topic": "Heaps",
+      "type": "coding",
+      "question": "Find the Kth largest element in an array. Compare a heap with quickselect.",
+      "answer": "- **Min-heap of size k:** push each element; pop when size > k; the top is the answer. O(n log k), O(k) space, works on streams.\n- **Quickselect:** partition like quicksort but recurse only into the side containing index n−k. **Average O(n)**, worst O(n²) (mitigate with a random pivot), O(1) extra space, mutates the array.\n- Sorting: O(n log n), the simplest baseline.\n\n```ts\nfunction findKthLargest(nums: number[], k: number): number {\n  const target = nums.length - k;\n  let lo = 0, hi = nums.length - 1;\n  while (true) {\n    const p = partition(nums, lo, hi);\n    if (p === target) return nums[p];\n    if (p < target) lo = p + 1; else hi = p - 1;\n  }\n}\nfunction partition(a: number[], lo: number, hi: number): number {\n  const r = lo + Math.floor(Math.random() * (hi - lo + 1));\n  [a[r], a[hi]] = [a[hi], a[r]];\n  let store = lo;\n  for (let i = lo; i < hi; i++) if (a[i] < a[hi]) { [a[i], a[store]] = [a[store], a[i]]; store++; }\n  [a[store], a[hi]] = [a[hi], a[store]];\n  return store;\n}\n```\nIn JS there's no built-in heap; mention you'd implement one or use quickselect. Python has `heapq`.",
+      "codePython": "import heapq\n\ndef find_kth_largest(nums, k):\n    heap = []\n    for x in nums:\n        heapq.heappush(heap, x)\n        if len(heap) > k:\n            heapq.heappop(heap)\n    return heap[0]\n    # or simply: heapq.nlargest(k, nums)[-1]",
+      "keyPoints": [
+        "Heap of size k complexity",
+        "Quickselect average vs worst case",
+        "Random pivot",
+        "Trade-offs: streaming, mutation, space"
+      ],
+      "followUps": [
+        "Kth largest in a stream",
+        "K closest points to origin"
+      ],
+      "redFlags": [
+        "Max-heap of all n elements without discussing size-k optimisation"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "dsa-018",
+      "level": "senior",
+      "topic": "Heaps",
+      "type": "coding",
+      "question": "Find the median from a data stream.",
+      "answer": "**Two heaps:** a max-heap for the lower half and a min-heap for the upper half, balanced so their sizes differ by at most one. The median is the top of the larger heap, or the average of both tops.\n\nAdd: push to the lower max-heap, move its top to the upper heap (keeps the ordering invariant), then if the upper heap is bigger, move its top back. O(log n) add, O(1) median.\n\n```python\nimport heapq\n\nclass MedianFinder:\n    def __init__(self):\n        self.lo = []  # max-heap via negation\n        self.hi = []  # min-heap\n    def add(self, x):\n        heapq.heappush(self.lo, -x)\n        heapq.heappush(self.hi, -heapq.heappop(self.lo))\n        if len(self.hi) > len(self.lo):\n            heapq.heappush(self.lo, -heapq.heappop(self.hi))\n    def median(self):\n        if len(self.lo) > len(self.hi):\n            return -self.lo[0]\n        return (-self.lo[0] + self.hi[0]) / 2\n```\nIn TypeScript you'd implement a small binary heap class (be ready to write `push`/`pop` with sift-up/sift-down).\n\n**Follow-up thinking:** if values are bounded integers (0–100), use counting buckets for O(1) operations; for a sliding window, you need deletions (lazy deletion with a hash map, or ordered structures).",
+      "codePython": "import heapq\n\nclass MedianFinder:\n    def __init__(self):\n        self.lo, self.hi = [], []\n    def add(self, x):\n        heapq.heappush(self.lo, -x)\n        heapq.heappush(self.hi, -heapq.heappop(self.lo))\n        if len(self.hi) > len(self.lo):\n            heapq.heappush(self.lo, -heapq.heappop(self.hi))\n    def median(self):\n        return -self.lo[0] if len(self.lo) > len(self.hi) else (-self.lo[0] + self.hi[0]) / 2",
+      "keyPoints": [
+        "Two heaps with ordering + size invariants",
+        "O(log n) add, O(1) median",
+        "Max-heap via negation in Python",
+        "Bounded-range and sliding-window follow-ups"
+      ],
+      "followUps": [
+        "Sliding window median",
+        "What if 99% of numbers are in [0, 100]?"
+      ],
+      "redFlags": [
+        "Sorting on every insert"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "dsa-019",
+      "level": "senior",
+      "topic": "Graphs",
+      "type": "coding",
+      "question": "Network Delay Time: shortest paths with weighted edges (Dijkstra).",
+      "answer": "**Dijkstra:** with non-negative weights, repeatedly take the unvisited node with the smallest known distance (min-heap) and relax its edges.\n\n```python\nimport heapq\nfrom collections import defaultdict\n\ndef network_delay_time(times, n, k):\n    graph = defaultdict(list)\n    for u, v, w in times:\n        graph[u].append((v, w))\n    dist = {}\n    heap = [(0, k)]\n    while heap:\n        d, u = heapq.heappop(heap)\n        if u in dist:\n            continue  # stale entry\n        dist[u] = d\n        for v, w in graph[u]:\n            if v not in dist:\n                heapq.heappush(heap, (d + w, v))\n    return max(dist.values()) if len(dist) == n else -1\n```\nO((V + E) log V). Skipping already-finalised nodes handles stale heap entries (lazy deletion).\n\nKnow the alternatives: **Bellman-Ford** for negative edges or 'at most k stops' (O(V·E)); **BFS** for unweighted graphs; **Floyd-Warshall** for all pairs on small graphs; **A\\*** with a heuristic for maps/games.",
+      "codePython": "import heapq\nfrom collections import defaultdict\n\ndef network_delay_time(times, n, k):\n    graph = defaultdict(list)\n    for u, v, w in times:\n        graph[u].append((v, w))\n    dist, heap = {}, [(0, k)]\n    while heap:\n        d, u = heapq.heappop(heap)\n        if u in dist:\n            continue\n        dist[u] = d\n        for v, w in graph[u]:\n            if v not in dist:\n                heapq.heappush(heap, (d + w, v))\n    return max(dist.values()) if len(dist) == n else -1",
+      "keyPoints": [
+        "Min-heap greedy expansion",
+        "Lazy deletion of stale entries",
+        "Non-negative weight requirement",
+        "Complexity",
+        "When to use alternatives"
+      ],
+      "followUps": [
+        "Cheapest flights within K stops",
+        "Why does Dijkstra fail with negative edges?"
+      ],
+      "redFlags": [
+        "Using plain BFS on weighted edges"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "dsa-020",
+      "level": "senior",
+      "topic": "Dynamic programming",
+      "type": "coding",
+      "question": "Longest Increasing Subsequence in O(n log n).",
+      "answer": "O(n²) DP: `dp[i] = 1 + max(dp[j])` for `j < i` with `nums[j] < nums[i]`. Good to state first.\n\n**O(n log n) patience-sorting trick:** keep `tails`, where `tails[len]` is the **smallest possible tail** of an increasing subsequence of length `len + 1`. For each number, binary-search the first tail ≥ it and replace it (or append if it's larger than all). The length of `tails` is the answer.\n\n```ts\nfunction lengthOfLIS(nums: number[]): number {\n  const tails: number[] = [];\n  for (const x of nums) {\n    let lo = 0, hi = tails.length;\n    while (lo < hi) {\n      const mid = (lo + hi) >> 1;\n      if (tails[mid] < x) lo = mid + 1; else hi = mid;\n    }\n    tails[lo] = x;\n  }\n  return tails.length;\n}\n```\nWhy it works: replacing a tail with a smaller value never hurts and keeps more options open; `tails` stays sorted. Note `tails` is **not** the subsequence itself; reconstruct with parent pointers if asked.",
+      "codePython": "from bisect import bisect_left\n\ndef length_of_lis(nums):\n    tails = []\n    for x in nums:\n        i = bisect_left(tails, x)\n        if i == len(tails):\n            tails.append(x)\n        else:\n            tails[i] = x\n    return len(tails)",
+      "keyPoints": [
+        "State O(n²) DP first",
+        "tails invariant",
+        "Binary search lower bound",
+        "tails is not the actual sequence",
+        "Strict vs non-strict increase (bisect_left vs bisect_right)"
+      ],
+      "followUps": [
+        "Return the actual subsequence",
+        "Russian doll envelopes"
+      ],
+      "redFlags": [
+        "Claiming tails is the LIS itself"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "domain": "python",
+  "title": "Python for engineers",
+  "version": "1",
+  "lastReviewed": "2026-12-09",
+  "notes": "Python is the main language in this bank, so code lives in the answer; codePython is not used here.",
+  "questions": [
+    {
+      "id": "py-001", "level": "junior", "topic": "Language core", "type": "debugging",
+      "question": "What's wrong with `def add_item(item, items=[]): items.append(item); return items`?",
+      "answer": "Default argument values are evaluated **once**, when the function is defined, not on each call. The same list object is shared across calls:\n\n```python\nadd_item(1)  # [1]\nadd_item(2)  # [1, 2]  ← surprise\n```\nFix with a `None` sentinel:\n```python\ndef add_item(item, items=None):\n    if items is None:\n        items = []\n    items.append(item)\n    return items\n```\nThe same trap applies to any mutable default (dicts, sets, dataclass fields: use `field(default_factory=list)`). Linters flag it (e.g. Ruff/flake8-bugbear B006).",
+      "keyPoints": ["Defaults evaluated at definition time", "Shared mutable object", "None sentinel fix", "dataclass default_factory"],
+      "followUps": ["Is there ever a legitimate use of this behaviour?"],
+      "redFlags": ["Not knowing why it happens"],
+      "askedAt": ["startup", "product"]
+    },
+    {
+      "id": "py-002", "level": "junior", "topic": "Language core", "type": "concept",
+      "question": "list vs tuple vs set vs dict: when do you use each, and what are the time complexities?",
+      "answer": "| | Ordered | Mutable | Lookup `x in c` | Notes |\n|---|---|---|---|---|\n| `list` | yes | yes | O(n) | append O(1) amortised; insert/pop at front O(n) (use `collections.deque`) |\n| `tuple` | yes | no | O(n) | hashable if its items are, so usable as dict keys; fixed records |\n| `set` | no | yes | **O(1)** avg | uniqueness, membership tests, set algebra |\n| `dict` | insertion-ordered | yes | **O(1)** avg | key → value; keys must be hashable |\n\nRules: checking membership in a big list inside a loop is a classic O(n²) bug, so convert to a set. Use tuples for fixed-shape data (or `NamedTuple`/dataclasses for readability). `frozenset` for hashable sets. `collections.Counter`, `defaultdict` and `deque` cover most other needs.",
+      "keyPoints": ["Mutability and hashability", "Average O(1) for set/dict lookups", "deque for queue operations", "Membership-test pitfall", "collections helpers"],
+      "followUps": ["Why must dict keys be hashable?"],
+      "redFlags": ["Using a list for frequent membership checks"],
+      "askedAt": ["startup", "product"]
+    },
+    {
+      "id": "py-003", "level": "junior", "topic": "Language core", "type": "concept",
+      "question": "What are generators and `yield`, and why are they useful?",
+      "answer": "A function containing `yield` returns a **generator**: a lazy iterator that produces values one at a time and pauses between them, keeping its local state.\n\n```python\ndef read_large_file(path):\n    with open(path) as f:\n        for line in f:\n            yield line.rstrip('\\n')\n\nerrors = (l for l in read_large_file('app.log') if 'ERROR' in l)  # generator expression\nfor e in errors:\n    print(e)\n```\n**Why:** constant memory for huge or infinite sequences, pipelines of transformations, and producing results as soon as they're ready (streaming LLM tokens, paginated API results).\n\nDetails: a generator can be consumed **only once**; `yield from` delegates to another iterable; `itertools` (islice, chain, groupby) composes them. Async generators (`async def` + `yield`) power async streaming.",
+      "keyPoints": ["Lazy evaluation with preserved state", "Memory efficiency", "Generator expressions", "Single-use", "yield from / itertools / async generators"],
+      "followUps": ["Write a generator that paginates through an API"],
+      "redFlags": ["Calling list() on a huge generator and losing the benefit"],
+      "askedAt": ["startup", "product", "ai-lab"]
+    },
+    {
+      "id": "py-004", "level": "mid", "topic": "Language core", "type": "coding",
+      "question": "Write a `@retry` decorator with exponential backoff that works on both sync and async functions.",
+      "answer": "```python\nimport asyncio, functools, random, time\n\ndef retry(times=3, base=0.2, exceptions=(Exception,)):\n    def decorate(fn):\n        if asyncio.iscoroutinefunction(fn):\n            @functools.wraps(fn)\n            async def async_wrapper(*args, **kwargs):\n                for attempt in range(times):\n                    try:\n                        return await fn(*args, **kwargs)\n                    except exceptions:\n                        if attempt == times - 1:\n                            raise\n                        await asyncio.sleep(base * 2 ** attempt + random.uniform(0, base))\n            return async_wrapper\n\n        @functools.wraps(fn)\n        def wrapper(*args, **kwargs):\n            for attempt in range(times):\n                try:\n                    return fn(*args, **kwargs)\n                except exceptions:\n                    if attempt == times - 1:\n                        raise\n                    time.sleep(base * 2 ** attempt + random.uniform(0, base))\n        return wrapper\n    return decorate\n\n@retry(times=5, exceptions=(TimeoutError, ConnectionError))\nasync def call_api(): ...\n```\nPoints: a decorator with arguments is a function returning a decorator; `functools.wraps` keeps the name/docstring/signature; retry only **specific, transient** exceptions; add jitter; only retry idempotent operations; never block the event loop with `time.sleep` in async code.",
+      "keyPoints": ["Decorator factory structure", "functools.wraps", "Sync vs async handling", "Backoff with jitter", "Retry only transient exceptions", "Re-raise after final attempt"],
+      "followUps": ["How would you add a total timeout across all attempts?"],
+      "redFlags": ["Catching all exceptions including KeyboardInterrupt", "time.sleep inside async code"],
+      "askedAt": ["startup", "ai-lab", "product"]
+    },
+    {
+      "id": "py-005", "level": "mid", "topic": "Concurrency & async", "type": "concept",
+      "question": "What is the GIL? When do you use threads vs multiprocessing vs asyncio?",
+      "answer": "The **Global Interpreter Lock** in CPython lets only one thread execute Python bytecode at a time. The GIL is **released during blocking I/O** and in many C extensions (NumPy, hashing), so:\n\n- **I/O-bound, moderate concurrency** (calling APIs, DB queries) → **threads** (`ThreadPoolExecutor`) work fine.\n- **I/O-bound, high concurrency** (thousands of connections, many LLM calls) → **asyncio**: one thread, cooperative tasks, very low overhead. Needs async libraries throughout (httpx, asyncpg).\n- **CPU-bound pure Python** (parsing, number crunching) → **multiprocessing** / `ProcessPoolExecutor` for true parallelism (costs: process startup, pickling data between processes), or push work into native code (NumPy, Rust/C extensions).\n\nNote: Python 3.13+ has an optional free-threaded (no-GIL) build, still experimental and not the default. The GIL doesn't make your code thread-safe: compound operations like `counter += 1` can still race.",
+      "keyPoints": ["GIL definition and release on I/O", "Threads for I/O", "asyncio for high-concurrency I/O", "Processes or native code for CPU", "Free-threaded build status", "GIL is not thread safety"],
+      "followUps": ["Why is `x += 1` not atomic even with the GIL?"],
+      "redFlags": ["'Python can't do concurrency'", "Using threads to speed up CPU-bound pure Python"],
+      "askedAt": ["ai-lab", "product", "startup"]
+    },
+    {
+      "id": "py-006", "level": "mid", "topic": "Concurrency & async", "type": "coding",
+      "question": "You need to call an LLM API for 1,000 documents. Write async code with a concurrency limit, timeouts and error isolation.",
+      "answer": "```python\nimport asyncio\n\nasync def summarise(client, doc: str) -> str:\n    resp = await client.generate(prompt=f'Summarise:\\n{doc}')\n    return resp.text\n\nasync def process_all(client, docs: list[str], limit: int = 10):\n    sem = asyncio.Semaphore(limit)\n\n    async def one(i, doc):\n        async with sem:\n            try:\n                return i, await asyncio.wait_for(summarise(client, doc), timeout=60)\n            except Exception as e:  # isolate failures per document\n                return i, e\n\n    results = await asyncio.gather(*(one(i, d) for i, d in enumerate(docs)))\n    ok = {i: r for i, r in results if not isinstance(r, Exception)}\n    failed = {i: r for i, r in results if isinstance(r, Exception)}\n    return ok, failed\n```\nPoints: the **semaphore** caps in-flight requests (respect rate limits; ideally limit by tokens/min too); `wait_for` adds per-call timeouts; one failure doesn't cancel the batch (or use `return_exceptions=True`); retries with backoff on 429/5xx; for very large lists use a worker pool over an `asyncio.Queue` instead of creating 1,000 tasks at once. Never call blocking code (`requests`, `time.sleep`) inside async functions; use `asyncio.to_thread` for unavoidable blocking calls. For offline jobs, consider the provider's batch API (cheaper).",
+      "keyPoints": ["Semaphore for concurrency limit", "Per-task timeouts", "Error isolation", "Retry on rate limits", "Avoid blocking calls / to_thread", "Batch API alternative"],
+      "followUps": ["How would you limit by tokens per minute instead of requests?"],
+      "redFlags": ["Unbounded gather of 1,000 requests", "Using requests inside async def"],
+      "askedAt": ["ai-lab", "startup"]
+    },
+    {
+      "id": "py-007", "level": "mid", "topic": "Typing", "type": "concept",
+      "question": "How do you use type hints effectively? Compare dataclasses, TypedDict, Protocol and Pydantic models.",
+      "answer": "Type hints are checked by tools (mypy, pyright), not at runtime. Use them on public functions and data boundaries, and run a checker in CI.\n\n- **`@dataclass`:** internal value objects with less boilerplate (init, repr, eq); `frozen=True` for immutability; no runtime validation.\n- **`TypedDict`:** typing for dict-shaped data you can't change (JSON payloads passed around as dicts); static only.\n- **`Protocol`:** structural typing ('anything with a `.send(msg)` method'), great for dependency injection and fakes in tests without inheritance.\n- **Pydantic `BaseModel`:** **runtime validation and parsing** at system boundaries (API requests, config, LLM structured output), with JSON Schema generation. FastAPI builds on it.\n\nRule: validate untrusted data at the edge with Pydantic, then pass typed dataclasses/models inside. Also know `Optional[X]` / `X | None`, generics (`list[int]`, `TypeVar`), `Literal` for enums of strings, and `Annotated` for metadata.",
+      "keyPoints": ["Static checking with mypy/pyright in CI", "dataclass vs TypedDict vs Protocol vs Pydantic", "Runtime validation at boundaries", "Structural typing for DI", "Common typing constructs"],
+      "followUps": ["How do you get an LLM to return a Pydantic-validated object?"],
+      "redFlags": ["Believing type hints validate data at runtime"],
+      "askedAt": ["ai-lab", "startup", "product"]
+    },
+    {
+      "id": "py-008", "level": "mid", "topic": "Language core", "type": "coding",
+      "question": "What are context managers? Write one that times a block and one that manages a DB transaction.",
+      "answer": "A context manager guarantees setup and teardown around a block, even if an exception occurs (`__enter__`/`__exit__`, or `@contextmanager` with try/finally).\n\n```python\nimport time\nfrom contextlib import contextmanager\n\n@contextmanager\ndef timer(label: str):\n    start = time.perf_counter()\n    try:\n        yield\n    finally:\n        print(f'{label}: {(time.perf_counter() - start) * 1000:.1f} ms')\n\n@contextmanager\ndef transaction(conn):\n    try:\n        yield conn\n        conn.commit()\n    except Exception:\n        conn.rollback()\n        raise\n\nwith timer('load'), transaction(conn) as c:\n    c.execute('UPDATE accounts SET balance = balance - 10 WHERE id = 1')\n```\nUses: files, locks, transactions, temporary settings, tracing spans. `contextlib.ExitStack` manages a dynamic number of contexts; async versions use `async with` and `@asynccontextmanager`.",
+      "keyPoints": ["Guaranteed cleanup", "__enter__/__exit__ vs @contextmanager", "try/finally around yield", "Rollback and re-raise", "Async variants and ExitStack"],
+      "followUps": ["What does returning True from __exit__ do?"],
+      "redFlags": ["Swallowing exceptions in the transaction manager"],
+      "askedAt": ["startup", "product"]
+    },
+    {
+      "id": "py-009", "level": "mid", "topic": "Testing", "type": "concept",
+      "question": "How do you test Python services with pytest? Fixtures, mocking and testing code that calls an LLM.",
+      "answer": "- **Fixtures** provide setup with scopes (`function`, `module`, `session`) and teardown via `yield`: a test DB per session with a transaction rolled back per test; an app client fixture.\n- **Parametrize** to cover many cases: `@pytest.mark.parametrize('inp,expected', [...])`.\n- **Mocking:** prefer **dependency injection** (pass a fake client implementing a `Protocol`) over patching internals; use `unittest.mock`/`monkeypatch` at boundaries; `respx`/`responses` to mock HTTP.\n- **Async tests:** `pytest-asyncio` or `anyio`.\n- **LLM code:** unit-test the deterministic parts (prompt building, parsing, tool routing, retries) with a **fake model** returning canned responses, including malformed outputs and errors; record/replay real responses for integration tests; keep quality evaluation in a separate **eval suite** (scored, not pass/fail on exact text).\n- Coverage as a guide, not a goal; run tests in CI with type checks and lint.",
+      "keyPoints": ["Fixtures with scopes and teardown", "Parametrize", "DI fakes over deep patching", "Async test support", "Fake LLM for deterministic tests; evals separate", "CI integration"],
+      "followUps": ["How do you keep a test database fast and isolated?"],
+      "redFlags": ["Tests that call the real LLM API and assert exact text"],
+      "askedAt": ["ai-lab", "startup"]
+    },
+    {
+      "id": "py-010", "level": "senior", "topic": "Web & APIs", "type": "design",
+      "question": "How do you build and run a production FastAPI service?",
+      "answer": "**Code:**\n- Pydantic models for request/response; routers per domain; dependencies (`Depends`) for DB sessions, auth and settings; a service layer separate from routes.\n- `async def` endpoints **only** with async libraries (asyncpg/SQLAlchemy async, httpx); otherwise use plain `def` (FastAPI runs them in a threadpool). Mixing in a blocking call inside `async def` stalls every request.\n- Config via environment (pydantic-settings); structured JSON logging; OpenTelemetry instrumentation; consistent error handlers.\n- Lifespan events to create/close connection pools and HTTP clients once.\n\n**Running:**\n- Uvicorn workers (or Gunicorn with Uvicorn workers), roughly 1 worker per core for CPU, more when I/O-bound; behind a reverse proxy/LB.\n- Container: slim image, non-root, health and readiness endpoints, graceful shutdown (finish in-flight requests).\n- DB pool sizes × workers × replicas must stay under the database's connection limit (use PgBouncer).\n- Long-running work (LLM batch jobs) goes to a task queue (Celery/RQ/Arq), not the request path; stream LLM responses with `StreamingResponse`.\n- Tests with `httpx.AsyncClient`; load test before launch.",
+      "keyPoints": ["Pydantic + Depends + service layer", "async only with async libraries", "Lifespan-managed pools", "Worker model and connection budgeting", "Background tasks to a queue", "Observability, health checks, graceful shutdown"],
+      "followUps": ["Your FastAPI p99 spikes under load. What do you check first?"],
+      "redFlags": ["requests.get inside async def endpoints", "Creating a new DB connection per request"],
+      "askedAt": ["ai-lab", "startup", "product"]
+    },
+    {
+      "id": "py-011", "level": "senior", "topic": "Performance", "type": "scenario",
+      "question": "A Python data-processing job takes 3 hours. How do you make it faster?",
+      "answer": "1. **Profile first:** `cProfile` + snakeviz for function-level hotspots, `py-spy` (sampling, works on running processes) for production, `line_profiler` for hot functions, `tracemalloc`/memray for memory.\n2. **Algorithmic fixes:** O(n²) loops → dicts/sets, avoid repeated work, cache (`functools.lru_cache`), batch DB queries instead of row-by-row.\n3. **Vectorise:** move loops into NumPy/pandas or Polars (columnar, multi-threaded, often much faster than pandas for large data).\n4. **I/O:** batch network calls, use async/threads for I/O-bound stages, stream instead of loading everything, faster formats (Parquet instead of CSV/JSON).\n5. **Parallelism for CPU-bound parts:** `ProcessPoolExecutor`/multiprocessing with large chunks to amortise pickling; or distributed (Dask/Ray/Spark) if data exceeds one machine.\n6. **Native speed:** Cython, Numba for numeric loops, or a Rust extension (PyO3) for the hottest kernel.\n7. Measure after each change; keep a benchmark.\n\nOften the biggest win is 2 or 4 (algorithm/I/O), not micro-optimisation.",
+      "keyPoints": ["Profile before optimising", "Algorithmic and batching wins", "Vectorisation / Polars", "Efficient I/O and formats", "Processes for CPU-bound work", "Native acceleration last", "Benchmark each step"],
+      "followUps": ["When is Polars better than pandas?"],
+      "redFlags": ["Adding multiprocessing before profiling"],
+      "askedAt": ["product", "ai-lab"]
+    }
+  ]
+}

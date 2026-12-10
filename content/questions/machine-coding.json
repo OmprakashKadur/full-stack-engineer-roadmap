@@ -1,0 +1,90 @@
+{
+  "domain": "machine-coding",
+  "title": "Machine-coding prompts (timed builds)",
+  "version": "1",
+  "lastReviewed": "2026-12-09",
+  "notes": "Set a timer to timeLimitMin. The answer gives scope, a suggested approach and the rubric; keyPoints are the grading checklist. Build first, then read.",
+  "questions": [
+    {
+      "id": "mc-001", "level": "junior", "topic": "Frontend", "type": "build", "timeLimitMin": 60,
+      "question": "Build a todo app with add, edit, delete, toggle complete, filters (all/active/done) and persistence across reloads.",
+      "answer": "**Must-haves (agree in the first 5 minutes):** add via Enter, inline edit on double-click, delete, toggle, filter tabs, 'N items left', clear completed, persist to localStorage.\n\n**Approach:**\n- State: `todos: {id, text, done}[]` and `filter` in one reducer (`useReducer`) so all transitions live in one place; derive the visible list and count during render (no duplicated state).\n- Persist with an effect that writes on change; lazy-initialise from localStorage (with try/catch for corrupt data).\n- Components: `TodoInput`, `TodoList`, `TodoItem` (handles its own edit mode), `Filters`.\n- Accessibility: real `<input type=checkbox>` with label, buttons not divs, Escape cancels edit.\n\n**Stretch if time remains:** filter in the URL hash, drag to reorder, tests for the reducer.",
+      "keyPoints": ["Working end-to-end in the first 30 minutes", "Single source of truth; derived counts", "Reducer for state transitions", "Persistence with safe parsing", "Edit mode handles Enter/Escape/blur", "Semantic, accessible controls"],
+      "followUps": ["How would you sync todos across two open tabs?"],
+      "redFlags": ["Storing filtered list as separate state", "No working version at the end"],
+      "askedAt": ["startup", "product"]
+    },
+    {
+      "id": "mc-002", "level": "mid", "topic": "Frontend", "type": "build", "timeLimitMin": 90,
+      "question": "Build an autocomplete/typeahead component backed by an async search API.",
+      "answer": "**Must-haves:** debounced fetch (~250 ms), loading/empty/error states, keyboard navigation (↑ ↓ Enter Escape), mouse selection, highlight the matched substring, close on outside click.\n\n**Approach:**\n- Controlled input; a `useDebouncedValue` hook.\n- Fetch with `AbortController` and ignore stale responses (compare the query that produced the response), so typing 'ab' then 'abc' never shows 'ab' results last.\n- Cache results per query in a `Map`.\n- `activeIndex` state; wrap around at the ends; scroll the active option into view.\n- ARIA combobox pattern: `role=combobox`, `aria-expanded`, `aria-controls`, `role=listbox`/`option`, `aria-activedescendant`.\n- Render highlights by splitting text, **not** `dangerouslySetInnerHTML`.\n\n**Stretch:** min query length, recent searches, virtualised list for large result sets, tests with fake timers.",
+      "keyPoints": ["Debounce", "Race-condition safety (abort/ignore stale)", "Keyboard navigation", "ARIA combobox semantics", "Safe highlighting", "Loading/empty/error states", "Caching"],
+      "followUps": ["How would you make it work for 1M local items with no server?"],
+      "redFlags": ["Out-of-order responses overwrite newer results", "innerHTML for highlights"],
+      "askedAt": ["product", "faang", "startup"]
+    },
+    {
+      "id": "mc-003", "level": "mid", "topic": "Frontend", "type": "build", "timeLimitMin": 90,
+      "question": "Build a file-explorer tree: nested folders/files, expand/collapse, create, rename, delete.",
+      "answer": "**Data model choice:** a **normalised map** `{ [id]: { id, name, type, parentId, childIds } }` beats a deeply nested object: O(1) lookups and simple immutable updates (rename = update one node; move = edit two `childIds` arrays).\n\n**Approach:**\n- Reducer actions: `toggle`, `create(parentId, type, name)`, `rename(id, name)`, `delete(id)` (recursively collect descendants), with validation for empty and duplicate names in the same folder.\n- Recursive `<TreeNode id>` component reading from the map; expanded state in a `Set<id>`.\n- Sort folders first, then alphabetical.\n- Keyboard: arrows to move, → expand, ← collapse, F2 rename, Delete with confirm; `role=tree`/`treeitem`, `aria-expanded`.\n\n**Stretch:** drag-and-drop move (prevent moving a folder into its own descendant), persistence, lazy loading children from an API, virtualisation for 10k nodes.",
+      "keyPoints": ["Normalised tree state", "Recursive rendering", "Recursive delete", "Name validation", "Tree keyboard/ARIA pattern", "Guard against cyclic moves"],
+      "followUps": ["How do you render 50,000 nodes smoothly?"],
+      "redFlags": ["Deep-cloning the whole nested tree on every change"],
+      "askedAt": ["product", "startup"]
+    },
+    {
+      "id": "mc-004", "level": "mid", "topic": "Backend API", "type": "build", "timeLimitMin": 90,
+      "question": "Build a URL-shortener REST API with custom aliases, expiry, click counts and per-IP rate limiting.",
+      "answer": "**Endpoints:** `POST /links {url, alias?, expiresAt?}` → 201 `{code, shortUrl}`; `GET /:code` → 302 redirect (404 unknown, 410 expired); `GET /links/:code/stats`.\n\n**Approach:**\n- Layers: router → handler → service → repository (in-memory or SQLite/Postgres behind an interface so tests can swap it).\n- Validate input (URL scheme http/https only, alias charset/length, expiry in the future) and return 400/409 (alias taken) with a consistent error body.\n- Code generation: base62 from a counter or random 7 chars with retry on collision; enforce uniqueness at the storage layer.\n- Click counting must not slow redirects: increment asynchronously (batch in memory, flush periodically).\n- Token-bucket rate limiter middleware keyed by IP → 429 with `Retry-After`.\n- Tests: create/redirect/expire/collision/rate-limit.\n\n**Stretch:** idempotency key on POST, OpenAPI spec, Dockerfile, malicious URL blocklist.",
+      "keyPoints": ["Correct status codes incl. 302/404/410/409/429", "Input validation and URL scheme allowlist", "Layered, testable structure", "Unique codes enforced in storage", "Async click counting", "Rate limiting middleware", "Tests"],
+      "followUps": ["How would this change at 10k redirects per second?"],
+      "redFlags": ["Redirecting to javascript: URLs", "All logic in one route handler"],
+      "askedAt": ["product", "startup"]
+    },
+    {
+      "id": "mc-005", "level": "mid", "topic": "Backend API", "type": "build", "timeLimitMin": 90,
+      "question": "Build an in-process job queue library: enqueue jobs, N concurrent workers, retries with exponential backoff, and a dead-letter list.",
+      "answer": "**API:** `queue.register(type, handler)`, `queue.enqueue(type, payload, {maxAttempts, delayMs})`, `queue.start(concurrency)`, `queue.stop()` (graceful: finish in-flight jobs), events/metrics (`completed`, `failed`, `dead`).\n\n**Approach:**\n- Job: `{id, type, payload, attempts, runAt, status}`. Pending jobs ordered by `runAt` (a min-heap, or a sorted array for the interview).\n- Worker loop: take the next due job, mark running, `await handler(payload)` with a **timeout**; on success → completed; on failure → `attempts++`, schedule `runAt = now + base * 2^attempts + jitter`, or move to **dead-letter** after `maxAttempts`.\n- Concurrency via N async workers pulling from the shared queue (safe in Node because the take is synchronous).\n- Injectable clock for deterministic tests.\n\n**Discuss:** this loses jobs on crash, so production needs durable storage (Redis/Postgres `SKIP LOCKED`), visibility timeouts/leases, idempotent handlers (at-least-once).",
+      "keyPoints": ["Clear API", "Backoff with jitter", "Dead-letter handling", "Per-job timeout", "Graceful shutdown", "Testable clock", "Durability limits acknowledged"],
+      "followUps": ["Add per-type concurrency limits", "Add job priorities"],
+      "redFlags": ["Retrying immediately in a tight loop", "No max attempts"],
+      "askedAt": ["product", "startup"]
+    },
+    {
+      "id": "mc-006", "level": "mid", "topic": "CLI & tooling", "type": "build", "timeLimitMin": 60,
+      "question": "Build a CLI that analyses a large access log (several GB): top 10 IPs, status-code counts, p50/p95 latency per endpoint.",
+      "answer": "**Key constraint:** the file doesn't fit in memory, so **stream** it line by line (Node `readline` over a read stream; Python iterating the file object).\n\n**Approach:**\n- Parse each line with a precompiled regex into `{ip, method, path, status, latencyMs}`; count and skip malformed lines (report them at the end).\n- Normalise paths (`/users/123` → `/users/:id`) so endpoints aggregate.\n- Aggregates: `Map<ip, count>` (top 10 via a min-heap of size 10 or sort at the end), `Map<status, count>`, per-endpoint latencies.\n- Percentiles: exact needs all values (memory-heavy for huge files); mention approximate structures (t-digest/HDR histogram) or fixed latency buckets.\n- CLI flags: `--file`, `--since`, `--format json|table`; exit codes; `--help`.\n- Test with a small fixture file.\n\n**Stretch:** read gzip directly, parallelise by chunks, follow mode (`tail -f`).",
+      "keyPoints": ["Streaming, constant memory", "Robust parsing with malformed-line handling", "Path normalisation", "Top-K selection", "Percentile memory trade-off", "Usable CLI interface"],
+      "followUps": ["How would you process 100 GB of logs per hour?"],
+      "redFlags": ["fs.readFileSync on a multi-GB file"],
+      "askedAt": ["startup", "product"]
+    },
+    {
+      "id": "mc-007", "level": "mid", "topic": "Agent", "type": "build", "timeLimitMin": 120,
+      "question": "Build a RAG question-answering service over a folder of markdown docs, with citations and a small evaluation.",
+      "answer": "**Must-haves:** ingest the folder; `POST /ask {question}` → answer + cited sources; answers 'not found' when the docs don't cover it; a script that evaluates 10 provided questions.\n\n**Approach (keep it simple, make it measurable):**\n1. Ingest: split by headings (keep the heading path as metadata), ~300–500-token chunks with small overlap, embed, store in memory (array + cosine) or pgvector.\n2. Retrieve: embed the question, top-k (k≈5); add a simple keyword score if time allows (hybrid).\n3. Generate: system prompt says answer only from the provided context, cite chunk ids like [1], say 'not found' otherwise; pass chunks in delimited tags.\n4. Return the answer + the source file/heading for each cited id; drop citations that don't exist.\n5. Eval: for each question check (a) the expected source file was retrieved in the top 5, (b) the answer cites it; print a score.\n\n**Talk about:** chunking choices, what you'd improve next (reranking, hybrid), cost per question, and injection risk from document content.",
+      "keyPoints": ["End-to-end working pipeline", "Structure-aware chunking with metadata", "Grounded prompt with abstention", "Citation validation", "Retrieval eval with a score", "Clear next improvements"],
+      "followUps": ["Your recall@5 is 60%. What do you try first?"],
+      "redFlags": ["No evaluation at all", "Stuffing all docs into the prompt"],
+      "askedAt": ["ai-lab", "startup"]
+    },
+    {
+      "id": "mc-008", "level": "senior", "topic": "Agent", "type": "build", "timeLimitMin": 120,
+      "question": "Build a tool-using agent that manages a small task database (list, create, update, delete tasks) from natural language, with approval for destructive actions and a trace log.",
+      "answer": "**Must-haves:** 4 tools with JSON-schema inputs; agent loop with a step limit; `delete_task` and bulk updates require explicit user confirmation; every step traced (prompt size, tool call, args, result, tokens, latency).\n\n**Approach:**\n- Tools are thin wrappers over a repository with **validation** (status enum, due date format) and clear error messages returned to the model.\n- Agent loop (see ai-018): call the model → execute tool calls → append results → repeat; stop on a final answer or after N steps.\n- **Approval gate:** when the model calls a destructive tool, pause and return a structured 'pending approval' response describing the exact effect (\"Delete 3 tasks: …\"); resume on approval with the same arguments; never let the model approve itself.\n- Trace: append JSON lines per step; print a summary at the end (steps, tokens, cost).\n- Tests: scripted conversations with a fake model that emits predetermined tool calls, so the loop and the approval logic are tested deterministically.\n\n**Discuss:** prompt-injection via task titles (treat tool output as data), idempotency of retries, when a fixed workflow would be better than an agent.",
+      "keyPoints": ["Typed tools with validation and helpful errors", "Bounded agent loop", "Out-of-band approval with exact effect shown", "Structured tracing", "Deterministic tests with a fake model", "Injection awareness"],
+      "followUps": ["How do you make the approval durable if the server restarts?"],
+      "redFlags": ["Asking the model whether the action is safe as the only approval", "No step limit"],
+      "askedAt": ["ai-lab", "startup"]
+    },
+    {
+      "id": "mc-009", "level": "senior", "topic": "Frontend", "type": "build", "timeLimitMin": 120,
+      "question": "Build a mini spreadsheet: a grid of cells, editable values, formulas like =A1+B2*2 and =SUM(A1:A5), and automatic recalculation.",
+      "answer": "**Core design:**\n- Cell store: `Map<cellId, {raw, value, error?}>`; render a virtualised grid if large.\n- **Parser:** tokenizer + recursive-descent parser for numbers, cell refs, ranges, `+ - * /`, parentheses and functions (SUM, AVG, MIN, MAX) producing an AST. Never use `eval`.\n- **Dependency graph:** on edit, extract the references from the AST; maintain `dependents[cell]`. Recalculate the edited cell, then its dependents in **topological order**.\n- **Cycle detection:** a DFS during recalculation; mark cells in a cycle with `#CYCLE!`. Other errors: `#REF!`, `#DIV/0!`, `#NAME?`.\n- UX: select cell, Enter/double-click to edit (show raw formula), Escape cancels, arrow navigation, show computed value otherwise.\n\n**Stretch:** copy/paste with relative reference adjustment, undo/redo (command pattern), persistence, collaborative editing.\n\nThe rubric weighs the parser and dependency graph far above styling.",
+      "keyPoints": ["Formula parser to AST (no eval)", "Dependency graph with topological recalculation", "Cycle detection and error values", "Edit vs display modes", "Keyboard navigation", "Prioritised the hard parts"],
+      "followUps": ["How do you avoid recalculating the whole sheet on each edit?"],
+      "redFlags": ["Using eval() on user formulas", "Recomputing every cell repeatedly until values stop changing"],
+      "askedAt": ["faang", "product"]
+    }
+  ]
+}

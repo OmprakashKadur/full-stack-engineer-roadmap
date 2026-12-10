@@ -1,0 +1,664 @@
+{
+  "domain": "backend",
+  "title": "Backend, APIs & Databases",
+  "version": "2",
+  "lastReviewed": "2026-12-09",
+  "questions": [
+    {
+      "id": "be-001",
+      "level": "mid",
+      "topic": "Node.js",
+      "type": "concept",
+      "question": "Node.js is single-threaded — how does it handle thousands of concurrent requests, and when does it struggle?",
+      "answer": "Node runs JavaScript on one thread but performs I/O **non-blockingly**: network I/O uses OS async primitives (epoll/kqueue/IOCP) via libuv; some operations (file system, DNS lookup, crypto, zlib) run on libuv's **thread pool** (default 4). While waiting for I/O, the event loop serves other requests, so one process can hold thousands of concurrent connections.\n\nIt struggles with **CPU-bound** work (large JSON parsing, image processing, synchronous crypto, heavy regex): it blocks the loop and every request stalls. Fixes: worker threads, move work to a separate service/queue, use streaming, or scale horizontally (cluster / multiple pods). Monitor **event loop lag** as a key metric.",
+      "keyPoints": [
+        "Non-blocking I/O via libuv",
+        "Thread pool for fs/crypto/dns",
+        "CPU-bound work blocks everything",
+        "Worker threads / offload / scale out",
+        "Event loop lag metric"
+      ],
+      "followUps": [
+        "Explain event loop phases and process.nextTick vs setImmediate",
+        "How do streams and backpressure work?"
+      ],
+      "redFlags": [
+        "'Node is multi-threaded under the hood so CPU work is fine'"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "be-002",
+      "level": "mid",
+      "topic": "API design",
+      "type": "design",
+      "question": "How do you make a payment-creation API idempotent?",
+      "answer": "Clients send an **Idempotency-Key** header (UUID) per logical operation. Server flow:\n\n1. In a transaction, insert `(key, user_id, request_hash, status='processing')` into an `idempotency_keys` table with a **unique constraint**.\n2. If the insert conflicts: if the stored request hash differs → `422`; if status is `completed` → return the **stored response**; if `processing` → `409`/retry-after.\n3. Perform the operation; store the response body + status code; mark `completed`.\n4. Expire keys after e.g. 24 h.\n\nAlso make downstream calls idempotent (pass the key to the payment provider), and use the **outbox pattern** if you emit events, so DB write and event publish can't diverge. Retries from clients/queues then become safe.",
+      "keyPoints": [
+        "Client-generated key",
+        "Unique constraint, not check-then-insert",
+        "Store and replay response",
+        "Handle in-flight and mismatched requests",
+        "Propagate idempotency downstream"
+      ],
+      "followUps": [
+        "Why is check-then-insert racy?",
+        "How does the outbox pattern work?"
+      ],
+      "redFlags": [
+        "Deduplicating by amount + timestamp",
+        "Using an in-memory map in a multi-instance service"
+      ],
+      "askedAt": [
+        "fintech",
+        "product",
+        "faang"
+      ]
+    },
+    {
+      "id": "be-003",
+      "level": "mid",
+      "topic": "Databases",
+      "type": "concept",
+      "question": "How do database indexes work, and when can an index hurt?",
+      "answer": "Most relational indexes are **B-trees**: sorted, balanced trees that turn a full table scan (O(n)) into a log-time lookup and support range queries and ordering.\n\n**Composite indexes** follow the **leftmost-prefix** rule: an index on `(tenant_id, created_at)` serves `WHERE tenant_id = ? ORDER BY created_at` but not `WHERE created_at > ?` alone. Put equality columns first, then range/sort. A **covering index** (`INCLUDE` columns) lets the query avoid touching the table.\n\nIndexes **hurt**: every write must update them (slower inserts/updates), they consume memory/disk, low-selectivity columns (boolean) rarely help, and too many confuse the planner. Functions on the column (`WHERE lower(email) = ?`) skip a normal index — use an expression index.\n\nAlways verify with `EXPLAIN ANALYZE`.",
+      "keyPoints": [
+        "B-tree, log lookup, ranges",
+        "Composite leftmost-prefix and column ordering",
+        "Covering index",
+        "Write cost & selectivity",
+        "EXPLAIN ANALYZE"
+      ],
+      "followUps": [
+        "Hash vs B-tree vs GIN index?",
+        "Why might Postgres choose a seq scan even with an index?"
+      ],
+      "redFlags": [
+        "'Index every column'"
+      ],
+      "askedAt": [
+        "product",
+        "faang",
+        "startup"
+      ]
+    },
+    {
+      "id": "be-004",
+      "level": "senior",
+      "topic": "Databases",
+      "type": "concept",
+      "question": "Explain transaction isolation levels and the anomalies each prevents. What does Postgres default to?",
+      "answer": "Anomalies: **dirty read** (see uncommitted data), **non-repeatable read** (same row changes between reads), **phantom** (new rows match a re-run query), **lost update / write skew** (concurrent read-modify-write overwrite each other or violate an invariant).\n\n| Level | Prevents |\n|---|---|\n| Read Uncommitted | (Postgres treats as Read Committed) |\n| **Read Committed** (Postgres default) | dirty reads |\n| Repeatable Read (snapshot in Postgres) | + non-repeatable reads, phantoms (in PG); detects lost updates |\n| Serializable (SSI in Postgres) | + write skew — as if transactions ran one at a time |\n\nPostgres uses **MVCC**: readers don't block writers. Under Read Committed, a read-modify-write (`balance = balance - 10` computed in app code) can lose updates — fix with an atomic `UPDATE … SET x = x - 10`, `SELECT … FOR UPDATE`, optimistic locking (version column), or Serializable with **retry on serialization failure**.",
+      "keyPoints": [
+        "Named anomalies",
+        "Level → anomaly table",
+        "Postgres default is Read Committed",
+        "MVCC",
+        "Practical fixes: atomic update, FOR UPDATE, version column, retries"
+      ],
+      "followUps": [
+        "Give a write-skew example (on-call doctors)",
+        "Optimistic vs pessimistic locking trade-offs?"
+      ],
+      "redFlags": [
+        "Assuming default isolation prevents all race conditions"
+      ],
+      "askedAt": [
+        "fintech",
+        "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "be-005",
+      "level": "mid",
+      "topic": "Databases",
+      "type": "debugging",
+      "question": "What is the N+1 query problem and how do you fix it?",
+      "answer": "Fetching a list (1 query) then fetching related data per item (N queries): e.g. 50 posts → 50 author queries. Latency grows with N and the DB gets hammered.\n\nDetect: query logs/APM showing many identical queries per request; ORM debug logging; tests asserting query counts.\n\nFix:\n- **JOIN** or ORM eager loading (`include`/`with`).\n- **Batch** with `WHERE id IN (...)` and map in memory.\n- In GraphQL, **DataLoader** batches and caches per request.\n- Denormalize or cache if the read pattern is hot.\n\nWatch out: eager-loading everything can create huge joins (cartesian explosion) — load only what the view needs.",
+      "keyPoints": [
+        "Definition with example",
+        "How to detect",
+        "JOIN/eager load/batching",
+        "DataLoader for GraphQL",
+        "Avoid over-fetching"
+      ],
+      "followUps": [
+        "How does DataLoader batch within a tick?"
+      ],
+      "redFlags": [
+        "Fixing with caching alone"
+      ],
+      "askedAt": [
+        "startup",
+        "product"
+      ]
+    },
+    {
+      "id": "be-006",
+      "level": "mid",
+      "topic": "Auth",
+      "type": "concept",
+      "question": "Sessions vs JWTs — how do you choose, and how do refresh tokens work?",
+      "answer": "**Server sessions:** random session id in an `HttpOnly` cookie; state in Redis/DB. Easy revocation, small cookie, one lookup per request. Default choice for first-party web apps.\n\n**JWTs:** signed, self-contained claims; verify without a lookup — useful across services or for third-party APIs. Downsides: hard to revoke before expiry, larger, sensitive if stored in localStorage (XSS).\n\n**Refresh pattern:** short-lived access token (5–15 min) + long-lived refresh token (HttpOnly cookie, stored server-side or hashed). On expiry the client calls `/refresh`; **rotate** the refresh token each use and detect reuse (reuse ⇒ revoke the whole family — likely theft). Logout = revoke refresh token.\n\nFor 'Sign in with Google' etc., use **OAuth2 Authorization Code + PKCE** with OIDC for identity.",
+      "keyPoints": [
+        "Trade-offs: revocation vs statelessness",
+        "Cookie flags",
+        "Short access + rotating refresh tokens",
+        "Reuse detection",
+        "OAuth2 code + PKCE for third-party login"
+      ],
+      "followUps": [
+        "Explain OAuth2 authorization code flow step by step",
+        "Where should a SPA store tokens?"
+      ],
+      "redFlags": [
+        "Long-lived JWT in localStorage with no revocation story"
+      ],
+      "askedAt": [
+        "product",
+        "startup",
+        "fintech"
+      ]
+    },
+    {
+      "id": "be-007",
+      "level": "mid",
+      "topic": "Caching",
+      "type": "concept",
+      "question": "Explain cache-aside, and how you handle invalidation and cache stampedes.",
+      "answer": "**Cache-aside:** read → check cache → on miss, read DB, populate cache with TTL → return. Write → update DB → **delete** the cache key (deleting is safer than updating, avoids racing stale writes).\n\n**Invalidation strategies:** TTLs as a safety net; explicit delete on write; versioned keys (`user:42:v7`); event-driven invalidation (CDC) across services.\n\n**Stampede** (a hot key expires, thousands hit the DB): request coalescing / single-flight lock (only one request recomputes), **stale-while-revalidate** (serve stale, refresh in background), TTL jitter so keys don't expire together, pre-warming hot keys.\n\nAlso consider: what is the cost of stale data? Never cache authorization decisions carelessly.",
+      "keyPoints": [
+        "Cache-aside read and write paths",
+        "Delete on write",
+        "TTL + versioning",
+        "Stampede: locking, SWR, jitter",
+        "Staleness tolerance"
+      ],
+      "followUps": [
+        "Write-through vs write-back?",
+        "How do you cache per-user data safely?"
+      ],
+      "redFlags": [
+        "No invalidation strategy",
+        "Caching without TTL"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "be-008",
+      "level": "senior",
+      "topic": "Distributed systems",
+      "type": "design",
+      "question": "How do you reliably publish an event when a database row changes? (The dual-write problem)",
+      "answer": "Writing to the DB and then publishing to Kafka/SQS is a **dual write**: if the process crashes between them, or one fails, systems diverge.\n\n**Transactional outbox:** in the same DB transaction as the business change, insert an event row into an `outbox` table. A relay (poller or **CDC** like Debezium reading the WAL) publishes outbox rows to the broker and marks them sent.\n\nGuarantee: **at-least-once** delivery → consumers must be **idempotent** (dedupe by event id, or idempotent upserts). Ordering per aggregate via partition key = aggregate id.\n\nAlternatives: CDC directly on business tables (couples consumers to schema), or a saga for multi-service workflows with compensating actions.",
+      "keyPoints": [
+        "Names the dual-write problem",
+        "Outbox in same transaction",
+        "Relay via polling or CDC",
+        "At-least-once + idempotent consumers",
+        "Ordering by partition key"
+      ],
+      "followUps": [
+        "Saga orchestration vs choreography?",
+        "Can you get exactly-once?"
+      ],
+      "redFlags": [
+        "'Wrap the Kafka publish in the DB transaction'"
+      ],
+      "askedAt": [
+        "faang",
+        "fintech",
+        "product"
+      ]
+    },
+    {
+      "id": "be-009",
+      "level": "mid",
+      "topic": "API design",
+      "type": "concept",
+      "question": "Offset vs cursor pagination — trade-offs?",
+      "answer": "**Offset** (`LIMIT 20 OFFSET 4000`): simple, supports jump-to-page. But the DB still scans and discards skipped rows (slow at depth), and inserts/deletes between requests cause **duplicates or skipped items**.\n\n**Cursor/keyset** (`WHERE (created_at, id) < ($1, $2) ORDER BY created_at DESC, id DESC LIMIT 20`): uses an index seek, constant-time at any depth, stable under concurrent writes. Downsides: no random page jumps, cursor must encode a **unique, ordered** tie-breaker (add `id`). Return an opaque base64 cursor.\n\nUse offset for small admin tables; cursor for feeds, APIs, infinite scroll.",
+      "keyPoints": [
+        "Offset cost grows with depth",
+        "Consistency issues with offset",
+        "Keyset with tie-breaker",
+        "Opaque cursor",
+        "When to use which"
+      ],
+      "followUps": [
+        "How would you support sorting by a user-chosen column with cursors?"
+      ],
+      "redFlags": [
+        "Cursor on a non-unique column without tie-breaker"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "be-010",
+      "level": "mid",
+      "topic": "Security",
+      "type": "concept",
+      "question": "Walk through the most important OWASP risks for an API and how you mitigate them.",
+      "answer": "- **Broken access control / IDOR** (#1): check authorization on every object (`WHERE id = ? AND tenant_id = ?`), deny by default, centralize policy.\n- **Injection:** parameterized queries/ORM; never string-concatenate SQL or shell commands.\n- **Authentication failures:** rate limiting, lockout/backoff, MFA, strong hashing (argon2id/bcrypt).\n- **SSRF:** when fetching user-supplied URLs, allowlist hosts, block internal IP ranges and cloud metadata endpoints, resolve-then-check.\n- **Security misconfiguration:** least-privilege IAM, no debug in prod, secure headers.\n- **Sensitive data exposure:** TLS everywhere, encrypt at rest, don't log secrets/PII.\n- **Vulnerable dependencies:** scanning, pinning, SBOM.\n- **Mass assignment:** whitelist accepted fields (schema validation).",
+      "keyPoints": [
+        "Access control/IDOR first",
+        "Parameterized queries",
+        "SSRF defenses",
+        "Least privilege & secrets",
+        "Input schema validation"
+      ],
+      "followUps": [
+        "How do you implement multi-tenant isolation (row-level security)?"
+      ],
+      "redFlags": [
+        "Only mentioning SQL injection"
+      ],
+      "askedAt": [
+        "fintech",
+        "product"
+      ]
+    },
+    {
+      "id": "be-011",
+      "level": "senior",
+      "topic": "Reliability",
+      "type": "scenario",
+      "question": "A downstream service is slow and your API's latency spikes and threads/connections exhaust. What patterns prevent this cascade?",
+      "answer": "1. **Timeouts** on every outbound call (shorter than your own SLA), including connect and read timeouts.\n2. **Retries with exponential backoff + jitter**, capped, only for idempotent/retry-safe errors; a **retry budget** so retries don't multiply load.\n3. **Circuit breaker:** after N failures, fail fast for a cool-down, then half-open probes.\n4. **Bulkheads:** separate connection pools/concurrency limits per dependency so one slow dependency can't consume everything.\n5. **Load shedding / backpressure:** reject early (429/503) when queues are full.\n6. **Graceful degradation:** serve cached/stale data or hide the non-critical feature.\n7. **Async** where possible: queue work instead of blocking the request.\n\nAnd observe it: per-dependency latency/error metrics and alerts.",
+      "keyPoints": [
+        "Timeouts",
+        "Backoff + jitter + retry budgets",
+        "Circuit breaker states",
+        "Bulkheads",
+        "Load shedding & degradation"
+      ],
+      "followUps": [
+        "Why is jitter necessary?",
+        "How do retries at multiple layers amplify load?"
+      ],
+      "redFlags": [
+        "'Just add more retries'"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "be-012",
+      "level": "junior",
+      "topic": "API design",
+      "type": "concept",
+      "question": "Design REST endpoints for a blog with posts and comments. Which status codes would you return?",
+      "answer": "```\nGET    /posts?cursor=…&limit=20     200\nPOST   /posts                        201 + Location header\nGET    /posts/{id}                   200 | 404\nPATCH  /posts/{id}                   200 | 403 | 404 | 409 (version conflict)\nDELETE /posts/{id}                   204\nGET    /posts/{id}/comments          200\nPOST   /posts/{id}/comments          201\nDELETE /comments/{id}                204\n```\nResources are nouns, plural; HTTP methods carry the verb. `400` for malformed input, `422` for validation errors (pick one convention), `401` unauthenticated vs `403` forbidden, `429` rate limited, `5xx` only for server faults. Consistent error body: `{ \"error\": { \"code\": \"post_not_found\", \"message\": \"…\" } }`. Version via URL (`/v1`) or header.",
+      "keyPoints": [
+        "Nouns + methods",
+        "Correct status codes incl. 201/204",
+        "401 vs 403",
+        "Consistent error format",
+        "Pagination & versioning"
+      ],
+      "followUps": [
+        "PUT vs PATCH?",
+        "When would you choose GraphQL instead?"
+      ],
+      "redFlags": [
+        "Verbs in URLs like /getPosts",
+        "200 for every response with an error flag"
+      ],
+      "askedAt": [
+        "startup",
+        "product"
+      ]
+    },
+    {
+      "id": "be-013",
+      "level": "junior",
+      "topic": "Databases",
+      "type": "concept",
+      "question": "What is the difference between INNER, LEFT and FULL OUTER JOIN? Write a query for 'customers with no orders'.",
+      "answer": "- **INNER JOIN:** only rows with a match in both tables.\n- **LEFT JOIN:** all rows from the left table; right-side columns are NULL where there's no match.\n- **RIGHT JOIN:** the mirror image (rarely used; swap the tables instead).\n- **FULL OUTER JOIN:** all rows from both, with NULLs where unmatched.\n\nCustomers with no orders (anti-join):\n```sql\nSELECT c.id, c.name\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id\nWHERE o.id IS NULL;\n\n-- or, often clearer and equally fast:\nSELECT c.id, c.name FROM customers c\nWHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.id);\n```\nAvoid `NOT IN (subquery)` when the subquery can return NULL: then it returns no rows at all.",
+      "keyPoints": [
+        "Correct join semantics",
+        "Anti-join with LEFT JOIN … IS NULL",
+        "NOT EXISTS alternative",
+        "NOT IN NULL trap"
+      ],
+      "followUps": [
+        "Find the second-highest salary per department",
+        "What's a self-join used for?"
+      ],
+      "redFlags": [
+        "Putting the right table's filter in WHERE and turning a LEFT JOIN into an INNER JOIN without noticing"
+      ],
+      "askedAt": [
+        "startup",
+        "product"
+      ]
+    },
+    {
+      "id": "be-014",
+      "level": "junior",
+      "topic": "Databases",
+      "type": "concept",
+      "question": "What are ACID properties?",
+      "answer": "- **Atomicity:** a transaction fully happens or not at all. A transfer debits and credits, or neither (rollback on failure).\n- **Consistency:** a transaction moves the database from one valid state to another; constraints (foreign keys, uniques, checks) are never violated.\n- **Isolation:** concurrent transactions don't see each other's partial work; the degree depends on the isolation level (see be-004).\n- **Durability:** once committed, data survives crashes, typically via a write-ahead log (WAL) flushed to disk before acknowledging the commit.\n\nMany NoSQL systems relax some of these (often isolation or multi-record atomicity) for scale and availability; that's the BASE trade-off (Basically Available, Soft state, Eventually consistent).",
+      "keyPoints": [
+        "All four with an example",
+        "WAL for durability",
+        "Isolation is configurable",
+        "ACID vs BASE"
+      ],
+      "followUps": [
+        "How does a WAL make commits durable but fast?"
+      ],
+      "redFlags": [
+        "Confusing ACID consistency with CAP consistency"
+      ],
+      "askedAt": [
+        "startup",
+        "product"
+      ]
+    },
+    {
+      "id": "be-015",
+      "level": "junior",
+      "topic": "Web",
+      "type": "concept",
+      "question": "What happens to a request inside a typical Node.js/Express (or similar) backend, from arrival to response?",
+      "answer": "1. The OS accepts the TCP connection; TLS is usually terminated earlier at a load balancer or proxy.\n2. Node's HTTP server parses the request and emits it to your framework.\n3. **Middleware chain** runs in order: request id/logging → CORS → body parsing → auth (verify session/JWT, attach user) → rate limiting → validation.\n4. **Router** matches method + path to a handler.\n5. **Handler/controller** calls a **service** (business logic), which calls **repositories** (DB), caches and external APIs, all asynchronously so the event loop keeps serving others.\n6. The response is serialised (JSON), status and headers set, and sent.\n7. **Error-handling middleware** catches thrown errors and maps them to proper status codes with a consistent body, without leaking stack traces.\n8. Logs/metrics/traces record latency and status.\n\nLayering (controller → service → repository) keeps business logic testable without HTTP.",
+      "keyPoints": [
+        "Middleware order matters",
+        "Routing",
+        "Layered controller/service/repository",
+        "Async I/O",
+        "Centralised error handling",
+        "Observability"
+      ],
+      "followUps": [
+        "Why does middleware order matter for auth and CORS?"
+      ],
+      "redFlags": [
+        "Business logic and SQL inside route handlers with no structure"
+      ],
+      "askedAt": [
+        "startup",
+        "product"
+      ]
+    },
+    {
+      "id": "be-016",
+      "level": "mid",
+      "topic": "Databases",
+      "type": "concept",
+      "question": "SQL vs NoSQL: how do you choose a database for a new service?",
+      "answer": "Start from **access patterns and consistency needs**, not hype.\n\n**Relational (Postgres/MySQL)** is the default: flexible queries and joins, transactions, constraints, mature tooling, and it scales further than most teams need (replicas, partitioning). Choose it for business data with relationships and integrity (orders, payments, users).\n\n**NoSQL** when a specific need dominates:\n- **Key-value** (Redis, DynamoDB): simple lookups at huge scale and low latency; sessions, carts, caches.\n- **Document** (MongoDB): self-contained aggregates with varying shape, read and written as a unit.\n- **Wide-column** (Cassandra/Scylla): massive write throughput, time-series/messages partitioned by key, known query patterns.\n- **Search** (OpenSearch/Elasticsearch): full-text and faceted search, alongside a primary DB.\n- **Graph:** deep relationship traversal.\n- **Vector:** similarity search (or pgvector inside Postgres).\n\nTrade-offs: NoSQL usually requires designing tables per query and gives up ad-hoc joins and often multi-item transactions. Many systems are polyglot: Postgres as the source of truth plus Redis and search indexes fed by events.",
+      "keyPoints": [
+        "Access patterns drive choice",
+        "Relational as default with reasons",
+        "Each NoSQL type's sweet spot",
+        "Query flexibility vs scale trade-off",
+        "Polyglot persistence"
+      ],
+      "followUps": [
+        "How do you model a one-to-many relationship in DynamoDB?"
+      ],
+      "redFlags": [
+        "'NoSQL because it scales' with no access-pattern reasoning"
+      ],
+      "askedAt": [
+        "product",
+        "faang",
+        "startup"
+      ]
+    },
+    {
+      "id": "be-017",
+      "level": "mid",
+      "topic": "Messaging",
+      "type": "concept",
+      "question": "Queue (SQS/RabbitMQ) vs log/stream (Kafka): what's the difference and when do you use each?",
+      "answer": "**Message queue:** a message is delivered to **one consumer** in a group and deleted after acknowledgement. Good for **task distribution**: send email, resize image, process payment job. Features: visibility timeouts, retries, dead-letter queues, per-message acks. Ordering is usually best-effort (FIFO queues exist with throughput limits).\n\n**Log/stream (Kafka, Kinesis):** an append-only, **retained** log split into partitions. Many **independent consumer groups** each read at their own offset and can **replay** history. Ordering is guaranteed **within a partition** (choose the key, e.g. `order_id`). Good for **event streaming**: many services reacting to the same events, analytics pipelines, CDC, event sourcing, high throughput.\n\nRules of thumb: 'do this job once' → queue; 'this happened, whoever cares can react, possibly later' → stream. Both are at-least-once in practice, so consumers must be idempotent.",
+      "keyPoints": [
+        "Delete-on-ack vs retained log",
+        "Competing consumers vs consumer groups with offsets",
+        "Replay",
+        "Per-partition ordering and key choice",
+        "Idempotent consumers"
+      ],
+      "followUps": [
+        "How does Kafka consumer rebalancing work?",
+        "What's a poison message and how do you handle it?"
+      ],
+      "redFlags": [
+        "Kafka for everything including simple background jobs"
+      ],
+      "askedAt": [
+        "product",
+        "faang"
+      ]
+    },
+    {
+      "id": "be-018",
+      "level": "mid",
+      "topic": "Databases",
+      "type": "scenario",
+      "question": "How do you run a schema migration on a large, busy production table without downtime?",
+      "answer": "Use **expand → migrate → contract**, with each step backward compatible with the running code:\n\n1. **Expand:** add the new column/table as nullable, with no default that rewrites the table (or a constant default where the DB does it cheaply). Create indexes **concurrently** (`CREATE INDEX CONCURRENTLY` in Postgres) to avoid long locks.\n2. **Dual write:** deploy code that writes both old and new shapes.\n3. **Backfill** in small batches (by primary key ranges) with throttling, outside peak hours, monitoring replication lag and locks.\n4. **Switch reads** to the new column (behind a flag), verify.\n5. **Contract:** stop writing the old column, then drop it in a later release.\n\nAlso: set `lock_timeout` so a migration can't queue behind a long transaction and block everything; avoid `ALTER` operations that rewrite the whole table; keep migrations and code deploys separate; always have a rollback path. Renaming a column = add new + copy + switch + drop old, never a direct rename while old code runs.",
+      "keyPoints": [
+        "Expand/migrate/contract",
+        "Concurrent index creation",
+        "Batched, throttled backfill",
+        "lock_timeout and lock awareness",
+        "Rename via add-copy-switch-drop"
+      ],
+      "followUps": [
+        "How would you change a column type on a 2-billion-row table?"
+      ],
+      "redFlags": [
+        "Running ALTER TABLE with a full rewrite during peak traffic",
+        "Code and schema changes that must deploy at the same instant"
+      ],
+      "askedAt": [
+        "product",
+        "fintech",
+        "faang"
+      ]
+    },
+    {
+      "id": "be-019",
+      "level": "senior",
+      "topic": "Architecture",
+      "type": "concept",
+      "question": "Monolith vs microservices: how do you decide, and what goes wrong with microservices?",
+      "answer": "**Start with a modular monolith** unless you have a clear reason not to: one deploy, in-process calls, simple transactions, easy refactoring, cheap operations.\n\n**Microservices pay off** when independent teams need independent deploys and scaling, parts have very different scaling or reliability needs, or regulation or tech constraints demand isolation. It's mostly an **organisational** scaling tool (Conway's law).\n\n**What goes wrong:**\n- **Distributed monolith:** services that must deploy together, chatty synchronous call chains, shared databases.\n- Network failures everywhere: you need timeouts, retries, circuit breakers and idempotency.\n- No more ACID across services: sagas, outbox, eventual consistency.\n- Debugging needs distributed tracing; local dev gets hard.\n- Ops cost: CI/CD, service discovery, observability per service, on-call.\n\nGood boundaries follow business capabilities (DDD bounded contexts), each service owns its data, and integration favours async events over long synchronous chains.",
+      "keyPoints": [
+        "Modular monolith default",
+        "Org scaling as the main reason",
+        "Distributed monolith anti-pattern",
+        "Data ownership and eventual consistency",
+        "Operational overhead"
+      ],
+      "followUps": [
+        "How would you extract the first service from a monolith?"
+      ],
+      "redFlags": [
+        "Microservices for a 3-person team",
+        "Shared database across services"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "be-020",
+      "level": "senior",
+      "topic": "Performance",
+      "type": "scenario",
+      "question": "An endpoint's p99 latency jumped from 200 ms to 2 s while p50 is unchanged. How do you investigate?",
+      "answer": "p50 unchanged but p99 up means **some** requests are slow, so look for what's different about them.\n\n1. **Slice the metrics:** by endpoint params, tenant, instance/pod, region, payload size. Is it one noisy tenant, one bad pod, or large requests?\n2. **Traces of slow requests:** where is the time going (DB, external call, lock wait, queueing before the handler)?\n3. **Common culprits:**\n   - DB: a query plan flipped for some parameter values, missing index for a large tenant, lock contention, connection pool exhaustion (time spent *waiting* for a connection).\n   - GC pauses or event-loop blocking (Node event loop lag, a CPU-heavy request).\n   - Retries/timeouts against a flaky dependency (requests that succeed after a retry look slow).\n   - Cold caches or cache stampedes after deploys/evictions.\n   - Noisy neighbours / CPU throttling from container limits.\n4. **Correlate with changes:** deploys, traffic mix, data growth, config.\n5. Fix, then add an alert on p99 and a dashboard slice that would have shown it immediately.",
+      "keyPoints": [
+        "Tail latency means a subset is slow",
+        "Slice by dimensions",
+        "Use traces",
+        "Pool exhaustion, plan flips, GC, retries, throttling",
+        "Correlate with changes; add alerting"
+      ],
+      "followUps": [
+        "Why do averages hide this?",
+        "How does CPU throttling show up in metrics?"
+      ],
+      "redFlags": [
+        "Scaling up instances before diagnosing"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "be-021",
+      "level": "senior",
+      "topic": "Security",
+      "type": "design",
+      "question": "How do you implement multi-tenant data isolation in a SaaS backend?",
+      "answer": "**Models (from strongest to cheapest isolation):**\n1. **Database per tenant:** strongest isolation, easy per-tenant backup/restore and data residency; expensive and harder to migrate across thousands of tenants.\n2. **Schema per tenant:** a middle ground, but migrations multiply.\n3. **Shared tables with `tenant_id`:** the cheapest and most common, but isolation depends on never forgetting the filter.\n\n**For shared tables, defence in depth:**\n- Tenant resolved once from the authenticated identity (never from a client-supplied field) and carried in request context.\n- Repository layer that **always** applies `tenant_id` (no raw queries in handlers).\n- **Postgres Row-Level Security:** `SET app.tenant_id` per transaction plus policies `USING (tenant_id = current_setting('app.tenant_id')::uuid)`, so a forgotten filter returns nothing instead of leaking.\n- Composite indexes starting with `tenant_id`; unique constraints scoped per tenant.\n- Tests that try cross-tenant access on every endpoint.\n- Caches, search indexes, vector stores and object storage keys also include the tenant.\n\nHybrid: shared tables for most tenants, dedicated databases for large/regulated ones.",
+      "keyPoints": [
+        "Three isolation models with trade-offs",
+        "Tenant from auth context",
+        "Enforcement layer + RLS",
+        "Tenant-prefixed indexes",
+        "Isolation in caches/search/vector stores",
+        "Cross-tenant tests"
+      ],
+      "followUps": [
+        "How do you handle a 'noisy neighbour' tenant?",
+        "How does RLS interact with connection pooling?"
+      ],
+      "redFlags": [
+        "Trusting tenant_id from the request body"
+      ],
+      "askedAt": [
+        "product",
+        "startup",
+        "fintech"
+      ]
+    },
+    {
+      "id": "be-022",
+      "level": "senior",
+      "topic": "API design",
+      "type": "concept",
+      "question": "REST vs GraphQL vs gRPC: when do you choose each?",
+      "answer": "- **REST/JSON:** the default for public and most internal APIs. Simple, HTTP caching works, every client and tool supports it. Weakness: over/under-fetching, many round trips for complex screens.\n- **GraphQL:** clients request exactly the fields they need in one round trip; great for **product frontends** aggregating many domains (often as a BFF/gateway). Costs: N+1 risk (needs DataLoader), harder HTTP caching, query cost limiting and depth limits for security, schema governance.\n- **gRPC:** binary Protobuf over HTTP/2, strongly typed contracts with code generation, streaming, low latency. Great for **service-to-service** calls. Weak for browsers (needs gRPC-Web/a proxy) and harder to debug by hand.\n\nCommon architecture: gRPC (or REST) between services, GraphQL or REST BFF for the web/mobile app, REST for public/partner APIs. Whatever you choose, design for versioning, pagination, errors and idempotency.",
+      "keyPoints": [
+        "Strengths and weaknesses of each",
+        "GraphQL N+1, caching and security costs",
+        "gRPC for internal low-latency typed calls",
+        "Typical combined architecture"
+      ],
+      "followUps": [
+        "How do you version a GraphQL schema?",
+        "How do you secure GraphQL against expensive queries?"
+      ],
+      "redFlags": [
+        "GraphQL as 'faster than REST' with no nuance"
+      ],
+      "askedAt": [
+        "product",
+        "faang"
+      ]
+    },
+    {
+      "id": "be-023",
+      "level": "staff",
+      "topic": "Architecture",
+      "type": "scenario",
+      "question": "Your company's core monolith is slowing every team down. Lay out a 12-month strategy to fix it.",
+      "answer": "**1. Diagnose (month 1):** measure the pain: deploy frequency, lead time, CI duration, change failure rate, merge conflicts and incident ownership per area. Map domains and coupling hotspots (which modules change together, which tables everyone touches). The fix depends on whether the problem is build/test speed, unclear ownership, or scaling.\n\n**2. Quick wins (months 1–3):** CI caching, test sharding, flaky-test quarantine, CODEOWNERS, trunk-based development with feature flags. These often recover a lot of velocity cheaply.\n\n**3. Modularise in place (months 2–8):** define bounded contexts; enforce module boundaries with dependency rules in CI; give each module its own tables (stop cross-module joins); introduce internal events. This is the modular-monolith step (see lld-015).\n\n**4. Extract selectively (months 6–12):** only modules with a clear reason (independent scaling, different release cadence, team autonomy) become services, using strangler routing and the outbox pattern. Build the paved road first: templates, CI/CD, observability, service ownership.\n\n**5. Govern and communicate:** an architecture roadmap with metrics, ADRs, a migration burn-down, and explicit capacity allocated (for example 20% per team).\n\nSuccess = DORA metrics improving, not 'number of microservices'.",
+      "keyPoints": [
+        "Measure before deciding",
+        "Cheap velocity wins first",
+        "Modularise before extracting",
+        "Selective extraction with a paved road",
+        "Metrics-driven governance and team buy-in"
+      ],
+      "followUps": [
+        "How do you convince leadership to fund this instead of features?",
+        "What would make you stop the extraction?"
+      ],
+      "redFlags": [
+        "Big-bang rewrite into microservices"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "be-024",
+      "level": "staff",
+      "topic": "Distributed systems",
+      "type": "design",
+      "question": "Design a payment ledger that is correct under retries, failures and concurrency.",
+      "answer": "**Double-entry ledger:** every money movement is a **transaction** with ≥ 2 **entries** that sum to zero (debit one account, credit another). Entries are **immutable and append-only**; corrections are new reversing entries, never updates. Balances are derived (sum of entries), optionally cached in a balance table updated in the same DB transaction.\n\n**Correctness:**\n- Integer minor units plus currency on every entry; no floats.\n- **Idempotency keys** on every external request (see be-002); downstream provider calls carry the key too.\n- Concurrency: lock the account row (`SELECT … FOR UPDATE`) or use optimistic versioning when updating cached balances; check overdraft rules inside the transaction.\n- **State machine** for payments (`created → authorized → captured → settled / failed / refunded`) with allowed transitions enforced.\n- External calls (card networks/PSPs) are not in the DB transaction: record intent → call → record result; unknown outcomes go to a **reconciliation** process that queries the provider.\n- **Daily reconciliation** against provider/bank settlement files; mismatches create alerts and adjustment entries.\n- Outbox for events; audit trail; strong consistency (CP) for the ledger store.",
+      "keyPoints": [
+        "Double-entry, immutable entries",
+        "Integer money with currency",
+        "Idempotency end to end",
+        "Locking/versioning for balances",
+        "Payment state machine",
+        "Reconciliation for unknown outcomes"
+      ],
+      "followUps": [
+        "How do you shard a ledger when one account is extremely hot?",
+        "How do you handle multi-currency transfers?"
+      ],
+      "redFlags": [
+        "Updating a balance column without an entry log",
+        "Floats for money"
+      ],
+      "askedAt": [
+        "fintech",
+        "faang"
+      ]
+    },
+    {
+      "id": "be-025",
+      "level": "staff",
+      "topic": "Reliability",
+      "type": "design",
+      "question": "How would you design an API platform for 100+ internal services (gateway, auth, contracts, versioning)?",
+      "answer": "**Edge:** an API gateway for external traffic: TLS, authentication (OIDC/JWT validation), rate limits and quotas per client, request size limits, WAF, routing, and consistent error format.\n\n**Service-to-service:** a service mesh or equivalent library for mTLS identity, retries/timeouts defaults, circuit breaking and telemetry; authorization via service identity plus policy (e.g. OPA).\n\n**Contracts:** schema-first APIs (OpenAPI/Protobuf/GraphQL) in a registry; generated clients and servers; **breaking-change detection in CI**; versioning policy (additive changes free; breaking changes need a new version and a deprecation window); consumer-driven contract tests.\n\n**Developer experience:** service template with all of the above wired in; API catalogue with owners, SLOs and docs; sandbox environments.\n\n**Observability:** trace propagation standard, per-route RED metrics, per-consumer usage so deprecations know who to contact.\n\n**Governance:** API design guidelines (naming, pagination, errors, idempotency), lightweight review for public APIs, and SLOs per tier.",
+      "keyPoints": [
+        "Gateway responsibilities",
+        "mTLS and policy-based service auth",
+        "Schema registry with breaking-change detection",
+        "Versioning and deprecation policy",
+        "Templates, catalogue, ownership",
+        "Usage-aware deprecations"
+      ],
+      "followUps": [
+        "How do you deprecate an API used by 40 teams?"
+      ],
+      "redFlags": [
+        "No contract testing or breaking-change protection"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
+    }
+  ]
+}

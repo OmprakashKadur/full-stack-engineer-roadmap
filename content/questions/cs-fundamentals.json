@@ -1,0 +1,116 @@
+{
+  "domain": "cs-fundamentals",
+  "title": "CS Fundamentals (OS, networks, DBMS)",
+  "version": "1",
+  "lastReviewed": "2026-12-09",
+  "questions": [
+    {
+      "id": "cs-001", "level": "junior", "topic": "Operating systems", "type": "concept", "market": ["india"],
+      "question": "Process vs thread: what's the difference?",
+      "answer": "A **process** is a running program with its **own address space** (memory), file descriptors and resources; the OS isolates processes from each other. A **thread** is a unit of execution **inside** a process; threads of one process **share** memory and resources but each has its own stack, registers and program counter.\n\n| | Process | Thread |\n|---|---|---|\n| Memory | Isolated | Shared within process |\n| Creation/switch cost | Higher | Lower |\n| Communication | IPC (pipes, sockets, shared memory) | Shared variables (needs synchronisation) |\n| Crash impact | Contained | Can bring down the whole process |\n\nPractical examples: Chrome uses processes per site for isolation; a web server uses a thread pool for throughput; Node.js runs JS on one thread plus a libuv thread pool; Python's multiprocessing sidesteps the GIL with processes.",
+      "keyPoints": ["Address space isolation vs sharing", "Per-thread stack and registers", "Cost of creation and context switches", "Communication mechanisms", "Real-world examples"],
+      "followUps": ["What does a context switch save and restore?"],
+      "redFlags": ["'Threads are lightweight processes' with nothing about shared memory"],
+      "askedAt": ["product", "startup"]
+    },
+    {
+      "id": "cs-002", "level": "junior", "topic": "Operating systems", "type": "concept", "market": ["india"],
+      "question": "What is a deadlock? State the four necessary conditions and how to prevent it.",
+      "answer": "A deadlock is when two or more threads/processes each wait for a resource held by another, so none can proceed. Example: T1 holds lock A and waits for B; T2 holds B and waits for A.\n\n**Coffman conditions (all four must hold):**\n1. **Mutual exclusion:** a resource can be held by only one at a time.\n2. **Hold and wait:** holding one resource while waiting for another.\n3. **No preemption:** resources can't be forcibly taken away.\n4. **Circular wait:** a cycle of waiting.\n\n**Prevention:** break any one condition. The most practical is **global lock ordering** (always acquire A before B, which breaks circular wait); others are acquiring all locks at once, using `tryLock` with timeouts and backing off. **Avoidance:** Banker's algorithm (theoretical). **Detection:** a wait-for graph with a victim abort, which is what databases do; they detect deadlocks and kill one transaction, so apps must **retry**.",
+      "keyPoints": ["Definition with example", "All four Coffman conditions", "Lock ordering as practical prevention", "Timeouts/tryLock", "DB deadlock detection and retry"],
+      "followUps": ["Difference between deadlock, livelock and starvation?"],
+      "redFlags": ["Listing conditions with no practical prevention"],
+      "askedAt": ["product", "startup"]
+    },
+    {
+      "id": "cs-003", "level": "junior", "topic": "Operating systems", "type": "concept", "market": ["india"],
+      "question": "What is virtual memory? Explain paging and page faults.",
+      "answer": "**Virtual memory** gives each process the illusion of a large, private, contiguous address space. The OS and the CPU's **MMU** translate virtual addresses to physical addresses.\n\n**Paging:** memory is split into fixed-size **pages** (commonly 4 KB) mapped to physical **frames** via **page tables**. A **TLB** caches recent translations because walking page tables is slow.\n\n**Page fault:** the process touches a page that isn't in physical memory. The OS loads it (from disk/swap, or allocates a zeroed page), updates the page table and resumes. Minor faults are cheap; major faults (disk I/O) are slow.\n\nBenefits: isolation between processes, memory larger than RAM, shared libraries mapped once, copy-on-write after fork, memory-mapped files. Downside: **thrashing**, when the working set exceeds RAM and the system spends its time swapping. In containers, there's usually no swap, so you get OOM kills instead.",
+      "keyPoints": ["Virtual-to-physical translation via MMU", "Pages, frames, page tables, TLB", "Page fault handling, minor vs major", "Benefits incl. isolation and COW", "Thrashing / OOM"],
+      "followUps": ["Why do huge pages help databases?"],
+      "redFlags": ["Confusing virtual memory with swap space only"],
+      "askedAt": ["product", "faang"]
+    },
+    {
+      "id": "cs-004", "level": "junior", "topic": "Networking", "type": "concept",
+      "question": "TCP vs UDP: differences and when to use each.",
+      "answer": "**TCP:** connection-oriented (3-way handshake), **reliable** (acks and retransmission), **ordered** byte stream, flow control (receiver window) and congestion control. Costs: handshake latency, head-of-line blocking (one lost packet stalls later data).\n\n**UDP:** connectionless datagrams, no delivery or ordering guarantees, minimal overhead, no head-of-line blocking.\n\n**Use TCP** for web (HTTP/1.1, HTTP/2), databases, APIs, file transfer: anything that needs every byte in order.\n**Use UDP** for latency-sensitive or loss-tolerant traffic: DNS queries, video/voice calls, online games, and as the base for **QUIC/HTTP/3**, which builds its own reliability and encryption on UDP per stream to avoid TCP's head-of-line blocking and to allow connection migration (Wi-Fi to mobile).",
+      "keyPoints": ["Reliability, ordering, flow and congestion control", "Handshake cost", "Head-of-line blocking", "Use cases for each", "QUIC builds on UDP"],
+      "followUps": ["What is TCP slow start?", "Why does DNS use UDP but fall back to TCP?"],
+      "redFlags": ["'UDP is unreliable so it's bad'"],
+      "askedAt": ["product", "startup", "faang"]
+    },
+    {
+      "id": "cs-005", "level": "junior", "topic": "DBMS", "type": "concept", "market": ["india"],
+      "question": "Explain database normalisation (1NF, 2NF, 3NF). When would you denormalise?",
+      "answer": "Normalisation removes redundancy so each fact is stored once, avoiding update/insert/delete anomalies.\n\n- **1NF:** atomic values, no repeating groups (no comma-separated tags in one column).\n- **2NF:** 1NF + every non-key column depends on the **whole** primary key (no partial dependency on part of a composite key).\n- **3NF:** 2NF + no **transitive** dependencies (non-key columns depend only on the key). Example: storing `city_name` alongside `city_id` in an orders table violates 3NF; move it to a `cities` table.\n- (BCNF: every determinant is a candidate key.)\n\n**Denormalise** deliberately for read performance: precomputed counters (`comment_count`), copying the price onto an order line (it's historical data, so it *should* be copied), materialised views or read models for dashboards, and document stores where data is read as a unit. The cost: you must keep the copies consistent (triggers, events, background jobs).",
+      "keyPoints": ["Purpose: avoid anomalies", "1NF/2NF/3NF with examples", "Denormalisation for reads", "Historical snapshots are not redundancy", "Consistency cost"],
+      "followUps": ["Design tables for a many-to-many relationship (students and courses)"],
+      "redFlags": ["'Always normalise to the highest form'"],
+      "askedAt": ["product", "startup"]
+    },
+    {
+      "id": "cs-006", "level": "mid", "topic": "Operating systems", "type": "concept",
+      "question": "What are user mode vs kernel mode, system calls and context switches, and why do they matter for performance?",
+      "answer": "The CPU runs application code in **user mode** (restricted) and OS code in **kernel mode** (full hardware access). An app requests OS services (read a file, send on a socket, allocate memory) through a **system call**, which switches into kernel mode and back. Each crossing has a cost (hundreds of nanoseconds or more, more with security mitigations).\n\nA **context switch** saves one thread's registers and state and loads another's. Switching between processes may also flush or retag TLB entries, and it cools CPU caches.\n\n**Why it matters:**\n- Many tiny syscalls (writing 1 byte at a time) are slow → buffer I/O.\n- Thousands of threads → context-switch overhead and memory per stack, which is why event loops (Node, nginx), async I/O and `epoll`/`io_uring` scale better for many connections.\n- Tools: `strace -c` counts syscalls; `vmstat` shows context switches (cs) per second.",
+      "keyPoints": ["Privilege levels", "Syscalls as the boundary with cost", "What a context switch saves", "Cache/TLB effects", "Batching and event-driven designs", "Measuring tools"],
+      "followUps": ["What does io_uring improve over epoll?"],
+      "redFlags": ["Thinking syscalls are free"],
+      "askedAt": ["product", "faang"]
+    },
+    {
+      "id": "cs-007", "level": "mid", "topic": "Operating systems", "type": "concept", "market": ["india"],
+      "question": "Explain common CPU scheduling algorithms and their trade-offs.",
+      "answer": "- **FCFS (first come, first served):** simple; one long job makes everyone wait (convoy effect).\n- **SJF / SRTF (shortest job first / shortest remaining time):** minimises average waiting time but needs to predict burst lengths, and long jobs can **starve**.\n- **Round Robin:** each process gets a time **quantum** in turn. Good responsiveness; too small a quantum means context-switch overhead, too large degrades to FCFS.\n- **Priority scheduling:** highest priority first; prevent starvation with **aging** (priority rises while waiting).\n- **Multilevel feedback queue:** multiple queues with different quanta; processes move down if CPU-heavy, up if interactive. Approximates SJF without knowing burst lengths.\n- **Linux CFS / EEVDF:** tracks 'virtual runtime' and gives the CPU to the task that has had the least, weighted by nice value. Aims for fairness.\n\nMetrics: throughput, turnaround time, waiting time, response time, fairness. Containers interact with this via cgroup CPU shares/quotas, which is where CPU throttling comes from.",
+      "keyPoints": ["Several algorithms explained", "Convoy effect and starvation", "Quantum trade-off", "Aging", "MLFQ and Linux fairness", "Link to cgroup throttling"],
+      "followUps": ["Compute average waiting time for a given set of jobs under SJF vs RR"],
+      "redFlags": ["Only naming algorithms with no trade-offs"],
+      "askedAt": ["product"]
+    },
+    {
+      "id": "cs-008", "level": "mid", "topic": "Networking", "type": "concept",
+      "question": "Walk through a TLS 1.3 handshake. What does HTTPS actually protect?",
+      "answer": "**TLS 1.3 handshake (1 round trip):**\n1. **ClientHello:** supported cipher suites and the client's ephemeral **key share** (e.g. X25519), plus SNI (the hostname).\n2. **ServerHello:** chosen cipher and the server's key share. Both sides derive shared secrets (ECDHE), and everything after this is encrypted.\n3. Server sends its **certificate** chain and a **CertificateVerify** signature proving it owns the private key, then Finished.\n4. Client **verifies the chain** up to a trusted CA, checks hostname and validity, sends Finished. Application data flows.\n\nResumption can use 0-RTT (with replay risks, so only for idempotent requests).\n\n**HTTPS protects:** confidentiality (encrypted traffic), integrity (tampering detected) and server authentication (you're talking to the real domain). Ephemeral keys give **forward secrecy**.\n\n**It doesn't protect:** the server itself being compromised, malicious content, metadata like the destination IP/hostname (SNI is visible unless Encrypted Client Hello is used), or a user trusting a bad root certificate.",
+      "keyPoints": ["Key exchange with ephemeral keys", "Certificate verification chain", "1-RTT and 0-RTT caveat", "Confidentiality, integrity, authentication", "Forward secrecy", "What it doesn't protect"],
+      "followUps": ["What is certificate pinning and why is it falling out of favour?", "What is mTLS?"],
+      "redFlags": ["Saying the server's certificate encrypts all traffic directly with RSA (TLS 1.2-era RSA key exchange)"],
+      "askedAt": ["product", "faang", "fintech"]
+    },
+    {
+      "id": "cs-009", "level": "mid", "topic": "DBMS", "type": "concept",
+      "question": "Why do databases use B+ trees for indexes instead of binary search trees or hash tables?",
+      "answer": "Databases live on **pages** (e.g. 8–16 KB) read from disk/SSD, so the cost that matters is **how many pages you read**.\n\n- **Binary search trees** have fanout 2 → depth ~log₂(n): about 30 levels for a billion rows, which means 30 page reads. Too deep.\n- **B+ trees** have high fanout (hundreds of keys per node) → depth 3–4 for billions of rows. The top levels stay cached in memory, so a lookup is often 1–2 disk reads. All values sit in **leaf nodes linked together**, so **range scans** and `ORDER BY` are just a walk along the leaves.\n- **Hash indexes** give O(1) equality lookups but **no range queries or ordering**, and resizing is costly. They're useful for exact-match cases (and in-memory structures).\n\nOther structures: **LSM trees** (RocksDB, Cassandra) optimise write-heavy workloads by buffering writes in memory and merging sorted files, at some read and compaction cost.",
+      "keyPoints": ["Page-based I/O as the cost model", "High fanout means shallow trees", "Leaf linking enables range scans", "Hash limits", "LSM trees for write-heavy workloads"],
+      "followUps": ["What is write amplification in LSM trees?"],
+      "redFlags": ["'Because B-trees are faster' with no I/O reasoning"],
+      "askedAt": ["product", "faang"]
+    },
+    {
+      "id": "cs-010", "level": "mid", "topic": "Runtimes & compilers", "type": "concept",
+      "question": "How does garbage collection work (e.g. in V8/JVM), and how do memory leaks still happen?",
+      "answer": "**Reachability:** objects reachable from **roots** (stack variables, globals, registers) are alive; everything else is garbage.\n\n**Algorithms:**\n- **Mark-and-sweep/compact:** mark reachable objects, free the rest, optionally compact to reduce fragmentation.\n- **Generational:** most objects die young, so allocate in a small **young generation** collected frequently and cheaply (copying/scavenging); survivors are promoted to the **old generation**, collected less often.\n- Modern collectors are **incremental/concurrent** to keep pauses short (V8 Orinoco, JVM G1/ZGC). Reference counting (Python's primary mechanism) frees immediately but needs a cycle detector.\n\n**Leaks still happen** when objects stay **reachable unintentionally:** caches/maps that grow forever (use LRU or WeakMap), event listeners or intervals never removed, closures capturing large objects, global arrays of request data, detached DOM nodes referenced from JS.\n\nDebug with heap snapshots (compare two snapshots, look at retainers), and watch heap growth after GC in production metrics.",
+      "keyPoints": ["Reachability from roots", "Mark-sweep and generational hypothesis", "Concurrent/incremental GC for pauses", "Leak causes: unbounded caches, listeners, closures", "Heap snapshots and retainers"],
+      "followUps": ["What's the difference between WeakMap and Map for caching?"],
+      "redFlags": ["'GC languages can't leak memory'"],
+      "askedAt": ["product", "startup"]
+    },
+    {
+      "id": "cs-011", "level": "senior", "topic": "Operating systems", "type": "concept",
+      "question": "What happens on fork() and exec()? What is copy-on-write and where does it matter?",
+      "answer": "`fork()` creates a child process that is a copy of the parent: same memory contents, open file descriptors, environment. It returns the child's PID to the parent and 0 to the child. `exec()` **replaces** the current process image with a new program (same PID, new code/memory). Shells run commands with fork + exec (or `posix_spawn`).\n\n**Copy-on-write (COW):** fork doesn't actually copy memory. Parent and child share the physical pages marked read-only; when either writes, the kernel copies just that page. So fork is fast even for big processes.\n\n**Where it matters:**\n- **Redis** snapshots (BGSAVE) fork and let the child write the snapshot; heavy writes during the snapshot cause many page copies → memory can spike up to 2×.\n- Preforking servers (Gunicorn, PHP-FPM) share loaded code between workers, but reference counting in Python touches objects and defeats COW (hence `gc.freeze()`).\n- Forking a process with threads is dangerous: only the calling thread exists in the child, and locks held by other threads stay locked forever.\n- Containers and the OOM killer see the memory once pages are copied.",
+      "keyPoints": ["fork vs exec semantics", "Return values", "COW mechanism", "Redis snapshot memory spike", "Prefork servers and refcount interaction", "Fork with threads hazard"],
+      "followUps": ["Why might a Redis instance get OOM-killed during a snapshot?"],
+      "redFlags": ["Thinking fork copies all memory eagerly"],
+      "askedAt": ["faang", "product"]
+    },
+    {
+      "id": "cs-012", "level": "senior", "topic": "Networking", "type": "concept",
+      "question": "Compare HTTP/1.1, HTTP/2 and HTTP/3. What is head-of-line blocking at each level?",
+      "answer": "- **HTTP/1.1:** text protocol; one request at a time per connection (pipelining is effectively unused), so browsers open ~6 connections per host. **Application-level head-of-line (HOL) blocking:** a slow response blocks the next on that connection. Workarounds were domain sharding and bundling/spriting.\n- **HTTP/2:** binary framing, **multiplexing** many streams over one TCP connection, header compression (HPACK), stream prioritisation. It fixes application-level HOL blocking, but **TCP-level HOL blocking** remains: one lost packet stalls **all** streams, because TCP delivers bytes in order. On lossy mobile networks it can be worse than several HTTP/1.1 connections.\n- **HTTP/3:** HTTP over **QUIC** (on UDP). Streams are independent at the transport layer, so loss on one stream doesn't block the others. TLS 1.3 is built in (0/1-RTT setup), and connection IDs allow **migration** across networks.\n\nPractical effects: bundling matters less with HTTP/2+, but many small requests still have costs; CDNs make HTTP/3 easy to enable; some corporate networks block UDP, so clients fall back to HTTP/2.",
+      "keyPoints": ["HTTP/1.1 connection limits", "HTTP/2 multiplexing and HPACK", "TCP HOL blocking remains in HTTP/2", "QUIC independent streams, built-in TLS, migration", "Practical implications and UDP fallback"],
+      "followUps": ["Why was HTTP/2 server push removed from browsers?"],
+      "redFlags": ["'HTTP/2 completely eliminates head-of-line blocking'"],
+      "askedAt": ["faang", "product"]
+    }
+  ]
+}
