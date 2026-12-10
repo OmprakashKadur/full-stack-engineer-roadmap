@@ -182,6 +182,15 @@
         "faang",
         "product",
         "fintech"
+      ],
+      "reported": [
+        {
+          "company": "PayPay",
+          "year": 2026,
+          "round": "Technical (optimistic vs pessimistic locking)",
+          "level": "SDE-2",
+          "source": "https://leetcode.com/discuss/post/7603671/paypay-sde-2-interview-experience-feb-20-uelh/"
+        }
       ]
     },
     {
@@ -436,7 +445,16 @@
         "product",
         "startup"
       ],
-      "codePython": "import asyncio\n\nasync def map_limit(items, limit, fn):\n    sem = asyncio.Semaphore(limit)\n\n    async def run(item):\n        async with sem:                  # at most `limit` coroutines inside at once\n            return await fn(item)\n\n    return await asyncio.gather(*(run(x) for x in items))   # results keep input order"
+      "codePython": "import asyncio\n\nasync def map_limit(items, limit, fn):\n    sem = asyncio.Semaphore(limit)\n\n    async def run(item):\n        async with sem:                  # at most `limit` coroutines inside at once\n            return await fn(item)\n\n    return await asyncio.gather(*(run(x) for x in items))   # results keep input order",
+      "reported": [
+        {
+          "company": "FanCode",
+          "year": 2026,
+          "round": "Online assessment (limit promise concurrency)",
+          "level": "SDE-1 Frontend",
+          "source": "https://leetcode.com/discuss/post/7911432/fancode-sde-1-frontend-interview-experie-lbyq/"
+        }
+      ]
     },
     {
       "id": "conc-016",
@@ -465,7 +483,16 @@
         "fintech",
         "startup"
       ],
-      "codePython": "import asyncio\nimport random\n\nasync def retry(fn, *, retries, base_s, max_s, is_retryable=lambda e: True, sleep=asyncio.sleep):\n    attempt = 0\n    while True:\n        try:\n            return await fn(attempt)\n        except Exception as err:\n            if not is_retryable(err) or attempt >= retries:\n                raise\n            cap = min(max_s, base_s * 2 ** attempt)\n            await sleep(random.uniform(0, cap))   # exponential backoff with full jitter\n            attempt += 1"
+      "codePython": "import asyncio\nimport random\n\nasync def retry(fn, *, retries, base_s, max_s, is_retryable=lambda e: True, sleep=asyncio.sleep):\n    attempt = 0\n    while True:\n        try:\n            return await fn(attempt)\n        except Exception as err:\n            if not is_retryable(err) or attempt >= retries:\n                raise\n            cap = min(max_s, base_s * 2 ** attempt)\n            await sleep(random.uniform(0, cap))   # exponential backoff with full jitter\n            attempt += 1",
+      "reported": [
+        {
+          "company": "Airtel Digital",
+          "year": 2026,
+          "round": "Technical (retrying without overloading an unhealthy service)",
+          "level": "SSE",
+          "source": "https://leetcode.com/discuss/post/8329173/airtel-digital-senior-software-engineer-jg4k6/"
+        }
+      ]
     },
     {
       "id": "conc-017",

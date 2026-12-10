@@ -59,6 +59,15 @@
       "askedAt": [
         "product",
         "startup"
+      ],
+      "reported": [
+        {
+          "company": "Equinix",
+          "year": 2026,
+          "round": "Technical (SOLID principles)",
+          "level": "AI Platform Engineer",
+          "source": "https://leetcode.com/discuss/post/8369426/equinix-ai-platform-engineer-interview-e-430j/"
+        }
       ]
     },
     {
@@ -171,6 +180,15 @@
       "askedAt": [
         "product",
         "startup"
+      ],
+      "reported": [
+        {
+          "company": "Amazon",
+          "year": 2026,
+          "round": "Low-level design (parking lot)",
+          "level": "SDE-1",
+          "source": "https://leetcode.com/discuss/post/8293563/amazon-sde-1-full-interview-loop-experie-n3xm/"
+        }
       ]
     },
     {
@@ -202,6 +220,15 @@
       "askedAt": [
         "product",
         "startup"
+      ],
+      "reported": [
+        {
+          "company": "Amazon",
+          "year": 2026,
+          "round": "Low-level design (Splitwise)",
+          "level": "SDE-2",
+          "source": "https://leetcode.com/discuss/post/7744728/amazon-sde-2-interview-experience-select-kdrq/"
+        }
       ]
     },
     {
@@ -333,6 +360,15 @@
       "askedAt": [
         "product",
         "startup"
+      ],
+      "reported": [
+        {
+          "company": "athenahealth",
+          "year": 2025,
+          "round": "Technical (Builder and Singleton patterns)",
+          "level": "MTS",
+          "source": "https://leetcode.com/discuss/post/7181706/athenahealth-mts-interview-experience-by-cao0/"
+        }
       ]
     },
     {
@@ -359,6 +395,15 @@
       "askedAt": [
         "product",
         "faang"
+      ],
+      "reported": [
+        {
+          "company": "Amazon",
+          "year": 2026,
+          "round": "Low-level design (logger with levels)",
+          "level": "SDE-1",
+          "source": "https://leetcode.com/discuss/post/8430457/amazon-sde-1auta-interview-experience-20-eqxs/"
+        }
       ]
     },
     {
@@ -413,6 +458,22 @@
       "askedAt": [
         "product",
         "faang"
+      ],
+      "reported": [
+        {
+          "company": "LinkedIn",
+          "year": 2025,
+          "round": "System design (in-memory cache with pluggable eviction policies)",
+          "level": "Staff",
+          "source": "https://leetcode.com/discuss/post/6858262/linkedin-staff-software-engineer-intervi-mg5c/"
+        },
+        {
+          "company": "Amazon",
+          "year": 2026,
+          "round": "Low-level design (LFU cache with TTL)",
+          "level": "SDE-3",
+          "source": "https://leetcode.com/discuss/post/8428653/prep-and-interview-exp-for-seniorstaff-l-ki4x/"
+        }
       ]
     },
     {
@@ -469,6 +530,15 @@
       ],
       "market": [
         "india"
+      ],
+      "reported": [
+        {
+          "company": "Equinix",
+          "year": 2026,
+          "round": "Technical (OOP: encapsulation vs abstraction)",
+          "level": "AI Platform Engineer",
+          "source": "https://leetcode.com/discuss/post/8369426/equinix-ai-platform-engineer-interview-e-430j/"
+        }
       ]
     },
     {
@@ -498,6 +568,22 @@
       ],
       "market": [
         "india"
+      ],
+      "reported": [
+        {
+          "company": "Oracle",
+          "year": 2025,
+          "round": "Technical (abstract class vs interface)",
+          "level": "IC3",
+          "source": "https://leetcode.com/discuss/post/7216373/oracle-oci-smts-ic3-kms-tps-by-debmalyap-911q/"
+        },
+        {
+          "company": "Publicis Sapient",
+          "year": 2025,
+          "round": "Technical (abstract class vs interface)",
+          "level": "L2",
+          "source": "https://leetcode.com/discuss/post/6850892/publicis-sapient-l2-by-prime19-kyi8/"
+        }
       ]
     },
     {
@@ -606,6 +692,15 @@
       "askedAt": [
         "product",
         "startup"
+      ],
+      "reported": [
+        {
+          "company": "Equinix",
+          "year": 2026,
+          "round": "Technical (cohesion and coupling)",
+          "level": "AI Platform Engineer",
+          "source": "https://leetcode.com/discuss/post/8369426/equinix-ai-platform-engineer-interview-e-430j/"
+        }
       ]
     },
     {
@@ -812,6 +907,22 @@
       "askedAt": [
         "product",
         "startup"
+      ],
+      "reported": [
+        {
+          "company": "Amazon",
+          "year": 2026,
+          "round": "Low-level design (notification system)",
+          "level": "SDE-2",
+          "source": "https://leetcode.com/discuss/post/8612260/amazon-sde-2-interview-experience-5-roun-chz3/"
+        },
+        {
+          "company": "Omnissa",
+          "year": 2026,
+          "round": "Low-level design (notification system)",
+          "level": "MTS-3",
+          "source": "https://leetcode.com/discuss/post/8487131/omnissa-formerly-vmware-interview-experi-urw7/"
+        }
       ]
     },
     {
@@ -1086,7 +1197,16 @@
         "product",
         "faang"
       ],
-      "codePython": "import asyncio\n\nclass Pool:\n    def __init__(self, factory, max_size=10):\n        self._factory = factory\n        self._sem = asyncio.Semaphore(max_size)   # bounds connections in use\n        self._idle: list = []\n\n    async def acquire(self, timeout=2.0):\n        await asyncio.wait_for(self._sem.acquire(), timeout)\n        try:\n            while self._idle:\n                conn = self._idle.pop()\n                if await conn.is_alive():\n                    return conn\n                await conn.close()\n            return await self._factory()\n        except BaseException:\n            self._sem.release()\n            raise\n\n    def release(self, conn):\n        self._idle.append(conn)\n        self._sem.release()\n\n    async def run(self, fn):\n        conn = await self.acquire()\n        try:\n            return await fn(conn)\n        finally:\n            self.release(conn)"
+      "codePython": "import asyncio\n\nclass Pool:\n    def __init__(self, factory, max_size=10):\n        self._factory = factory\n        self._sem = asyncio.Semaphore(max_size)   # bounds connections in use\n        self._idle: list = []\n\n    async def acquire(self, timeout=2.0):\n        await asyncio.wait_for(self._sem.acquire(), timeout)\n        try:\n            while self._idle:\n                conn = self._idle.pop()\n                if await conn.is_alive():\n                    return conn\n                await conn.close()\n            return await self._factory()\n        except BaseException:\n            self._sem.release()\n            raise\n\n    def release(self, conn):\n        self._idle.append(conn)\n        self._sem.release()\n\n    async def run(self, fn):\n        conn = await self.acquire()\n        try:\n            return await fn(conn)\n        finally:\n            self.release(conn)",
+      "reported": [
+        {
+          "company": "Salesforce",
+          "year": 2025,
+          "round": "Low-level design (connection pool)",
+          "level": "LMTS",
+          "source": "https://leetcode.com/discuss/post/7333207/salesforce-lmts-india-interview-experien-bb2k/"
+        }
+      ]
     },
     {
       "id": "lld-036",

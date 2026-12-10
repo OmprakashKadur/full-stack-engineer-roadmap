@@ -92,6 +92,15 @@
         "product",
         "faang",
         "startup"
+      ],
+      "reported": [
+        {
+          "company": "PayPay",
+          "year": 2026,
+          "round": "Technical (pros and cons of indexes)",
+          "level": "SDE-2",
+          "source": "https://leetcode.com/discuss/post/7603671/paypay-sde-2-interview-experience-feb-20-uelh/"
+        }
       ]
     },
     {
@@ -119,6 +128,22 @@
         "fintech",
         "faang",
         "product"
+      ],
+      "reported": [
+        {
+          "company": "PayPay",
+          "year": 2026,
+          "round": "Technical (isolation levels)",
+          "level": "SDE-2",
+          "source": "https://leetcode.com/discuss/post/7603671/paypay-sde-2-interview-experience-feb-20-uelh/"
+        },
+        {
+          "company": "athenahealth",
+          "year": 2025,
+          "round": "Technical (isolation levels)",
+          "level": "MTS",
+          "source": "https://leetcode.com/discuss/post/7181706/athenahealth-mts-interview-experience-by-cao0/"
+        }
       ]
     },
     {
@@ -144,6 +169,22 @@
       "askedAt": [
         "startup",
         "product"
+      ],
+      "reported": [
+        {
+          "company": "athenahealth",
+          "year": 2025,
+          "round": "Technical (N+1 problem)",
+          "level": "MTS",
+          "source": "https://leetcode.com/discuss/post/7181706/athenahealth-mts-interview-experience-by-cao0/"
+        },
+        {
+          "company": "Publicis Sapient",
+          "year": 2025,
+          "round": "Technical (N+1 problem in JPA)",
+          "level": "L2",
+          "source": "https://leetcode.com/discuss/post/6850892/publicis-sapient-l2-by-prime19-kyi8/"
+        }
       ]
     },
     {
@@ -301,6 +342,22 @@
       "askedAt": [
         "faang",
         "product"
+      ],
+      "reported": [
+        {
+          "company": "Publicis Sapient",
+          "year": 2025,
+          "round": "Technical (how a circuit breaker works)",
+          "level": "L2",
+          "source": "https://leetcode.com/discuss/post/6850892/publicis-sapient-l2-by-prime19-kyi8/"
+        },
+        {
+          "company": "Airtel Digital",
+          "year": 2026,
+          "round": "Technical (slow customer API: avoid thread contention and isolate it)",
+          "level": "SSE",
+          "source": "https://leetcode.com/discuss/post/8329173/airtel-digital-senior-software-engineer-jg4k6/"
+        }
       ]
     },
     {
@@ -328,6 +385,15 @@
       "askedAt": [
         "startup",
         "product"
+      ],
+      "reported": [
+        {
+          "company": "Qualys",
+          "year": 2026,
+          "round": "Technical (REST methods and status codes)",
+          "level": "Software Engineer",
+          "source": "https://leetcode.com/discuss/post/8580370/qualys-interview-experience-software-eng-xyu8/"
+        }
       ]
     },
     {
@@ -377,6 +443,15 @@
       "askedAt": [
         "startup",
         "product"
+      ],
+      "reported": [
+        {
+          "company": "PayPay",
+          "year": 2026,
+          "round": "Technical (ACID)",
+          "level": "SDE-2",
+          "source": "https://leetcode.com/discuss/post/7603671/paypay-sde-2-interview-experience-feb-20-uelh/"
+        }
       ]
     },
     {
@@ -429,6 +504,29 @@
         "product",
         "faang",
         "startup"
+      ],
+      "reported": [
+        {
+          "company": "Oracle",
+          "year": 2025,
+          "round": "Hiring manager (why SQL or NoSQL)",
+          "level": "IC3",
+          "source": "https://leetcode.com/discuss/post/7216373/oracle-oci-smts-ic3-kms-tps-by-debmalyap-911q/"
+        },
+        {
+          "company": "PayPay",
+          "year": 2026,
+          "round": "Technical (SQL vs NoSQL)",
+          "level": "SDE-2",
+          "source": "https://leetcode.com/discuss/post/7603671/paypay-sde-2-interview-experience-feb-20-uelh/"
+        },
+        {
+          "company": "Walmart",
+          "year": 2025,
+          "round": "Technical (SQL vs NoSQL)",
+          "level": "SE III",
+          "source": "https://leetcode.com/discuss/post/7039649/walmart-software-engineer-iii-interview-b6bqt/"
+        }
       ]
     },
     {
@@ -455,6 +553,15 @@
       "askedAt": [
         "product",
         "faang"
+      ],
+      "reported": [
+        {
+          "company": "Publicis Sapient",
+          "year": 2025,
+          "round": "Technical (Kafka vs SQS vs RabbitMQ)",
+          "level": "L2",
+          "source": "https://leetcode.com/discuss/post/6850892/publicis-sapient-l2-by-prime19-kyi8/"
+        }
       ]
     },
     {
@@ -508,6 +615,15 @@
       "askedAt": [
         "faang",
         "product"
+      ],
+      "reported": [
+        {
+          "company": "Walmart",
+          "year": 2025,
+          "round": "Technical (why microservices over a monolith)",
+          "level": "SE III",
+          "source": "https://leetcode.com/discuss/post/7039649/walmart-software-engineer-iii-interview-b6bqt/"
+        }
       ]
     },
     {
@@ -534,6 +650,15 @@
       "askedAt": [
         "faang",
         "product"
+      ],
+      "reported": [
+        {
+          "company": "Amazon",
+          "year": 2026,
+          "round": "Bar raiser (some users see high latency in production)",
+          "level": "SDE-1",
+          "source": "https://leetcode.com/discuss/post/8293563/amazon-sde-1-full-interview-loop-experie-n3xm/"
+        }
       ]
     },
     {
@@ -749,6 +874,15 @@
       ],
       "market": [
         "india"
+      ],
+      "reported": [
+        {
+          "company": "Airtel Digital",
+          "year": 2026,
+          "round": "Technical (normalisation, and denormalising to avoid joins)",
+          "level": "SSE",
+          "source": "https://leetcode.com/discuss/post/8329173/airtel-digital-senior-software-engineer-jg4k6/"
+        }
       ]
     },
     {
@@ -1120,6 +1254,15 @@
         "product",
         "fintech",
         "faang"
+      ],
+      "reported": [
+        {
+          "company": "Publicis Sapient",
+          "year": 2025,
+          "round": "Technical (saga pattern)",
+          "level": "L2",
+          "source": "https://leetcode.com/discuss/post/6850892/publicis-sapient-l2-by-prime19-kyi8/"
+        }
       ]
     },
     {
@@ -1176,6 +1319,15 @@
       "askedAt": [
         "product",
         "startup"
+      ],
+      "reported": [
+        {
+          "company": "Razorpay",
+          "year": 2025,
+          "round": "Web fundamentals round (HTTP caching)",
+          "level": "Frontend Engineer",
+          "source": "https://leetcode.com/discuss/post/6399134/razorpay-frontend-engineer-by-anonymous_-axql/"
+        }
       ]
     },
     {
@@ -1235,6 +1387,22 @@
       "askedAt": [
         "product",
         "startup"
+      ],
+      "reported": [
+        {
+          "company": "athenahealth",
+          "year": 2025,
+          "round": "Technical (N+1 problem)",
+          "level": "MTS",
+          "source": "https://leetcode.com/discuss/post/7181706/athenahealth-mts-interview-experience-by-cao0/"
+        },
+        {
+          "company": "Publicis Sapient",
+          "year": 2025,
+          "round": "Technical (N+1 problem in JPA)",
+          "level": "L2",
+          "source": "https://leetcode.com/discuss/post/6850892/publicis-sapient-l2-by-prime19-kyi8/"
+        }
       ]
     },
     {

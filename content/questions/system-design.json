@@ -56,6 +56,29 @@
       "askedAt": [
         "faang",
         "product"
+      ],
+      "reported": [
+        {
+          "company": "Salesforce",
+          "year": 2026,
+          "round": "System design (distributed rate limiter)",
+          "level": "SMTS",
+          "source": "https://leetcode.com/discuss/post/8286427/salesforce-interview-experience-smts-bac-1dx4/"
+        },
+        {
+          "company": "Amazon",
+          "year": 2026,
+          "round": "System design (distributed rate limiter)",
+          "level": "SDE-2",
+          "source": "https://leetcode.com/discuss/post/7710904/amazon-sde2-feb-2026-selected-by-anonymo-5okv/"
+        },
+        {
+          "company": "Teradata",
+          "year": 2026,
+          "round": "System design (rate limiter)",
+          "level": "Cloud AI Engineer",
+          "source": "https://leetcode.com/discuss/post/8559932/teradata-cloud-ai-engineer-interview-exp-ic79/"
+        }
       ]
     },
     {
@@ -84,6 +107,22 @@
       "askedAt": [
         "faang",
         "product"
+      ],
+      "reported": [
+        {
+          "company": "Amazon",
+          "year": 2026,
+          "round": "System design (customer chat)",
+          "level": "SDE-2",
+          "source": "https://leetcode.com/discuss/post/7562840/amazon-sde-2-interview-experience-by-ano-6m0u/"
+        },
+        {
+          "company": "Salesforce",
+          "year": 2025,
+          "round": "System design (WhatsApp Web)",
+          "level": "SMTS",
+          "source": "https://leetcode.com/discuss/post/7369785/salesforce-smts-frontend-interview-exper-0vdc/"
+        }
       ]
     },
     {
@@ -110,6 +149,22 @@
       "askedAt": [
         "faang",
         "product"
+      ],
+      "reported": [
+        {
+          "company": "Amazon",
+          "year": 2026,
+          "round": "System design (Instagram feed, push vs pull)",
+          "level": "SDE-2",
+          "source": "https://leetcode.com/discuss/post/8612260/amazon-sde-2-interview-experience-5-roun-chz3/"
+        },
+        {
+          "company": "Amazon",
+          "year": 2026,
+          "round": "System design (Facebook-like news feed)",
+          "level": "SDE-2",
+          "source": "https://leetcode.com/discuss/post/8420230/amazon-sde-2-interview-experience-2026-e-t1g8/"
+        }
       ]
     },
     {
@@ -164,6 +219,22 @@
       "askedAt": [
         "faang",
         "product"
+      ],
+      "reported": [
+        {
+          "company": "LinkedIn",
+          "year": 2025,
+          "round": "Hiring manager (large-scale internal notification system)",
+          "level": "Staff",
+          "source": "https://leetcode.com/discuss/post/6858262/linkedin-staff-software-engineer-intervi-mg5c/"
+        },
+        {
+          "company": "Oracle Health",
+          "year": 2026,
+          "round": "System design (notification service)",
+          "level": "IC4",
+          "source": "https://leetcode.com/discuss/post/8428653/prep-and-interview-exp-for-seniorstaff-l-ki4x/"
+        }
       ]
     },
     {
@@ -188,6 +259,15 @@
       "askedAt": [
         "faang",
         "product"
+      ],
+      "reported": [
+        {
+          "company": "PayPay",
+          "year": 2026,
+          "round": "Technical (CAP theorem)",
+          "level": "SDE-2",
+          "source": "https://leetcode.com/discuss/post/7603671/paypay-sde-2-interview-experience-feb-20-uelh/"
+        }
       ]
     },
     {
@@ -269,6 +349,15 @@
       "askedAt": [
         "faang",
         "product"
+      ],
+      "reported": [
+        {
+          "company": "Cloudflare",
+          "year": 2026,
+          "round": "System design (call HTTP endpoints on a schedule)",
+          "level": "SSE",
+          "source": "https://leetcode.com/discuss/post/7901539/cloudflare-sse-bangalore-march-2026-by-a-inmh/"
+        }
       ]
     },
     {
@@ -294,6 +383,22 @@
       "askedAt": [
         "startup",
         "product"
+      ],
+      "reported": [
+        {
+          "company": "Paytm",
+          "year": 2026,
+          "round": "System design (load balancers)",
+          "level": "SSE",
+          "source": "https://leetcode.com/discuss/post/7649720/paytm-interview-experience-sse-jan-2026-r44h2/"
+        },
+        {
+          "company": "Visa",
+          "year": 2026,
+          "round": "System design (write a load-balancing algorithm)",
+          "level": "Software Engineer",
+          "source": "https://leetcode.com/discuss/post/8634903/visa-sw-engineer-interview-experience-be-wb3c/"
+        }
       ]
     },
     {
@@ -444,6 +549,15 @@
       "askedAt": [
         "faang",
         "product"
+      ],
+      "reported": [
+        {
+          "company": "Walmart",
+          "year": 2026,
+          "round": "System design (Google Drive)",
+          "level": "Senior",
+          "source": "https://leetcode.com/discuss/post/8428653/prep-and-interview-exp-for-seniorstaff-l-ki4x/"
+        }
       ]
     },
     {
@@ -523,6 +637,15 @@
       "askedAt": [
         "faang",
         "product"
+      ],
+      "reported": [
+        {
+          "company": "Deliveroo",
+          "year": 2025,
+          "round": "System design (flash sale with no overselling)",
+          "level": "L6 Staff",
+          "source": "https://leetcode.com/discuss/post/6857757/deliveroo-interview-experience-l6-staff-wmn08/"
+        }
       ]
     },
     {
@@ -955,6 +1078,15 @@
         "product",
         "faang",
         "fintech"
+      ],
+      "reported": [
+        {
+          "company": "Airtel Digital",
+          "year": 2026,
+          "round": "Technical (stop one slow backend from blocking the whole page)",
+          "level": "SSE",
+          "source": "https://leetcode.com/discuss/post/8329173/airtel-digital-senior-software-engineer-jg4k6/"
+        }
       ]
     },
     {
@@ -1108,6 +1240,15 @@
         "faang",
         "ai-lab",
         "product"
+      ],
+      "reported": [
+        {
+          "company": "Atlassian",
+          "year": 2026,
+          "round": "System design (AI assistant answering across enterprise tools)",
+          "level": "Forward Deployed Engineer",
+          "source": "https://leetcode.com/discuss/post/8617166/atlassian-fde-forward-deployed-engineer-a5xa6/"
+        }
       ]
     },
     {

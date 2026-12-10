@@ -54,6 +54,15 @@
       "askedAt": [
         "faang",
         "product"
+      ],
+      "reported": [
+        {
+          "company": "Amazon",
+          "year": 2025,
+          "round": "DSA (longest substring without repeats)",
+          "level": "SDE-1",
+          "source": "https://leetcode.com/discuss/post/6653463/amazon-software-dev-engineer-1-universit-dtk5/"
+        }
       ]
     },
     {
@@ -105,6 +114,15 @@
       "askedAt": [
         "faang",
         "product"
+      ],
+      "reported": [
+        {
+          "company": "Amazon",
+          "year": 2026,
+          "round": "Bar raiser (top K frequent elements in a stream)",
+          "level": "SDE-1",
+          "source": "https://leetcode.com/discuss/post/8293563/amazon-sde-1-full-interview-loop-experie-n3xm/"
+        }
       ]
     },
     {
@@ -155,6 +173,22 @@
       "askedAt": [
         "faang",
         "product"
+      ],
+      "reported": [
+        {
+          "company": "Airtel Digital",
+          "year": 2026,
+          "round": "DSA (search in a rotated sorted array)",
+          "level": "SSE",
+          "source": "https://leetcode.com/discuss/post/8329173/airtel-digital-senior-software-engineer-jg4k6/"
+        },
+        {
+          "company": "Amazon",
+          "year": 2026,
+          "round": "Bar raiser (rotated sorted array)",
+          "level": "SDE-2",
+          "source": "https://leetcode.com/discuss/post/8420230/amazon-sde-2-interview-experience-2026-e-t1g8/"
+        }
       ]
     },
     {
@@ -181,6 +215,28 @@
         "faang",
         "product",
         "startup"
+      ],
+      "reported": [
+        {
+          "company": "Paytm",
+          "year": 2026,
+          "round": "DSA (LRU cache)",
+          "level": "SSE",
+          "source": "https://leetcode.com/discuss/post/7649720/paytm-interview-experience-sse-jan-2026-r44h2/"
+        },
+        {
+          "company": "Meta",
+          "year": 2025,
+          "round": "DSA (LRU cache)",
+          "source": "https://leetcode.com/discuss/post/7357112/my-full-meta-interview-experience-sept-o-6bik/"
+        },
+        {
+          "company": "Microsoft",
+          "year": 2026,
+          "round": "DSA (LRU cache with TTL)",
+          "level": "Senior",
+          "source": "https://leetcode.com/discuss/post/8300781/microsoft-senior-se-l63l64-interview-exp-14r4/"
+        }
       ]
     },
     {
@@ -207,6 +263,15 @@
       "askedAt": [
         "faang",
         "product"
+      ],
+      "reported": [
+        {
+          "company": "Amazon",
+          "year": 2026,
+          "round": "DSA (Course Schedule)",
+          "level": "SDE-2",
+          "source": "https://leetcode.com/discuss/post/8612260/amazon-sde-2-interview-experience-5-roun-chz3/"
+        }
       ]
     },
     {
@@ -234,6 +299,15 @@
         "startup",
         "product",
         "faang"
+      ],
+      "reported": [
+        {
+          "company": "Qualys",
+          "year": 2026,
+          "round": "DSA (valid parentheses)",
+          "level": "Software Engineer",
+          "source": "https://leetcode.com/discuss/post/8580370/qualys-interview-experience-software-eng-xyu8/"
+        }
       ]
     },
     {
@@ -261,6 +335,15 @@
         "startup",
         "product",
         "faang"
+      ],
+      "reported": [
+        {
+          "company": "Equinix",
+          "year": 2026,
+          "round": "DSA (reverse a linked list)",
+          "level": "AI Platform Engineer",
+          "source": "https://leetcode.com/discuss/post/8369426/equinix-ai-platform-engineer-interview-e-430j/"
+        }
       ]
     },
     {
@@ -313,6 +396,15 @@
         "startup",
         "product",
         "faang"
+      ],
+      "reported": [
+        {
+          "company": "Meta",
+          "year": 2025,
+          "round": "DSA (level-order traversal)",
+          "level": "L5",
+          "source": "https://leetcode.com/discuss/post/6829748/meta-facebook-infrastructure-engineer-de-rg5w/"
+        }
       ]
     },
     {
@@ -339,6 +431,15 @@
       "askedAt": [
         "faang",
         "product"
+      ],
+      "reported": [
+        {
+          "company": "Amazon",
+          "year": 2026,
+          "round": "DSA (merge intervals)",
+          "level": "SDE-1",
+          "source": "https://leetcode.com/discuss/post/8430457/amazon-sde-1auta-interview-experience-20-eqxs/"
+        }
       ]
     },
     {
@@ -418,6 +519,22 @@
       "askedAt": [
         "faang",
         "product"
+      ],
+      "reported": [
+        {
+          "company": "Paytm",
+          "year": 2026,
+          "round": "DSA (Rotting Oranges)",
+          "level": "SSE",
+          "source": "https://leetcode.com/discuss/post/7649720/paytm-interview-experience-sse-jan-2026-r44h2/"
+        },
+        {
+          "company": "Visa",
+          "year": 2026,
+          "round": "DSA (Rotting Oranges)",
+          "level": "Software Engineer",
+          "source": "https://leetcode.com/discuss/post/8634903/visa-sw-engineer-interview-experience-be-wb3c/"
+        }
       ]
     },
     {
@@ -470,6 +587,21 @@
       "askedAt": [
         "faang",
         "product"
+      ],
+      "reported": [
+        {
+          "company": "ThoughtSpot",
+          "year": 2026,
+          "round": "DSA (median of a stream)",
+          "source": "https://leetcode.com/discuss/post/8428653/prep-and-interview-exp-for-seniorstaff-l-ki4x/"
+        },
+        {
+          "company": "Walmart",
+          "year": 2025,
+          "round": "DSA (median from a data stream)",
+          "level": "SE III",
+          "source": "https://leetcode.com/discuss/post/7039649/walmart-software-engineer-iii-interview-b6bqt/"
+        }
       ]
     },
     {
@@ -578,7 +710,16 @@
         "faang",
         "product"
       ],
-      "codePython": "def max_area(h):\n    l, r, best = 0, len(h) - 1, 0\n    while l < r:\n        best = max(best, (r - l) * min(h[l], h[r]))\n        if h[l] < h[r]:\n            l += 1\n        else:\n            r -= 1\n    return best"
+      "codePython": "def max_area(h):\n    l, r, best = 0, len(h) - 1, 0\n    while l < r:\n        best = max(best, (r - l) * min(h[l], h[r]))\n        if h[l] < h[r]:\n            l += 1\n        else:\n            r -= 1\n    return best",
+      "reported": [
+        {
+          "company": "Visa",
+          "year": 2026,
+          "round": "DSA (Container With Most Water)",
+          "level": "Software Engineer",
+          "source": "https://leetcode.com/discuss/post/8634903/visa-sw-engineer-interview-experience-be-wb3c/"
+        }
+      ]
     },
     {
       "id": "dsa-023",
@@ -606,7 +747,16 @@
         "product",
         "startup"
       ],
-      "codePython": "def cycle_start(head):\n    slow = fast = head\n    while fast and fast.next:\n        slow, fast = slow.next, fast.next.next\n        if slow is fast:\n            p = head\n            while p is not slow:\n                p, slow = p.next, slow.next\n            return p\n    return None"
+      "codePython": "def cycle_start(head):\n    slow = fast = head\n    while fast and fast.next:\n        slow, fast = slow.next, fast.next.next\n        if slow is fast:\n            p = head\n            while p is not slow:\n                p, slow = p.next, slow.next\n            return p\n    return None",
+      "reported": [
+        {
+          "company": "Qualys",
+          "year": 2026,
+          "round": "DSA (start of a linked-list cycle)",
+          "level": "Software Engineer",
+          "source": "https://leetcode.com/discuss/post/8580370/qualys-interview-experience-software-eng-xyu8/"
+        }
+      ]
     },
     {
       "id": "dsa-024",
@@ -945,7 +1095,16 @@
         "faang",
         "product"
       ],
-      "codePython": "def is_valid_bst(node, lo=float('-inf'), hi=float('inf')):\n    if not node:\n        return True\n    if not lo < node.val < hi:\n        return False\n    return is_valid_bst(node.left, lo, node.val) and is_valid_bst(node.right, node.val, hi)\n\ndef lca(root, p, q):\n    if not root or root is p or root is q:\n        return root\n    left, right = lca(root.left, p, q), lca(root.right, p, q)\n    if left and right:\n        return root\n    return left or right"
+      "codePython": "def is_valid_bst(node, lo=float('-inf'), hi=float('inf')):\n    if not node:\n        return True\n    if not lo < node.val < hi:\n        return False\n    return is_valid_bst(node.left, lo, node.val) and is_valid_bst(node.right, node.val, hi)\n\ndef lca(root, p, q):\n    if not root or root is p or root is q:\n        return root\n    left, right = lca(root.left, p, q), lca(root.right, p, q)\n    if left and right:\n        return root\n    return left or right",
+      "reported": [
+        {
+          "company": "Meta",
+          "year": 2025,
+          "round": "DSA (lowest common ancestor)",
+          "level": "E4",
+          "source": "https://leetcode.com/discuss/post/7352680/meta-e4-interview-experience-by-anonymou-s0pk/"
+        }
+      ]
     },
     {
       "id": "dsa-034",
@@ -1165,7 +1324,16 @@
         "faang",
         "product"
       ],
-      "codePython": "def trap(h):\n    l, r = 0, len(h) - 1\n    left_max = right_max = water = 0\n    while l < r:\n        if h[l] < h[r]:\n            left_max = max(left_max, h[l])\n            water += left_max - h[l]\n            l += 1\n        else:\n            right_max = max(right_max, h[r])\n            water += right_max - h[r]\n            r -= 1\n    return water"
+      "codePython": "def trap(h):\n    l, r = 0, len(h) - 1\n    left_max = right_max = water = 0\n    while l < r:\n        if h[l] < h[r]:\n            left_max = max(left_max, h[l])\n            water += left_max - h[l]\n            l += 1\n        else:\n            right_max = max(right_max, h[r])\n            water += right_max - h[r]\n            r -= 1\n    return water",
+      "reported": [
+        {
+          "company": "Meta",
+          "year": 2025,
+          "round": "DSA (Trapping Rain Water)",
+          "level": "E4",
+          "source": "https://leetcode.com/discuss/post/7352680/meta-e4-interview-experience-by-anonymou-s0pk/"
+        }
+      ]
     }
   ]
 }
