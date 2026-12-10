@@ -2,6 +2,16 @@
 
 Newest first. One entry per working session: what changed, why, and what's next.
 
+## 2026-12-11: Markets, case studies, DSA list, labs and senior path
+
+- **Market guides** (T-109) for India, US/remote and Europe/UK: who hires and how their loops differ, levels, how pay is structured, notice periods, visas, where to find openings and where to get pay data. No salary figures are quoted; the guides point to live sources instead. External links checked (a few job boards block automated checks but are live sites).
+- **Six system design case studies** (T-103) with estimates worked out, design, deep dives, failure modes and what each level is expected to cover.
+- **DSA problem list** (T-106): 150 free LeetCode problems in 20 patterns with a one-line key idea each. Slugs, numbers, titles, difficulty and free status checked against LeetCode's API. New `/problems` page with a difficulty filter and solved tracking (`solved` in `progress:v1`).
+- **Labs for all 14 projects** (T-108), with Python versions for the GenAI labs (T-111). All code snippets were extracted and run: 10 TypeScript checks under strict mode and 6 Python snippets in a clean venv.
+- **Strategy** (T-112): entry points by situation and an 8-week senior sprint.
+- Guides now have Markets, Case studies and Labs groups (33 guides); every internal link in them was checked in the browser.
+- Still open: the AI interviewer (T-303).
+
 ## 2026-12-10: Mock interview mode
 
 - New page `/mock` (T-302). Pick a role, the level you're interviewing for and a format: phone screen (4 questions, 30 min), technical round (5, 45 min) or compressed onsite (7, 75 min).

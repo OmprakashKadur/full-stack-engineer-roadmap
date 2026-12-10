@@ -17,7 +17,7 @@ Two streams run in parallel: **Content** (what learners study) and **Platform** 
 
 ## Phase 1 — Content depth (weeks 1–4)
 
-> Status 2026-12-10: all 17 banks on their registry targets (556 questions). Open: case studies, DSA problem list, project labs.
+> Status 2026-12-11: done. All 17 banks on target (556 questions), 6 case studies, a 150-problem DSA list, labs for all 14 projects, and market guides.
 
 - Grow each question bank to **40+** questions (currently ~12–15 each), balanced junior → staff.
 - Add **machine-coding prompts** bank (UI, API, agent) with rubrics.

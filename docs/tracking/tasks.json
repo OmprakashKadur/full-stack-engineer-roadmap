@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "updated": "2026-12-10",
+  "updated": "2026-12-11",
   "statuses": [
     "todo",
     "doing",
@@ -97,8 +97,9 @@
       "stream": "content",
       "title": "Grow system-design bank to 40+ and add 6 long-form case studies",
       "priority": "P0",
-      "status": "doing",
-      "note": "Bank done (40/40); the 6 long-form case studies are not started."
+      "status": "done",
+      "note": "6 long-form case studies in content/case-studies/ (URL shortener, chat, news feed, RAG platform, CI system, multi-tenant SaaS), served as guides.",
+      "done": "2026-12-11"
     },
     {
       "id": "T-104",
@@ -126,7 +127,9 @@
       "stream": "content",
       "title": "DSA: 150 problems tagged by pattern in content/questions/dsa-problems.json",
       "priority": "P1",
-      "status": "todo"
+      "status": "done",
+      "done": "2026-12-11",
+      "note": "content/practice/dsa-problems.json: 150 free problems in 20 patterns, checked against LeetCode on 2026-12-11; /problems page with solved tracking. (Stored outside content/questions/ because that folder holds question banks only.)"
     },
     {
       "id": "T-107",
@@ -143,7 +146,9 @@
       "stream": "content",
       "title": "Lab write-ups for every project in content/projects/labs/",
       "priority": "P1",
-      "status": "todo"
+      "status": "done",
+      "done": "2026-12-11",
+      "note": "content/projects/labs/<id>.md for all 14 projects; validator requires one per project; every code snippet run and tested."
     },
     {
       "id": "T-201",
@@ -249,7 +254,9 @@
       "stream": "content",
       "title": "Market overlays: content/interview/markets/{india,us-remote,europe-uk}.md (tiers, loops, comp structure, notice periods, channels)",
       "priority": "P0",
-      "status": "todo"
+      "status": "done",
+      "done": "2026-12-11",
+      "note": "content/interview/markets/{india,us-remote,europe-uk}.md: company types, loops, levels, pay structure, notice periods, visas, channels, pay-data sources; external links checked."
     },
     {
       "id": "T-110",
@@ -267,8 +274,9 @@
       "stream": "content",
       "title": "Python equivalents: codePython field for coding answers + Python appendix for every GenAI project",
       "priority": "P1",
-      "status": "doing",
-      "note": "62 questions across 9 banks have codePython; the Python appendix for GenAI projects is not started."
+      "status": "done",
+      "note": "Python versions of the key code in the 4 GenAI labs and the capstone lab, tested in a clean venv.",
+      "done": "2026-12-11"
     },
     {
       "id": "T-112",
@@ -276,7 +284,9 @@
       "stream": "content",
       "title": "Strategy: add Senior sprint path and per-persona entry points",
       "priority": "P1",
-      "status": "todo"
+      "status": "done",
+      "done": "2026-12-11",
+      "note": "Strategy: entry points by situation, an 8-week senior sprint, FDE in the role split."
     },
     {
       "id": "T-113",
