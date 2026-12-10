@@ -1,0 +1,1309 @@
+{
+  "title": "DSA problem list",
+  "lastReviewed": "2026-12-11",
+  "notes": "150 free LeetCode problems grouped by pattern, easiest patterns first. Titles, numbers and difficulty checked against LeetCode on 2026-12-11. The one-line idea is a hint to check after you've tried, not a solution.",
+  "patterns": [
+    {
+      "id": "arrays-hashing",
+      "title": "Arrays and hashing",
+      "when": "Counting, de-duplication and lookups in O(1) with a hash map or set."
+    },
+    {
+      "id": "prefix-sums",
+      "title": "Prefix sums",
+      "when": "Range sums in O(1) and 'subarray with sum k' questions via prefix sums in a map."
+    },
+    {
+      "id": "two-pointers",
+      "title": "Two pointers",
+      "when": "Sorted input or palindromes: move pointers inward or keep a slow writer and a fast reader."
+    },
+    {
+      "id": "sliding-window",
+      "title": "Sliding window",
+      "when": "Contiguous subarrays or substrings with a condition: grow the right edge, shrink the left when the window breaks the rule."
+    },
+    {
+      "id": "stack",
+      "title": "Stack and monotonic stack",
+      "when": "Matching pairs, nested structure, and 'next greater/smaller element' questions."
+    },
+    {
+      "id": "binary-search",
+      "title": "Binary search",
+      "when": "Sorted data, rotated arrays, and 'binary search on the answer' when a yes/no check is monotonic."
+    },
+    {
+      "id": "linked-list",
+      "title": "Linked list",
+      "when": "Pointer manipulation: dummy heads, fast and slow pointers, in-place reversal."
+    },
+    {
+      "id": "trees",
+      "title": "Trees",
+      "when": "Recursion over subtrees, BFS by level, and BST ordering."
+    },
+    {
+      "id": "tries",
+      "title": "Tries",
+      "when": "Prefix lookups and searching many words at once."
+    },
+    {
+      "id": "heap",
+      "title": "Heap and priority queue",
+      "when": "Top-k, streaming order statistics and always processing the next smallest or largest item."
+    },
+    {
+      "id": "backtracking",
+      "title": "Backtracking",
+      "when": "Generate all choices: choose, recurse, undo; prune early."
+    },
+    {
+      "id": "graphs",
+      "title": "Graphs: BFS, DFS and union-find",
+      "when": "Grids and adjacency lists, connectivity, shortest paths in unweighted graphs, and ordering with dependencies."
+    },
+    {
+      "id": "advanced-graphs",
+      "title": "Weighted and advanced graphs",
+      "when": "Dijkstra, Bellman–Ford, minimum spanning trees, Euler paths and bridges."
+    },
+    {
+      "id": "dp-1d",
+      "title": "Dynamic programming: one dimension",
+      "when": "Each answer depends on a few earlier answers along one index."
+    },
+    {
+      "id": "dp-2d",
+      "title": "Dynamic programming: two dimensions",
+      "when": "Grids, two strings, or an index plus a state."
+    },
+    {
+      "id": "greedy",
+      "title": "Greedy",
+      "when": "A local choice you can prove never hurts: often after sorting."
+    },
+    {
+      "id": "intervals",
+      "title": "Intervals",
+      "when": "Sort by start or end, then merge, count overlaps or sweep."
+    },
+    {
+      "id": "math-matrix",
+      "title": "Math and matrices",
+      "when": "In-place matrix work and number tricks."
+    },
+    {
+      "id": "bits",
+      "title": "Bit manipulation",
+      "when": "XOR tricks, masks and counting bits."
+    },
+    {
+      "id": "design",
+      "title": "Data structure design",
+      "when": "Combine structures to hit the required complexity for each operation."
+    }
+  ],
+  "problems": [
+    {
+      "slug": "two-sum",
+      "number": 1,
+      "title": "Two Sum",
+      "difficulty": "easy",
+      "pattern": "arrays-hashing",
+      "idea": "Store each number's index; look up target minus the current number."
+    },
+    {
+      "slug": "contains-duplicate",
+      "number": 217,
+      "title": "Contains Duplicate",
+      "difficulty": "easy",
+      "pattern": "arrays-hashing",
+      "idea": "A set tells you at once whether a value was seen."
+    },
+    {
+      "slug": "valid-anagram",
+      "number": 242,
+      "title": "Valid Anagram",
+      "difficulty": "easy",
+      "pattern": "arrays-hashing",
+      "idea": "Count characters of one string, subtract the other, check all zero."
+    },
+    {
+      "slug": "group-anagrams",
+      "number": 49,
+      "title": "Group Anagrams",
+      "difficulty": "medium",
+      "pattern": "arrays-hashing",
+      "idea": "Key each word by its sorted letters (or a 26-count tuple)."
+    },
+    {
+      "slug": "top-k-frequent-elements",
+      "number": 347,
+      "title": "Top K Frequent Elements",
+      "difficulty": "medium",
+      "pattern": "arrays-hashing",
+      "idea": "Count, then bucket by frequency to get O(n) instead of sorting."
+    },
+    {
+      "slug": "product-of-array-except-self",
+      "number": 238,
+      "title": "Product of Array Except Self",
+      "difficulty": "medium",
+      "pattern": "arrays-hashing",
+      "idea": "Prefix product from the left times suffix product from the right."
+    },
+    {
+      "slug": "longest-consecutive-sequence",
+      "number": 128,
+      "title": "Longest Consecutive Sequence",
+      "difficulty": "medium",
+      "pattern": "arrays-hashing",
+      "idea": "Only start counting from numbers whose predecessor isn't in the set."
+    },
+    {
+      "slug": "valid-sudoku",
+      "number": 36,
+      "title": "Valid Sudoku",
+      "difficulty": "medium",
+      "pattern": "arrays-hashing",
+      "idea": "One set per row, column and 3×3 box; box index = (r//3)*3 + c//3."
+    },
+    {
+      "slug": "first-missing-positive",
+      "number": 41,
+      "title": "First Missing Positive",
+      "difficulty": "hard",
+      "pattern": "arrays-hashing",
+      "idea": "Put each value v in slot v-1 by swapping; the first wrong slot is the answer."
+    },
+    {
+      "slug": "range-sum-query-immutable",
+      "number": 303,
+      "title": "Range Sum Query - Immutable",
+      "difficulty": "easy",
+      "pattern": "prefix-sums",
+      "idea": "prefix[j+1] - prefix[i] gives any range sum."
+    },
+    {
+      "slug": "subarray-sum-equals-k",
+      "number": 560,
+      "title": "Subarray Sum Equals K",
+      "difficulty": "medium",
+      "pattern": "prefix-sums",
+      "idea": "Count earlier prefix sums equal to current sum minus k."
+    },
+    {
+      "slug": "continuous-subarray-sum",
+      "number": 523,
+      "title": "Continuous Subarray Sum",
+      "difficulty": "medium",
+      "pattern": "prefix-sums",
+      "idea": "Two equal prefix sums mod k at least two apart mean a multiple of k."
+    },
+    {
+      "slug": "contiguous-array",
+      "number": 525,
+      "title": "Contiguous Array",
+      "difficulty": "medium",
+      "pattern": "prefix-sums",
+      "idea": "Treat 0 as -1; the first index of each running balance gives the longest zero-sum run."
+    },
+    {
+      "slug": "valid-palindrome",
+      "number": 125,
+      "title": "Valid Palindrome",
+      "difficulty": "easy",
+      "pattern": "two-pointers",
+      "idea": "Skip non-alphanumerics, compare lowercase from both ends."
+    },
+    {
+      "slug": "two-sum-ii-input-array-is-sorted",
+      "number": 167,
+      "title": "Two Sum II - Input Array Is Sorted",
+      "difficulty": "medium",
+      "pattern": "two-pointers",
+      "idea": "Sum too small moves left up; too big moves right down."
+    },
+    {
+      "slug": "3sum",
+      "number": 15,
+      "title": "3Sum",
+      "difficulty": "medium",
+      "pattern": "two-pointers",
+      "idea": "Sort, fix one number, two-pointer the rest, skip duplicates."
+    },
+    {
+      "slug": "container-with-most-water",
+      "number": 11,
+      "title": "Container With Most Water",
+      "difficulty": "medium",
+      "pattern": "two-pointers",
+      "idea": "Always move the shorter wall; it limits the area."
+    },
+    {
+      "slug": "trapping-rain-water",
+      "number": 42,
+      "title": "Trapping Rain Water",
+      "difficulty": "hard",
+      "pattern": "two-pointers",
+      "idea": "Water at i = min(max left, max right) - height; two pointers track both maxima."
+    },
+    {
+      "slug": "best-time-to-buy-and-sell-stock",
+      "number": 121,
+      "title": "Best Time to Buy and Sell Stock",
+      "difficulty": "easy",
+      "pattern": "sliding-window",
+      "idea": "Track the minimum price so far and the best profit."
+    },
+    {
+      "slug": "longest-substring-without-repeating-characters",
+      "number": 3,
+      "title": "Longest Substring Without Repeating Characters",
+      "difficulty": "medium",
+      "pattern": "sliding-window",
+      "idea": "Jump the left edge past the last seen copy of the character."
+    },
+    {
+      "slug": "longest-repeating-character-replacement",
+      "number": 424,
+      "title": "Longest Repeating Character Replacement",
+      "difficulty": "medium",
+      "pattern": "sliding-window",
+      "idea": "Window is valid while length - most frequent count <= k."
+    },
+    {
+      "slug": "permutation-in-string",
+      "number": 567,
+      "title": "Permutation in String",
+      "difficulty": "medium",
+      "pattern": "sliding-window",
+      "idea": "Fixed-size window with character counts compared to the pattern."
+    },
+    {
+      "slug": "minimum-window-substring",
+      "number": 76,
+      "title": "Minimum Window Substring",
+      "difficulty": "hard",
+      "pattern": "sliding-window",
+      "idea": "Expand until all needed chars are covered, then shrink while still covered."
+    },
+    {
+      "slug": "sliding-window-maximum",
+      "number": 239,
+      "title": "Sliding Window Maximum",
+      "difficulty": "hard",
+      "pattern": "sliding-window",
+      "idea": "A deque of indexes with decreasing values; the front is the max."
+    },
+    {
+      "slug": "minimum-size-subarray-sum",
+      "number": 209,
+      "title": "Minimum Size Subarray Sum",
+      "difficulty": "medium",
+      "pattern": "sliding-window",
+      "idea": "Shrink from the left while the sum is still at least the target."
+    },
+    {
+      "slug": "valid-parentheses",
+      "number": 20,
+      "title": "Valid Parentheses",
+      "difficulty": "easy",
+      "pattern": "stack",
+      "idea": "Push openers; each closer must match the top."
+    },
+    {
+      "slug": "min-stack",
+      "number": 155,
+      "title": "Min Stack",
+      "difficulty": "medium",
+      "pattern": "stack",
+      "idea": "Store the current minimum alongside each value."
+    },
+    {
+      "slug": "evaluate-reverse-polish-notation",
+      "number": 150,
+      "title": "Evaluate Reverse Polish Notation",
+      "difficulty": "medium",
+      "pattern": "stack",
+      "idea": "Push numbers; an operator pops two."
+    },
+    {
+      "slug": "daily-temperatures",
+      "number": 739,
+      "title": "Daily Temperatures",
+      "difficulty": "medium",
+      "pattern": "stack",
+      "idea": "Monotonic decreasing stack of indexes; pop when a warmer day arrives."
+    },
+    {
+      "slug": "car-fleet",
+      "number": 853,
+      "title": "Car Fleet",
+      "difficulty": "medium",
+      "pattern": "stack",
+      "idea": "Sort by position; a car that arrives no later than the fleet ahead joins it."
+    },
+    {
+      "slug": "largest-rectangle-in-histogram",
+      "number": 84,
+      "title": "Largest Rectangle in Histogram",
+      "difficulty": "hard",
+      "pattern": "stack",
+      "idea": "Increasing stack; when a bar is popped, the current index is its right boundary."
+    },
+    {
+      "slug": "decode-string",
+      "number": 394,
+      "title": "Decode String",
+      "difficulty": "medium",
+      "pattern": "stack",
+      "idea": "Push (string so far, repeat count) on '[' and expand on ']'."
+    },
+    {
+      "slug": "binary-search",
+      "number": 704,
+      "title": "Binary Search",
+      "difficulty": "easy",
+      "pattern": "binary-search",
+      "idea": "lo <= hi with mid = lo + (hi - lo) // 2; know your loop invariant."
+    },
+    {
+      "slug": "search-a-2d-matrix",
+      "number": 74,
+      "title": "Search a 2D Matrix",
+      "difficulty": "medium",
+      "pattern": "binary-search",
+      "idea": "Treat the matrix as one sorted array of rows × cols."
+    },
+    {
+      "slug": "koko-eating-bananas",
+      "number": 875,
+      "title": "Koko Eating Bananas",
+      "difficulty": "medium",
+      "pattern": "binary-search",
+      "idea": "Search the speed; hours needed decreases as speed grows."
+    },
+    {
+      "slug": "find-minimum-in-rotated-sorted-array",
+      "number": 153,
+      "title": "Find Minimum in Rotated Sorted Array",
+      "difficulty": "medium",
+      "pattern": "binary-search",
+      "idea": "Compare mid with the right end to know which half is sorted."
+    },
+    {
+      "slug": "search-in-rotated-sorted-array",
+      "number": 33,
+      "title": "Search in Rotated Sorted Array",
+      "difficulty": "medium",
+      "pattern": "binary-search",
+      "idea": "One half is always sorted; check if the target lies inside it."
+    },
+    {
+      "slug": "time-based-key-value-store",
+      "number": 981,
+      "title": "Time Based Key-Value Store",
+      "difficulty": "medium",
+      "pattern": "binary-search",
+      "idea": "Per key, a list of (timestamp, value) appended in order; binary search the timestamp."
+    },
+    {
+      "slug": "median-of-two-sorted-arrays",
+      "number": 4,
+      "title": "Median of Two Sorted Arrays",
+      "difficulty": "hard",
+      "pattern": "binary-search",
+      "idea": "Binary search the partition of the shorter array."
+    },
+    {
+      "slug": "capacity-to-ship-packages-within-d-days",
+      "number": 1011,
+      "title": "Capacity To Ship Packages Within D Days",
+      "difficulty": "medium",
+      "pattern": "binary-search",
+      "idea": "Search capacity between max weight and total weight."
+    },
+    {
+      "slug": "reverse-linked-list",
+      "number": 206,
+      "title": "Reverse Linked List",
+      "difficulty": "easy",
+      "pattern": "linked-list",
+      "idea": "Three pointers: prev, current, next."
+    },
+    {
+      "slug": "merge-two-sorted-lists",
+      "number": 21,
+      "title": "Merge Two Sorted Lists",
+      "difficulty": "easy",
+      "pattern": "linked-list",
+      "idea": "A dummy head and a tail pointer."
+    },
+    {
+      "slug": "linked-list-cycle",
+      "number": 141,
+      "title": "Linked List Cycle",
+      "difficulty": "easy",
+      "pattern": "linked-list",
+      "idea": "Fast moves two, slow moves one; they meet if there's a cycle."
+    },
+    {
+      "slug": "reorder-list",
+      "number": 143,
+      "title": "Reorder List",
+      "difficulty": "medium",
+      "pattern": "linked-list",
+      "idea": "Find the middle, reverse the second half, merge alternately."
+    },
+    {
+      "slug": "remove-nth-node-from-end-of-list",
+      "number": 19,
+      "title": "Remove Nth Node From End of List",
+      "difficulty": "medium",
+      "pattern": "linked-list",
+      "idea": "Lead pointer n steps ahead, then move both."
+    },
+    {
+      "slug": "copy-list-with-random-pointer",
+      "number": 138,
+      "title": "Copy List with Random Pointer",
+      "difficulty": "medium",
+      "pattern": "linked-list",
+      "idea": "Map old node to new node, or interleave copies in place."
+    },
+    {
+      "slug": "add-two-numbers",
+      "number": 2,
+      "title": "Add Two Numbers",
+      "difficulty": "medium",
+      "pattern": "linked-list",
+      "idea": "Digit by digit with a carry, digits stored in reverse."
+    },
+    {
+      "slug": "find-the-duplicate-number",
+      "number": 287,
+      "title": "Find the Duplicate Number",
+      "difficulty": "medium",
+      "pattern": "linked-list",
+      "idea": "Treat values as next pointers; Floyd's cycle finds the duplicate."
+    },
+    {
+      "slug": "reverse-nodes-in-k-group",
+      "number": 25,
+      "title": "Reverse Nodes in k-Group",
+      "difficulty": "hard",
+      "pattern": "linked-list",
+      "idea": "Check k nodes exist, reverse them, reconnect, repeat."
+    },
+    {
+      "slug": "invert-binary-tree",
+      "number": 226,
+      "title": "Invert Binary Tree",
+      "difficulty": "easy",
+      "pattern": "trees",
+      "idea": "Swap children, recurse."
+    },
+    {
+      "slug": "maximum-depth-of-binary-tree",
+      "number": 104,
+      "title": "Maximum Depth of Binary Tree",
+      "difficulty": "easy",
+      "pattern": "trees",
+      "idea": "1 + max of the children's depths."
+    },
+    {
+      "slug": "diameter-of-binary-tree",
+      "number": 543,
+      "title": "Diameter of Binary Tree",
+      "difficulty": "easy",
+      "pattern": "trees",
+      "idea": "At each node, left height + right height; return height upward."
+    },
+    {
+      "slug": "balanced-binary-tree",
+      "number": 110,
+      "title": "Balanced Binary Tree",
+      "difficulty": "easy",
+      "pattern": "trees",
+      "idea": "Return height, or -1 as soon as a subtree is unbalanced."
+    },
+    {
+      "slug": "subtree-of-another-tree",
+      "number": 572,
+      "title": "Subtree of Another Tree",
+      "difficulty": "easy",
+      "pattern": "trees",
+      "idea": "At each node, check same-tree."
+    },
+    {
+      "slug": "lowest-common-ancestor-of-a-binary-search-tree",
+      "number": 235,
+      "title": "Lowest Common Ancestor of a Binary Search Tree",
+      "difficulty": "medium",
+      "pattern": "trees",
+      "idea": "Go left or right until the two values split."
+    },
+    {
+      "slug": "lowest-common-ancestor-of-a-binary-tree",
+      "number": 236,
+      "title": "Lowest Common Ancestor of a Binary Tree",
+      "difficulty": "medium",
+      "pattern": "trees",
+      "idea": "The node where targets are found in different subtrees."
+    },
+    {
+      "slug": "binary-tree-level-order-traversal",
+      "number": 102,
+      "title": "Binary Tree Level Order Traversal",
+      "difficulty": "medium",
+      "pattern": "trees",
+      "idea": "BFS, processing one level's queue length at a time."
+    },
+    {
+      "slug": "binary-tree-right-side-view",
+      "number": 199,
+      "title": "Binary Tree Right Side View",
+      "difficulty": "medium",
+      "pattern": "trees",
+      "idea": "The last node of each BFS level."
+    },
+    {
+      "slug": "validate-binary-search-tree",
+      "number": 98,
+      "title": "Validate Binary Search Tree",
+      "difficulty": "medium",
+      "pattern": "trees",
+      "idea": "Pass down (low, high) bounds; local checks are not enough."
+    },
+    {
+      "slug": "kth-smallest-element-in-a-bst",
+      "number": 230,
+      "title": "Kth Smallest Element in a BST",
+      "difficulty": "medium",
+      "pattern": "trees",
+      "idea": "In-order traversal visits values in sorted order."
+    },
+    {
+      "slug": "construct-binary-tree-from-preorder-and-inorder-traversal",
+      "number": 105,
+      "title": "Construct Binary Tree from Preorder and Inorder Traversal",
+      "difficulty": "medium",
+      "pattern": "trees",
+      "idea": "Preorder gives the root; its inorder index splits the subtrees."
+    },
+    {
+      "slug": "binary-tree-maximum-path-sum",
+      "number": 124,
+      "title": "Binary Tree Maximum Path Sum",
+      "difficulty": "hard",
+      "pattern": "trees",
+      "idea": "Return the best single branch up; update the answer with both branches."
+    },
+    {
+      "slug": "serialize-and-deserialize-binary-tree",
+      "number": 297,
+      "title": "Serialize and Deserialize Binary Tree",
+      "difficulty": "hard",
+      "pattern": "trees",
+      "idea": "Preorder with null markers, rebuilt with an iterator."
+    },
+    {
+      "slug": "implement-trie-prefix-tree",
+      "number": 208,
+      "title": "Implement Trie (Prefix Tree)",
+      "difficulty": "medium",
+      "pattern": "tries",
+      "idea": "Each node holds children and an end-of-word flag."
+    },
+    {
+      "slug": "design-add-and-search-words-data-structure",
+      "number": 211,
+      "title": "Design Add and Search Words Data Structure",
+      "difficulty": "medium",
+      "pattern": "tries",
+      "idea": "A trie; '.' branches into every child."
+    },
+    {
+      "slug": "word-search-ii",
+      "number": 212,
+      "title": "Word Search II",
+      "difficulty": "hard",
+      "pattern": "tries",
+      "idea": "Build a trie of words, DFS the board once, prune finished branches."
+    },
+    {
+      "slug": "kth-largest-element-in-a-stream",
+      "number": 703,
+      "title": "Kth Largest Element in a Stream",
+      "difficulty": "easy",
+      "pattern": "heap",
+      "idea": "A min-heap of size k; its top is the answer."
+    },
+    {
+      "slug": "k-closest-points-to-origin",
+      "number": 973,
+      "title": "K Closest Points to Origin",
+      "difficulty": "medium",
+      "pattern": "heap",
+      "idea": "A max-heap of size k on distance, or quickselect."
+    },
+    {
+      "slug": "kth-largest-element-in-an-array",
+      "number": 215,
+      "title": "Kth Largest Element in an Array",
+      "difficulty": "medium",
+      "pattern": "heap",
+      "idea": "Min-heap of size k, or quickselect for average O(n)."
+    },
+    {
+      "slug": "task-scheduler",
+      "number": 621,
+      "title": "Task Scheduler",
+      "difficulty": "medium",
+      "pattern": "heap",
+      "idea": "The most frequent task sets the frame: (max - 1) × (n + 1) + ties, or the task count if that's larger."
+    },
+    {
+      "slug": "design-twitter",
+      "number": 355,
+      "title": "Design Twitter",
+      "difficulty": "medium",
+      "pattern": "heap",
+      "idea": "Merge the followees' recent tweets with a heap."
+    },
+    {
+      "slug": "find-median-from-data-stream",
+      "number": 295,
+      "title": "Find Median from Data Stream",
+      "difficulty": "hard",
+      "pattern": "heap",
+      "idea": "A max-heap for the lower half and a min-heap for the upper half."
+    },
+    {
+      "slug": "merge-k-sorted-lists",
+      "number": 23,
+      "title": "Merge k Sorted Lists",
+      "difficulty": "hard",
+      "pattern": "heap",
+      "idea": "A heap of list heads; pop the smallest, push its next."
+    },
+    {
+      "slug": "subsets",
+      "number": 78,
+      "title": "Subsets",
+      "difficulty": "medium",
+      "pattern": "backtracking",
+      "idea": "Each element is in or out."
+    },
+    {
+      "slug": "combination-sum",
+      "number": 39,
+      "title": "Combination Sum",
+      "difficulty": "medium",
+      "pattern": "backtracking",
+      "idea": "Reuse allowed: recurse with the same start index."
+    },
+    {
+      "slug": "permutations",
+      "number": 46,
+      "title": "Permutations",
+      "difficulty": "medium",
+      "pattern": "backtracking",
+      "idea": "Swap into place, or track used elements."
+    },
+    {
+      "slug": "subsets-ii",
+      "number": 90,
+      "title": "Subsets II",
+      "difficulty": "medium",
+      "pattern": "backtracking",
+      "idea": "Sort and skip equal neighbours at the same depth."
+    },
+    {
+      "slug": "combination-sum-ii",
+      "number": 40,
+      "title": "Combination Sum II",
+      "difficulty": "medium",
+      "pattern": "backtracking",
+      "idea": "Sort, no reuse, skip duplicates at the same depth."
+    },
+    {
+      "slug": "word-search",
+      "number": 79,
+      "title": "Word Search",
+      "difficulty": "medium",
+      "pattern": "backtracking",
+      "idea": "DFS from each cell, mark visited, unmark on return."
+    },
+    {
+      "slug": "palindrome-partitioning",
+      "number": 131,
+      "title": "Palindrome Partitioning",
+      "difficulty": "medium",
+      "pattern": "backtracking",
+      "idea": "Cut only at palindromic prefixes."
+    },
+    {
+      "slug": "generate-parentheses",
+      "number": 22,
+      "title": "Generate Parentheses",
+      "difficulty": "medium",
+      "pattern": "backtracking",
+      "idea": "Add '(' while open < n, ')' while close < open."
+    },
+    {
+      "slug": "n-queens",
+      "number": 51,
+      "title": "N-Queens",
+      "difficulty": "hard",
+      "pattern": "backtracking",
+      "idea": "Track used columns and both diagonals (r - c and r + c)."
+    },
+    {
+      "slug": "number-of-islands",
+      "number": 200,
+      "title": "Number of Islands",
+      "difficulty": "medium",
+      "pattern": "graphs",
+      "idea": "DFS or BFS from each unvisited land cell."
+    },
+    {
+      "slug": "clone-graph",
+      "number": 133,
+      "title": "Clone Graph",
+      "difficulty": "medium",
+      "pattern": "graphs",
+      "idea": "Map old node to new node while traversing."
+    },
+    {
+      "slug": "rotting-oranges",
+      "number": 994,
+      "title": "Rotting Oranges",
+      "difficulty": "medium",
+      "pattern": "graphs",
+      "idea": "Multi-source BFS from every rotten orange at once."
+    },
+    {
+      "slug": "pacific-atlantic-water-flow",
+      "number": 417,
+      "title": "Pacific Atlantic Water Flow",
+      "difficulty": "medium",
+      "pattern": "graphs",
+      "idea": "Search uphill from each ocean's border; answer is the intersection."
+    },
+    {
+      "slug": "surrounded-regions",
+      "number": 130,
+      "title": "Surrounded Regions",
+      "difficulty": "medium",
+      "pattern": "graphs",
+      "idea": "Mark 'O's connected to the border; flip the rest."
+    },
+    {
+      "slug": "course-schedule",
+      "number": 207,
+      "title": "Course Schedule",
+      "difficulty": "medium",
+      "pattern": "graphs",
+      "idea": "Cycle detection: Kahn's topological sort or DFS colours."
+    },
+    {
+      "slug": "course-schedule-ii",
+      "number": 210,
+      "title": "Course Schedule II",
+      "difficulty": "medium",
+      "pattern": "graphs",
+      "idea": "Return the topological order itself."
+    },
+    {
+      "slug": "number-of-provinces",
+      "number": 547,
+      "title": "Number of Provinces",
+      "difficulty": "medium",
+      "pattern": "graphs",
+      "idea": "Count connected components with DFS or union-find."
+    },
+    {
+      "slug": "redundant-connection",
+      "number": 684,
+      "title": "Redundant Connection",
+      "difficulty": "medium",
+      "pattern": "graphs",
+      "idea": "Union-find: the edge joining two already-connected nodes."
+    },
+    {
+      "slug": "accounts-merge",
+      "number": 721,
+      "title": "Accounts Merge",
+      "difficulty": "medium",
+      "pattern": "graphs",
+      "idea": "Union emails that share an account, then group."
+    },
+    {
+      "slug": "is-graph-bipartite",
+      "number": 785,
+      "title": "Is Graph Bipartite?",
+      "difficulty": "medium",
+      "pattern": "graphs",
+      "idea": "Two-colour with BFS; a same-colour edge means no."
+    },
+    {
+      "slug": "word-ladder",
+      "number": 127,
+      "title": "Word Ladder",
+      "difficulty": "hard",
+      "pattern": "graphs",
+      "idea": "BFS over words; wildcard patterns like h*t find neighbours fast."
+    },
+    {
+      "slug": "network-delay-time",
+      "number": 743,
+      "title": "Network Delay Time",
+      "difficulty": "medium",
+      "pattern": "advanced-graphs",
+      "idea": "Dijkstra from the source; answer is the largest distance."
+    },
+    {
+      "slug": "cheapest-flights-within-k-stops",
+      "number": 787,
+      "title": "Cheapest Flights Within K Stops",
+      "difficulty": "medium",
+      "pattern": "advanced-graphs",
+      "idea": "Bellman–Ford limited to k + 1 rounds, copying distances each round."
+    },
+    {
+      "slug": "min-cost-to-connect-all-points",
+      "number": 1584,
+      "title": "Min Cost to Connect All Points",
+      "difficulty": "medium",
+      "pattern": "advanced-graphs",
+      "idea": "Prim's MST on the complete graph."
+    },
+    {
+      "slug": "swim-in-rising-water",
+      "number": 778,
+      "title": "Swim in Rising Water",
+      "difficulty": "hard",
+      "pattern": "advanced-graphs",
+      "idea": "Dijkstra or a heap minimising the maximum height on the path."
+    },
+    {
+      "slug": "evaluate-division",
+      "number": 399,
+      "title": "Evaluate Division",
+      "difficulty": "medium",
+      "pattern": "advanced-graphs",
+      "idea": "A weighted graph of ratios; multiply along a path."
+    },
+    {
+      "slug": "reconstruct-itinerary",
+      "number": 332,
+      "title": "Reconstruct Itinerary",
+      "difficulty": "hard",
+      "pattern": "advanced-graphs",
+      "idea": "Hierholzer's algorithm with lexical order."
+    },
+    {
+      "slug": "critical-connections-in-a-network",
+      "number": 1192,
+      "title": "Critical Connections in a Network",
+      "difficulty": "hard",
+      "pattern": "advanced-graphs",
+      "idea": "Tarjan's bridges: low-link values."
+    },
+    {
+      "slug": "climbing-stairs",
+      "number": 70,
+      "title": "Climbing Stairs",
+      "difficulty": "easy",
+      "pattern": "dp-1d",
+      "idea": "ways(n) = ways(n-1) + ways(n-2)."
+    },
+    {
+      "slug": "house-robber",
+      "number": 198,
+      "title": "House Robber",
+      "difficulty": "medium",
+      "pattern": "dp-1d",
+      "idea": "Rob this house plus best two back, or skip it."
+    },
+    {
+      "slug": "house-robber-ii",
+      "number": 213,
+      "title": "House Robber II",
+      "difficulty": "medium",
+      "pattern": "dp-1d",
+      "idea": "Circle: solve without the first house and without the last."
+    },
+    {
+      "slug": "maximum-subarray",
+      "number": 53,
+      "title": "Maximum Subarray",
+      "difficulty": "medium",
+      "pattern": "dp-1d",
+      "idea": "Kadane: extend the current run or restart at this element."
+    },
+    {
+      "slug": "maximum-product-subarray",
+      "number": 152,
+      "title": "Maximum Product Subarray",
+      "difficulty": "medium",
+      "pattern": "dp-1d",
+      "idea": "Track both the max and min product ending here."
+    },
+    {
+      "slug": "longest-palindromic-substring",
+      "number": 5,
+      "title": "Longest Palindromic Substring",
+      "difficulty": "medium",
+      "pattern": "dp-1d",
+      "idea": "Expand around each centre (odd and even)."
+    },
+    {
+      "slug": "decode-ways",
+      "number": 91,
+      "title": "Decode Ways",
+      "difficulty": "medium",
+      "pattern": "dp-1d",
+      "idea": "One-digit and two-digit decodes from the previous two states."
+    },
+    {
+      "slug": "coin-change",
+      "number": 322,
+      "title": "Coin Change",
+      "difficulty": "medium",
+      "pattern": "dp-1d",
+      "idea": "Fewest coins for each amount from 1 up."
+    },
+    {
+      "slug": "word-break",
+      "number": 139,
+      "title": "Word Break",
+      "difficulty": "medium",
+      "pattern": "dp-1d",
+      "idea": "can[i] if some word ends at i and can[start of that word]."
+    },
+    {
+      "slug": "longest-increasing-subsequence",
+      "number": 300,
+      "title": "Longest Increasing Subsequence",
+      "difficulty": "medium",
+      "pattern": "dp-1d",
+      "idea": "O(n log n): smallest tail for each length, binary searched."
+    },
+    {
+      "slug": "partition-equal-subset-sum",
+      "number": 416,
+      "title": "Partition Equal Subset Sum",
+      "difficulty": "medium",
+      "pattern": "dp-1d",
+      "idea": "Subset-sum to total/2 with a boolean array, iterated backwards."
+    },
+    {
+      "slug": "unique-paths",
+      "number": 62,
+      "title": "Unique Paths",
+      "difficulty": "medium",
+      "pattern": "dp-2d",
+      "idea": "paths[r][c] = from above + from the left."
+    },
+    {
+      "slug": "longest-common-subsequence",
+      "number": 1143,
+      "title": "Longest Common Subsequence",
+      "difficulty": "medium",
+      "pattern": "dp-2d",
+      "idea": "Match moves diagonally; otherwise take the better of skipping one char."
+    },
+    {
+      "slug": "edit-distance",
+      "number": 72,
+      "title": "Edit Distance",
+      "difficulty": "medium",
+      "pattern": "dp-2d",
+      "idea": "Insert, delete or replace: min of three neighbours + 1."
+    },
+    {
+      "slug": "best-time-to-buy-and-sell-stock-with-cooldown",
+      "number": 309,
+      "title": "Best Time to Buy and Sell Stock with Cooldown",
+      "difficulty": "medium",
+      "pattern": "dp-2d",
+      "idea": "States: holding, sold today, resting."
+    },
+    {
+      "slug": "coin-change-ii",
+      "number": 518,
+      "title": "Coin Change II",
+      "difficulty": "medium",
+      "pattern": "dp-2d",
+      "idea": "Count combinations: loop coins outside, amounts inside."
+    },
+    {
+      "slug": "target-sum",
+      "number": 494,
+      "title": "Target Sum",
+      "difficulty": "medium",
+      "pattern": "dp-2d",
+      "idea": "Reduce to counting subsets with sum (total + target) / 2."
+    },
+    {
+      "slug": "interleaving-string",
+      "number": 97,
+      "title": "Interleaving String",
+      "difficulty": "medium",
+      "pattern": "dp-2d",
+      "idea": "dp[i][j]: can the first i of s1 and j of s2 form s3's first i + j."
+    },
+    {
+      "slug": "longest-increasing-path-in-a-matrix",
+      "number": 329,
+      "title": "Longest Increasing Path in a Matrix",
+      "difficulty": "hard",
+      "pattern": "dp-2d",
+      "idea": "DFS with memoisation; no visited set needed since paths strictly increase."
+    },
+    {
+      "slug": "burst-balloons",
+      "number": 312,
+      "title": "Burst Balloons",
+      "difficulty": "hard",
+      "pattern": "dp-2d",
+      "idea": "Choose the last balloon to burst in each interval."
+    },
+    {
+      "slug": "regular-expression-matching",
+      "number": 10,
+      "title": "Regular Expression Matching",
+      "difficulty": "hard",
+      "pattern": "dp-2d",
+      "idea": "'*' means zero copies or one more copy of the previous token."
+    },
+    {
+      "slug": "jump-game",
+      "number": 55,
+      "title": "Jump Game",
+      "difficulty": "medium",
+      "pattern": "greedy",
+      "idea": "Track the furthest reachable index."
+    },
+    {
+      "slug": "jump-game-ii",
+      "number": 45,
+      "title": "Jump Game II",
+      "difficulty": "medium",
+      "pattern": "greedy",
+      "idea": "BFS by ranges: each jump covers the current window's furthest reach."
+    },
+    {
+      "slug": "gas-station",
+      "number": 134,
+      "title": "Gas Station",
+      "difficulty": "medium",
+      "pattern": "greedy",
+      "idea": "If total gas covers total cost, start after the last point the tank went negative."
+    },
+    {
+      "slug": "hand-of-straights",
+      "number": 846,
+      "title": "Hand of Straights",
+      "difficulty": "medium",
+      "pattern": "greedy",
+      "idea": "Take the smallest card and build a run from it."
+    },
+    {
+      "slug": "partition-labels",
+      "number": 763,
+      "title": "Partition Labels",
+      "difficulty": "medium",
+      "pattern": "greedy",
+      "idea": "Extend each part to the last occurrence of every letter in it."
+    },
+    {
+      "slug": "valid-parenthesis-string",
+      "number": 678,
+      "title": "Valid Parenthesis String",
+      "difficulty": "medium",
+      "pattern": "greedy",
+      "idea": "Track the range of possible open counts."
+    },
+    {
+      "slug": "candy",
+      "number": 135,
+      "title": "Candy",
+      "difficulty": "hard",
+      "pattern": "greedy",
+      "idea": "Pass left to right, then right to left, take the max."
+    },
+    {
+      "slug": "insert-interval",
+      "number": 57,
+      "title": "Insert Interval",
+      "difficulty": "medium",
+      "pattern": "intervals",
+      "idea": "Add the ones before, merge the overlapping, add the rest."
+    },
+    {
+      "slug": "merge-intervals",
+      "number": 56,
+      "title": "Merge Intervals",
+      "difficulty": "medium",
+      "pattern": "intervals",
+      "idea": "Sort by start; extend the last interval while they overlap."
+    },
+    {
+      "slug": "non-overlapping-intervals",
+      "number": 435,
+      "title": "Non-overlapping Intervals",
+      "difficulty": "medium",
+      "pattern": "intervals",
+      "idea": "Sort by end; keep the one that ends first."
+    },
+    {
+      "slug": "minimum-number-of-arrows-to-burst-balloons",
+      "number": 452,
+      "title": "Minimum Number of Arrows to Burst Balloons",
+      "difficulty": "medium",
+      "pattern": "intervals",
+      "idea": "Sort by end; shoot at each end, skip balloons it covers."
+    },
+    {
+      "slug": "interval-list-intersections",
+      "number": 986,
+      "title": "Interval List Intersections",
+      "difficulty": "medium",
+      "pattern": "intervals",
+      "idea": "Two pointers; advance the one that ends first."
+    },
+    {
+      "slug": "minimum-interval-to-include-each-query",
+      "number": 1851,
+      "title": "Minimum Interval to Include Each Query",
+      "difficulty": "hard",
+      "pattern": "intervals",
+      "idea": "Sort queries and intervals; a heap of sizes of intervals covering the query."
+    },
+    {
+      "slug": "rotate-image",
+      "number": 48,
+      "title": "Rotate Image",
+      "difficulty": "medium",
+      "pattern": "math-matrix",
+      "idea": "Transpose, then reverse each row."
+    },
+    {
+      "slug": "spiral-matrix",
+      "number": 54,
+      "title": "Spiral Matrix",
+      "difficulty": "medium",
+      "pattern": "math-matrix",
+      "idea": "Shrink four boundaries as you walk."
+    },
+    {
+      "slug": "set-matrix-zeroes",
+      "number": 73,
+      "title": "Set Matrix Zeroes",
+      "difficulty": "medium",
+      "pattern": "math-matrix",
+      "idea": "Use the first row and column as markers."
+    },
+    {
+      "slug": "powx-n",
+      "number": 50,
+      "title": "Pow(x, n)",
+      "difficulty": "medium",
+      "pattern": "math-matrix",
+      "idea": "Fast exponentiation by squaring; handle negative n."
+    },
+    {
+      "slug": "multiply-strings",
+      "number": 43,
+      "title": "Multiply Strings",
+      "difficulty": "medium",
+      "pattern": "math-matrix",
+      "idea": "Digit products land at positions i + j and i + j + 1."
+    },
+    {
+      "slug": "single-number",
+      "number": 136,
+      "title": "Single Number",
+      "difficulty": "easy",
+      "pattern": "bits",
+      "idea": "XOR cancels pairs."
+    },
+    {
+      "slug": "number-of-1-bits",
+      "number": 191,
+      "title": "Number of 1 Bits",
+      "difficulty": "easy",
+      "pattern": "bits",
+      "idea": "n & (n - 1) clears the lowest set bit."
+    },
+    {
+      "slug": "counting-bits",
+      "number": 338,
+      "title": "Counting Bits",
+      "difficulty": "easy",
+      "pattern": "bits",
+      "idea": "bits[i] = bits[i >> 1] + (i & 1)."
+    },
+    {
+      "slug": "missing-number",
+      "number": 268,
+      "title": "Missing Number",
+      "difficulty": "easy",
+      "pattern": "bits",
+      "idea": "XOR indexes with values, or compare to the expected sum."
+    },
+    {
+      "slug": "sum-of-two-integers",
+      "number": 371,
+      "title": "Sum of Two Integers",
+      "difficulty": "medium",
+      "pattern": "bits",
+      "idea": "XOR adds without carry; AND shifted left is the carry."
+    },
+    {
+      "slug": "lru-cache",
+      "number": 146,
+      "title": "LRU Cache",
+      "difficulty": "medium",
+      "pattern": "design",
+      "idea": "Hash map to nodes of a doubly linked list ordered by use."
+    },
+    {
+      "slug": "lfu-cache",
+      "number": 460,
+      "title": "LFU Cache",
+      "difficulty": "hard",
+      "pattern": "design",
+      "idea": "Map key → (value, freq) and freq → ordered keys; track the minimum frequency."
+    },
+    {
+      "slug": "insert-delete-getrandom-o1",
+      "number": 380,
+      "title": "Insert Delete GetRandom O(1)",
+      "difficulty": "medium",
+      "pattern": "design",
+      "idea": "Array plus value → index map; delete by swapping with the last."
+    },
+    {
+      "slug": "snapshot-array",
+      "number": 1146,
+      "title": "Snapshot Array",
+      "difficulty": "medium",
+      "pattern": "design",
+      "idea": "Per index, a list of (snapshot id, value); binary search on get."
+    },
+    {
+      "slug": "design-underground-system",
+      "number": 1396,
+      "title": "Design Underground System",
+      "difficulty": "medium",
+      "pattern": "design",
+      "idea": "Map check-ins by id, and route totals by (start, end)."
+    }
+  ]
+}

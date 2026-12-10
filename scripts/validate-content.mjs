@@ -89,6 +89,10 @@ for (const p of projects?.projects ?? []) {
   projectIds.add(p.id);
 }
 
+// Every project has a step-by-step lab at projects/labs/<id>.md (rendered as a guide).
+for (const id of projectIds)
+  if (!existsSync(join(content, "projects/labs", `${id}.md`))) err("projects/projects.json", `${id}: lab "projects/labs/${id}.md" not found`);
+
 const tracks = load("roadmap/tracks.json", "track");
 const trackIds = new Set((tracks?.tracks ?? []).map((t) => t.id));
 for (const t of tracks?.tracks ?? []) {
@@ -117,6 +121,20 @@ const plan = load("roadmap/weekly-plan.json", "weekly-plan");
 (plan?.weeks ?? []).forEach((w, i) => {
   if (w.week !== i + 1) err("roadmap/weekly-plan.json", `week ${w.week} out of order (expected ${i + 1})`);
 });
+
+// ---------- DSA problem list ----------
+const dsa = load("practice/dsa-problems.json", "dsa-problems");
+if (dsa) {
+  const patternIds = new Set(dsa.patterns.map((p) => p.id));
+  const slugs = new Set();
+  for (const pr of dsa.problems) {
+    if (slugs.has(pr.slug)) err("practice/dsa-problems.json", `${pr.slug}: duplicate`);
+    slugs.add(pr.slug);
+    if (!patternIds.has(pr.pattern)) err("practice/dsa-problems.json", `${pr.slug}: unknown pattern "${pr.pattern}"`);
+  }
+  for (const id of patternIds)
+    if (!dsa.problems.some((pr) => pr.pattern === id)) err("practice/dsa-problems.json", `pattern "${id}" has no problems`);
+}
 
 // ---------- docs/ task tracker ----------
 try {
@@ -165,7 +183,7 @@ if (process.argv.includes("--stats")) {
     );
   }
   console.log(`  ${"TOTAL".padEnd(18)} ${String(total).padStart(3)}`);
-  console.log(`Projects: ${projectIds.size} · Resources: ${resIds.size} · Tracks: ${trackIds.size} · Weeks: ${plan?.weeks?.length ?? 0}`);
+  console.log(`Projects: ${projectIds.size} · Resources: ${resIds.size} · Tracks: ${trackIds.size} · Weeks: ${plan?.weeks?.length ?? 0} · DSA problems: ${dsa?.problems?.length ?? 0}`);
 }
 
 for (const w of warnings) console.warn(`⚠ ${w}`);

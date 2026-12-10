@@ -96,3 +96,14 @@ export type Week = {
 
 /** Slim question shape shipped to the drill page (all banks at once). */
 export type DrillQuestion = Question & { bank: string };
+
+export type DsaPattern = { id: string; title: string; when: string };
+export type DsaProblem = {
+  slug: string;
+  number: number;
+  title: string;
+  difficulty: "easy" | "medium" | "hard";
+  pattern: string;
+  idea: string;
+};
+export type DsaList = { title: string; lastReviewed: string; notes?: string; patterns: DsaPattern[]; problems: DsaProblem[] };

@@ -32,10 +32,12 @@ export type Progress = {
   weeks: Record<string, boolean>;
   projects: Record<string, "doing" | "done">;
   mocks: MockRecord[];
+  /** DSA problem slug → epoch ms when marked solved. */
+  solved: Record<string, number>;
 };
 
 const KEY = "progress:v1";
-const EMPTY: Progress = { cards: {}, weeks: {}, projects: {}, mocks: [] };
+const EMPTY: Progress = { cards: {}, weeks: {}, projects: {}, mocks: [], solved: {} };
 const MAX_MOCKS = 50;
 const DAY = 24 * 60 * 60 * 1000;
 export const INTERVAL_DAYS = [0, 1, 3, 7, 16, 35];
@@ -54,6 +56,7 @@ function read(): Progress {
       weeks: parsed.weeks ?? {},
       projects: parsed.projects ?? {},
       mocks: Array.isArray(parsed.mocks) ? parsed.mocks : [],
+      solved: parsed.solved ?? {},
     };
   } catch {
     cache = EMPTY;
@@ -157,6 +160,14 @@ export function queueForReview(ids: string[], now = Date.now()) {
   write({ ...p, cards });
 }
 
+export function toggleSolved(slug: string, now = Date.now()) {
+  const p = read();
+  const solved = { ...p.solved };
+  if (solved[slug]) delete solved[slug];
+  else solved[slug] = now;
+  write({ ...p, solved });
+}
+
 /** Saves a finished mock, newest first, keeping the last MAX_MOCKS. */
 export function saveMock(record: MockRecord) {
   const p = read();
@@ -208,5 +219,6 @@ export function importProgress(json: string) {
     weeks: parsed.weeks ?? {},
     projects: parsed.projects ?? {},
     mocks: Array.isArray(parsed.mocks) ? parsed.mocks : [],
+    solved: parsed.solved ?? {},
   });
 }
