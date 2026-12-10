@@ -10,7 +10,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/tracks/[id]">): Promise<Metadata> {
   const { id } = await params;
   const t = getTracks().find((x) => x.id === id);
-  if (!t) return { title: "Track" };
+  if (!t) notFound();
   return { title: `${t.title} roadmap`, description: t.summary, alternates: { canonical: `/tracks/${id}` } };
 }
 

@@ -12,7 +12,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/guides/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const guide = GUIDES.find((g) => g.slug === slug);
-  if (!guide) return { title: "Guide" };
+  if (!guide) notFound();
   return {
     title: guide.title,
     description: summarise(readMarkdown(guide.file)),

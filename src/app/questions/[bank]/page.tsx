@@ -12,7 +12,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/questions/[bank]">): Promise<Metadata> {
   const { bank } = await params;
   const b = getBank(bank);
-  if (!b) return { title: "Questions" };
+  if (!b) notFound();
   return {
     title: `${b.title} interview questions`,
     description: `${b.questions.length} ${b.title} interview questions. ${b.description}`.slice(0, 200),
