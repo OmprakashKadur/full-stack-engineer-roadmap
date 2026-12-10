@@ -2,6 +2,14 @@
 
 Newest first. One entry per working session: what changed, why, and what's next.
 
+## 2026-12-10: Sprint 9 done: project-deep-dive 10 → 20
+
+- 10 new questions (proj-011..proj-020): 2 junior, 4 mid, 3 senior, 1 staff. Bank now 4/8/6/2, on target.
+- New areas: draw and trace one request, defending every resume keyword, tool internals behind your usage (Kafka/Redis), incident stories, schema and hot-path query, talking about scale without real traffic, AI/RAG project deep dive, handling challenges to your decisions, running cost and health, long-lived system evolution and tech debt.
+- 4 reported tags: PeopleStrong 2026 (Kafka/Redis deep dive) and EPAM (RAG project) on new questions; Paytm 2026 ('why MySQL') on proj-003 and Oracle 2026 ('what would you change') on proj-008. Two of the ten new questions are tagged, just under the one-third rule; aggregator-only reports (Zomato, Amazon new grad) were not used.
+- Coverage: 413/530 overall (78%).
+- **Next:** Sprint 10, behavioral 18 → 30 (T-129).
+
 ## 2026-12-10: Sprint 8 done: sql 10 → 30
 
 - 20 new problems (sql-011..sql-030): 5 junior, 10 mid, 5 senior. Bank now 8/15/7/0, on target.

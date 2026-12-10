@@ -394,6 +394,15 @@
       "stream": "content",
       "title": "Sprint 9: project-deep-dive bank 10 → 20",
       "priority": "P1",
+      "status": "done",
+      "notes": "project-deep-dive 20/20 (4/8/6/2), 4 reported: PeopleStrong, EPAM (new); Paytm on proj-003, Oracle on proj-008."
+    },
+    {
+      "id": "T-129",
+      "phase": 1,
+      "stream": "content",
+      "title": "Sprint 10: behavioral bank 18 → 30",
+      "priority": "P1",
       "status": "todo",
       "notes": ""
     }
