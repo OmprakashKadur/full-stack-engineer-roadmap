@@ -97,6 +97,8 @@ const tracks = load("roadmap/tracks.json", "track");
 const trackIds = new Set((tracks?.tracks ?? []).map((t) => t.id));
 for (const t of tracks?.tracks ?? []) {
   if (t.guide && !existsSync(join(content, t.guide))) err("roadmap/tracks.json", `${t.id}: guide "${t.guide}" not found`);
+  for (const c of t.caseStudies ?? [])
+    if (!existsSync(join(content, "case-studies", `${c}.md`))) err("roadmap/tracks.json", `${t.id}: case study "${c}" not found`);
   for (const ph of t.phases ?? []) {
     for (const pid of ph.projects ?? []) if (!projectIds.has(pid)) err("roadmap/tracks.json", `${ph.id}: unknown project "${pid}"`);
     for (const b of ph.questionBanks ?? []) if (!regBanks.has(b)) err("roadmap/tracks.json", `${ph.id}: unknown question bank "${b}"`);

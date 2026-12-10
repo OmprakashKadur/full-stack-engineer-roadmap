@@ -57,6 +57,7 @@ export type Track = {
   title: string;
   summary: string;
   guide: string;
+  caseStudies?: string[];
   phases: Phase[];
 };
 
