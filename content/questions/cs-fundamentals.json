@@ -358,9 +358,10 @@
       "reported": [
         {
           "company": "Media.net",
-          "round": "Technical round (how a single core runs processes 'in parallel'; context switching)",
+          "year": 2026,
+          "round": "Round 1 (CS fundamentals before DSA: one core running a process 'in parallel', context switching)",
           "level": "SDE 2",
-          "source": "https://leetcode.com/discuss/post/7555944/"
+          "source": "https://leetcode.com/discuss/post/7555944/medianet-sde-2-interview-experience-by-j-l1i2/"
         }
       ]
     },
@@ -396,7 +397,8 @@
       "reported": [
         {
           "company": "NetApp",
-          "round": "Technical round (mutex vs semaphore)",
+          "year": 2026,
+          "round": "Round 1 (DSA + multithreading: mutexes, semaphores, threads)",
           "level": "SDE-1",
           "source": "https://leetcode.com/discuss/post/7594349/netapp-sde1-interview-experience-bangalo-ftjf/"
         }
@@ -434,8 +436,10 @@
       "reported": [
         {
           "company": "WatchGuard Technologies",
-          "round": "Campus interview (explain the OSI model)",
-          "source": "https://leetcode.com/discuss/post/6989249/"
+          "year": 2025,
+          "round": "Round 2, technical (explain the OSI model)",
+          "level": "Campus hire",
+          "source": "https://leetcode.com/discuss/post/6989249/watchguard-technologies-interview-experi-c2ya/"
         }
       ]
     },
@@ -472,16 +476,24 @@
       "reported": [
         {
           "company": "Cars24",
-          "round": "Technical round (ACID properties, transactions with multiple users)",
+          "year": 2024,
+          "round": "Round 1 (ACID, isolation levels, transactions with many users)",
           "level": "SDE2 (senior Java developer)",
-          "source": "https://leetcode.com/discuss/post/5011069/Cars24-or-Senior-Java-Developer-or-SDE2/"
+          "source": "https://leetcode.com/discuss/post/5011069/cars24-senior-java-developer-sde2-by-ano-jkpw/"
         },
         {
           "company": "PayPay",
           "year": 2026,
-          "round": "Technical round (ACID, CAP, isolation levels, indexes)",
+          "round": "Technical round 1 (ACID, CAP, isolation levels, indexes)",
           "level": "SDE 2",
           "source": "https://leetcode.com/discuss/post/7603671/paypay-sde-2-interview-experience-feb-20-uelh/"
+        },
+        {
+          "company": "D. E. Shaw",
+          "year": 2025,
+          "round": "Round 1, screening (OOP, OS and DBMS: ACID properties)",
+          "level": "SDE (new grad)",
+          "source": "https://leetcode.com/discuss/post/6637806/d-e-shaw-co-sde-new-grad-india-april-202-gzvs/"
         }
       ]
     },
@@ -549,21 +561,30 @@
         {
           "company": "PayPay",
           "year": 2026,
-          "round": "Technical round (isolation levels, ACID, CAP, indexes)",
+          "round": "Technical round 1 (isolation levels; optimistic vs pessimistic locking)",
           "level": "SDE 2",
           "source": "https://leetcode.com/discuss/post/7603671/paypay-sde-2-interview-experience-feb-20-uelh/"
         },
         {
           "company": "Paytm",
-          "round": "Technical round (isolation levels and locking)",
+          "year": 2025,
+          "round": "Round 3, system design (pessimistic vs optimistic locking, isolation levels with examples)",
           "level": "SDE-1",
-          "source": "https://leetcode.com/discuss/post/6677259/"
+          "source": "https://leetcode.com/discuss/post/6677259/paytm-interview-experience-sde-1-by-nikh-3u7k/"
         },
         {
           "company": "Dream11",
-          "round": "Technical round (Postgres isolation levels, locks, replication)",
+          "year": 2024,
+          "round": "Round 2, database (Postgres concurrency control, isolation levels, locks, replication)",
           "level": "SDE-2",
-          "source": "https://leetcode.com/discuss/post/6023577/dream11-sde-2-interview-experience-offer/"
+          "source": "https://leetcode.com/discuss/post/6023577/dream11-sde-2-interview-experience-offer-a235/"
+        },
+        {
+          "company": "Cars24",
+          "year": 2024,
+          "round": "Round 1 (the four isolation levels and when to use each)",
+          "level": "SDE2 (senior Java developer)",
+          "source": "https://leetcode.com/discuss/post/5011069/cars24-senior-java-developer-sde2-by-ano-jkpw/"
         }
       ]
     },
@@ -597,6 +618,7 @@
       "reported": [
         {
           "company": "Microsoft",
+          "year": 2025,
           "round": "Round 1, core CS track (page faults, virtual memory)",
           "level": "SDE intern",
           "source": "https://leetcode.com/discuss/post/7400064/microsoft-sde-intern-interview-experienc-y5ap/"
@@ -636,8 +658,17 @@
       "reported": [
         {
           "company": "D. E. Shaw",
-          "round": "Technical round (SQL vs NoSQL)",
-          "source": "https://leetcode.com/discuss/post/6637806/"
+          "year": 2025,
+          "round": "Round 2 (CS questions: SQL vs NoSQL)",
+          "level": "SDE (new grad)",
+          "source": "https://leetcode.com/discuss/post/6637806/d-e-shaw-co-sde-new-grad-india-april-202-gzvs/"
+        },
+        {
+          "company": "PayPay",
+          "year": 2026,
+          "round": "Technical round 1 (SQL vs NoSQL; how NoSQL scales horizontally)",
+          "level": "SDE 2",
+          "source": "https://leetcode.com/discuss/post/7603671/paypay-sde-2-interview-experience-feb-20-uelh/"
         }
       ]
     },
@@ -892,6 +923,15 @@
       "askedAt": [
         "fintech",
         "product"
+      ],
+      "reported": [
+        {
+          "company": "Dream11",
+          "year": 2024,
+          "round": "Round 2, database (Postgres concurrency control)",
+          "level": "SDE-2",
+          "source": "https://leetcode.com/discuss/post/6023577/dream11-sde-2-interview-experience-offer-a235/"
+        }
       ]
     },
     {

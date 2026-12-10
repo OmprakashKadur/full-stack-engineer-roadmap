@@ -459,6 +459,15 @@
       "priority": "P1",
       "status": "done",
       "notes": "ml-fundamentals 30/30 (8/12/8/2), 7 tagged (Amazon 2025 x3, Expedia x2, Mastercard, Kotak, Google). 12 numpy code blocks tested. All 16 banks on target: 530/530."
+    },
+    {
+      "id": "T-136",
+      "phase": 1,
+      "stream": "content",
+      "title": "Verify Sprint 15–16 tags; add SQL and DevOps tags",
+      "priority": "P1",
+      "status": "done",
+      "notes": "All 14 Sprint 15–16 tags verified against full posts (Chrome). sql 1 → 6 tagged, devops 2 → 11, plus extra cs/ml tags from verified posts."
     }
   ]
 }

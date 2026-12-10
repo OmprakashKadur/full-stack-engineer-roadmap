@@ -321,15 +321,23 @@
         {
           "company": "Amazon",
           "year": 2025,
-          "level": "Applied scientist",
-          "source": "https://leetcode.com/discuss/post/6871782/amazon-online-1st-round-bengaluru-applie-uiwk/",
-          "round": "Online round 1 (bias-variance trade-off; preference in a low-data regime)"
+          "round": "Round 1 (bias-variance trade-off; high bias or high variance with little data)",
+          "level": "Applied data scientist",
+          "source": "https://leetcode.com/discuss/post/6871782/amazon-online-1st-round-bengaluru-applie-uiwk/"
         },
         {
           "company": "Expedia",
+          "year": 2025,
+          "round": "Round 3, ML fundamentals (bias-variance trade-off, regularisation)",
           "level": "ML scientist III",
-          "source": "https://leetcode.com/discuss/post/7269603/expedia-ml-scientist-iii-interview-exper-gsfk/",
-          "round": "ML fundamentals round (bias-variance trade-off, regularisation)"
+          "source": "https://leetcode.com/discuss/post/7269603/expedia-ml-scientist-iii-interview-exper-gsfk/"
+        },
+        {
+          "company": "Kotak Mahindra Bank",
+          "year": 2026,
+          "round": "Round 1, bar raiser (bias-variance, regularisation, train/validation/test)",
+          "level": "Data science SDE-1",
+          "source": "https://leetcode.com/discuss/post/8149507/kotak-mahindra-bank-data-scientist-inter-t6nh/"
         }
       ]
     },
@@ -363,9 +371,17 @@
       "reported": [
         {
           "company": "Expedia",
+          "year": 2025,
+          "round": "Round 3, ML fundamentals (regularisation, bias-variance)",
           "level": "ML scientist III",
-          "source": "https://leetcode.com/discuss/post/7269603/expedia-ml-scientist-iii-interview-exper-gsfk/",
-          "round": "ML fundamentals round (regularisation, bias-variance)"
+          "source": "https://leetcode.com/discuss/post/7269603/expedia-ml-scientist-iii-interview-exper-gsfk/"
+        },
+        {
+          "company": "Kotak Mahindra Bank",
+          "year": 2026,
+          "round": "Round 1, bar raiser (regularisation)",
+          "level": "Data science SDE-1",
+          "source": "https://leetcode.com/discuss/post/8149507/kotak-mahindra-bank-data-scientist-inter-t6nh/"
         }
       ]
     },
@@ -397,6 +413,15 @@
       ],
       "market": [
         "india"
+      ],
+      "reported": [
+        {
+          "company": "Kotak Mahindra Bank",
+          "year": 2026,
+          "round": "Round 1, bar raiser (tokenisation and its impact)",
+          "level": "Data science SDE-1",
+          "source": "https://leetcode.com/discuss/post/8149507/kotak-mahindra-bank-data-scientist-inter-t6nh/"
+        }
       ]
     },
     {
@@ -430,9 +455,17 @@
       "reported": [
         {
           "company": "Mastercard",
+          "year": 2026,
+          "round": "Round 2, GenAI deep dive (RAG pipeline: chunking, embeddings, vector databases)",
           "level": "AI engineer (SWE-1)",
-          "round": "GenAI round (RAG: ingestion, chunking, embeddings, vector databases)",
           "source": "https://leetcode.com/discuss/post/8539984/mastercard-ai-engineer-interview-experie-u5ak/"
+        },
+        {
+          "company": "Expedia",
+          "year": 2025,
+          "round": "Round 1, NLP and LLMs (word embeddings and why they're used)",
+          "level": "ML scientist III",
+          "source": "https://leetcode.com/discuss/post/7269603/expedia-ml-scientist-iii-interview-exper-gsfk/"
         }
       ]
     },
@@ -499,9 +532,16 @@
         {
           "company": "Amazon",
           "year": 2025,
-          "level": "Applied scientist",
-          "source": "https://leetcode.com/discuss/post/6871782/amazon-online-1st-round-bengaluru-applie-uiwk/",
-          "round": "Online round 1 (sources of stochastic behaviour in LLM inference; temperature, top-k, top-p)"
+          "round": "Round 1 (sources of stochasticity in LLM inference; temperature, top-k, top-p)",
+          "level": "Applied data scientist",
+          "source": "https://leetcode.com/discuss/post/6871782/amazon-online-1st-round-bengaluru-applie-uiwk/"
+        },
+        {
+          "company": "Kotak Mahindra Bank",
+          "year": 2026,
+          "round": "Round 1, bar raiser (temperature in LLMs)",
+          "level": "Data science SDE-1",
+          "source": "https://leetcode.com/discuss/post/8149507/kotak-mahindra-bank-data-scientist-inter-t6nh/"
         }
       ]
     },
@@ -540,9 +580,9 @@
         {
           "company": "Amazon",
           "year": 2025,
-          "level": "Applied scientist",
-          "source": "https://leetcode.com/discuss/post/6871782/amazon-online-1st-round-bengaluru-applie-uiwk/",
-          "round": "Online round 1 (Q, K, V in BERT vs GPT; why GPT uses causal masking)"
+          "round": "Round 1 (Q, K, V in BERT vs GPT; why GPT uses causal masking)",
+          "level": "Applied data scientist",
+          "source": "https://leetcode.com/discuss/post/6871782/amazon-online-1st-round-bengaluru-applie-uiwk/"
         }
       ]
     },
@@ -579,8 +619,9 @@
       "reported": [
         {
           "company": "Kotak Mahindra Bank",
-          "level": "Data scientist",
-          "round": "GenAI fundamentals round (context window, embeddings and grounding, RAG vs fine-tuning)",
+          "year": 2026,
+          "round": "Round 1, bar raiser (context window, embeddings and grounding)",
+          "level": "Data science SDE-1",
           "source": "https://leetcode.com/discuss/post/8149507/kotak-mahindra-bank-data-scientist-inter-t6nh/"
         }
       ]
@@ -673,6 +714,15 @@
       "askedAt": [
         "ai-lab",
         "faang"
+      ],
+      "reported": [
+        {
+          "company": "Kotak Mahindra Bank",
+          "year": 2026,
+          "round": "Round 1, bar raiser (gradient descent, optimisers and their types, monitoring training)",
+          "level": "Data science SDE-1",
+          "source": "https://leetcode.com/discuss/post/8149507/kotak-mahindra-bank-data-scientist-inter-t6nh/"
+        }
       ]
     },
     {
@@ -735,8 +785,9 @@
       "reported": [
         {
           "company": "Google",
-          "level": "Gemini applications role",
-          "round": "Hiring manager round (evaluating a multi-domain system; golden datasets)",
+          "year": 2026,
+          "round": "Hiring manager round, Gemini Applications team (evaluating a multi-domain system with golden datasets)",
+          "level": "SWE III (ML)",
           "source": "https://leetcode.com/discuss/post/7936329/google-hiring-manager-round-gemini-appli-mb5k/"
         }
       ]

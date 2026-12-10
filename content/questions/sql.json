@@ -27,6 +27,15 @@
       "askedAt": [
         "product",
         "startup"
+      ],
+      "reported": [
+        {
+          "company": "Media.net",
+          "year": 2026,
+          "round": "Round 1 (second-highest salary with a subquery)",
+          "level": "SDE 2",
+          "source": "https://leetcode.com/discuss/post/7555944/medianet-sde-2-interview-experience-by-j-l1i2/"
+        }
       ]
     },
     {
@@ -234,6 +243,15 @@
         "product",
         "faang",
         "fintech"
+      ],
+      "reported": [
+        {
+          "company": "Albertsons",
+          "year": 2026,
+          "round": "DevOps bar raiser (a slow lookup by email; which index to create)",
+          "level": "DevOps engineer",
+          "source": "https://leetcode.com/discuss/post/7817473/devops-bar-raiser-interview-albertsons-b-wwrl/"
+        }
       ]
     },
     {
@@ -635,6 +653,15 @@
       "askedAt": [
         "product",
         "fintech"
+      ],
+      "reported": [
+        {
+          "company": "PayPay",
+          "year": 2026,
+          "round": "Technical rounds 1 and 3 (indexes: pros and cons, which tables to index)",
+          "level": "SDE 2",
+          "source": "https://leetcode.com/discuss/post/7603671/paypay-sde-2-interview-experience-feb-20-uelh/"
+        }
       ]
     },
     {
@@ -690,6 +717,15 @@
         "product",
         "faang",
         "fintech"
+      ],
+      "reported": [
+        {
+          "company": "Intuit",
+          "year": 2023,
+          "round": "Onsite round 1 (how paging works in APIs and in a SQL database)",
+          "level": "SDE2",
+          "source": "https://leetcode.com/discuss/post/4313626/intuit-sde2-interviews-by-anonymous_user-1cnb/"
+        }
       ]
     },
     {
@@ -802,6 +838,22 @@
       "askedAt": [
         "product",
         "startup"
+      ],
+      "reported": [
+        {
+          "company": "Dream11",
+          "year": 2024,
+          "round": "Round 2, database (seat booking: stop two users taking the same seat)",
+          "level": "SDE-2",
+          "source": "https://leetcode.com/discuss/post/6023577/dream11-sde-2-interview-experience-offer-a235/"
+        },
+        {
+          "company": "PayPay",
+          "year": 2026,
+          "round": "Technical round 3 (handling concurrent bookings)",
+          "level": "SDE 2",
+          "source": "https://leetcode.com/discuss/post/7603671/paypay-sde-2-interview-experience-feb-20-uelh/"
+        }
       ]
     }
   ]

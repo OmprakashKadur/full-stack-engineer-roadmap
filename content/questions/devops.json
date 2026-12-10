@@ -28,6 +28,22 @@
         "faang",
         "product",
         "startup"
+      ],
+      "reported": [
+        {
+          "company": "Media.net",
+          "year": 2026,
+          "round": "Round 1 (what happens when you type in the browser)",
+          "level": "SDE 2",
+          "source": "https://leetcode.com/discuss/post/7555944/medianet-sde-2-interview-experience-by-j-l1i2/"
+        },
+        {
+          "company": "WatchGuard Technologies",
+          "year": 2025,
+          "round": "Round 2, technical (what happens when you enter google.com)",
+          "level": "Campus hire",
+          "source": "https://leetcode.com/discuss/post/6989249/watchguard-technologies-interview-experi-c2ya/"
+        }
       ]
     },
     {
@@ -108,6 +124,22 @@
         "product",
         "faang",
         "startup"
+      ],
+      "reported": [
+        {
+          "company": "Albertsons",
+          "year": 2026,
+          "round": "DevOps bar raiser (mitigating a pod in CrashLoopBackOff)",
+          "level": "DevOps engineer",
+          "source": "https://leetcode.com/discuss/post/7817473/devops-bar-raiser-interview-albertsons-b-wwrl/"
+        },
+        {
+          "company": "Intuit",
+          "year": 2023,
+          "round": "Phone screen (debug a pod in CrashLoopBackOff from a memory graph)",
+          "level": "SDE2 (platform team)",
+          "source": "https://leetcode.com/discuss/post/4313626/intuit-sde2-interviews-by-anonymous_user-1cnb/"
+        }
       ]
     },
     {
@@ -163,6 +195,15 @@
         "product",
         "faang",
         "startup"
+      ],
+      "reported": [
+        {
+          "company": "Albertsons",
+          "year": 2026,
+          "round": "DevOps bar raiser (pipeline workflow from commit to release; failed release pipeline)",
+          "level": "DevOps engineer",
+          "source": "https://leetcode.com/discuss/post/7817473/devops-bar-raiser-interview-albertsons-b-wwrl/"
+        }
       ]
     },
     {
@@ -190,6 +231,15 @@
       "askedAt": [
         "product",
         "startup"
+      ],
+      "reported": [
+        {
+          "company": "NetApp",
+          "year": 2024,
+          "round": "Round 1 (what to do if the Terraform state file is deleted)",
+          "level": "SRE",
+          "source": "https://leetcode.com/discuss/post/6160124/netapp-site-reliability-engineer-bangalo-0ifv/"
+        }
       ]
     },
     {
@@ -498,6 +548,15 @@
       "askedAt": [
         "product",
         "faang"
+      ],
+      "reported": [
+        {
+          "company": "Albertsons",
+          "year": 2026,
+          "round": "DevOps bar raiser (release strategy; a blue-green deployment stuck halfway)",
+          "level": "DevOps engineer",
+          "source": "https://leetcode.com/discuss/post/7817473/devops-bar-raiser-interview-albertsons-b-wwrl/"
+        }
       ]
     },
     {
@@ -839,6 +898,15 @@
         "product",
         "startup",
         "fintech"
+      ],
+      "reported": [
+        {
+          "company": "Intuit",
+          "year": 2023,
+          "round": "Onsite round 4 (causes of CrashLoopBackOff; liveness vs readiness probes)",
+          "level": "SDE2 (platform team)",
+          "source": "https://leetcode.com/discuss/post/4313626/intuit-sde2-interviews-by-anonymous_user-1cnb/"
+        }
       ]
     },
     {
@@ -868,6 +936,15 @@
       ],
       "market": [
         "india"
+      ],
+      "reported": [
+        {
+          "company": "NetApp",
+          "year": 2024,
+          "round": "Round 1 (StatefulSets vs Deployments, namespaces, taints)",
+          "level": "SRE",
+          "source": "https://leetcode.com/discuss/post/6160124/netapp-site-reliability-engineer-bangalo-0ifv/"
+        }
       ]
     },
     {
@@ -924,6 +1001,15 @@
         "product",
         "faang",
         "startup"
+      ],
+      "reported": [
+        {
+          "company": "Dream11",
+          "year": 2024,
+          "round": "Round 3, HLD (design monitoring like Prometheus and Grafana; discovering new pods to scrape)",
+          "level": "SDE-2",
+          "source": "https://leetcode.com/discuss/post/6023577/dream11-sde-2-interview-experience-offer-a235/"
+        }
       ]
     },
     {
@@ -1024,6 +1110,15 @@
       ],
       "market": [
         "india"
+      ],
+      "reported": [
+        {
+          "company": "Albertsons",
+          "year": 2026,
+          "round": "DevOps bar raiser (preparing for 5x expected traffic; HPA at 70% CPU)",
+          "level": "DevOps engineer",
+          "source": "https://leetcode.com/discuss/post/7817473/devops-bar-raiser-interview-albertsons-b-wwrl/"
+        }
       ]
     },
     {
