@@ -2,6 +2,19 @@
 
 Newest first. One entry per working session: what changed, why, and what's next.
 
+## 2026-12-10: Sprint 1 done: machine-coding 9 → 25
+
+- New optional `reported` field (company, year, round, level, source URL) for questions seen in real interviews; shown on the site as "Asked at …" with links, plus a reported-only filter in bank pages and the drill.
+- 16 new timed builds (mc-010..mc-025): 3 junior, 7 mid, 6 senior. Bank now 4/13/8, on target.
+- 6 tagged as reported from first-hand posts: Flipkart payment app with cashback and 2026 distributed task scheduler, PhonePe flight booking, Setu Splitwise clone, Meesho 2026 quick-commerce ordering, LinkedIn debounced search with cursor pagination. Three reports come from an undated multi-company LeetCode post, so they have no year.
+- **Next:** Sprint 2, lld 15 → 40 (T-121).
+
+## 2026-12-10: Coverage plan from recent interview reports
+
+- Researched 2026 interview reports (LeetCode Discuss, public LinkedIn posts, AI-engineer and DevOps guides). Patterns: machine coding as an elimination round, LLD with API + schema decides SDE-2, agent debugging and eval harnesses in AI loops.
+- Wrote `docs/04-coverage-plan.md`: 16 sprints, one bank at a time, starting with machine-coding, lld, system-design; backlogs with reported questions and sources.
+- **Next:** T-119 (`reported` field), then Sprint 1 (machine-coding).
+
 ## 2026-12-09: Structure hardened, 8 new banks (180 → 264)
 
 - Bank registry `content/questions/index.json` with controlled topics, prefixes, per-bank targets and review cadence (ADR-003).

@@ -73,6 +73,9 @@ for (const f of files) {
     if ((q.level === "senior" || q.level === "staff") && !(q.followUps?.length > 0))
       err(rel, `${where}: senior/staff questions need followUps`);
     if (q.type === "build" && !q.timeLimitMin) err(rel, `${where}: build prompts need timeLimitMin`);
+    const thisYear = new Date().getFullYear();
+    for (const r of q.reported ?? [])
+      if (r.year && r.year > thisYear) err(rel, `${where}: reported year ${r.year} is in the future`);
   }
 }
 for (const id of regBanks.keys())
@@ -143,7 +146,7 @@ for (const [id, n] of Object.entries(stale)) warnings.push(`${id}: ${n} question
 
 // ---------- Stats ----------
 if (process.argv.includes("--stats")) {
-  console.log("Question banks (count  junior/mid/senior/staff  · gaps vs registry targets):");
+  console.log("Question banks (count  junior/mid/senior/staff  py  rep(orted)  · gaps vs registry targets):");
   let total = 0;
   const ordered = [...regBanks.values()].sort((a, b) => a.order - b.order);
   for (const reg of ordered) {
@@ -156,8 +159,9 @@ if (process.argv.includes("--stats")) {
     if (b.questions.length < target.total) gaps.push(`total -${target.total - b.questions.length}`);
     for (const l of LEVELS) if (by[l] < target[l]) gaps.push(`${l} -${target[l] - by[l]}`);
     const py = b.questions.filter((q) => q.codePython).length;
+    const rep = b.questions.filter((q) => q.reported?.length).length;
     console.log(
-      `  ${reg.id.padEnd(18)} ${String(b.questions.length).padStart(3)}/${String(target.total).padEnd(3)} ${LEVELS.map((l) => by[l]).join("/").padEnd(10)} ${py ? `py:${py} `.padEnd(7) : "".padEnd(7)}${gaps.length ? "gaps: " + gaps.join(", ") : "✔ on target"}`
+      `  ${reg.id.padEnd(18)} ${String(b.questions.length).padStart(3)}/${String(target.total).padEnd(3)} ${LEVELS.map((l) => by[l]).join("/").padEnd(10)} ${py ? `py:${py} `.padEnd(7) : "".padEnd(7)}${rep ? `rep:${rep} `.padEnd(8) : "".padEnd(8)}${gaps.length ? "gaps: " + gaps.join(", ") : "✔ on target"}`
     );
   }
   console.log(`  ${"TOTAL".padEnd(18)} ${String(total).padStart(3)}`);

@@ -1,90 +1,788 @@
 {
   "domain": "machine-coding",
   "title": "Machine-coding prompts (timed builds)",
-  "version": "1",
-  "lastReviewed": "2026-12-09",
+  "version": "2",
+  "lastReviewed": "2026-12-10",
   "notes": "Set a timer to timeLimitMin. The answer gives scope, a suggested approach and the rubric; keyPoints are the grading checklist. Build first, then read.",
   "questions": [
     {
-      "id": "mc-001", "level": "junior", "topic": "Frontend", "type": "build", "timeLimitMin": 60,
+      "id": "mc-001",
+      "level": "junior",
+      "topic": "Frontend",
+      "type": "build",
+      "timeLimitMin": 60,
       "question": "Build a todo app with add, edit, delete, toggle complete, filters (all/active/done) and persistence across reloads.",
       "answer": "**Must-haves (agree in the first 5 minutes):** add via Enter, inline edit on double-click, delete, toggle, filter tabs, 'N items left', clear completed, persist to localStorage.\n\n**Approach:**\n- State: `todos: {id, text, done}[]` and `filter` in one reducer (`useReducer`) so all transitions live in one place; derive the visible list and count during render (no duplicated state).\n- Persist with an effect that writes on change; lazy-initialise from localStorage (with try/catch for corrupt data).\n- Components: `TodoInput`, `TodoList`, `TodoItem` (handles its own edit mode), `Filters`.\n- Accessibility: real `<input type=checkbox>` with label, buttons not divs, Escape cancels edit.\n\n**Stretch if time remains:** filter in the URL hash, drag to reorder, tests for the reducer.",
-      "keyPoints": ["Working end-to-end in the first 30 minutes", "Single source of truth; derived counts", "Reducer for state transitions", "Persistence with safe parsing", "Edit mode handles Enter/Escape/blur", "Semantic, accessible controls"],
-      "followUps": ["How would you sync todos across two open tabs?"],
-      "redFlags": ["Storing filtered list as separate state", "No working version at the end"],
-      "askedAt": ["startup", "product"]
+      "keyPoints": [
+        "Working end-to-end in the first 30 minutes",
+        "Single source of truth; derived counts",
+        "Reducer for state transitions",
+        "Persistence with safe parsing",
+        "Edit mode handles Enter/Escape/blur",
+        "Semantic, accessible controls"
+      ],
+      "followUps": [
+        "How would you sync todos across two open tabs?"
+      ],
+      "redFlags": [
+        "Storing filtered list as separate state",
+        "No working version at the end"
+      ],
+      "askedAt": [
+        "startup",
+        "product"
+      ]
     },
     {
-      "id": "mc-002", "level": "mid", "topic": "Frontend", "type": "build", "timeLimitMin": 90,
+      "id": "mc-002",
+      "level": "mid",
+      "topic": "Frontend",
+      "type": "build",
+      "timeLimitMin": 90,
       "question": "Build an autocomplete/typeahead component backed by an async search API.",
       "answer": "**Must-haves:** debounced fetch (~250 ms), loading/empty/error states, keyboard navigation (↑ ↓ Enter Escape), mouse selection, highlight the matched substring, close on outside click.\n\n**Approach:**\n- Controlled input; a `useDebouncedValue` hook.\n- Fetch with `AbortController` and ignore stale responses (compare the query that produced the response), so typing 'ab' then 'abc' never shows 'ab' results last.\n- Cache results per query in a `Map`.\n- `activeIndex` state; wrap around at the ends; scroll the active option into view.\n- ARIA combobox pattern: `role=combobox`, `aria-expanded`, `aria-controls`, `role=listbox`/`option`, `aria-activedescendant`.\n- Render highlights by splitting text, **not** `dangerouslySetInnerHTML`.\n\n**Stretch:** min query length, recent searches, virtualised list for large result sets, tests with fake timers.",
-      "keyPoints": ["Debounce", "Race-condition safety (abort/ignore stale)", "Keyboard navigation", "ARIA combobox semantics", "Safe highlighting", "Loading/empty/error states", "Caching"],
-      "followUps": ["How would you make it work for 1M local items with no server?"],
-      "redFlags": ["Out-of-order responses overwrite newer results", "innerHTML for highlights"],
-      "askedAt": ["product", "faang", "startup"]
+      "keyPoints": [
+        "Debounce",
+        "Race-condition safety (abort/ignore stale)",
+        "Keyboard navigation",
+        "ARIA combobox semantics",
+        "Safe highlighting",
+        "Loading/empty/error states",
+        "Caching"
+      ],
+      "followUps": [
+        "How would you make it work for 1M local items with no server?"
+      ],
+      "redFlags": [
+        "Out-of-order responses overwrite newer results",
+        "innerHTML for highlights"
+      ],
+      "askedAt": [
+        "product",
+        "faang",
+        "startup"
+      ]
     },
     {
-      "id": "mc-003", "level": "mid", "topic": "Frontend", "type": "build", "timeLimitMin": 90,
+      "id": "mc-003",
+      "level": "mid",
+      "topic": "Frontend",
+      "type": "build",
+      "timeLimitMin": 90,
       "question": "Build a file-explorer tree: nested folders/files, expand/collapse, create, rename, delete.",
       "answer": "**Data model choice:** a **normalised map** `{ [id]: { id, name, type, parentId, childIds } }` beats a deeply nested object: O(1) lookups and simple immutable updates (rename = update one node; move = edit two `childIds` arrays).\n\n**Approach:**\n- Reducer actions: `toggle`, `create(parentId, type, name)`, `rename(id, name)`, `delete(id)` (recursively collect descendants), with validation for empty and duplicate names in the same folder.\n- Recursive `<TreeNode id>` component reading from the map; expanded state in a `Set<id>`.\n- Sort folders first, then alphabetical.\n- Keyboard: arrows to move, → expand, ← collapse, F2 rename, Delete with confirm; `role=tree`/`treeitem`, `aria-expanded`.\n\n**Stretch:** drag-and-drop move (prevent moving a folder into its own descendant), persistence, lazy loading children from an API, virtualisation for 10k nodes.",
-      "keyPoints": ["Normalised tree state", "Recursive rendering", "Recursive delete", "Name validation", "Tree keyboard/ARIA pattern", "Guard against cyclic moves"],
-      "followUps": ["How do you render 50,000 nodes smoothly?"],
-      "redFlags": ["Deep-cloning the whole nested tree on every change"],
-      "askedAt": ["product", "startup"]
+      "keyPoints": [
+        "Normalised tree state",
+        "Recursive rendering",
+        "Recursive delete",
+        "Name validation",
+        "Tree keyboard/ARIA pattern",
+        "Guard against cyclic moves"
+      ],
+      "followUps": [
+        "How do you render 50,000 nodes smoothly?"
+      ],
+      "redFlags": [
+        "Deep-cloning the whole nested tree on every change"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ]
     },
     {
-      "id": "mc-004", "level": "mid", "topic": "Backend API", "type": "build", "timeLimitMin": 90,
+      "id": "mc-004",
+      "level": "mid",
+      "topic": "Backend API",
+      "type": "build",
+      "timeLimitMin": 90,
       "question": "Build a URL-shortener REST API with custom aliases, expiry, click counts and per-IP rate limiting.",
       "answer": "**Endpoints:** `POST /links {url, alias?, expiresAt?}` → 201 `{code, shortUrl}`; `GET /:code` → 302 redirect (404 unknown, 410 expired); `GET /links/:code/stats`.\n\n**Approach:**\n- Layers: router → handler → service → repository (in-memory or SQLite/Postgres behind an interface so tests can swap it).\n- Validate input (URL scheme http/https only, alias charset/length, expiry in the future) and return 400/409 (alias taken) with a consistent error body.\n- Code generation: base62 from a counter or random 7 chars with retry on collision; enforce uniqueness at the storage layer.\n- Click counting must not slow redirects: increment asynchronously (batch in memory, flush periodically).\n- Token-bucket rate limiter middleware keyed by IP → 429 with `Retry-After`.\n- Tests: create/redirect/expire/collision/rate-limit.\n\n**Stretch:** idempotency key on POST, OpenAPI spec, Dockerfile, malicious URL blocklist.",
-      "keyPoints": ["Correct status codes incl. 302/404/410/409/429", "Input validation and URL scheme allowlist", "Layered, testable structure", "Unique codes enforced in storage", "Async click counting", "Rate limiting middleware", "Tests"],
-      "followUps": ["How would this change at 10k redirects per second?"],
-      "redFlags": ["Redirecting to javascript: URLs", "All logic in one route handler"],
-      "askedAt": ["product", "startup"]
+      "keyPoints": [
+        "Correct status codes incl. 302/404/410/409/429",
+        "Input validation and URL scheme allowlist",
+        "Layered, testable structure",
+        "Unique codes enforced in storage",
+        "Async click counting",
+        "Rate limiting middleware",
+        "Tests"
+      ],
+      "followUps": [
+        "How would this change at 10k redirects per second?"
+      ],
+      "redFlags": [
+        "Redirecting to javascript: URLs",
+        "All logic in one route handler"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ]
     },
     {
-      "id": "mc-005", "level": "mid", "topic": "Backend API", "type": "build", "timeLimitMin": 90,
+      "id": "mc-005",
+      "level": "mid",
+      "topic": "Backend API",
+      "type": "build",
+      "timeLimitMin": 90,
       "question": "Build an in-process job queue library: enqueue jobs, N concurrent workers, retries with exponential backoff, and a dead-letter list.",
       "answer": "**API:** `queue.register(type, handler)`, `queue.enqueue(type, payload, {maxAttempts, delayMs})`, `queue.start(concurrency)`, `queue.stop()` (graceful: finish in-flight jobs), events/metrics (`completed`, `failed`, `dead`).\n\n**Approach:**\n- Job: `{id, type, payload, attempts, runAt, status}`. Pending jobs ordered by `runAt` (a min-heap, or a sorted array for the interview).\n- Worker loop: take the next due job, mark running, `await handler(payload)` with a **timeout**; on success → completed; on failure → `attempts++`, schedule `runAt = now + base * 2^attempts + jitter`, or move to **dead-letter** after `maxAttempts`.\n- Concurrency via N async workers pulling from the shared queue (safe in Node because the take is synchronous).\n- Injectable clock for deterministic tests.\n\n**Discuss:** this loses jobs on crash, so production needs durable storage (Redis/Postgres `SKIP LOCKED`), visibility timeouts/leases, idempotent handlers (at-least-once).",
-      "keyPoints": ["Clear API", "Backoff with jitter", "Dead-letter handling", "Per-job timeout", "Graceful shutdown", "Testable clock", "Durability limits acknowledged"],
-      "followUps": ["Add per-type concurrency limits", "Add job priorities"],
-      "redFlags": ["Retrying immediately in a tight loop", "No max attempts"],
-      "askedAt": ["product", "startup"]
+      "keyPoints": [
+        "Clear API",
+        "Backoff with jitter",
+        "Dead-letter handling",
+        "Per-job timeout",
+        "Graceful shutdown",
+        "Testable clock",
+        "Durability limits acknowledged"
+      ],
+      "followUps": [
+        "Add per-type concurrency limits",
+        "Add job priorities"
+      ],
+      "redFlags": [
+        "Retrying immediately in a tight loop",
+        "No max attempts"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ]
     },
     {
-      "id": "mc-006", "level": "mid", "topic": "CLI & tooling", "type": "build", "timeLimitMin": 60,
+      "id": "mc-006",
+      "level": "mid",
+      "topic": "CLI & tooling",
+      "type": "build",
+      "timeLimitMin": 60,
       "question": "Build a CLI that analyses a large access log (several GB): top 10 IPs, status-code counts, p50/p95 latency per endpoint.",
       "answer": "**Key constraint:** the file doesn't fit in memory, so **stream** it line by line (Node `readline` over a read stream; Python iterating the file object).\n\n**Approach:**\n- Parse each line with a precompiled regex into `{ip, method, path, status, latencyMs}`; count and skip malformed lines (report them at the end).\n- Normalise paths (`/users/123` → `/users/:id`) so endpoints aggregate.\n- Aggregates: `Map<ip, count>` (top 10 via a min-heap of size 10 or sort at the end), `Map<status, count>`, per-endpoint latencies.\n- Percentiles: exact needs all values (memory-heavy for huge files); mention approximate structures (t-digest/HDR histogram) or fixed latency buckets.\n- CLI flags: `--file`, `--since`, `--format json|table`; exit codes; `--help`.\n- Test with a small fixture file.\n\n**Stretch:** read gzip directly, parallelise by chunks, follow mode (`tail -f`).",
-      "keyPoints": ["Streaming, constant memory", "Robust parsing with malformed-line handling", "Path normalisation", "Top-K selection", "Percentile memory trade-off", "Usable CLI interface"],
-      "followUps": ["How would you process 100 GB of logs per hour?"],
-      "redFlags": ["fs.readFileSync on a multi-GB file"],
-      "askedAt": ["startup", "product"]
+      "keyPoints": [
+        "Streaming, constant memory",
+        "Robust parsing with malformed-line handling",
+        "Path normalisation",
+        "Top-K selection",
+        "Percentile memory trade-off",
+        "Usable CLI interface"
+      ],
+      "followUps": [
+        "How would you process 100 GB of logs per hour?"
+      ],
+      "redFlags": [
+        "fs.readFileSync on a multi-GB file"
+      ],
+      "askedAt": [
+        "startup",
+        "product"
+      ]
     },
     {
-      "id": "mc-007", "level": "mid", "topic": "Agent", "type": "build", "timeLimitMin": 120,
+      "id": "mc-007",
+      "level": "mid",
+      "topic": "Agent",
+      "type": "build",
+      "timeLimitMin": 120,
       "question": "Build a RAG question-answering service over a folder of markdown docs, with citations and a small evaluation.",
       "answer": "**Must-haves:** ingest the folder; `POST /ask {question}` → answer + cited sources; answers 'not found' when the docs don't cover it; a script that evaluates 10 provided questions.\n\n**Approach (keep it simple, make it measurable):**\n1. Ingest: split by headings (keep the heading path as metadata), ~300–500-token chunks with small overlap, embed, store in memory (array + cosine) or pgvector.\n2. Retrieve: embed the question, top-k (k≈5); add a simple keyword score if time allows (hybrid).\n3. Generate: system prompt says answer only from the provided context, cite chunk ids like [1], say 'not found' otherwise; pass chunks in delimited tags.\n4. Return the answer + the source file/heading for each cited id; drop citations that don't exist.\n5. Eval: for each question check (a) the expected source file was retrieved in the top 5, (b) the answer cites it; print a score.\n\n**Talk about:** chunking choices, what you'd improve next (reranking, hybrid), cost per question, and injection risk from document content.",
-      "keyPoints": ["End-to-end working pipeline", "Structure-aware chunking with metadata", "Grounded prompt with abstention", "Citation validation", "Retrieval eval with a score", "Clear next improvements"],
-      "followUps": ["Your recall@5 is 60%. What do you try first?"],
-      "redFlags": ["No evaluation at all", "Stuffing all docs into the prompt"],
-      "askedAt": ["ai-lab", "startup"]
+      "keyPoints": [
+        "End-to-end working pipeline",
+        "Structure-aware chunking with metadata",
+        "Grounded prompt with abstention",
+        "Citation validation",
+        "Retrieval eval with a score",
+        "Clear next improvements"
+      ],
+      "followUps": [
+        "Your recall@5 is 60%. What do you try first?"
+      ],
+      "redFlags": [
+        "No evaluation at all",
+        "Stuffing all docs into the prompt"
+      ],
+      "askedAt": [
+        "ai-lab",
+        "startup"
+      ]
     },
     {
-      "id": "mc-008", "level": "senior", "topic": "Agent", "type": "build", "timeLimitMin": 120,
+      "id": "mc-008",
+      "level": "senior",
+      "topic": "Agent",
+      "type": "build",
+      "timeLimitMin": 120,
       "question": "Build a tool-using agent that manages a small task database (list, create, update, delete tasks) from natural language, with approval for destructive actions and a trace log.",
       "answer": "**Must-haves:** 4 tools with JSON-schema inputs; agent loop with a step limit; `delete_task` and bulk updates require explicit user confirmation; every step traced (prompt size, tool call, args, result, tokens, latency).\n\n**Approach:**\n- Tools are thin wrappers over a repository with **validation** (status enum, due date format) and clear error messages returned to the model.\n- Agent loop (see ai-018): call the model → execute tool calls → append results → repeat; stop on a final answer or after N steps.\n- **Approval gate:** when the model calls a destructive tool, pause and return a structured 'pending approval' response describing the exact effect (\"Delete 3 tasks: …\"); resume on approval with the same arguments; never let the model approve itself.\n- Trace: append JSON lines per step; print a summary at the end (steps, tokens, cost).\n- Tests: scripted conversations with a fake model that emits predetermined tool calls, so the loop and the approval logic are tested deterministically.\n\n**Discuss:** prompt-injection via task titles (treat tool output as data), idempotency of retries, when a fixed workflow would be better than an agent.",
-      "keyPoints": ["Typed tools with validation and helpful errors", "Bounded agent loop", "Out-of-band approval with exact effect shown", "Structured tracing", "Deterministic tests with a fake model", "Injection awareness"],
-      "followUps": ["How do you make the approval durable if the server restarts?"],
-      "redFlags": ["Asking the model whether the action is safe as the only approval", "No step limit"],
-      "askedAt": ["ai-lab", "startup"]
+      "keyPoints": [
+        "Typed tools with validation and helpful errors",
+        "Bounded agent loop",
+        "Out-of-band approval with exact effect shown",
+        "Structured tracing",
+        "Deterministic tests with a fake model",
+        "Injection awareness"
+      ],
+      "followUps": [
+        "How do you make the approval durable if the server restarts?"
+      ],
+      "redFlags": [
+        "Asking the model whether the action is safe as the only approval",
+        "No step limit"
+      ],
+      "askedAt": [
+        "ai-lab",
+        "startup"
+      ]
     },
     {
-      "id": "mc-009", "level": "senior", "topic": "Frontend", "type": "build", "timeLimitMin": 120,
+      "id": "mc-009",
+      "level": "senior",
+      "topic": "Frontend",
+      "type": "build",
+      "timeLimitMin": 120,
       "question": "Build a mini spreadsheet: a grid of cells, editable values, formulas like =A1+B2*2 and =SUM(A1:A5), and automatic recalculation.",
       "answer": "**Core design:**\n- Cell store: `Map<cellId, {raw, value, error?}>`; render a virtualised grid if large.\n- **Parser:** tokenizer + recursive-descent parser for numbers, cell refs, ranges, `+ - * /`, parentheses and functions (SUM, AVG, MIN, MAX) producing an AST. Never use `eval`.\n- **Dependency graph:** on edit, extract the references from the AST; maintain `dependents[cell]`. Recalculate the edited cell, then its dependents in **topological order**.\n- **Cycle detection:** a DFS during recalculation; mark cells in a cycle with `#CYCLE!`. Other errors: `#REF!`, `#DIV/0!`, `#NAME?`.\n- UX: select cell, Enter/double-click to edit (show raw formula), Escape cancels, arrow navigation, show computed value otherwise.\n\n**Stretch:** copy/paste with relative reference adjustment, undo/redo (command pattern), persistence, collaborative editing.\n\nThe rubric weighs the parser and dependency graph far above styling.",
-      "keyPoints": ["Formula parser to AST (no eval)", "Dependency graph with topological recalculation", "Cycle detection and error values", "Edit vs display modes", "Keyboard navigation", "Prioritised the hard parts"],
-      "followUps": ["How do you avoid recalculating the whole sheet on each edit?"],
-      "redFlags": ["Using eval() on user formulas", "Recomputing every cell repeatedly until values stop changing"],
-      "askedAt": ["faang", "product"]
+      "keyPoints": [
+        "Formula parser to AST (no eval)",
+        "Dependency graph with topological recalculation",
+        "Cycle detection and error values",
+        "Edit vs display modes",
+        "Keyboard navigation",
+        "Prioritised the hard parts"
+      ],
+      "followUps": [
+        "How do you avoid recalculating the whole sheet on each edit?"
+      ],
+      "redFlags": [
+        "Using eval() on user formulas",
+        "Recomputing every cell repeatedly until values stop changing"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "mc-010",
+      "level": "junior",
+      "topic": "Frontend",
+      "type": "build",
+      "timeLimitMin": 45,
+      "question": "Build an accessible modal dialog and a tabs component, without a UI library.",
+      "answer": "**Must-haves:** modal opens from a button, closes on Escape, the close button and backdrop click; focus moves into the modal and is **trapped** there; focus returns to the trigger on close; page behind doesn't scroll. Tabs switch panels with click and arrow keys.\n\n**Approach:**\n- Modal: prefer the native `<dialog>` element with `showModal()`, which gives you the top layer, Escape handling, inert background and `::backdrop`. Add `aria-labelledby` pointing to the title. If you build it yourself: render in a portal, set `role=\"dialog\" aria-modal=\"true\"`, trap Tab/Shift+Tab between the first and last focusable elements, lock body scroll, restore focus.\n- Tabs: `role=\"tablist\"`, each tab `role=\"tab\"` with `aria-selected` and `aria-controls`; panels `role=\"tabpanel\"`. Roving tabindex: only the active tab has `tabIndex=0`; ←/→ move between tabs, Home/End jump to the ends.\n- Keep components controlled (`open`/`onOpenChange`, `value`/`onValueChange`) so the parent owns state.\n\n**Stretch:** open/close animation that respects `prefers-reduced-motion`, nested modals, lazy-mounted tab panels.",
+      "keyPoints": [
+        "Focus moves in, is trapped, and returns to the trigger",
+        "Escape and backdrop close",
+        "Correct ARIA roles and attributes",
+        "Roving tabindex with arrow keys for tabs",
+        "Controlled component API",
+        "Knows native <dialog> exists"
+      ],
+      "followUps": [
+        "How would you test focus management automatically?"
+      ],
+      "redFlags": [
+        "A div with onClick and no keyboard support",
+        "Focus stays on the page behind the modal"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "mc-011",
+      "level": "junior",
+      "topic": "Frontend",
+      "type": "build",
+      "timeLimitMin": 60,
+      "question": "Build a data table that loads users from an API with sorting, filtering by text, and pagination.",
+      "answer": "**Must-haves:** fetch once (or per page from the server), loading/error/empty states, click a column header to sort (toggle asc/desc, show direction), a search box filtering by name/email, page size selector, next/prev with 'page X of Y'.\n\n**Approach:**\n- State: `rows`, `status`, `sort {key, dir}`, `query`, `page`, `pageSize`. Derive the visible rows in render: filter → sort → slice. Don't store derived arrays in state.\n- Reset `page` to 1 when the query or page size changes, or users land on an empty page.\n- Sorting with a comparator per column type (string `localeCompare`, numbers, dates).\n- Semantic `<table>` with `<th scope=\"col\">` and `aria-sort` on the sorted header; sort controls are buttons inside headers.\n- Discuss when to move filtering/sorting/pagination to the server (large data): send `?sort=name&order=asc&q=&page=` and keep the same UI state in the URL.\n\n**Stretch:** sync state to the URL, column visibility toggles, debounced server search.",
+      "keyPoints": [
+        "Derived data instead of duplicated state",
+        "Page reset on filter change",
+        "Type-aware sorting",
+        "Loading, error and empty states",
+        "Semantic table with aria-sort",
+        "Knows when to move work server-side"
+      ],
+      "followUps": [
+        "The table now has 200,000 rows. What changes?"
+      ],
+      "redFlags": [
+        "Mutating the fetched array when sorting",
+        "Storing sorted, filtered and paged copies in separate state"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "mc-012",
+      "level": "junior",
+      "topic": "CLI & tooling",
+      "type": "build",
+      "timeLimitMin": 60,
+      "question": "Build a Snake & Ladder game engine that runs from the command line for N players.",
+      "answer": "**Must-haves:** board of 100 cells, configurable snakes and ladders (input file or arguments), N players taking turns, a dice roll, moves that overshoot 100 are skipped, landing on a snake head or ladder bottom moves you, first to 100 wins; print each move.\n\n**Approach (what's being graded is the design):**\n- Model: `Board { size, jumps: Map<number, number> }` (snakes and ladders are both just jumps), `Player { name, position }`, `Dice` interface with `roll()` so tests can inject a fixed sequence, `Game` orchestrating turns.\n- Validate config: no jump starts at 100, no cycles, no cell is both a snake head and ladder bottom.\n- Keep I/O separate from game logic: the engine returns events (`moved`, `bitten`, `climbed`, `won`), and the CLI prints them.\n- Unit tests with a scripted dice: overshoot, snake, ladder, win.\n\n**Stretch:** multiple dice, 'roll a 6 to get another turn', rules as strategy objects so variants plug in.",
+      "keyPoints": [
+        "Snakes and ladders unified as jumps",
+        "Injectable dice for deterministic tests",
+        "Config validation",
+        "Engine separated from I/O",
+        "Working end to end",
+        "Extension points for rule variants"
+      ],
+      "followUps": [
+        "How would you add a rule that three 6s in a row sends you back to start?"
+      ],
+      "redFlags": [
+        "All logic in one main function with console.log",
+        "Random dice hard-coded so nothing is testable"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ],
+      "market": [
+        "india"
+      ]
+    },
+    {
+      "id": "mc-013",
+      "level": "mid",
+      "topic": "Backend API",
+      "type": "build",
+      "timeLimitMin": 90,
+      "question": "Build a payments app: users have wallets, can send money to each other, and receive cashback based on configurable offers.",
+      "answer": "**Must-haves:** register users, top up wallet, `transfer(from, to, amount)`, transaction history, and cashback offers (e.g. '10% up to ₹50 on the first transfer', 'flat ₹20 on transfers over ₹500'), with the best applicable offer applied. Code must run and follow SOLID.\n\n**Approach:**\n- Money as integer minor units (paise), never floats.\n- `Wallet` (balance), `Transaction` (id, type: TOPUP / TRANSFER / CASHBACK, amount, from, to, status, createdAt), `TransactionService` applies a transfer atomically: validate amount > 0, sender ≠ receiver, sufficient balance; debit and credit together; record the transaction.\n- **Offers as strategies:** `CashbackRule { isEligible(ctx): boolean; compute(ctx): number }`; an `OfferEngine` evaluates all rules and picks the max (or stacks, if the requirement says so). Adding an offer = adding a class (open/closed).\n- Idempotency key on transfer so a retried request doesn't double-send.\n- Repository interfaces with in-memory implementations; a small driver or tests showing the flows.\n\n**Discuss:** with a real DB, the transfer runs in one transaction with row locks (or a ledger with double entry), and cashback is posted as its own ledger entry.",
+      "keyPoints": [
+        "Integer money",
+        "Atomic transfer with validation",
+        "Offers as pluggable strategies",
+        "Idempotent transfers",
+        "Layered, testable code that runs",
+        "Ledger thinking for the real system"
+      ],
+      "followUps": [
+        "Two transfers from the same wallet arrive at the same time. How do you keep the balance correct?",
+        "How would you cap total cashback per user per month?"
+      ],
+      "redFlags": [
+        "Floats for money",
+        "if/else chain for every offer inside the transfer method"
+      ],
+      "askedAt": [
+        "fintech",
+        "product"
+      ],
+      "market": [
+        "india"
+      ],
+      "reported": [
+        {
+          "company": "Flipkart",
+          "round": "machine coding",
+          "level": "SDE-2",
+          "source": "https://leetcode.com/discuss/post/5761804/"
+        }
+      ]
+    },
+    {
+      "id": "mc-014",
+      "level": "mid",
+      "topic": "Backend API",
+      "type": "build",
+      "timeLimitMin": 90,
+      "question": "Build a flight booking system: search flights between cities (direct and one-stop), book seats, and cancel bookings.",
+      "answer": "**Must-haves:** add flights (number, from, to, departure, arrival, seats, fare), `search(from, to, date, sort by price or duration)` returning direct flights and one-stop combinations, `book(user, flightIds, seatCount)`, `cancel(bookingId)` that frees seats.\n\n**Approach:**\n- Index flights by origin: `Map<city, Flight[]>`. One-stop search: for each flight from origin, look at flights from its destination to the target that depart after it lands plus a **minimum layover** (e.g. 60 minutes).\n- Results as `Itinerary { legs, totalFare, totalDuration }` with a comparator chosen by the sort strategy.\n- Booking must be all-or-nothing across legs: check availability on every leg, then decrement; if any fails, roll back. Guard with a lock per flight (or a single service lock in the interview) and say what you'd do with a DB (`UPDATE flights SET seats = seats - n WHERE id = ? AND seats >= n`).\n- Booking state: CONFIRMED → CANCELLED; cancellation restores seats once (idempotent).\n- Tests: no route, layover too short, overbooking, cancel twice.\n\n**Stretch:** seat classes with different fares, multi-stop search with BFS and a max-stops limit, waitlists.",
+      "keyPoints": [
+        "Correct one-stop search with layover rule",
+        "Itinerary model with sort strategies",
+        "All-or-nothing multi-leg booking",
+        "Concurrency on seat counts",
+        "Idempotent cancellation",
+        "Edge-case tests"
+      ],
+      "followUps": [
+        "How would search work for up to 3 stops across 10,000 flights?",
+        "How do you hold seats during payment?"
+      ],
+      "redFlags": [
+        "Booking the first leg before checking the second",
+        "Ignoring arrival time when chaining flights"
+      ],
+      "askedAt": [
+        "product",
+        "fintech"
+      ],
+      "market": [
+        "india"
+      ],
+      "reported": [
+        {
+          "company": "PhonePe",
+          "round": "machine coding",
+          "level": "SDE-2",
+          "source": "https://leetcode.com/discuss/post/5761804/"
+        }
+      ]
+    },
+    {
+      "id": "mc-015",
+      "level": "mid",
+      "topic": "Backend API",
+      "type": "build",
+      "timeLimitMin": 90,
+      "question": "Build a Splitwise-style expense service: groups, expenses split equally, exactly or by percentage, balances, and settle-up.",
+      "answer": "**Must-haves:** create users and groups, `addExpense(paidBy, amount, participants, splitType, splitData)`, show balances per user ('A owes B ₹200'), record settlements, and a simplified 'who pays whom' list.\n\n**Approach:**\n- Integer minor units; **rounding**: when ₹100 is split 3 ways, assign the leftover paisa deterministically (e.g. to the payer or first participant) so splits sum exactly.\n- Split strategies: `EqualSplit`, `ExactSplit` (amounts must sum to total), `PercentSplit` (must sum to 100). Each validates and returns `Map<user, share>`; a factory picks one by type.\n- Store expenses as immutable records; compute **net balance per user** (paid − owed) from them, rather than mutating pairwise debts.\n- Simplify debts: greedily match the largest creditor with the largest debtor until all nets are zero (≤ n−1 transactions).\n- Settlement is just another record that moves net balances.\n- Tests for each split type, rounding and simplification.\n\n**Stretch:** multi-currency, editing/deleting an expense (recompute from history), activity feed.",
+      "keyPoints": [
+        "Split types as validated strategies",
+        "Exact rounding with integer money",
+        "Net balances derived from immutable expenses",
+        "Debt simplification algorithm",
+        "Settlements modelled cleanly",
+        "Tests per split type"
+      ],
+      "followUps": [
+        "Is greedy debt simplification always minimal? What's the trade-off?"
+      ],
+      "redFlags": [
+        "Shares that don't add up to the total",
+        "Mutating a pairwise debt matrix with no history"
+      ],
+      "askedAt": [
+        "startup",
+        "fintech"
+      ],
+      "market": [
+        "india"
+      ],
+      "reported": [
+        {
+          "company": "Setu",
+          "round": "machine coding",
+          "level": "SDE-2",
+          "source": "https://leetcode.com/discuss/post/5761804/"
+        }
+      ]
+    },
+    {
+      "id": "mc-016",
+      "level": "mid",
+      "topic": "Frontend",
+      "type": "build",
+      "timeLimitMin": 75,
+      "question": "Build a search page: a debounced search box over an API that returns cursor-paginated results, with 'Load more'.",
+      "answer": "**Must-haves:** typing triggers a search after ~300 ms idle; results show with loading/empty/error states; 'Load more' fetches the next page with the returned `nextCursor`; changing the query starts over; no stale results ever appear.\n\n**Approach:**\n- State: `query`, `items`, `cursor`, `status`, `hasMore`. A debounced value drives a new search: reset `items` and `cursor`, then fetch page 1.\n- **Race safety:** `AbortController` for the in-flight request and a request id; ignore responses whose query doesn't match the current one. Typing 'rea' then 'react' must never end with 'rea' results.\n- Load more appends; disable the button while loading; hide it when `nextCursor` is null.\n- Dedupe by id when appending (pages can shift if data changes).\n- Explain cursor vs offset: cursors stay stable when rows are inserted, offsets skip or repeat items.\n- Sync `q` to the URL so refresh and back work.\n\n**Stretch:** replace the button with an IntersectionObserver sentinel for infinite scroll, cache per query, keyboard-accessible results.",
+      "keyPoints": [
+        "Debounce",
+        "Abort / ignore stale responses",
+        "Reset on new query; append on load more",
+        "Cursor semantics and dedupe",
+        "Loading, empty, error, end-of-list states",
+        "URL sync"
+      ],
+      "followUps": [
+        "Why is cursor pagination more reliable than offset for a live feed?"
+      ],
+      "redFlags": [
+        "Old query's results overwrite new ones",
+        "Fetching on every keystroke"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ],
+      "reported": [
+        {
+          "company": "LinkedIn",
+          "round": "machine coding",
+          "level": "fullstack (mid)",
+          "source": "https://github.com/sumitsingh4411/interview-rounds/blob/main/content/interviews/linkedin-1.md"
+        }
+      ]
+    },
+    {
+      "id": "mc-017",
+      "level": "mid",
+      "topic": "Frontend",
+      "type": "build",
+      "timeLimitMin": 90,
+      "question": "Build a Kanban board: columns, cards, drag-and-drop between and within columns, and persistence with optimistic updates.",
+      "answer": "**Must-haves:** load the board from an API, add/edit/delete cards, drag cards within and across columns, keyboard alternative to drag, persist moves to the API immediately in the UI (optimistic) and roll back on failure with a message.\n\n**Approach:**\n- Normalised state: `columns: {id, title, cardIds[]}`, `cards: {[id]: Card}`; a move is just splicing two `cardIds` arrays.\n- Drag-and-drop with the native HTML5 DnD API or pointer events; compute the drop index from the pointer position over card midpoints; show a placeholder.\n- **Ordering in the API:** use fractional ranks (or LexoRank-style strings) so a move updates one card, not the whole column.\n- Optimistic update: apply locally, send `PATCH /cards/:id {columnId, rank}`, on error restore the previous snapshot and show a toast.\n- Accessibility: a 'Move to…' menu or keyboard pick-up/drop with announcements via `aria-live`.\n\n**Stretch:** real-time sync from other users (merge incoming moves), WIP limits per column, virtualise long columns.",
+      "keyPoints": [
+        "Normalised board state",
+        "Correct drop index and placeholder",
+        "Rank-based ordering to avoid reindexing",
+        "Optimistic update with rollback",
+        "Keyboard/a11y alternative",
+        "Error feedback"
+      ],
+      "followUps": [
+        "Two users move the same card at once. Whose move wins, and how does the UI show it?"
+      ],
+      "redFlags": [
+        "Rewriting every card's position on each move",
+        "No rollback when the save fails"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "mc-018",
+      "level": "mid",
+      "topic": "Agent",
+      "type": "build",
+      "timeLimitMin": 60,
+      "question": "Wrap a flaky LLM API in a client with timeouts, retries, a per-request token budget and a fallback model.",
+      "answer": "**Must-haves:** `complete(prompt, opts)` that (1) times out slow calls, (2) retries transient errors (429, 5xx, timeouts) with exponential backoff and jitter, honouring `Retry-After`, (3) refuses or truncates requests that would exceed a token budget, (4) falls back to a second model after N failures, and (5) reports usage (tokens, latency, attempts, model used).\n\n**Approach:**\n- Provider interface `LlmProvider { complete(req, signal): Promise<Res> }` with a fake provider for tests that fails on a script (e.g. 429, 500, success).\n- Timeout via `AbortController` per attempt; overall deadline across attempts.\n- Classify errors: retryable (429, 500–504, network, timeout) vs not (400, 401, content-policy). Never retry non-retryable.\n- Token budget: estimate input tokens (provider tokenizer or a rough chars/4), reserve `max_tokens` for output, reject with a clear error if over budget.\n- Fallback chain: primary → secondary; record which model answered.\n- Emit a structured log/trace per attempt.\n- Tests with fake timers for backoff and timeouts.\n\n**Discuss:** circuit breaker for a provider that's down, idempotency for tool-calling requests, streaming retries (only before the first token).",
+      "keyPoints": [
+        "Retryable vs non-retryable classification",
+        "Backoff with jitter and Retry-After",
+        "Per-attempt timeout plus overall deadline",
+        "Token budget enforcement",
+        "Fallback model chain",
+        "Deterministic tests with a fake provider"
+      ],
+      "followUps": [
+        "How do you retry a streaming response that fails halfway?"
+      ],
+      "redFlags": [
+        "Retrying 400 errors",
+        "Infinite retries with no deadline"
+      ],
+      "askedAt": [
+        "ai-lab",
+        "startup"
+      ]
+    },
+    {
+      "id": "mc-019",
+      "level": "mid",
+      "topic": "Frontend",
+      "type": "build",
+      "timeLimitMin": 90,
+      "question": "Build an infinite-scroll feed of 10,000+ posts with variable heights that stays smooth.",
+      "answer": "**Must-haves:** load pages as the user nears the bottom, smooth scrolling with thousands of loaded items, variable-height posts (text and images), loading and end-of-feed states, scroll position preserved when navigating back.\n\n**Approach:**\n- Fetching: an `IntersectionObserver` on a sentinel near the end triggers the next page; guard against duplicate fetches while one is in flight.\n- **Virtualisation:** only render items in (and slightly around) the viewport. With variable heights, keep a measured-height cache (`ResizeObserver` per rendered item), use an estimated height for unmeasured items, compute offsets with a prefix sum, and binary-search the first visible index from `scrollTop`.\n- Images: reserve space with known aspect ratios to avoid layout shift; lazy-load.\n- Keep item components memoised with stable keys.\n- Restore scroll: store the first visible item id + offset in history state or session storage.\n- Mention libraries (TanStack Virtual, react-window) but show you can explain how they work.\n\n**Stretch:** 'new posts' banner without jumping the scroll position, prepend while keeping the anchor stable.",
+      "keyPoints": [
+        "IntersectionObserver-based loading with in-flight guard",
+        "Virtualised rendering",
+        "Variable heights via measurement cache and estimates",
+        "No layout shift from images",
+        "Scroll restoration",
+        "Can explain library internals"
+      ],
+      "followUps": [
+        "How do you insert new posts at the top without the content jumping?"
+      ],
+      "redFlags": [
+        "Rendering all 10,000 DOM nodes",
+        "Scroll event handler doing layout reads every frame"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "mc-020",
+      "level": "senior",
+      "topic": "Backend API",
+      "type": "build",
+      "timeLimitMin": 90,
+      "question": "Build a distributed task scheduler: submit one-off and recurring tasks, run them on workers, retry failures, and never run the same execution twice at once.",
+      "answer": "**Must-haves (agree scope first):** `schedule(task, runAt | cron, retryPolicy)`, `cancel(taskId)`, workers that pick up due executions, retries with backoff, execution history and status (SCHEDULED, RUNNING, SUCCEEDED, FAILED, DEAD).\n\n**Approach for the interview (in-process, but designed to distribute):**\n- Separate **task definitions** from **executions**. Recurring tasks create the next execution when the current one is scheduled (compute next fire time from the cron expression; use a small cron parser or a library).\n- `ExecutionStore` interface with an in-memory implementation; a priority queue ordered by `runAt`.\n- **Claiming with leases:** a worker atomically claims a due execution: status SCHEDULED → RUNNING with `leaseUntil = now + timeout` and `workerId`. If the worker dies, an expired lease makes the execution claimable again. Explain the SQL version: `UPDATE executions SET status='RUNNING', lease_until=… WHERE id = (SELECT id … WHERE status='SCHEDULED' AND run_at <= now() ORDER BY run_at FOR UPDATE SKIP LOCKED LIMIT 1) RETURNING *`.\n- Retries: on failure set `runAt = now + base·2^attempt + jitter`; after max attempts → DEAD.\n- Handlers must be **idempotent** (at-least-once delivery); pass an execution id they can dedupe on.\n- Injectable clock; tests for retry, lease expiry and cancel.\n\n**Discuss scale:** partition by task id hash, leader election only for the cron expander, time zones and DST for cron, missed-run policy after downtime (skip vs catch up).",
+      "keyPoints": [
+        "Task vs execution model",
+        "Lease-based claiming and recovery",
+        "SKIP LOCKED or equivalent for multi-worker safety",
+        "Backoff, max attempts, dead state",
+        "Idempotent, at-least-once execution",
+        "Cron next-fire, time zones and missed-run policy",
+        "Testable clock"
+      ],
+      "followUps": [
+        "The scheduler was down for an hour. What happens to the 60 runs of an every-minute task?",
+        "How would you shard this across 50 scheduler nodes?"
+      ],
+      "redFlags": [
+        "setTimeout per task as the whole design",
+        "No answer for a worker crashing mid-task"
+      ],
+      "askedAt": [
+        "product",
+        "faang"
+      ],
+      "market": [
+        "india"
+      ],
+      "reported": [
+        {
+          "company": "Flipkart",
+          "year": 2026,
+          "round": "machine coding (90-minute take-home)",
+          "level": "SDE-2",
+          "source": "https://leetcode.com/discuss/post/7591327/"
+        }
+      ]
+    },
+    {
+      "id": "mc-021",
+      "level": "senior",
+      "topic": "Backend API",
+      "type": "build",
+      "timeLimitMin": 120,
+      "question": "Build the ordering core of a quick-commerce app (10-minute delivery): dark stores with inventory, cart, checkout that reserves stock, and an order lifecycle.",
+      "answer": "**Must-haves:** stores with per-store inventory; a user is served by the nearest store that delivers to their location; cart add/remove with availability checks; checkout that **reserves** stock, then confirms on payment or releases on failure/timeout; order states PLACED → PACKED → OUT_FOR_DELIVERY → DELIVERED, plus CANCELLED with valid transitions only.\n\n**Approach:**\n- Entities: `Store {id, location, serviceRadius}`, `Inventory {storeId, sku, available, reserved}`, `Cart`, `Order {items, status, storeId}`, `Reservation {orderId, expiresAt}`.\n- Store selection as a strategy (nearest with all items in stock, or split rules) so it can change.\n- **Reservation:** atomically move quantity from available to reserved for every line (all-or-nothing); expire after e.g. 10 minutes and release. With SQL: `UPDATE inventory SET available = available - q, reserved = reserved + q WHERE store_id=? AND sku=? AND available >= q`.\n- Order lifecycle as an explicit state machine (`transition(order, event)` that rejects invalid moves); emit events for notifications.\n- Pricing and coupons behind interfaces; idempotent checkout.\n- Tests: concurrent checkouts for the last unit, reservation expiry, invalid transitions.\n\n**Discuss:** substitutions when an item runs out during packing, rider assignment as a separate service, hot SKUs at one store.",
+      "keyPoints": [
+        "Clear domain model incl. reservations",
+        "Pluggable store-selection strategy",
+        "Atomic, all-or-nothing reservation with expiry",
+        "Explicit order state machine",
+        "Idempotent checkout",
+        "Concurrency tests for the last unit"
+      ],
+      "followUps": [
+        "How do you stop overselling when the same SKU is ordered 500 times in one second?",
+        "What changes if one order can be fulfilled from two stores?"
+      ],
+      "redFlags": [
+        "Decrementing stock only after payment succeeds (oversells)",
+        "Order status as a free-form string anyone can set"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ],
+      "market": [
+        "india"
+      ],
+      "reported": [
+        {
+          "company": "Meesho",
+          "year": 2026,
+          "round": "LLD / machine coding",
+          "level": "SDE-2",
+          "source": "https://leetcode.com/discuss/post/8635313/meesho-sde-2-interview-experience-backen-oroj/"
+        }
+      ]
+    },
+    {
+      "id": "mc-022",
+      "level": "senior",
+      "topic": "Agent",
+      "type": "build",
+      "timeLimitMin": 60,
+      "question": "You're given a small agent that sometimes loops forever calling the same tool, and sometimes returns an empty answer. Debug and fix it.",
+      "answer": "This round tests debugging method, not prompt tweaks.\n\n**1. Reproduce and observe:** add a trace of every step (messages sent, tool calls with arguments, tool results, stop reason, tokens). Run the failing inputs until you can see the loop.\n\n**2. Usual root causes:**\n- Tool results aren't appended to the conversation (or appended with the wrong role/tool-call id), so the model never sees the answer and asks again.\n- Tool errors are swallowed and returned as empty strings, so the model retries forever.\n- The loop ends on the wrong condition (checks for text content instead of the stop reason / absence of tool calls), producing empty answers when the model's last turn was a tool call.\n- History is truncated from the front, dropping the system prompt or the original question.\n- `max_tokens` too low, so the final answer is cut off.\n\n**3. Fix and harden:**\n- Correct message wiring; return tool errors as explicit error results the model can act on.\n- Stop conditions: no tool calls → final answer; plus a **step limit** and a repeated-call detector (same tool + same args N times → stop and report).\n- Return a structured failure ('couldn't complete: …') instead of an empty string.\n- Regression tests with a fake model that replays the failing sequences.\n\nExplain each bug you found and how the test proves it's fixed.",
+      "keyPoints": [
+        "Adds tracing before changing anything",
+        "Finds wiring bugs (tool results, ids, roles)",
+        "Correct stop condition and step limit",
+        "Tool errors surfaced, not swallowed",
+        "Repeated-call detection",
+        "Regression tests with a fake model"
+      ],
+      "followUps": [
+        "How would you detect this failure mode in production before users report it?"
+      ],
+      "redFlags": [
+        "Only rewording the system prompt",
+        "Raising the step limit as the fix"
+      ],
+      "askedAt": [
+        "ai-lab",
+        "startup"
+      ]
+    },
+    {
+      "id": "mc-023",
+      "level": "senior",
+      "topic": "Backend API",
+      "type": "build",
+      "timeLimitMin": 90,
+      "question": "Build an in-memory message broker with topics, partitions, consumer groups, offsets and retries.",
+      "answer": "**Must-haves:** `publish(topic, key, message)`, topics with N partitions (key hash picks the partition, so per-key order is kept), `subscribe(topic, group, handler)`, each message processed by **one consumer per group**, committed offsets per (group, partition), retry with backoff and a dead-letter topic after max attempts.\n\n**Approach:**\n- `Topic { partitions: Message[][] }` as append-only logs; messages are never removed on consume (that's the difference from a queue).\n- `ConsumerGroup` assigns partitions to its consumers (round-robin), rebalancing when consumers join/leave.\n- Each consumer loop reads from its committed offset, calls the handler, commits on success. On failure: retry in place (blocking that partition, preserving order) or move to a retry topic (unblocks, loses order); state which you chose and why.\n- At-least-once delivery: commit after processing; handlers must be idempotent.\n- Backpressure: bounded in-flight messages per consumer.\n- Tests: ordering per key, two groups each get every message, consumer removal triggers rebalance, poison message reaches DLQ.\n\n**Discuss:** persistence (segment files), replication, and why real systems (Kafka) do this.",
+      "keyPoints": [
+        "Append-only partitions with key-based ordering",
+        "Consumer groups and partition assignment",
+        "Offset commit semantics (at-least-once)",
+        "Retry vs ordering trade-off, DLQ",
+        "Rebalancing",
+        "Backpressure and tests"
+      ],
+      "followUps": [
+        "How would you add exactly-once processing for a handler that writes to a database?"
+      ],
+      "redFlags": [
+        "Deleting messages on read so a second group never sees them",
+        "No per-key ordering guarantee"
+      ],
+      "askedAt": [
+        "product",
+        "faang"
+      ]
+    },
+    {
+      "id": "mc-024",
+      "level": "senior",
+      "topic": "Frontend",
+      "type": "build",
+      "timeLimitMin": 90,
+      "question": "Build a chat UI that streams responses from an LLM endpoint, with stop, retry, markdown rendering and sensible scrolling.",
+      "answer": "**Must-haves:** send a message; the assistant reply streams token by token; a Stop button aborts the stream; Retry regenerates the last answer; markdown (code blocks, lists) renders as it streams; auto-scroll follows new text unless the user scrolled up; errors show inline with retry.\n\n**Approach:**\n- Server: an endpoint that proxies the model with streaming (SSE or a `ReadableStream`) so the API key stays on the server (see ai-021).\n- Client: `fetch` + `response.body.getReader()` + `TextDecoder`, parse SSE lines, append deltas to the last assistant message. An `AbortController` per request powers Stop; keep the partial text and mark it 'stopped'.\n- Message state: `{id, role, content, status: 'streaming' | 'done' | 'stopped' | 'error'}`; disable send while streaming (or queue).\n- Rendering: batch updates per animation frame to avoid re-rendering on every token; render markdown with a safe renderer (no raw HTML), handle unclosed code fences mid-stream.\n- Scrolling: stick to the bottom only if the user was within ~50 px of it; show a 'jump to latest' button otherwise.\n- Accessibility: `aria-live=\"polite\"` region announcing completion, not every token.\n\n**Stretch:** persist conversations, edit a previous message and branch, token/cost display.",
+      "keyPoints": [
+        "Server proxy keeps keys secret",
+        "Correct stream parsing and abort",
+        "Message status model incl. stopped/error",
+        "Batched rendering for performance",
+        "Safe markdown with partial fences",
+        "Stick-to-bottom scrolling logic",
+        "Accessible announcements"
+      ],
+      "followUps": [
+        "How would you resume a stream after a network drop?"
+      ],
+      "redFlags": [
+        "Calling the model API directly from the browser with the key",
+        "Rendering model output as raw HTML"
+      ],
+      "askedAt": [
+        "ai-lab",
+        "startup",
+        "product"
+      ]
+    },
+    {
+      "id": "mc-025",
+      "level": "senior",
+      "topic": "Backend API",
+      "type": "build",
+      "timeLimitMin": 90,
+      "question": "Build a feature-flag service with targeting rules and percentage rollouts, plus an SDK that evaluates flags locally.",
+      "answer": "**Must-haves:** admin API to create flags (boolean and multivariate), rules ('country = IN and plan = pro → on'), percentage rollouts ('20% of users get variant B'), a default; an SDK `isEnabled(flag, user)` / `variant(flag, user)` that evaluates **locally** from a cached ruleset and refreshes in the background; audit log of flag changes.\n\n**Approach:**\n- Flag model: `{ key, variants, rules: [{ conditions, serve }], rollout: [{ variant, weight }], default, version }`.\n- Evaluation: first matching rule wins; otherwise rollout. **Sticky bucketing:** `bucket = hash(flagKey + userId) % 10000`, so a user stays in the same variant as you raise the percentage, and different flags bucket independently.\n- Condition operators as a small registry (`eq`, `in`, `semverGte`, `percentage`), so adding one doesn't touch the evaluator.\n- SDK: fetch the ruleset with an ETag, poll or subscribe (SSE) for changes, keep serving the last good ruleset if the service is down, fall back to code defaults on cold start.\n- Validation: weights sum to 100, unknown attributes handled explicitly.\n- Tests: rule precedence, bucket stability when going 10% → 50%, outage behaviour.\n\n**Discuss:** flags as tech debt (expiry dates), kill switches, experiment exposure logging for A/B analysis.",
+      "keyPoints": [
+        "Clear flag and rule model",
+        "Deterministic, sticky hashing for rollouts",
+        "Extensible condition operators",
+        "Local evaluation with resilient refresh",
+        "Validation and audit log",
+        "Tests for precedence and bucket stability"
+      ],
+      "followUps": [
+        "How do you log exposures correctly for an A/B test without double counting?"
+      ],
+      "redFlags": [
+        "Math.random() per request for rollouts",
+        "Every isEnabled call hitting the network"
+      ],
+      "askedAt": [
+        "product",
+        "startup",
+        "faang"
+      ]
     }
   ]
 }

@@ -8,6 +8,7 @@ This folder is the **operating manual** for the platform. Learning content lives
 | [01-master-plan.md](01-master-plan.md) | Phased build plan for content + platform, with exit criteria | End of each phase |
 | [02-platform-architecture.md](02-platform-architecture.md) | How the Next.js app reads `content/` and tracks learner progress | When architecture changes |
 | [03-content-guidelines.md](03-content-guidelines.md) | Quality bar, schemas, how to add a question/project | When the bar changes |
+| [04-coverage-plan.md](04-coverage-plan.md) | Bank-by-bank sprint order and backlogs from recent interview reports | After each bank sprint |
 | [tracking/tasks.json](tracking/tasks.json) | Single source of truth for build tasks (machine-readable) | Every working session |
 | [tracking/progress-log.md](tracking/progress-log.md) | Dated log of what changed and why | Every working session |
 | [tracking/learner-tracker.md](tracking/learner-tracker.md) | Template a learner copies to track *their own* prep | Learner-owned |

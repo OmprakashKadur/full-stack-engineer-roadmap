@@ -18,6 +18,11 @@ export function Chips({ q }: { q: Question }) {
       <span className="rounded bg-rule-soft px-1.5 py-px text-ink-soft">{q.topic}</span>
       <span className="text-ink-soft">{q.type}</span>
       {q.timeLimitMin ? <span className="text-ink-soft">{q.timeLimitMin} min timer</span> : null}
+      {q.reported?.length ? (
+        <span className="rounded border border-correct/50 px-1.5 py-px text-correct">
+          Asked at {[...new Set(q.reported.map((r) => r.company))].join(", ")}
+        </span>
+      ) : null}
       <span className="font-mono text-[0.75rem] text-ink-soft/80">{q.id}</span>
     </div>
   );
@@ -76,6 +81,24 @@ export function QuestionBody({ q }: { q: Question }) {
           ) : null}
         </div>
       </div>
+      {q.reported?.length ? (
+        <section>
+          <h4 className="mb-1.5 font-display font-semibold">Reported in real interviews</h4>
+          <ul className="space-y-1 text-[0.95rem]">
+            {q.reported.map((r) => (
+              <li key={r.source + r.company}>
+                {r.company}
+                {r.level ? `, ${r.level}` : ""}
+                {r.round ? `, ${r.round}` : ""}
+                {r.year ? ` (${r.year})` : ""}.{" "}
+                <a href={r.source} target="_blank" rel="noreferrer" className="text-learn underline underline-offset-2">
+                  Read the report
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
       {q.askedAt?.length ? (
         <p className="text-sm text-ink-soft">Common at: {q.askedAt.join(", ")}</p>
       ) : null}

@@ -16,6 +16,7 @@ export function BankBrowser({ bankId, questions, topics }: { bankId: string; que
   const [level, setLevel] = useState<string>("all");
   const [topic, setTopic] = useState<string>("all");
   const [status, setStatus] = useState<StatusFilter>("all");
+  const [reportedOnly, setReportedOnly] = useState(false);
   const [open, setOpen] = useState<Set<string>>(new Set());
   const q = useDeferredValue(query.trim().toLowerCase());
 
@@ -24,11 +25,12 @@ export function BankBrowser({ bankId, questions, topics }: { bankId: string; que
       questions.filter((x) => {
         if (level !== "all" && x.level !== level) return false;
         if (topic !== "all" && x.topic !== topic) return false;
+        if (reportedOnly && !x.reported?.length) return false;
         if (status !== "all" && cardStatus(progress.cards[x.id]) !== status) return false;
         if (q && !`${x.question} ${x.answer} ${x.topic}`.toLowerCase().includes(q)) return false;
         return true;
       }),
-    [questions, level, topic, status, q, progress],
+    [questions, level, topic, status, q, progress, reportedOnly],
   );
 
   const counts = useMemo(() => {
@@ -68,6 +70,17 @@ export function BankBrowser({ bankId, questions, topics }: { bankId: string; que
           onChange={(v) => setStatus(v as StatusFilter)}
           options={["all", "new", "learning", "known"]}
         />
+        {questions.some((x) => x.reported?.length) ? (
+          <label className="flex items-center gap-2 self-center pt-5 text-sm">
+            <input
+              type="checkbox"
+              checked={reportedOnly}
+              onChange={(e) => setReportedOnly(e.target.checked)}
+              className="h-4 w-4"
+            />
+            Asked in real interviews
+          </label>
+        ) : null}
         <Link
           href={`/drill?bank=${bankId}`}
           className="ml-auto rounded-md bg-ink px-3.5 py-2 text-sm font-semibold text-paper hover:opacity-90"
