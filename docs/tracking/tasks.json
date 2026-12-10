@@ -231,7 +231,9 @@
       "stream": "platform",
       "title": "Timed mock interview mode with self-grading",
       "priority": "P1",
-      "status": "todo"
+      "status": "done",
+      "done": "2026-12-10",
+      "note": "/mock: role, level and format (30/45/75 min); timer, one follow-up per question, self-scoring against key points and red flags, report with weak topics, weak questions sent to the drill, history in progress:v1."
     },
     {
       "id": "T-303",

@@ -2,6 +2,15 @@
 
 Newest first. One entry per working session: what changed, why, and what's next.
 
+## 2026-12-10: Mock interview mode
+
+- New page `/mock` (T-302). Pick a role, the level you're interviewing for and a format: phone screen (4 questions, 30 min), technical round (5, 45 min) or compressed onsite (7, 75 min).
+- Questions are drawn from the role's banks at that level and the one below, one per slot type (concept, coding, design, debugging, scenario, behavioural), from different banks where possible. Take-home builds are left out.
+- During the round: no answers on screen, a countdown that keeps running past zero, a per-question time guide, optional notes, and one random follow-up from the question's list.
+- Scoring: tick key points covered and red flags hit, and rate the follow-up. Score = (key points + follow-up − red flags) / possible, floored at 0. Verdict bands: 75+ strong, 55+ passing, 35+ borderline.
+- Report: overall score, time used, weakest topics, missed key points per question. Questions under 60 can be sent to the drill as due now. The last 50 mocks are kept in `progress:v1` (`mocks`) and exported with the rest of the progress.
+- Track pages link to a mock for that role. Selection and scoring logic (`src/lib/mock.ts`) tested for all 4 roles × 4 levels × 3 formats; the full flow checked in the browser at desktop and mobile widths.
+
 ## 2026-12-10: Tracker audit and CI
 
 - `tasks.json` was out of date after PR #3 merged. I checked each open task against the repo and marked 18 as done: all bank growth tasks (every bank is on its registry target), the web UI tasks (pages, filters, progress with export/import, weekly plan, drill scheduling), LLD and level balance.

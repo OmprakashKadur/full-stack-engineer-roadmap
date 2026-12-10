@@ -37,6 +37,8 @@ Two streams run in parallel: **Content** (what learners study) and **Platform** 
 
 ## Phase 3 — Practice engine (weeks 6–10)
 
+> Status 2026-12-10: spaced repetition (drill) and the timed mock mode with a scored report are done. Open: the AI interviewer.
+
 - Spaced repetition for questions (SM-2 style scheduling).
 - Mock interview mode: timed random set per role, self-grade against key points.
 - Optional AI interviewer: LLM asks a question, scores the spoken/typed answer against `keyPoints` + `redFlags` (eat our own GenAI dog food — this is itself a portfolio project).
