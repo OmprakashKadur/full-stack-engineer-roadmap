@@ -331,7 +331,8 @@
       "stream": "content",
       "title": "Sprint 2: lld 15 → 40, with API + schema emphasis",
       "priority": "P0",
-      "status": "doing"
+      "status": "done",
+      "notes": "lld 40/40 (9/16/11/4), 11 reported: Syfe, Fox, Amazon x4, Nykaa x2, Flipkart, PayPay, LinkedIn."
     },
     {
       "id": "T-122",
@@ -339,7 +340,143 @@
       "stream": "content",
       "title": "Sprint 3: system-design 23 → 40",
       "priority": "P1",
-      "status": "todo"
+      "status": "done",
+      "notes": "system-design 40/40 (8/16/12/4), 6 reported: Amazon x3, Fox x2, PayPay."
+    },
+    {
+      "id": "T-123",
+      "phase": 1,
+      "stream": "content",
+      "title": "Sprint 4: backend bank 25 → 40 (auth, service-to-service, failure handling)",
+      "priority": "P1",
+      "status": "done",
+      "notes": "backend 40/40 (8/17/11/4), 6 reported: PeopleStrong, PayPay x2, PayU, Tekion x2, Microsoft."
+    },
+    {
+      "id": "T-124",
+      "phase": 1,
+      "stream": "content",
+      "title": "Sprint 6: genai bank 27 → 40 (agent debugging, evals, MCP)",
+      "priority": "P1",
+      "status": "done",
+      "notes": "genai 40/40 (8/16/12/4), 5 reported: EPAM x3, Harvey x2."
+    },
+    {
+      "id": "T-125",
+      "phase": 1,
+      "stream": "content",
+      "title": "Sprint 5: frontend bank 27 → 40 (moved up from sprint 7)",
+      "priority": "P1",
+      "status": "done",
+      "notes": "frontend 40/40 (10/16/10/4), 6 reported: BlackBuck x3, Quince, UiPath, MoEngage."
+    },
+    {
+      "id": "T-126",
+      "phase": 1,
+      "stream": "content",
+      "title": "Sprint 7: dsa bank 20 → 40 (pattern coverage)",
+      "priority": "P1",
+      "status": "done",
+      "notes": "dsa 40/40 (10/20/10/0), 7 reported: Navi x2, Amazon x2, AWS Dublin, Upstox+Flipkart, Roblox. All TS and Python solutions run against test cases."
+    },
+    {
+      "id": "T-127",
+      "phase": 1,
+      "stream": "content",
+      "title": "Sprint 8: sql bank 10 → 30 (live SQL rounds)",
+      "priority": "P1",
+      "status": "done",
+      "notes": "sql 30/30 (8/15/7/0). Only 1 reported (Walmart, on sql-002): first-hand SQL-round reports are scarce. All 20 new queries tested on Postgres 16."
+    },
+    {
+      "id": "T-128",
+      "phase": 1,
+      "stream": "content",
+      "title": "Sprint 9: project-deep-dive bank 10 → 20",
+      "priority": "P1",
+      "status": "done",
+      "notes": "project-deep-dive 20/20 (4/8/6/2), 4 reported: PeopleStrong, EPAM (new); Paytm on proj-003, Oracle on proj-008."
+    },
+    {
+      "id": "T-129",
+      "phase": 1,
+      "stream": "content",
+      "title": "Sprint 10: behavioral bank 18 → 30",
+      "priority": "P1",
+      "status": "done",
+      "notes": "behavioral 30/30 (8/12/10/0), 4 reported, all Amazon 2026 SDE-2: LPs in every round, GenAI workflow, wrong AI code, disagree and commit."
+    },
+    {
+      "id": "T-130",
+      "phase": 1,
+      "stream": "content",
+      "title": "Sprint 11: devops bank 25 → 40",
+      "priority": "P1",
+      "status": "done",
+      "notes": "devops 40/40 (9/17/10/4). 2 reported (Apple SRE 2024 Linux internals, Google SRE-SE troubleshooting round): first-hand DevOps/SRE reports are scarce."
+    },
+    {
+      "id": "T-131",
+      "phase": 1,
+      "stream": "content",
+      "title": "Sprint 12: security bank 11 → 30",
+      "priority": "P1",
+      "status": "done",
+      "notes": "security 30/30 (6/12/9/3), 7 reported (JPMorgan 2026, Zscaler 2026, Meta x3, HashedIn 2024, Livspace). Webhook HMAC (Python + TS), SQL injection fix and RLS policy tested."
+    },
+    {
+      "id": "T-132",
+      "phase": 1,
+      "stream": "content",
+      "title": "Sprint 13: concurrency bank 10 → 25",
+      "priority": "P1",
+      "status": "done",
+      "notes": "concurrency 25/25 (5/10/8/2), 6 reported (Rubrik 2026, Nykaa 2026 x2, Safe Security 2026, MakeMyTrip, Databricks). All code tested: Python with real threads/asyncio, TypeScript strict."
+    },
+    {
+      "id": "T-133",
+      "phase": 1,
+      "stream": "content",
+      "title": "Sprint 14: python bank 11 → 30",
+      "priority": "P1",
+      "status": "done",
+      "notes": "python 30/30 (8/14/7/1), 7 reported (EPAM 2026 x3, EPAM, Fynd x2, CloudSEK, D. E. Shaw). 16 code blocks tested on Python 3.14 incl. pydantic and starlette streaming."
+    },
+    {
+      "id": "T-134",
+      "phase": 1,
+      "stream": "content",
+      "title": "Sprint 15: cs-fundamentals bank 12 → 30",
+      "priority": "P1",
+      "status": "done",
+      "notes": "cs-fundamentals 30/30 (10/14/6/0), 7 questions tagged (Media.net, NetApp, WatchGuard, Cars24, PayPay 2026 x2, Paytm, Dream11, Microsoft, D. E. Shaw). LeetCode pages returned 403 to fetches; tags rest on search-result excerpts of first-hand posts."
+    },
+    {
+      "id": "T-135",
+      "phase": 1,
+      "stream": "content",
+      "title": "Sprint 16: ml-fundamentals bank 11 → 30",
+      "priority": "P1",
+      "status": "done",
+      "notes": "ml-fundamentals 30/30 (8/12/8/2), 7 tagged (Amazon 2025 x3, Expedia x2, Mastercard, Kotak, Google). 12 numpy code blocks tested. All 16 banks on target: 530/530."
+    },
+    {
+      "id": "T-136",
+      "phase": 1,
+      "stream": "content",
+      "title": "Verify Sprint 15–16 tags; add SQL and DevOps tags",
+      "priority": "P1",
+      "status": "done",
+      "notes": "All 14 Sprint 15–16 tags verified against full posts (Chrome). sql 1 → 6 tagged, devops 2 → 11, plus extra cs/ml tags from verified posts."
+    },
+    {
+      "id": "T-304",
+      "phase": 1,
+      "stream": "content",
+      "title": "Add Forward Deployed Engineer track and fde bank (26)",
+      "priority": "P1",
+      "status": "done",
+      "notes": "New fde track (5 phases, guide, fde-pilot project), fde bank 26 (6/11/7/2), 7 tagged (Palantir 2019/2022/2025, Teradata 2026, Mastercard 2026): below the one-third rule; few first-hand FDE reports exist. Code tested: TS, Python, SQLite."
     }
   ]
 }

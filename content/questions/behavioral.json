@@ -1,8 +1,8 @@
 {
   "domain": "behavioral",
   "title": "Behavioral & hiring manager",
-  "version": "2",
-  "lastReviewed": "2026-12-09",
+  "version": "3",
+  "lastReviewed": "2026-12-10",
   "notes": "Map each question to a story number from interview/behavioral.md. Answers are frameworks + an example shape — replace with YOUR real story.",
   "questions": [
     {
@@ -468,6 +468,372 @@
         "faang",
         "product",
         "ai-lab"
+      ]
+    },
+    {
+      "id": "beh-019",
+      "level": "junior",
+      "topic": "Intro",
+      "type": "behavioral",
+      "question": "How do you prepare for behavioral rounds when every interviewer may ask principle-based questions (e.g. Amazon's Leadership Principles in every round)?",
+      "answer": "Build a **story bank** once and reuse it, instead of improvising.\n\n1. **Collect 8–10 real stories** from work, internships or serious projects: an incident, a disagreement, a deadline you missed, learning something fast, improving something unasked, helping a teammate, an ambiguous project, feedback you received, a decision that was wrong, a time you used AI tools well (or caught them being wrong).\n2. **Write each in STAR+L:** Situation (1–2 lines), Task (your responsibility), Action (most of the time; say *I*, not *we*), Result (numbers: minutes saved, errors down, users affected), Learning (what you'd do differently).\n3. **Map stories to principles/values** in a grid (e.g. Ownership, Dive Deep, Disagree and Commit, Customer Obsession, Deliver Results, Earn Trust). Each story should cover 2–3 principles; each principle needs at least 2 stories, because the same loop won't accept the same story twice.\n4. **Prepare follow-up depth:** interviewers drill with 'what exactly did you do?', 'what data did you use?', 'what would you do differently?'. Know the numbers and the trade-offs.\n5. **Practise out loud** to 2–3 minutes per story, then stop and let them ask.\n\nFor 1–4 years of experience, smaller-scale stories are fine; what matters is clear ownership, reasoning and measurable outcomes.",
+      "keyPoints": [
+        "Story bank of 8–10 real stories",
+        "STAR plus learning, with I-statements",
+        "Quantified results",
+        "Story-to-principle mapping with spares",
+        "Prepared for drill-down follow-ups",
+        "Timed practice"
+      ],
+      "followUps": [
+        "Which of your stories covers 'Dive Deep', and what data did you look at?"
+      ],
+      "redFlags": [
+        "Hypothetical answers ('I would…') instead of real examples",
+        "Reusing the same story for every question"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ],
+      "reported": [
+        {
+          "company": "Amazon",
+          "year": 2026,
+          "round": "All rounds (Leadership Principles discussed in every round)",
+          "level": "SDE-2",
+          "source": "https://leetcode.com/discuss/post/8624146/my-amazon-sde-2-interview-experience-hyd-9qxr/"
+        }
+      ]
+    },
+    {
+      "id": "beh-020",
+      "level": "junior",
+      "topic": "Failure",
+      "type": "behavioral",
+      "question": "Tell me about a time you missed a deadline or a commitment.",
+      "answer": "They're testing **ownership and communication**, not whether you've ever been late.\n\n**Shape:**\n- *Situation/task:* what you committed to and by when.\n- *What went wrong:* be specific and own your part ('I underestimated the data migration because I didn't check the size of the legacy table').\n- *What you did when you saw it slipping:* told the stakeholder **early** with a revised date and options (cut scope, add help, phase the delivery), rather than surprising them on the day.\n- *Result:* what shipped and when; any impact.\n- *What changed:* how you estimate or communicate now ('I now spike unknowns in the first two days and share risks in standup').\n\nExample: 'I committed to an export feature in one sprint. On day 4 I found the reporting query timed out on large tenants. I told my lead the same day, proposed shipping CSV export for small tenants on time and the async export one week later. We did that; no customer escalations. Since then I test on production-sized data before estimating.'",
+      "keyPoints": [
+        "Clear commitment and specific cause",
+        "Owns their part",
+        "Early communication with options",
+        "Outcome stated honestly",
+        "Concrete change in behaviour"
+      ],
+      "followUps": [
+        "How do you estimate work now?"
+      ],
+      "redFlags": [
+        "Blaming others or 'the requirements'",
+        "A story where nothing was actually missed"
+      ],
+      "askedAt": [
+        "faang",
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "beh-021",
+      "level": "junior",
+      "topic": "Learning",
+      "type": "behavioral",
+      "question": "Tell me about a time you were stuck. How long did you try on your own before asking for help, and how did you ask?",
+      "answer": "Juniors are hired to learn; interviewers want to see **independent effort plus good judgement about when to ask**.\n\n**Show a sensible process:**\n1. What you tried first: reading the error and logs, reproducing it minimally, searching docs and the codebase, writing down hypotheses.\n2. A **time box** ('if I'm not making progress in ~1–2 hours on a blocking issue, I ask').\n3. **How you asked:** a short message with context, what you tried, what you expected vs saw, and a specific question. E.g. 'The webhook test fails only in CI; I've checked env vars and the mock server port; logs attached; is there a CI-specific network config I'm missing?'\n4. What you learned and how you shared it (added to the README or a team note, so the next person isn't stuck).\n\nAlso fine: a time you **should** have asked earlier and what you changed.",
+      "keyPoints": [
+        "Independent debugging first",
+        "Time-boxing",
+        "Well-structured help request",
+        "Learning captured and shared",
+        "Self-awareness about asking too late"
+      ],
+      "followUps": [
+        "What do you do when the person you asked doesn't know either?"
+      ],
+      "redFlags": [
+        "Never asking for help on principle",
+        "Asking without having tried anything"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ],
+      "market": [
+        "india"
+      ]
+    },
+    {
+      "id": "beh-022",
+      "level": "junior",
+      "topic": "Motivation",
+      "type": "behavioral",
+      "question": "Do you have any questions for us?",
+      "answer": "Always have 2–3 questions; this is part of the evaluation and your chance to assess the team.\n\n**Good questions (pick ones you actually care about):**\n- *Team and work:* 'What would I work on in the first 3 months?' 'What does a good first six months look like for this role?'\n- *Engineering practice:* 'How do changes get to production, and how often?' 'How is on-call organised, and what was the last significant incident?'\n- *Growth:* 'How do engineers here get feedback and grow to the next level?' 'Who would I learn from?'\n- *For the interviewer:* 'What's something you'd change about how the team works?' 'Why did you join, and why do you stay?'\n- *For AI-heavy teams:* 'How do you evaluate model changes before shipping?'\n\n**Avoid:** questions answered on the careers page, salary/leave questions in technical rounds (save for HR/recruiter), and 'no, I'm good'.\n\nListen to the answers: they're signals about workload, mentorship and engineering quality.",
+      "keyPoints": [
+        "Always prepared with questions",
+        "Questions about work, practice, growth and the interviewer",
+        "Avoids easily researched or mistimed questions",
+        "Uses answers to evaluate fit"
+      ],
+      "followUps": [
+        "What would make you decline an offer from us?"
+      ],
+      "redFlags": [
+        "No questions at all",
+        "Asking only about perks and leave in a technical round"
+      ],
+      "askedAt": [
+        "faang",
+        "product",
+        "startup",
+        "ai-lab"
+      ]
+    },
+    {
+      "id": "beh-023",
+      "level": "mid",
+      "topic": "Learning",
+      "type": "behavioral",
+      "question": "Tell me about a time you used generative AI to solve a business problem or streamline a workflow. How did you measure the result?",
+      "answer": "A newer question in 2026 loops. They want **judgement and measurable impact**, not enthusiasm for tools.\n\n**Shape:**\n- *Problem:* a real, repeated pain ('support engineers spent ~20 minutes per ticket finding the right runbook'; 'writing test data for each API took hours').\n- *Approach:* what you built or adopted (a RAG assistant over runbooks, an AI-assisted code review checklist, LLM-generated test fixtures), and **why AI fit** better than a script or a rule.\n- *Guardrails:* how you handled wrong outputs, privacy (no customer data sent to external APIs without approval), cost, and human review.\n- *Measurement:* before/after numbers: time per ticket, PR cycle time, defects, adoption ('used by 12 of 15 engineers weekly'), cost per month.\n- *Learning:* where it didn't work ('it was unreliable for config changes, so we kept those manual').\n\nExample: 'I built a small internal tool that drafts API integration tests from our OpenAPI spec using an LLM, with a reviewer approving each test. Writing tests for a new endpoint went from ~2 hours to ~30 minutes; 3 regressions were caught in the first month. It failed on auth flows, so I added templates for those instead.'",
+      "keyPoints": [
+        "Real, repeated problem",
+        "Why AI was the right tool",
+        "Guardrails: accuracy, privacy, cost, human review",
+        "Before/after metrics and adoption",
+        "Honest limitations"
+      ],
+      "followUps": [
+        "What would you not use AI for in our codebase?"
+      ],
+      "redFlags": [
+        "'I use ChatGPT for everything' with no measurement",
+        "Sending sensitive data to external tools without thought"
+      ],
+      "askedAt": [
+        "faang",
+        "product",
+        "ai-lab"
+      ],
+      "reported": [
+        {
+          "company": "Amazon",
+          "year": 2026,
+          "round": "Leadership Principles + GenAI round",
+          "level": "SDE-2",
+          "source": "https://leetcode.com/discuss/post/8420230/amazon-sde-2-interview-experience-2026-e-t1g8/"
+        }
+      ]
+    },
+    {
+      "id": "beh-024",
+      "level": "mid",
+      "topic": "Quality",
+      "type": "behavioral",
+      "question": "Tell me about a time AI-generated code or output was wrong. How did you notice, and what did you change afterwards?",
+      "answer": "They're checking that you **own the code you ship**, whoever (or whatever) wrote the first draft.\n\n**Shape:**\n- *Context:* what you used the assistant for ('generating a date-range filter and its tests').\n- *How you caught it:* tests failing on an edge case, code review, reading the diff carefully, a staging check, or a production metric. Be specific: 'the generated query used `BETWEEN` on timestamps, which included midnight of the next day, so reports double-counted'.\n- *Fix:* corrected the logic, added a test for the edge case, checked for the same pattern elsewhere.\n- *Process change:* e.g. you now write the tests (or acceptance criteria) first and let the assistant implement; you never accept generated code you can't explain; extra scrutiny for security, concurrency, time zones and money.\n- *Result:* bug caught before/after release, and impact.\n\nThe best answers show **calibrated trust**: AI speeds you up, and you know where it's unreliable.",
+      "keyPoints": [
+        "Specific error and how it was detected",
+        "Fix plus regression test plus search for similar issues",
+        "Process change: tests first, explainability rule, risk areas",
+        "Ownership of shipped code",
+        "Calibrated trust in tools"
+      ],
+      "followUps": [
+        "How do you review a 500-line AI-generated pull request from a teammate?"
+      ],
+      "redFlags": [
+        "Blaming the tool",
+        "'I always trust the output if tests pass' with weak tests"
+      ],
+      "askedAt": [
+        "faang",
+        "product",
+        "startup"
+      ],
+      "reported": [
+        {
+          "company": "Amazon",
+          "year": 2026,
+          "round": "Behavioral (identifying and fixing wrong AI-generated code)",
+          "level": "SDE-2",
+          "source": "https://leetcode.com/discuss/post/8468910/amazon-sde-2-interview-experience-4-roun-i38r/"
+        }
+      ]
+    },
+    {
+      "id": "beh-025",
+      "level": "mid",
+      "topic": "Ownership",
+      "type": "behavioral",
+      "question": "Tell me about a time you dug into data or logs and found the real cause of a problem that others had missed.",
+      "answer": "Maps to 'Dive Deep'-style values: going beyond the obvious explanation with evidence.\n\n**Shape:**\n- *Symptom and the accepted explanation:* 'Checkout conversion dropped 3% and the team assumed it was a seasonal dip.'\n- *Why you doubted it:* a detail that didn't fit ('the drop was only on Android, starting the day of our release').\n- *How you dug in:* segmented the metrics (platform, app version, payment method), read logs/traces, reproduced it. Name the tools and queries.\n- *Root cause:* 'A new SDK version sent an extra validation call that timed out on slow networks; users saw a spinner and left.'\n- *Action and result:* fix, rollback or config change; metric recovered (with numbers); added an alert or dashboard segment so it's caught faster.\n- *Learning:* 'Segment before explaining.'\n\nKeep it technical enough to show depth, but explain each step so a non-specialist interviewer can follow.",
+      "keyPoints": [
+        "Questions the accepted explanation with a specific clue",
+        "Segmentation and evidence-driven investigation",
+        "Clear root cause",
+        "Measured recovery",
+        "Lasting detection improvement"
+      ],
+      "followUps": [
+        "What would you have done if you couldn't reproduce it?"
+      ],
+      "redFlags": [
+        "A story where the cause was guessed and never confirmed",
+        "Taking credit for a team investigation without clarifying your part"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "beh-026",
+      "level": "senior",
+      "topic": "Conflict",
+      "type": "behavioral",
+      "question": "Tell me about a time you strongly disagreed with your manager's or team's decision, voiced it, and then committed to it.",
+      "answer": "This tests **backbone and commitment** together: you speak up with substance, then fully support the decision once made.\n\n**Shape:**\n- *Decision and your concern:* 'My manager decided to launch the new pricing page without a feature flag to hit a marketing date. I believed a bad deploy could break checkout for everyone.'\n- *How you disagreed:* privately and with evidence: risk, past incidents, a cheaper alternative ('flag the page with a 1-day effort, or launch to 10% first').\n- *The outcome of the discussion:* they kept the decision for reasons you didn't fully see (a contract commitment, an agreed launch window), or partly adopted your idea.\n- *How you committed:* no foot-dragging or 'I told you so'; you reduced the risk within the decision (extra tests, a rollback runbook, being on call for the launch).\n- *Result and reflection:* what happened, and what you learned about the context or about how to raise concerns earlier.\n\nAlso strong: a time **you were wrong** to disagree, and what you learned about the wider context.",
+      "keyPoints": [
+        "Specific, substantive disagreement",
+        "Raised respectfully with evidence and alternatives",
+        "Understands the decision-maker's context",
+        "Full commitment and risk reduction after the decision",
+        "Reflection on outcome"
+      ],
+      "followUps": [
+        "When would you escalate instead of committing?"
+      ],
+      "redFlags": [
+        "Complying silently, then complaining",
+        "Passive resistance or 'I told you so' after failure"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ],
+      "reported": [
+        {
+          "company": "Amazon",
+          "year": 2026,
+          "round": "Leadership Principles (Have Backbone; Disagree and Commit)",
+          "level": "SDE-2",
+          "source": "https://leetcode.com/discuss/post/8420230/amazon-sde-2-interview-experience-2026-e-t1g8/"
+        }
+      ]
+    },
+    {
+      "id": "beh-027",
+      "level": "senior",
+      "topic": "Judgment",
+      "type": "behavioral",
+      "question": "Tell me about a time you had to make an important decision quickly, without all the data you wanted.",
+      "answer": "Interviewers look for **calibrated speed**: moving fast on reversible decisions and slowing down on irreversible ones.\n\n**Shape:**\n- *Situation and time pressure:* 'During a sale, the payment provider's latency tripled; we had minutes to decide whether to switch traffic to the backup provider, which had never taken more than 10% of traffic.'\n- *What you knew and didn't know:* available data, unknowns, and the cost of waiting.\n- *How you decided:* classified the decision (reversible? blast radius?), picked the option that limited downside ('shift 30% first, watch errors for 5 minutes, then decide'), set a rollback trigger, and informed stakeholders.\n- *Outcome:* numbers.\n- *Follow-up:* what data you added afterwards so the next decision is easier (load-tested the backup at 100%, added a dashboard).\n\nKey phrase to show: separating **one-way doors** from **two-way doors**, and choosing a step that kept options open.",
+      "keyPoints": [
+        "Clear time pressure and unknowns",
+        "Reversibility and blast-radius reasoning",
+        "Incremental step with rollback trigger",
+        "Stakeholder communication",
+        "Outcome and improvements for next time"
+      ],
+      "followUps": [
+        "Tell me about a time you moved too fast."
+      ],
+      "redFlags": [
+        "Waiting for perfect data while impact grows",
+        "A reckless irreversible decision presented as boldness"
+      ],
+      "askedAt": [
+        "faang",
+        "fintech",
+        "product"
+      ]
+    },
+    {
+      "id": "beh-028",
+      "level": "senior",
+      "topic": "Leadership",
+      "type": "behavioral",
+      "question": "Tell me about a project you led from start to finish. How did you plan it, manage risks and keep it on track?",
+      "answer": "Show the full lifecycle and your specific leadership actions.\n\n**Shape:**\n1. *Goal and constraints:* business goal, deadline, team size, your role (tech lead, owner).\n2. *Planning:* broke work into milestones with a thin end-to-end slice first; design doc/RFC reviewed with stakeholders; clear owners.\n3. *Risk management:* identified the top 3 risks early (an unfamiliar third-party API, a data migration, a dependency on another team) and **de-risked them first** (spike, early integration, a fallback plan).\n4. *Execution:* weekly status with risks in red/amber/green, scope negotiation when something slipped, unblocking others.\n5. *Launch:* feature flags, staged rollout, monitoring, rollback plan.\n6. *Result:* business and technical outcomes with numbers; what the team learned.\n7. *Reflection:* what you'd do differently as a lead.\n\nFor 1–4 years of experience, a well-run 2–6 week feature with 1–3 people is a perfectly good story if you clearly drove it.",
+      "keyPoints": [
+        "Goal, constraints and role",
+        "Milestones with an early end-to-end slice",
+        "Risks identified and tackled first",
+        "Regular communication and scope negotiation",
+        "Safe launch practices",
+        "Quantified outcomes and reflection"
+      ],
+      "followUps": [
+        "What did you do when a teammate's part fell behind?"
+      ],
+      "redFlags": [
+        "Describing only coding work in a leadership story",
+        "No risks or problems at all"
+      ],
+      "askedAt": [
+        "faang",
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "beh-029",
+      "level": "senior",
+      "topic": "Prioritization",
+      "type": "behavioral",
+      "question": "Tell me about a time you simplified a solution or cut scope to deliver more value sooner.",
+      "answer": "Maps to 'Invent and Simplify' / 'Deliver Results': showing you optimise for outcomes, not for building everything.\n\n**Shape:**\n- *Original plan:* 'The spec asked for a configurable rules engine for discounts, estimated at 8 weeks.'\n- *Insight:* data or user research showing most value came from a subset ('90% of discount requests were 3 rule types').\n- *Proposal:* a simpler version (hard-code the 3 types behind a clean interface, add an admin form), with what's deferred and the trigger to revisit ('if we get more than 2 new rule types a quarter').\n- *How you got agreement:* presented the trade-off to PM/stakeholders with dates and risks.\n- *Result:* shipped in 2 weeks; numbers on usage or revenue; the full engine was never needed, or was built later with real requirements.\n\nAlso good: simplifying operations (removing a service, replacing a custom tool with a managed one) and the measured savings.",
+      "keyPoints": [
+        "Clear original scope",
+        "Data-backed insight into where value is",
+        "Simpler proposal with explicit deferrals and triggers",
+        "Stakeholder alignment",
+        "Measured outcome"
+      ],
+      "followUps": [
+        "Tell me about a time simplifying turned out to be a mistake."
+      ],
+      "redFlags": [
+        "Cutting scope silently",
+        "Simplification that just moved work to another team"
+      ],
+      "askedAt": [
+        "faang",
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "beh-030",
+      "level": "mid",
+      "topic": "Collaboration",
+      "type": "behavioral",
+      "question": "Tell me about a time you had to deliver bad news to stakeholders, such as a delay, an incident or a cancelled feature.",
+      "answer": "This tests **trust-building**: transparency, timing and a plan.\n\n**Shape:**\n- *The bad news:* 'Two weeks before launch, load tests showed our new search couldn't handle peak traffic; the launch had been announced to customers.'\n- *Timing:* you told them **as soon as you were confident** of the problem, not at the deadline.\n- *How you delivered it:* facts first (what, impact, confidence level), owned your part, then **options with trade-offs** ('launch to 20% of customers on time; full launch in 3 weeks after an index redesign; or delay everything 3 weeks').\n- *Their reaction and the decision:* how you handled frustration without being defensive.\n- *Follow-through:* regular updates until resolved; delivered on the new plan.\n- *Learning:* earlier load testing, risk flags in status updates, so surprises are rarer.\n\nTailor the message to the audience: executives need impact and decision options; engineers need technical detail.",
+      "keyPoints": [
+        "Early, transparent disclosure",
+        "Facts, impact and confidence level",
+        "Owns their part",
+        "Options with trade-offs, not just the problem",
+        "Consistent follow-through",
+        "Audience-tailored communication"
+      ],
+      "followUps": [
+        "How do you rebuild trust after a second slip on the same project?"
+      ],
+      "redFlags": [
+        "Hiding the problem until the deadline",
+        "Delivering problems without options"
+      ],
+      "askedAt": [
+        "faang",
+        "product",
+        "startup"
+      ],
+      "market": [
+        "us-remote",
+        "europe-uk"
       ]
     }
   ]

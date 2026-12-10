@@ -1,99 +1,592 @@
 {
   "domain": "project-deep-dive",
   "title": "Project deep-dive & resume grilling",
-  "version": "1",
-  "lastReviewed": "2026-12-09",
+  "version": "2",
+  "lastReviewed": "2026-12-10",
   "notes": "Answers are frameworks with examples from the capstone (capstone-ai-saas). Replace with your real project details and numbers.",
   "questions": [
     {
-      "id": "proj-001", "level": "junior", "topic": "Walkthrough", "type": "scenario",
+      "id": "proj-001",
+      "level": "junior",
+      "topic": "Walkthrough",
+      "type": "scenario",
       "question": "Walk me through a project you're proud of.",
       "answer": "Use a 3–4 minute structure, then let them dig in:\n1. **Problem and users** (30 s): 'Small teams lose track of tasks across tools; I built a multi-tenant task app with an AI assistant that answers questions over the team's tasks and docs.'\n2. **Your role** (15 s): solo, or exactly which parts you owned.\n3. **Architecture** (60–90 s): draw it. 'Next.js frontend, Node API, Postgres with pgvector, Redis for cache and jobs, LLM calls through a small gateway with fallbacks, deployed on Kubernetes via Terraform and GitHub Actions, OpenTelemetry for traces.'\n4. **One or two hard problems** (60 s): 'Keeping retrieval tenant-isolated; getting time-to-first-token under 2 s.'\n5. **Results** (20 s): numbers: eval score, latency, cost per user, users.\n6. **What's next / what you'd change** (15 s).\n\nPrepare a one-page sheet per project (see content/projects/README.md) and practise it out loud with a timer.",
-      "keyPoints": ["Structured: problem, role, architecture, hard parts, results, next", "Draws the architecture", "Quantified results", "Time-boxed, invites follow-up"],
-      "followUps": ["Which part would you redesign first?"],
-      "redFlags": ["Listing technologies with no problem or outcome", "Talking for 10 minutes unprompted"],
-      "askedAt": ["faang", "product", "startup", "ai-lab"]
+      "keyPoints": [
+        "Structured: problem, role, architecture, hard parts, results, next",
+        "Draws the architecture",
+        "Quantified results",
+        "Time-boxed, invites follow-up"
+      ],
+      "followUps": [
+        "Which part would you redesign first?"
+      ],
+      "redFlags": [
+        "Listing technologies with no problem or outcome",
+        "Talking for 10 minutes unprompted"
+      ],
+      "askedAt": [
+        "faang",
+        "product",
+        "startup",
+        "ai-lab"
+      ]
     },
     {
-      "id": "proj-002", "level": "junior", "topic": "Walkthrough", "type": "scenario",
+      "id": "proj-002",
+      "level": "junior",
+      "topic": "Walkthrough",
+      "type": "scenario",
       "question": "What exactly was your contribution? (in a team project)",
       "answer": "Interviewers probe this because 'we built' hides who did what. Be precise and honest:\n\n- Name the parts **you designed and wrote** ('I owned the ingestion pipeline and the retrieval API'), the parts you **contributed to** ('reviewed and fixed bugs in the auth flow'), and what **others** owned.\n- Give one decision you made and why, and one problem you personally debugged.\n- Mention collaboration: how you coordinated interfaces with others, code reviews, docs.\n\nExample: 'There were four of us. I designed the background job system: the queue, retries and the dead-letter dashboard, about 40% of the backend code. A teammate owned the frontend. I also set up CI, which cut our pipeline from 25 to 8 minutes.'\n\nOverclaiming is a red flag that deep follow-ups will expose.",
-      "keyPoints": ["Clear ownership boundaries", "Specific decisions and debugging", "Credits others", "Quantified contribution", "Honesty under follow-up"],
-      "followUps": ["What would have happened if you weren't on the team?"],
-      "redFlags": ["Only 'we'", "Claiming everything"],
-      "askedAt": ["faang", "product", "startup"]
+      "keyPoints": [
+        "Clear ownership boundaries",
+        "Specific decisions and debugging",
+        "Credits others",
+        "Quantified contribution",
+        "Honesty under follow-up"
+      ],
+      "followUps": [
+        "What would have happened if you weren't on the team?"
+      ],
+      "redFlags": [
+        "Only 'we'",
+        "Claiming everything"
+      ],
+      "askedAt": [
+        "faang",
+        "product",
+        "startup"
+      ]
     },
     {
-      "id": "proj-003", "level": "mid", "topic": "Decisions & trade-offs", "type": "scenario",
+      "id": "proj-003",
+      "level": "mid",
+      "topic": "Decisions & trade-offs",
+      "type": "scenario",
       "question": "Why did you choose X over Y (e.g. Postgres + pgvector over a dedicated vector database)?",
       "answer": "Answer with **context → options → criteria → decision → cost of the decision → when you'd revisit**.\n\nExample: 'At our scale (~2M chunks) I compared pgvector, a managed vector DB, and an in-memory index. Criteria: operational simplicity, ability to filter by tenant and permissions in the same query, transactional consistency with the source data, cost, and query latency. pgvector won: one database to run, metadata filters and joins in SQL, chunks updated in the same transaction as documents, and p95 retrieval around 40 ms with an HNSW index. The cost: tuning HNSW and Postgres memory myself, and scaling limits beyond tens of millions of vectors. I'd revisit if we passed ~50M vectors or needed very high QPS of pure vector search.'\n\nPrepare this for every major choice: framework, database, queue, hosting, model provider, agent vs workflow.",
-      "keyPoints": ["Options actually considered", "Explicit criteria", "Evidence (benchmarks/numbers)", "Acknowledged downsides", "Conditions for revisiting"],
-      "followUps": ["What benchmark did you run?"],
-      "redFlags": ["'It's what I knew' or 'it's popular' as the only reason"],
-      "askedAt": ["faang", "product", "startup", "ai-lab"]
+      "keyPoints": [
+        "Options actually considered",
+        "Explicit criteria",
+        "Evidence (benchmarks/numbers)",
+        "Acknowledged downsides",
+        "Conditions for revisiting"
+      ],
+      "followUps": [
+        "What benchmark did you run?"
+      ],
+      "redFlags": [
+        "'It's what I knew' or 'it's popular' as the only reason"
+      ],
+      "askedAt": [
+        "faang",
+        "product",
+        "startup",
+        "ai-lab"
+      ],
+      "reported": [
+        {
+          "company": "Paytm",
+          "year": 2026,
+          "round": "Technical (why MySQL in your project)",
+          "level": "SSE",
+          "source": "https://leetcode.com/discuss/post/7649720/paytm-interview-experience-sse-jan-2026-r44h2/"
+        }
+      ]
     },
     {
-      "id": "proj-004", "level": "mid", "topic": "Failures", "type": "scenario",
+      "id": "proj-004",
+      "level": "mid",
+      "topic": "Failures",
+      "type": "scenario",
       "question": "What was the hardest bug in this project and how did you find it?",
       "answer": "Tell it as a short detective story: **symptom → impact → investigation steps → root cause → fix → prevention**.\n\nExample: 'Users occasionally saw another team's task titles in AI answers, about once in a few hundred requests. That's a data leak, so I stopped the feature behind a flag first. Traces showed retrieval always filtered by tenant, so I looked at caching: the semantic response cache was keyed by the embedding of the question **without the tenant id**, so similar questions from different tenants got the cached answer. I added the tenant to the cache key, purged the cache, added a cross-tenant test to the eval suite and a check that fails CI if any cache key lacks a tenant prefix.'\n\nShow your method (hypotheses, narrowing down with data), not just the answer.",
-      "keyPoints": ["Clear symptom and impact", "Mitigation first if serious", "Systematic investigation", "Root cause, not just the fix", "Prevention through tests/guards"],
-      "followUps": ["How long did it take, and what would have found it faster?"],
-      "redFlags": ["A trivial typo bug", "No prevention step"],
-      "askedAt": ["faang", "product", "startup"]
+      "keyPoints": [
+        "Clear symptom and impact",
+        "Mitigation first if serious",
+        "Systematic investigation",
+        "Root cause, not just the fix",
+        "Prevention through tests/guards"
+      ],
+      "followUps": [
+        "How long did it take, and what would have found it faster?"
+      ],
+      "redFlags": [
+        "A trivial typo bug",
+        "No prevention step"
+      ],
+      "askedAt": [
+        "faang",
+        "product",
+        "startup"
+      ]
     },
     {
-      "id": "proj-005", "level": "mid", "topic": "Impact & metrics", "type": "scenario",
+      "id": "proj-005",
+      "level": "mid",
+      "topic": "Impact & metrics",
+      "type": "scenario",
       "question": "How did you measure whether the project worked?",
       "answer": "Show you defined success **before** building and measured it honestly.\n\n- **Product/business metrics:** activation, retention, tasks completed, tickets deflected, time saved.\n- **Quality metrics:** for AI features, eval scores (retrieval recall@5, faithfulness, task success) on a golden set; user feedback rate (thumbs up/down).\n- **Engineering metrics:** p95 latency, error rate, availability vs SLO, cost per request/user.\n- **Baseline and comparison:** before/after or A/B, and note confounders.\n\nExample: 'The goal was answering task questions without opening five pages. On a 60-question eval set, retrieval recall@5 went from 0.71 to 0.89 after adding hybrid search and reranking; faithfulness stayed above 0.9. In the demo cohort, 38% of sessions used the assistant and thumbs-up rate was 81%. p95 time-to-first-token was 1.4 s at about $0.002 per question.'\n\nIf it's a side project without users, say so and lead with quality, performance and cost metrics.",
-      "keyPoints": ["Pre-defined success criteria", "Product, quality and engineering metrics", "Baselines", "Honest about scale and limitations", "Specific numbers"],
-      "followUps": ["What metric got worse, and what did you do?"],
-      "redFlags": ["'Users liked it' with no data"],
-      "askedAt": ["faang", "product", "ai-lab"]
+      "keyPoints": [
+        "Pre-defined success criteria",
+        "Product, quality and engineering metrics",
+        "Baselines",
+        "Honest about scale and limitations",
+        "Specific numbers"
+      ],
+      "followUps": [
+        "What metric got worse, and what did you do?"
+      ],
+      "redFlags": [
+        "'Users liked it' with no data"
+      ],
+      "askedAt": [
+        "faang",
+        "product",
+        "ai-lab"
+      ]
     },
     {
-      "id": "proj-006", "level": "mid", "topic": "Decisions & trade-offs", "type": "scenario",
+      "id": "proj-006",
+      "level": "mid",
+      "topic": "Decisions & trade-offs",
+      "type": "scenario",
       "question": "How did you test this project, and how confident are you it works?",
       "answer": "Describe the layers and **why** each exists:\n- Unit tests for pure logic (parsers, permission checks, pricing).\n- Integration tests against a real Postgres/Redis in containers, including **cross-tenant access tests** on every endpoint.\n- E2E tests (Playwright) for 3–5 critical flows.\n- For AI parts: deterministic tests with a fake model for the loop/tool logic, plus an **eval suite** in CI that gates merges on score drops, plus prompt-injection test cases.\n- Load test results (k6/Locust) for the main endpoints.\n- Production signals: error tracking, SLO alerts, a postmortem from an injected failure.\n\nBe honest about gaps: 'Coverage is ~75%; the weakest area is the billing webhook path, which I'd cover with contract tests next.'",
-      "keyPoints": ["Layered strategy with reasons", "Real dependencies in integration tests", "Security/isolation tests", "Evals for AI behaviour", "Load and production signals", "Honest gaps"],
-      "followUps": ["What's one bug your tests didn't catch?"],
-      "redFlags": ["'I tested it manually'"],
-      "askedAt": ["product", "startup"]
+      "keyPoints": [
+        "Layered strategy with reasons",
+        "Real dependencies in integration tests",
+        "Security/isolation tests",
+        "Evals for AI behaviour",
+        "Load and production signals",
+        "Honest gaps"
+      ],
+      "followUps": [
+        "What's one bug your tests didn't catch?"
+      ],
+      "redFlags": [
+        "'I tested it manually'"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ]
     },
     {
-      "id": "proj-007", "level": "senior", "topic": "Scale & next steps", "type": "design",
+      "id": "proj-007",
+      "level": "senior",
+      "topic": "Scale & next steps",
+      "type": "design",
       "question": "What breaks first if this project gets 100× more users? How would you scale it?",
       "answer": "Do quick estimates, then go bottleneck by bottleneck:\n\n'At 100× we'd see roughly 500 requests/s peak and 300M chunks.'\n1. **Database:** connection limits hit first → PgBouncer; read replicas for read-heavy endpoints; partition the largest tables by tenant/time; move vectors to a dedicated store or shard pgvector by tenant once we pass tens of millions.\n2. **LLM cost and rate limits:** quotas per provider become the real ceiling → routing to smaller models, prompt caching, response caching per tenant, a second provider for failover, per-tenant budgets.\n3. **Background jobs:** ingestion backlog → autoscale workers on queue depth; prioritise interactive work over bulk.\n4. **Stateless API tier:** scale horizontally with HPA; already fine.\n5. **Noisy tenants:** per-tenant rate limits and isolation for the largest customers.\n6. **Operations:** SLOs per tier, capacity planning, load tests in CI.\n\nThen give the order: 'I'd fix connection pooling and LLM cost controls first because those fail earliest.'",
-      "keyPoints": ["Back-of-envelope numbers", "Identifies the real first bottleneck", "DB, LLM, queue, tenant isolation", "Prioritised order", "Operational readiness"],
-      "followUps": ["How would you reshard without downtime?"],
-      "redFlags": ["'Add more servers' for everything", "Microservices as the answer"],
-      "askedAt": ["faang", "product", "ai-lab"]
+      "keyPoints": [
+        "Back-of-envelope numbers",
+        "Identifies the real first bottleneck",
+        "DB, LLM, queue, tenant isolation",
+        "Prioritised order",
+        "Operational readiness"
+      ],
+      "followUps": [
+        "How would you reshard without downtime?"
+      ],
+      "redFlags": [
+        "'Add more servers' for everything",
+        "Microservices as the answer"
+      ],
+      "askedAt": [
+        "faang",
+        "product",
+        "ai-lab"
+      ]
     },
     {
-      "id": "proj-008", "level": "senior", "topic": "Failures", "type": "scenario",
+      "id": "proj-008",
+      "level": "senior",
+      "topic": "Failures",
+      "type": "scenario",
       "question": "If you started this project again, what would you do differently?",
       "answer": "Pick 2–3 **substantive** changes, each with the lesson behind it. This shows judgement and growth.\n\nExample:\n1. 'I'd build the **eval set in week one**. I tuned prompts by feel for three weeks and later found two of my changes had made things worse.'\n2. 'I'd start with a **fixed workflow** instead of a free-form agent for the main Q&A path; the agent added latency and cost for little gain, so I eventually rewrote it as retrieve → answer, keeping the agent only for multi-step actions.'\n3. 'I'd put **tenant id in every key from day one** (cache, vector metadata, object storage paths). Retrofitting it caused the hardest bug of the project.'\n\nAvoid trivial answers ('better variable names') and avoid trashing the whole project.",
-      "keyPoints": ["Substantive changes", "Lesson behind each", "Evidence of what went wrong", "Balanced, not self-dismissive"],
-      "followUps": ["Which of these would you push for at a new job on day one?"],
-      "redFlags": ["'Nothing, it went perfectly'"],
-      "askedAt": ["faang", "product", "startup"]
+      "keyPoints": [
+        "Substantive changes",
+        "Lesson behind each",
+        "Evidence of what went wrong",
+        "Balanced, not self-dismissive"
+      ],
+      "followUps": [
+        "Which of these would you push for at a new job on day one?"
+      ],
+      "redFlags": [
+        "'Nothing, it went perfectly'"
+      ],
+      "askedAt": [
+        "faang",
+        "product",
+        "startup"
+      ],
+      "reported": [
+        {
+          "company": "Oracle",
+          "year": 2026,
+          "round": "Deep project dive",
+          "level": "New grad SDE",
+          "source": "https://medium.com/@yourhome1106/oracle-2026-new-grad-sde-interview-experience-full-breakdown-of-5-rounds-hm-offer-received-7f11a121da9b"
+        }
+      ]
     },
     {
-      "id": "proj-009", "level": "senior", "topic": "Scale & next steps", "type": "scenario",
+      "id": "proj-009",
+      "level": "senior",
+      "topic": "Scale & next steps",
+      "type": "scenario",
       "question": "How would you hand this project to another team to run in production?",
       "answer": "Operational readiness checklist:\n- **Docs:** architecture overview, ADRs for key decisions, local setup in one command, runbooks for each alert.\n- **Observability:** dashboards (RED metrics, LLM tokens/cost/latency), SLOs with burn-rate alerts routed to the new owners.\n- **Delivery:** CI/CD with tests and eval gates, one-click rollback, feature flags documented.\n- **Security:** secrets in a manager, least-privilege roles, dependency scanning, data retention policy.\n- **Ownership:** CODEOWNERS, on-call rotation, an escalation path to me for the first weeks.\n- **Knowledge transfer:** walkthrough sessions, pairing on the first incident or release, a list of known issues and tech debt with priorities.\n- **Exit criteria:** the new team ran a release and handled an alert without help.",
-      "keyPoints": ["Docs and ADRs", "Runbooks tied to alerts", "Rollback and gates", "Security hygiene", "Ownership and on-call", "Explicit handover exit criteria"],
-      "followUps": ["What's the riskiest part to hand over and why?"],
-      "redFlags": ["'They can read the code'"],
-      "askedAt": ["faang", "product"]
+      "keyPoints": [
+        "Docs and ADRs",
+        "Runbooks tied to alerts",
+        "Rollback and gates",
+        "Security hygiene",
+        "Ownership and on-call",
+        "Explicit handover exit criteria"
+      ],
+      "followUps": [
+        "What's the riskiest part to hand over and why?"
+      ],
+      "redFlags": [
+        "'They can read the code'"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
     },
     {
-      "id": "proj-010", "level": "staff", "topic": "Impact & metrics", "type": "scenario",
+      "id": "proj-010",
+      "level": "staff",
+      "topic": "Impact & metrics",
+      "type": "scenario",
       "question": "Beyond the code, what impact did this project have on your team or organisation?",
       "answer": "Staff-level signal: your work **changed how others work**.\n\nShow multiplier effects:\n- **Reusable assets:** 'The tenant-aware retrieval library and the eval harness became the default for two other teams, saving each several weeks.'\n- **Practices:** 'Eval gates in CI became a team standard; prompt regressions dropped to zero in the following quarter.'\n- **Decisions:** 'My cost analysis led leadership to adopt model routing across products, cutting LLM spend by about a third.'\n- **People:** 'I mentored two engineers who now own parts of the system.'\n- **Strategy:** 'The project proved the AI assistant concept, which became a funded roadmap item.'\n\nFor a side project, frame it as community impact (open-source users, a blog post that others referenced) or as what it changed in how you work.",
-      "keyPoints": ["Reusable assets adopted by others", "New practices/standards", "Influenced decisions", "Grew people", "Measured organisational impact"],
-      "followUps": ["Who disagreed with the direction and how did you handle it?"],
-      "redFlags": ["Only describing your own code output"],
-      "askedAt": ["faang", "product"]
+      "keyPoints": [
+        "Reusable assets adopted by others",
+        "New practices/standards",
+        "Influenced decisions",
+        "Grew people",
+        "Measured organisational impact"
+      ],
+      "followUps": [
+        "Who disagreed with the direction and how did you handle it?"
+      ],
+      "redFlags": [
+        "Only describing your own code output"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "proj-011",
+      "level": "junior",
+      "topic": "Walkthrough",
+      "type": "scenario",
+      "question": "Draw your project's architecture and trace one request through it, end to end.",
+      "answer": "Interviewers use this to check you actually built it. Practise drawing it in under 2 minutes, then narrate **one concrete request**.\n\n**Draw (left to right):** client → CDN / load balancer → app/API → data stores (DB, cache, queue, object storage) → external services (payment, email, LLM provider). Label protocols (HTTPS, WebSocket, SQL, queue) and where it runs (Vercel, a VM, Kubernetes).\n\n**Trace a real flow,** e.g. 'user creates a task with an AI summary':\n1. Browser sends `POST /api/tasks` with a session cookie.\n2. API validates input (zod), checks auth and tenant membership.\n3. Inserts the task in Postgres in a transaction and writes an outbox row.\n4. Returns 201 immediately; a worker picks up the outbox event, calls the LLM through the gateway with a timeout, stores the summary.\n5. The client gets the update over SSE (or polls).\n\n**Then point at the interesting parts:** where it can fail (LLM timeout → summary stays 'pending', retried), where data is cached, what's synchronous vs async, and where you'd add capacity first.\n\nTips: use the same names as your code (`TaskService`, `tasks` table) so follow-ups feel natural; keep the diagram small (6–10 boxes); if it was a team project, mark the parts you owned.",
+      "keyPoints": [
+        "Clear diagram with stores, external services and protocols",
+        "One concrete request traced step by step",
+        "Sync vs async boundaries",
+        "Failure points and handling",
+        "Ownership marked in team projects"
+      ],
+      "followUps": [
+        "What happens in that flow if the database is slow for 30 seconds?"
+      ],
+      "redFlags": [
+        "A generic diagram that could be any app",
+        "Unable to say what happens between two boxes"
+      ],
+      "askedAt": [
+        "product",
+        "startup",
+        "faang"
+      ]
+    },
+    {
+      "id": "proj-012",
+      "level": "junior",
+      "topic": "Decisions & trade-offs",
+      "type": "scenario",
+      "question": "For each technology on your resume, what did it do in your project and why was it there?",
+      "answer": "Every keyword on your resume is an invitation to be questioned. Interviewers pick one (often the most impressive-sounding) and go deep.\n\n**Prepare a one-line answer per technology** in the form *job it did → why it, not the obvious alternative → one detail only a user would know*:\n- 'Redis: cached tenant settings and rate-limit counters; chose it over in-process caching because we ran 3 API pods; learned to set TTLs with jitter after a stampede in load testing.'\n- 'Docker + GitHub Actions: built images per commit and ran tests; cut deploy time from manual 20 min to 6 min.'\n- 'pgvector: stored embeddings next to the data so tenant filters and ACLs were one SQL query.'\n\n**Rules:**\n- If you can't answer two follow-up questions about it, either learn it this week or **remove it** from the resume. 'I only used it in a tutorial' damages trust in everything else.\n- Distinguish *used* from *configured* from *designed*: 'I used Kafka through our team's library; I didn't set up the cluster' is a strong, honest answer.\n- Have one 'I learned this the hard way' story for your top 3 technologies.",
+      "keyPoints": [
+        "Job → why-this-over-alternative → real detail",
+        "Remove what you can't defend",
+        "Honest about depth of involvement",
+        "Hard-won lessons per key technology"
+      ],
+      "followUps": [
+        "You listed Kubernetes. What happens when a pod's readiness probe fails?"
+      ],
+      "redFlags": [
+        "Keyword-stuffed resume with shallow answers",
+        "Claiming design ownership of things you only used"
+      ],
+      "askedAt": [
+        "product",
+        "startup",
+        "faang"
+      ],
+      "market": [
+        "india"
+      ]
+    },
+    {
+      "id": "proj-013",
+      "level": "mid",
+      "topic": "Decisions & trade-offs",
+      "type": "scenario",
+      "question": "Your resume says you used Kafka and Redis. Explain how they work under the hood and exactly how your project used them, including what happens when they fail.",
+      "answer": "This is a common way to test depth: they start from your project and move into internals. Prepare three layers for each tool.\n\n**1. Your usage (concrete):** 'Order service publishes `OrderPlaced` to a 6-partition topic keyed by order id; the notification and analytics services consume in separate consumer groups.' / 'Redis caches product details (TTL 10 min, delete on update) and holds per-user rate-limit counters.'\n\n**2. Internals that explain your choices:**\n- Kafka: partitions and per-key ordering, consumer groups and offsets, replication with `acks=all`, rebalancing (be-030); why you keyed by order id.\n- Redis: single-threaded command execution (why `INCR` is atomic), data structures you used (strings, hashes, sorted sets), persistence (RDB/AOF) and eviction policy (`allkeys-lru`), replication/Sentinel or Cluster if used.\n\n**3. Failure behaviour in your system:**\n- Kafka broker down → leader election; producer retries (idempotent producer); consumer crash → rebalance and reprocessing, so your consumers dedupe on event id.\n- Redis down → cache misses fall through to Postgres (did you protect the DB from the spike?); rate limiter fails open or closed (which, and why?).\n\nIf you didn't own the infrastructure, say so and talk about how you *used* it correctly. Practise with a friend asking 'why?' five times in a row.",
+      "keyPoints": [
+        "Concrete description of own usage",
+        "Internals that justify design choices",
+        "Kafka: partitions, keys, groups, offsets, replication",
+        "Redis: atomic ops, data structures, persistence, eviction",
+        "Failure behaviour and how the system handles it",
+        "Honest about ownership"
+      ],
+      "followUps": [
+        "Why did you key the topic by order id and not by customer id?",
+        "Does your rate limiter fail open or closed when Redis is down?"
+      ],
+      "redFlags": [
+        "Can't explain why a consumer might see a message twice",
+        "Calling Redis 'just a cache' when it held critical state"
+      ],
+      "askedAt": [
+        "product",
+        "fintech"
+      ],
+      "market": [
+        "india"
+      ],
+      "reported": [
+        {
+          "company": "PeopleStrong",
+          "year": 2026,
+          "round": "Technical (project deep dive on Kafka and Redis)",
+          "level": "SDE-2",
+          "source": "https://leetcode.com/discuss/post/7483809/"
+        }
+      ]
+    },
+    {
+      "id": "proj-014",
+      "level": "mid",
+      "topic": "Failures",
+      "type": "scenario",
+      "question": "Tell me about an incident or outage in something you built. How was it detected, how did you fix it, and what changed afterwards?",
+      "answer": "Use an **incident timeline** structure; interviewers look for calm debugging, ownership and lasting fixes.\n\n1. **Context (1 line):** what the system does and who it affects.\n2. **Detection:** how you found out (alert, dashboard, customer report). If a customer told you first, say so and say what alert you added.\n3. **Impact:** who and how much ('checkout errors for ~8% of users for 40 minutes').\n4. **Mitigation first:** rollback, feature flag off, scale up, failover. Stopping the bleeding comes before root cause.\n5. **Diagnosis:** the evidence path (logs → traces → a specific query or deploy), including a wrong hypothesis you ruled out. This is where your technical depth shows.\n6. **Root cause:** technical and contributing factors ('missing index + a new query from a deploy + no load test').\n7. **Follow-ups that prevent recurrence:** a test, an alert, a guardrail (migration linter, timeouts), a runbook. Mention the blameless postmortem.\n\n**Example skeleton:** 'After a deploy, p99 latency on order history jumped from 200 ms to 6 s. An alert on p99 fired; we rolled back in 8 minutes. Traces showed a new query doing a sequential scan; the ORM had added an `OR` that defeated the index. We fixed the query, added an `EXPLAIN` check in CI for hot queries, and load-tested the endpoint.'\n\nNo production experience yet? Use a staging/load-test failure from your capstone, and treat it with the same rigour.",
+      "keyPoints": [
+        "Timeline: detection, impact, mitigation, diagnosis, root cause, follow-ups",
+        "Mitigate before root-causing",
+        "Evidence-based diagnosis incl. ruled-out hypotheses",
+        "Contributing factors, not just one bug",
+        "Preventive follow-ups and blameless postmortem"
+      ],
+      "followUps": [
+        "What would have caught it before production?"
+      ],
+      "redFlags": [
+        "Blaming another person or team",
+        "'We restarted it and it worked' with no root cause"
+      ],
+      "askedAt": [
+        "product",
+        "faang",
+        "startup"
+      ]
+    },
+    {
+      "id": "proj-015",
+      "level": "mid",
+      "topic": "Decisions & trade-offs",
+      "type": "scenario",
+      "question": "Show me your project's main tables (or collections). Why is the data modelled this way, and what's the query on the hot path?",
+      "answer": "Prepare a small **schema sketch** (4–6 core tables) and be ready to write the hottest query from memory.\n\n**Show:** entities, keys, relationships and the constraints that protect correctness:\n```sql\ntenants(id PK, name)\nusers(id PK, tenant_id FK, email, UNIQUE (tenant_id, email))\ntasks(id PK, tenant_id FK, project_id FK, title, status CHECK (...), assignee_id FK NULL, updated_at)\ntask_events(id PK, task_id FK, type, payload JSONB, created_at)   -- history/audit\n```\n**Explain the decisions:**\n- Why relational (or document) for this data; what's normalised and what's deliberately denormalised (e.g. `comment_count`).\n- Multi-tenancy: `tenant_id` on every row + row-level security or a repository that always filters by tenant (be-021).\n- What's JSONB/flexible and why it doesn't need to be queried by structure.\n\n**Hot path query + index:**\n```sql\nSELECT id, title, status, updated_at FROM tasks\nWHERE tenant_id = $1 AND project_id = $2 AND status <> 'DONE'\nORDER BY updated_at DESC LIMIT 50;\n-- index (tenant_id, project_id, updated_at DESC)   [partial WHERE status <> 'DONE' if useful]\n```\n**Also ready:** how migrations are run (expand-contract, be-018), how big tables would be partitioned or archived, and one modelling mistake you fixed ('status was free text; we added a CHECK and backfilled').",
+      "keyPoints": [
+        "Concise schema with keys and constraints",
+        "Reasoning for relational vs document and denormalisation",
+        "Tenant isolation in the model",
+        "Hot-path query with matching index",
+        "Migration approach and a fixed modelling mistake"
+      ],
+      "followUps": [
+        "A customer wants custom fields on tasks. How would you model them?"
+      ],
+      "redFlags": [
+        "Can't name the main tables of your own project",
+        "No indexes beyond primary keys on a filtered, sorted list"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "proj-016",
+      "level": "mid",
+      "topic": "Scale & next steps",
+      "type": "scenario",
+      "question": "Your project never had real traffic. How do you talk about performance and scale credibly in an interview?",
+      "answer": "Interviewers know side projects and early-career work rarely see big scale. What they test is whether you **measured** and **reasoned**, not whether you had a million users.\n\n**Turn assumptions into numbers:**\n- **Load test** your main flows (k6, Locust, autocannon): 'At 200 requests/s the task list stayed under 120 ms p95; at 600 req/s the DB connection pool saturated.' That's real data from your project.\n- **Profile** one hot path and show a before/after ('N+1 query fixed: 41 queries → 2, p95 from 900 ms to 140 ms').\n- **Back-of-envelope** for 100× (sd-014): requests/s, storage per year, LLM cost per month.\n\n**Identify the first bottleneck and the fix, in order:** DB connections → pooler (PgBouncer); slow queries → indexes; read load → cache/replicas; long work → queue + workers; LLM cost → caching and routing. Saying *what you'd measure first* matters more than naming technologies.\n\n**Be honest:** 'This ran for 30 beta users; here's what the load test showed and what I'd change before 10k users.' Inflating numbers is a common reason candidates fail bar-raiser rounds.",
+      "keyPoints": [
+        "Load tests and profiling produce real numbers",
+        "Before/after optimisation story",
+        "Back-of-envelope extrapolation",
+        "Ordered bottleneck list with what to measure",
+        "Honesty about actual usage"
+      ],
+      "followUps": [
+        "Show me how you'd load-test the login and search endpoints."
+      ],
+      "redFlags": [
+        "Claiming scale the project never had",
+        "'Just add Kubernetes' as the scaling plan"
+      ],
+      "askedAt": [
+        "product",
+        "startup",
+        "faang"
+      ],
+      "market": [
+        "india"
+      ]
+    },
+    {
+      "id": "proj-017",
+      "level": "senior",
+      "topic": "Decisions & trade-offs",
+      "type": "scenario",
+      "question": "Deep dive on your AI/RAG project: why this retrieval and model design, how did you evaluate it, and what failure modes did you find?",
+      "answer": "Expect the interviewer to push past the demo. Prepare four parts with **numbers**.\n\n**1. Design and why:** chunking strategy (by headings, 500–800 tokens, overlap), embedding model, hybrid BM25 + vector search with rank fusion, a reranker, metadata filters (tenant, document type, date), the generation model and why (quality vs cost vs latency). Mention what you tried and rejected.\n\n**2. Hard query types:** multi-hop questions, tables (financial statements), exact identifiers, questions with no answer in the corpus. Say how each is handled: decomposition, table parsing into structured data, keyword search, abstention (ai-029, ai-036).\n\n**3. Evaluation:** a labelled set of N questions (how built: from real user queries, reviewed by a domain expert); retrieval metrics (recall@k, MRR) and generation metrics (faithfulness, correctness, citation accuracy) **reported separately** (ai-033); how the eval runs in CI; one change it caught ('a new chunker improved recall@10 from 0.71 to 0.83 but broke table questions').\n\n**4. Failure modes found in production or testing:** stale documents after updates (fix: incremental re-index with content hashes), hallucinated numbers (fix: numbers must appear verbatim in sources; code check), permission leaks (fix: ACL filter at retrieval), latency spikes from the reranker (fix: smaller candidate set, caching).\n\nClose with cost and latency per query and what you'd change next. If the project was a prototype, say so and focus on the evaluation discipline.",
+      "keyPoints": [
+        "Design choices with rejected alternatives",
+        "Handling multi-hop, tables, identifiers, unanswerable questions",
+        "Evaluation set construction and split retrieval/generation metrics",
+        "Eval in CI with a caught regression",
+        "Concrete failure modes and fixes",
+        "Cost and latency per query"
+      ],
+      "followUps": [
+        "How did you know the eval set represented real user questions?",
+        "What happens when a source document is deleted?"
+      ],
+      "redFlags": [
+        "'It worked well in my testing' with no eval set",
+        "Unable to explain why a specific chunk size was chosen"
+      ],
+      "askedAt": [
+        "ai-lab",
+        "startup",
+        "product"
+      ],
+      "reported": [
+        {
+          "company": "EPAM Systems",
+          "round": "Round 1 (deep dive into the candidate's financial RAG project)",
+          "level": "Senior AI engineer",
+          "source": "https://leetcode.com/discuss/post/7876633/epam-systems-senior-ai-engineer-intervie-4l0h/"
+        }
+      ]
+    },
+    {
+      "id": "proj-018",
+      "level": "senior",
+      "topic": "Decisions & trade-offs",
+      "type": "scenario",
+      "question": "The interviewer challenges a core decision in your project: 'Why didn't you just use X? That seems simpler.' How do you respond?",
+      "answer": "This tests judgement and composure, not whether you were right. Interviewers often challenge a reasonable choice on purpose.\n\n**A good response pattern:**\n1. **Acknowledge the alternative fairly:** 'X would have been simpler to start with; it's a reasonable choice.'\n2. **State the constraints you had at the time:** team skills, deadline, cost, existing infrastructure, requirements you expected (e.g. 'we needed tenant filters and transactions with the vector search, so keeping it in Postgres avoided a second store to sync').\n3. **Name the trade-off you accepted:** 'We gave up some search performance at very large scale.'\n4. **Say what evidence would change your mind,** or concede where they're right: 'If we passed ~50M vectors or needed 10 ms p99, I'd move to a dedicated vector DB. Looking back, using X for the job queue would have saved us two weeks.'\n\n**Avoid:** defensiveness, claiming your choice was objectively best, or abandoning a sound decision at the first push. Changing your mind for a good reason is a strong signal; flip-flopping without reasons is weak.\n\nPrepare this for the 3 decisions most likely to be challenged in your project (database, framework/architecture, build vs buy).",
+      "keyPoints": [
+        "Acknowledges the alternative",
+        "Explains constraints at decision time",
+        "Names the accepted trade-off",
+        "States what would change the decision",
+        "Concedes gracefully where appropriate",
+        "Prepared for likely challenges"
+      ],
+      "followUps": [
+        "Name a decision in this project you now think was wrong."
+      ],
+      "redFlags": [
+        "Getting defensive or dismissive",
+        "Immediately abandoning a well-reasoned choice"
+      ],
+      "askedAt": [
+        "faang",
+        "product",
+        "startup"
+      ],
+      "market": [
+        "us-remote",
+        "europe-uk"
+      ]
+    },
+    {
+      "id": "proj-019",
+      "level": "senior",
+      "topic": "Impact & metrics",
+      "type": "scenario",
+      "question": "What does your system cost to run, how do you know it's healthy, and how would you cut the cost in half?",
+      "answer": "Senior candidates are expected to know the **operating** side of what they built.\n\n**Cost breakdown (rough monthly figures are fine):** compute (instances/containers), database (instance size, storage, IOPS, backups), cache, data transfer/CDN, third-party APIs (LLM tokens, SMS, email), observability tooling. Name the biggest line item and the **unit cost**: per request, per active user, per AI answer.\n\n**Health:** the SLOs you track (availability, p95/p99 latency for key endpoints), dashboards, the 3–5 alerts that page someone, and how you'd notice silent failures (queue lag, error rate in background jobs, LLM fallback rate). See be-035.\n\n**Halving cost, by likely impact:**\n- LLM spend: prompt caching, smaller models for simple tasks, shorter context, response caching (ai-008, ai-022).\n- Compute: right-size from actual CPU/memory, autoscaling to zero for idle environments, spot/preemptible for workers, ARM instances.\n- Database: fix the top queries by total time before scaling up; read replicas only if read-bound; archive cold data.\n- Data transfer: CDN caching, compression, same-region traffic.\n- Observability: sample traces, drop debug logs, retention tiers.\n\nAlways say **how you'd measure the saving** and what reliability risk each cut carries.",
+      "keyPoints": [
+        "Cost breakdown and biggest line item",
+        "Unit economics per request/user/AI answer",
+        "SLOs, dashboards, paging alerts, silent-failure signals",
+        "Prioritised cost levers incl. LLM, compute, DB, transfer, observability",
+        "Measures savings and states risk"
+      ],
+      "followUps": [
+        "Finance says AI costs grew 4× last quarter while users grew 1.5×. Where do you look first?"
+      ],
+      "redFlags": [
+        "No idea what the system costs",
+        "Cutting cost by removing monitoring or backups"
+      ],
+      "askedAt": [
+        "product",
+        "startup",
+        "ai-lab"
+      ]
+    },
+    {
+      "id": "proj-020",
+      "level": "staff",
+      "topic": "Scale & next steps",
+      "type": "scenario",
+      "question": "Pick the most complex system you've owned for a long time. How did it evolve, which decisions aged well or badly, and how did you manage its technical debt?",
+      "answer": "Staff interviews look for **long-horizon judgement**: how a system and its organisation changed together.\n\n**Structure the story as eras:**\n1. **Starting point:** the original problem, constraints and design (e.g. a single service and database for 3 teams).\n2. **Pressure points:** what changed (traffic 20×, new product lines, compliance, team growth) and the signals you watched (lead time, incident rate, cost, on-call load).\n3. **Key decisions per era,** with the alternatives and why: extracting a module, introducing events, sharding, adopting a platform.\n4. **What aged well and badly:** e.g. 'the ledger table design held up for 4 years; our homegrown job runner became a liability and we migrated to a managed workflow engine'.\n5. **Technical debt management:** how you made debt visible (a register with cost estimates, incident links), negotiated capacity (a fixed share each quarter, or tying fixes to roadmap work), and decided what to *never* fix.\n6. **People and process:** ownership changes, RFC/ADR practice, how you grew others to own parts of it.\n7. **Measured outcomes** and what you'd tell the next owner.\n\n**Signals of staff level:** decisions explained in terms of business constraints and reversibility, honest mistakes with lessons, and leverage beyond your own code (standards, mentoring, cross-team alignment).",
+      "keyPoints": [
+        "Era-based narrative with changing constraints",
+        "Signals used to decide when to change",
+        "Decisions with alternatives and reversibility",
+        "Honest assessment of what aged well/badly",
+        "Visible, negotiated tech-debt management",
+        "Organisational impact and outcomes"
+      ],
+      "followUps": [
+        "Which piece of debt did you decide never to pay off, and why?"
+      ],
+      "redFlags": [
+        "A purely technical story with no organisational context",
+        "No decision that turned out wrong"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
     }
   ]
 }

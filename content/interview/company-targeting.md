@@ -17,6 +17,7 @@
 | Product startups | Machine coding, take-homes, product sense, speed of shipping |
 | Fintech / infra | Correctness, consistency, security, system design depth |
 | Platform/DevOps teams | Live troubleshooting, K8s/networking depth, IaC, incident stories |
+| Forward deployed (FDE) roles | Decomposition, learning and debugging rounds, customer role-play, take-home defences, 'why FDE?' and travel expectations |
 
 ## Per-company prep (2–3 hours before each loop)
 

@@ -117,6 +117,15 @@
       "stretch": ["Usage-based billing on AI usage", "Background agent that summarizes each project weekly (durable/scheduled job)"],
       "acceptance": ["Live URL, green CI, eval score badge", "No cross-tenant leakage in eval and tests", "p95 time-to-first-token < 2 s", "Postmortem from at least one real or injected incident", "You can explain every component and trade-off in a 45-minute design interview"],
       "interviewTalkingPoints": ["End-to-end architecture walkthrough", "Tenant isolation in retrieval", "Agent vs workflow decision", "Cost per active user", "Biggest production surprise"]
+    },
+    {
+      "id": "fde-pilot", "title": "Customer pilot, end to end", "tracks": ["fde"], "level": "advanced", "hours": 30,
+      "brief": "Run a realistic forward-deployed pilot for an imaginary customer: scope it, integrate their messy data, ship an AI-assisted workflow with a review step, and present the results.",
+      "stack": ["Python or TypeScript", "Postgres or SQLite", "An LLM API with structured output", "A simple web UI"],
+      "requirements": ["One-page scope document: problem with a baseline number, users, one success metric, out of scope, dependencies, risks", "Ingest two messy sources (e.g. a CSV export and a JSON API) with normalisation, de-duplication and a data-quality report", "A reconciliation query or job that lists discrepancies between the two sources", "An AI-assisted step (extraction, classification or drafting) with schema validation and a human review screen", "An evaluation set of at least 30 labelled cases with accuracy reported", "A 10-minute demo script plus a recorded backup, and a 'prototype → production' gap list"],
+      "stretch": ["Package it to run in a 'customer cloud' (one Docker Compose file or Helm chart, all config via environment)", "SSO with a free Okta or Entra ID developer tenant", "A diagnostics bundle command for support without access"],
+      "acceptance": ["Scope document reviewed by a friend acting as the customer", "Data-quality report lists every rejected record with a reason", "Eval accuracy reported with the failure cases categorised", "Demo delivered in 10 minutes, including one handled failure case"],
+      "interviewTalkingPoints": ["How you chose the first deliverable and the success metric", "What the data-quality report revealed and what you'd ask the customer", "Why the review step exists and how accuracy was measured", "What must change before production"]
     }
   ]
 }

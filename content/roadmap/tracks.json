@@ -333,6 +333,118 @@
           ]
         }
       ]
+    },
+    {
+      "id": "fde",
+      "title": "Forward Deployed Engineer",
+      "summary": "Engineering at the customer: decompose vague problems, integrate messy data and legacy systems, ship AI workflows inside customer environments, and handle stakeholders. Builds on a full-stack or GenAI base.",
+      "guide": "roadmap/fde.md",
+      "phases": [
+        {
+          "id": "fde-1",
+          "title": "Role and coding fluency",
+          "weeks": "1-3",
+          "topics": [
+            "What FDEs do",
+            "Fast, clean coding in Python and TypeScript",
+            "SQL for data questions",
+            "Graphs and parsing problems"
+          ],
+          "milestone": "Solve two medium problems in 45 minutes each in your main language, and answer 'why FDE?' with two concrete stories",
+          "projects": [],
+          "questionBanks": [
+            "fde",
+            "dsa",
+            "python",
+            "sql"
+          ]
+        },
+        {
+          "id": "fde-2",
+          "title": "Decomposition and scoping",
+          "weeks": "3-6",
+          "topics": [
+            "Clarifying questions",
+            "Breaking problems into parts",
+            "Choosing a v0",
+            "Success metrics",
+            "Scope documents"
+          ],
+          "milestone": "Talk through three decomposition prompts in 45 minutes each, recorded, each ending with a v0, a data model and one metric",
+          "projects": [
+            "fde-pilot"
+          ],
+          "questionBanks": [
+            "fde",
+            "system-design"
+          ]
+        },
+        {
+          "id": "fde-3",
+          "title": "Data integration and unfamiliar code",
+          "weeks": "5-9",
+          "topics": [
+            "Messy data cleaning",
+            "Reconciliation",
+            "Legacy and rate-limited APIs",
+            "Learning a new library fast",
+            "Debugging someone else's code"
+          ],
+          "milestone": "Clean and reconcile two messy sources with a data-quality report; finish one learning-round exercise in a language you haven't used",
+          "projects": [
+            "fde-pilot"
+          ],
+          "questionBanks": [
+            "fde",
+            "sql",
+            "python",
+            "machine-coding"
+          ]
+        },
+        {
+          "id": "fde-4",
+          "title": "Shipping AI into customer environments",
+          "weeks": "8-12",
+          "topics": [
+            "RAG and agents over customer data",
+            "Permission-aware retrieval",
+            "In-tenancy and air-gapped deployment",
+            "SSO and SCIM",
+            "Security reviews"
+          ],
+          "milestone": "Deploy the pilot's AI step behind SSO with an eval set, and write answers to the LLM section of a security questionnaire",
+          "projects": [
+            "fde-pilot",
+            "ai-rag-docs"
+          ],
+          "questionBanks": [
+            "fde",
+            "genai",
+            "security",
+            "system-design"
+          ]
+        },
+        {
+          "id": "fde-5",
+          "title": "Customer craft and loop prep",
+          "weeks": "11-14",
+          "topics": [
+            "Demos and take-home defences",
+            "Difficult stakeholder scenarios",
+            "Explaining trade-offs to non-engineers",
+            "Mock FDE loops"
+          ],
+          "milestone": "Two full mock loops (coding, decomposition, learning, customer role-play, hiring manager) with written feedback",
+          "projects": [
+            "fde-pilot"
+          ],
+          "questionBanks": [
+            "fde",
+            "behavioral",
+            "project-deep-dive"
+          ]
+        }
+      ]
     }
   ]
 }

@@ -1,8 +1,8 @@
 {
   "domain": "genai",
   "title": "GenAI & Agentic Engineering",
-  "version": "2",
-  "lastReviewed": "2026-12-09",
+  "version": "3",
+  "lastReviewed": "2026-12-10",
   "questions": [
     {
       "id": "ai-001",
@@ -726,6 +726,411 @@
       "askedAt": [
         "faang",
         "product"
+      ]
+    },
+    {
+      "id": "ai-028",
+      "level": "junior",
+      "topic": "LLM fundamentals",
+      "type": "concept",
+      "question": "How does an LLM produce text, and how is a chat model trained (pretraining, instruction tuning, preference tuning)?",
+      "answer": "**Generation:** an LLM is a transformer that, given a sequence of tokens, outputs a probability distribution over the **next token**. Generation is a loop: pick a token (by sampling with temperature/top-p, or greedily), append it, repeat until a stop token or length limit. Every token costs a forward pass, which is why output tokens are slower and pricier than input tokens.\n\n**Transformer in one paragraph:** tokens become embeddings; stacked layers of **self-attention** let each position weigh information from earlier positions (in decoder models), followed by feed-forward layers. Attention cost grows with context length, and the **KV cache** stores past keys/values so each new token doesn't recompute the whole prefix.\n\n**Training stages:**\n1. **Pretraining:** next-token prediction on trillions of tokens of text and code. Gives knowledge and language ability, but a raw base model just continues text.\n2. **Instruction tuning (SFT):** fine-tune on curated prompt → good response examples so it follows instructions and a chat format.\n3. **Preference tuning:** RLHF, DPO or similar methods train it toward responses people (or reward models / AI feedback) prefer: more helpful, honest and harmless. Reasoning models add reinforcement learning on verifiable tasks (maths, code) to learn longer step-by-step thinking.\n\n**Why it matters for engineers:** knowledge has a cutoff (use retrieval for fresh/private data), outputs are probabilistic (evaluate, don't assume), and cost/latency scale with tokens.",
+      "keyPoints": [
+        "Next-token prediction loop and sampling",
+        "Self-attention and KV cache at a high level",
+        "Pretraining vs SFT vs preference tuning",
+        "Reasoning models via RL on verifiable tasks",
+        "Practical consequences: cutoff, non-determinism, token cost"
+      ],
+      "followUps": [
+        "Why are output tokens usually more expensive than input tokens?"
+      ],
+      "redFlags": [
+        "'The model looks up answers in a database'",
+        "Not knowing what a base model vs chat model is"
+      ],
+      "askedAt": [
+        "ai-lab",
+        "startup",
+        "product"
+      ]
+    },
+    {
+      "id": "ai-029",
+      "level": "junior",
+      "topic": "RAG",
+      "type": "concept",
+      "question": "Your RAG assistant answers conceptual questions well but fails on exact error codes and SKU IDs. Why, and what do hybrid search and reranking add?",
+      "answer": "**Why:** dense **embeddings** capture meaning, so 'payment failed' matches 'transaction declined'. But identifiers like `ERR_4012` or `SKU-88A3` have little semantic content: they're split into odd tokens, and nearby codes look 'similar' to the embedding model. Vector search returns roughly related chunks, not the exact match.\n\n**Hybrid search:** run **keyword search (BM25)** alongside vector search and merge the results, commonly with **Reciprocal Rank Fusion** (score = Σ 1/(k + rank) over both lists). BM25 nails exact terms, codes, names and rare words; vectors handle paraphrases. Many vector databases and search engines (Elasticsearch/OpenSearch, Postgres with pgvector + full-text, Weaviate, Qdrant) support both.\n\n**Reranking:** retrieve a wider candidate set (e.g. top 50) cheaply, then a **cross-encoder reranker** scores each (query, chunk) pair jointly and keeps the best 5–10 for the prompt. Much more accurate than embedding similarity, too slow to run over the whole corpus, so it's a second stage.\n\n**Other fixes for identifiers:** extract them into **metadata fields** and filter exactly (`WHERE error_code = 'ERR_4012'`); detect ID-like patterns in the query and route to a lookup; include the ID in chunk headers.\n\nMeasure with a test set that includes ID-style queries (recall@k), so you can prove the fix works.",
+      "keyPoints": [
+        "Embeddings weak on exact identifiers",
+        "BM25 + vector hybrid with rank fusion",
+        "Cross-encoder reranking as a second stage",
+        "Metadata filters and query routing for IDs",
+        "Evaluate with ID-style test queries"
+      ],
+      "followUps": [
+        "How many candidates would you retrieve before reranking, and how do you decide?"
+      ],
+      "redFlags": [
+        "'Use a bigger embedding model' as the only fix",
+        "Never measuring retrieval separately from answers"
+      ],
+      "askedAt": [
+        "ai-lab",
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "ai-030",
+      "level": "junior",
+      "topic": "MCP",
+      "type": "concept",
+      "question": "Function calling vs MCP vs just calling an API from your code: what's the difference and when do you use each?",
+      "answer": "- **Calling an API from your code:** deterministic. Your program decides when to call it. Use it whenever the step is always needed (fetch the user's orders before answering): no reason to let the model choose.\n- **Function (tool) calling:** a model feature. You describe tools (name, description, JSON schema) in the request; the model decides whether to call one and returns structured arguments; **your code executes it** and sends the result back. The tools are defined inside *your* application.\n- **MCP (Model Context Protocol):** an open protocol for **packaging tools, resources and prompts as servers** that any MCP-capable client/agent can discover and use (local over stdio or remote over HTTP, with auth). Under the hood, the client still exposes those tools to the model through function calling.\n\n**When to use which:**\n- Fixed workflow step → plain code.\n- Model needs to choose among a few app-specific actions → function calling with tools defined in your app.\n- You want tools **reusable across many agents/clients** (IDE assistant, chat app, internal agents), or you're integrating third-party systems that already ship MCP servers → MCP.\n\n**Things that stay the same either way:** good tool names and descriptions, narrow schemas, validation of arguments, permissions and confirmation for risky actions, and treating tool output as untrusted data (prompt injection).",
+      "keyPoints": [
+        "Deterministic code vs model-chosen tools",
+        "Function calling mechanics: schema, model chooses, app executes",
+        "MCP as a protocol for reusable tool servers",
+        "MCP builds on function calling",
+        "Selection criteria",
+        "Common concerns: validation, permissions, injection"
+      ],
+      "followUps": [
+        "Would you expose your company's internal ticketing system as an MCP server or as app-specific tools? Why?"
+      ],
+      "redFlags": [
+        "Thinking the model executes tools itself",
+        "Letting the model decide steps that are always required"
+      ],
+      "askedAt": [
+        "ai-lab",
+        "startup"
+      ]
+    },
+    {
+      "id": "ai-031",
+      "level": "mid",
+      "topic": "Product engineering",
+      "type": "coding",
+      "question": "Build an API endpoint that wraps an LLM call with request validation, timeouts, retries with backoff, a token budget and structured errors.",
+      "answer": "```ts\nimport { z } from \"zod\";\n\nconst Body = z.object({ question: z.string().min(1).max(4000), userId: z.string() });\n\nasync function withRetry<T>(fn: (signal: AbortSignal) => Promise<T>, { tries = 3, timeoutMs = 20000 } = {}) {\n  let lastErr: unknown;\n  for (let attempt = 0; attempt < tries; attempt++) {\n    const ctrl = new AbortController();\n    const timer = setTimeout(() => ctrl.abort(), timeoutMs);\n    try {\n      return await fn(ctrl.signal);\n    } catch (err: any) {\n      lastErr = err;\n      const status = err?.status;\n      const retryable = ctrl.signal.aborted || status === 429 || (status >= 500 && status < 600);\n      if (!retryable || attempt === tries - 1) throw err;\n      const backoff = Math.min(8000, 500 * 2 ** attempt) * (0.5 + Math.random()); // jitter\n      await new Promise((r) => setTimeout(r, backoff));\n    } finally {\n      clearTimeout(timer);\n    }\n  }\n  throw lastErr;\n}\n\nexport async function POST(req: Request) {\n  const parsed = Body.safeParse(await req.json().catch(() => null));\n  if (!parsed.success) return Response.json({ code: \"INVALID_INPUT\", details: parsed.error.flatten() }, { status: 400 });\n\n  const { question, userId } = parsed.data;\n  if (!(await budget.tryReserve(userId, 2000))) {          // per-user daily token budget\n    return Response.json({ code: \"BUDGET_EXCEEDED\" }, { status: 429 });\n  }\n  try {\n    const res = await withRetry((signal) => llm.generate({ input: question, maxOutputTokens: 800, signal }));\n    await budget.settle(userId, res.usage.totalTokens);      // record actual usage\n    return Response.json({ answer: res.text, usage: res.usage });\n  } catch (err: any) {\n    await budget.release(userId, 2000);\n    log.error({ err, userId }, \"llm_call_failed\");\n    return Response.json({ code: \"UPSTREAM_UNAVAILABLE\" }, { status: 503 });\n  }\n}\n```\nPoints to discuss: retry only transient errors (timeouts, 429, 5xx), honour `Retry-After`, never retry after a partial stream has been sent to the user, cap `maxOutputTokens`, reserve then settle budget, fall back to another model/provider after retries, and log latency + tokens per call. Don't leak provider error messages to clients.",
+      "keyPoints": [
+        "Schema validation with clear 400s",
+        "Per-attempt timeout via AbortController",
+        "Retry only transient errors with exponential backoff + jitter",
+        "Token budget reserve/settle/release",
+        "Structured error responses, no leaked internals",
+        "Fallback and observability"
+      ],
+      "followUps": [
+        "How does this change when the response is streamed to the client?"
+      ],
+      "redFlags": [
+        "Retrying 400 validation errors",
+        "No timeout on the LLM call"
+      ],
+      "askedAt": [
+        "ai-lab",
+        "startup",
+        "product"
+      ],
+      "reported": [
+        {
+          "company": "EPAM Systems",
+          "round": "Hands-on (FastAPI service with validation, retries, timeouts)",
+          "level": "Senior AI engineer",
+          "source": "https://leetcode.com/discuss/post/7876633/epam-systems-senior-ai-engineer-intervie-4l0h/"
+        }
+      ],
+      "codePython": "import asyncio, random\nfrom fastapi import FastAPI, HTTPException\nfrom pydantic import BaseModel, Field\n\napp = FastAPI()\n\nclass Ask(BaseModel):\n    question: str = Field(min_length=1, max_length=4000)\n    user_id: str\n\nRETRYABLE = {429, 500, 502, 503, 504}\n\nasync def with_retry(fn, tries=3, timeout=20.0):\n    for attempt in range(tries):\n        try:\n            return await asyncio.wait_for(fn(), timeout)\n        except Exception as e:\n            status = getattr(e, \"status_code\", None)\n            retryable = isinstance(e, asyncio.TimeoutError) or status in RETRYABLE\n            if not retryable or attempt == tries - 1:\n                raise\n            await asyncio.sleep(min(8, 0.5 * 2 ** attempt) * (0.5 + random.random()))\n\n@app.post(\"/ask\")\nasync def ask(body: Ask):\n    if not await budget.try_reserve(body.user_id, 2000):\n        raise HTTPException(429, {\"code\": \"BUDGET_EXCEEDED\"})\n    try:\n        res = await with_retry(lambda: llm.generate(body.question, max_output_tokens=800))\n    except Exception:\n        await budget.release(body.user_id, 2000)\n        raise HTTPException(503, {\"code\": \"UPSTREAM_UNAVAILABLE\"})\n    await budget.settle(body.user_id, res.usage.total_tokens)\n    return {\"answer\": res.text, \"usage\": res.usage}"
+    },
+    {
+      "id": "ai-032",
+      "level": "mid",
+      "topic": "RAG",
+      "type": "coding",
+      "question": "Implement a retrieve → rerank → generate pipeline over a document set that returns an answer with citations, and abstains when evidence is weak.",
+      "answer": "```ts\ntype Chunk = { id: string; docId: string; title: string; text: string };\n\nasync function answer(query: string) {\n  // 1. Retrieve broadly (hybrid: keyword + vector), dedupe\n  const [kw, vec] = await Promise.all([search.bm25(query, 30), search.vector(await embed(query), 30)]);\n  const candidates = rrf([kw, vec]).slice(0, 40);\n\n  // 2. Rerank precisely with a cross-encoder, keep the best few above a threshold\n  const scored = await reranker.score(query, candidates.map((c) => c.text));\n  const top = candidates\n    .map((c, i) => ({ ...c, score: scored[i] }))\n    .filter((c) => c.score >= 0.3)\n    .sort((a, b) => b.score - a.score)\n    .slice(0, 6);\n\n  if (top.length === 0) return { answer: null, reason: \"NO_EVIDENCE\", citations: [] };\n\n  // 3. Generate grounded answer with numbered sources and a structured output\n  const context = top.map((c, i) => `[${i + 1}] (${c.title})\\n${c.text}`).join(\"\\n\\n\");\n  const out = await llm.generateObject({\n    system: \"Answer only from the sources. Cite like [1]. If the sources don't contain the answer, set answerable=false.\",\n    input: `Sources:\\n${context}\\n\\nQuestion: ${query}`,\n    schema: z.object({ answerable: z.boolean(), answer: z.string(), cited: z.array(z.number()) }),\n  });\n\n  // 4. Validate citations point at real sources\n  const cited = out.cited.filter((n) => n >= 1 && n <= top.length).map((n) => top[n - 1]);\n  if (!out.answerable || cited.length === 0) return { answer: null, reason: \"INSUFFICIENT_EVIDENCE\", citations: [] };\n  return { answer: out.answer, citations: cited.map((c) => ({ docId: c.docId, chunkId: c.id, title: c.title })) };\n}\n\nfunction rrf(lists: Chunk[][], k = 60): Chunk[] {\n  const score = new Map<string, { c: Chunk; s: number }>();\n  for (const list of lists) list.forEach((c, rank) => {\n    const cur = score.get(c.id) ?? { c, s: 0 };\n    cur.s += 1 / (k + rank + 1);\n    score.set(c.id, cur);\n  });\n  return [...score.values()].sort((a, b) => b.s - a.s).map((x) => x.c);\n}\n```\nTalk through: why two stages (cheap recall, precise rerank), the abstain threshold (tune on an eval set), citation validation, putting sources in a stable order for prompt caching, permission filters at retrieval time, and how you'd test it (golden questions with expected documents).",
+      "keyPoints": [
+        "Hybrid retrieval with rank fusion",
+        "Cross-encoder rerank with threshold",
+        "Grounded prompt with numbered sources",
+        "Structured output incl. answerable flag",
+        "Citation validation and abstention",
+        "Evaluation and permission filtering mentioned"
+      ],
+      "followUps": [
+        "How do you pick the rerank threshold, and what happens when you change rerankers?"
+      ],
+      "redFlags": [
+        "Stuffing the top-k vector results into the prompt with no rerank or threshold",
+        "Trusting model-written citations without checking"
+      ],
+      "askedAt": [
+        "ai-lab",
+        "startup"
+      ],
+      "reported": [
+        {
+          "company": "Harvey",
+          "year": 2026,
+          "round": "RAG coding (legal-document retrieve, rerank, LLM pipeline)",
+          "level": "Software engineer, agents",
+          "source": "https://cowinx.com/interviews/harvey-software-engineer-agents-interview-experience"
+        }
+      ]
+    },
+    {
+      "id": "ai-033",
+      "level": "mid",
+      "topic": "Evals",
+      "type": "scenario",
+      "question": "Answer quality of your RAG system dropped after a change. How do you tell whether retrieval or generation caused it, and which metrics do you track for each?",
+      "answer": "**Evaluate the two halves separately**, on a fixed eval set of questions with known relevant documents (and reference answers where possible).\n\n**Retrieval metrics** (no LLM needed):\n- **Recall@k:** did the relevant chunks appear in the top k? The most important: generation can't use what wasn't retrieved.\n- **Precision@k / MRR / nDCG:** how high the relevant chunks rank and how much noise surrounds them.\n- Segment by query type (exact IDs, multi-hop, tables, recent docs).\n\n**Generation metrics** (given the retrieved context):\n- **Faithfulness/groundedness:** is every claim supported by the context? (LLM judge with claim-by-claim checking, calibrated against human labels.)\n- **Answer relevance/correctness** vs the reference answer.\n- **Citation accuracy:** do cited sources actually support the sentence?\n- **Abstention quality:** does it say 'I don't know' when context lacks the answer, and not when it has it?\n\n**Diagnosing the regression:** swap one component at a time on the same items.\n1. Run the new retriever with the old generator, and the old retriever with the new generator.\n2. Or feed the generator the **gold context**: if answers are still bad, it's generation (prompt, model, context formatting); if they recover, it's retrieval (chunking, embeddings, filters, index freshness).\n3. Look at failing examples by category, not just the average.\n\nMake this a CI gate: every change to chunking, embeddings, prompts or models runs the eval set and reports both halves.",
+      "keyPoints": [
+        "Separate retrieval and generation evaluation",
+        "Recall@k, MRR/nDCG for retrieval",
+        "Faithfulness, correctness, citation accuracy, abstention for generation",
+        "Swap-one-component and gold-context diagnosis",
+        "Segmented error analysis",
+        "CI gate for changes"
+      ],
+      "followUps": [
+        "You have no labelled relevant documents yet. How do you bootstrap the eval set?"
+      ],
+      "redFlags": [
+        "One end-to-end 'quality score' with no breakdown",
+        "Changing several components at once and comparing averages"
+      ],
+      "askedAt": [
+        "ai-lab",
+        "product"
+      ],
+      "reported": [
+        {
+          "company": "EPAM Systems",
+          "round": "RAG project deep dive (evaluating retrieval and generation)",
+          "level": "Senior AI engineer",
+          "source": "https://leetcode.com/discuss/post/7876633/epam-systems-senior-ai-engineer-intervie-4l0h/"
+        }
+      ]
+    },
+    {
+      "id": "ai-034",
+      "level": "mid",
+      "topic": "Agents",
+      "type": "scenario",
+      "question": "Your agent gets stuck calling the same tool over and over (or bounces between two tools) until it hits the step limit. How do you debug and fix it?",
+      "answer": "**Debug with traces, not guesses:** look at the full trajectory (prompt, each tool call's arguments and result, the model's reasoning text if available). Common patterns:\n\n1. **Tool result doesn't tell the model it succeeded or what to do next:** e.g. a search returns an empty list or a vague `\"ok\"`. → Return clear, structured results: `{status: 'no_results', suggestion: 'try a broader query'}`, and errors that say how to fix the call.\n2. **Errors the model can't fix:** the same validation error repeated. → Make the error message actionable (which field, allowed values); after N identical failures, stop and escalate.\n3. **Ambiguous or overlapping tools:** `search_docs` vs `search_kb` → merge them or sharpen descriptions with when-to-use guidance.\n4. **Missing termination condition:** the model doesn't know what 'done' looks like → state the goal and completion criteria explicitly; offer a `finish`/`answer` tool.\n5. **Context bloat:** huge tool outputs push the instructions out of focus → truncate/summarise tool results; keep the original task visible.\n6. **Pagination traps:** the model keeps fetching the next page. → Give it a filter tool or a page cap.\n\n**Guardrails in the loop:**\n- Hard limits on steps, tokens and wall time.\n- **Loop detection:** identical (tool, args) seen before → inject a note ('you already tried this; result was X') or stop.\n- Budget per tool (e.g. max 3 web searches).\n\n**Prevent regressions:** add the failing task to the agent eval set and track steps-per-task and loop rate as metrics.",
+      "keyPoints": [
+        "Trace-based diagnosis",
+        "Clear, structured tool results and actionable errors",
+        "Distinct tool descriptions",
+        "Explicit completion criteria / finish tool",
+        "Context management of tool outputs",
+        "Step/token limits, loop detection, per-tool budgets",
+        "Add to eval set, track loop rate"
+      ],
+      "followUps": [
+        "Would switching to a bigger model fix this? How would you check?"
+      ],
+      "redFlags": [
+        "Only raising the step limit",
+        "Debugging without looking at the trajectory"
+      ],
+      "askedAt": [
+        "ai-lab",
+        "startup"
+      ]
+    },
+    {
+      "id": "ai-035",
+      "level": "mid",
+      "topic": "Product engineering",
+      "type": "scenario",
+      "question": "A provider releases a new model version and you want to switch your production feature to it. How do you upgrade safely without surprises in behaviour?",
+      "answer": "**Treat a model change like a code change with unknown blast radius.**\n\n1. **Pin versions:** call dated model ids (not floating aliases) in production so the model doesn't change under you without notice.\n2. **Offline eval first:** run your eval set (golden examples, regression cases from past incidents, edge cases) on old vs new: quality scores, format/schema validity, refusal rate, length, latency, cost per request. Look at **diffs on individual examples**, not just averages.\n3. **Adjust prompts:** new models often follow instructions differently (more literal, more verbose, different tool-use habits). Re-tune the prompt per model and keep prompts versioned alongside the model id.\n4. **Shadow traffic:** send a copy of real requests to the new model, don't show the output, compare with an automated judge and spot checks.\n5. **Canary rollout:** 1% → 10% → 50% → 100% behind a flag, watching product metrics (thumbs down, retries, escalations, task success), errors, latency and cost. Instant rollback by flipping the flag.\n6. **Post-switch monitoring:** drift dashboards for output length, refusal rate, tool-call patterns, schema failures.\n\n**Also:** check the provider's deprecation timeline so you're not forced into a rushed migration, and keep an abstraction layer (gateway) so switching models or providers is configuration, not code.",
+      "keyPoints": [
+        "Pin dated model versions",
+        "Offline eval with per-example diffs",
+        "Re-tune and version prompts per model",
+        "Shadow traffic",
+        "Flagged canary rollout with rollback",
+        "Drift monitoring and deprecation planning"
+      ],
+      "followUps": [
+        "The new model is better on average but worse on one customer segment. What do you do?"
+      ],
+      "redFlags": [
+        "Switching the model id in production and watching for complaints",
+        "Using a floating 'latest' alias in production"
+      ],
+      "askedAt": [
+        "ai-lab",
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "ai-036",
+      "level": "senior",
+      "topic": "RAG",
+      "type": "design",
+      "question": "Users ask multi-hop questions across many financial documents ('How did the CFO's guidance in Q2 compare with actual Q3 revenue?'). Plain RAG fails. How do you handle multi-hop questions, tables and Graph RAG?",
+      "answer": "**Why plain RAG fails:** one embedding search for the whole question retrieves chunks similar to the question as a whole, not the separate facts it depends on (Q2 guidance, Q3 actuals); tables get chunked into meaningless fragments; entity relationships (who is the CFO, which subsidiary) span documents.\n\n**1. Query decomposition / agentic retrieval:** have the model break the question into sub-questions, retrieve for each, and possibly iterate (retrieve → read → decide the next query), then synthesise. Budget the number of hops and cache sub-results.\n\n**2. Better ingestion for structured content:**\n- Parse tables into structured form (rows/columns with headers repeated per chunk, or store as JSON/CSV and query them); keep table captions and units.\n- Extract key metrics into a **structured store** (company, metric, period, value, source) so numeric comparisons are a query, not a text-matching problem. The LLM can generate SQL against it (text-to-SQL with a restricted schema).\n- Rich metadata: company, filing type, fiscal period, date → filter before semantic search.\n\n**3. Graph RAG:** extract entities and relations (person —role→ company, company —subsidiary_of→ company, report —covers→ period) into a knowledge graph; retrieval follows edges to gather connected facts, and community summaries help with 'global' questions. Costs: extraction expense and errors, keeping the graph updated. Use it when relationships are central; skip it for simple lookups.\n\n**4. Routing:** classify the question (lookup, numeric comparison, relationship, summary) and send it to the right path: vector search, SQL over extracted metrics, graph traversal, or a combination.\n\n**5. Evaluation:** a multi-hop test set with the gold supporting facts for each hop; measure per-hop retrieval recall and final answer correctness; numbers must exactly match sources (check with code, not only an LLM judge).",
+      "keyPoints": [
+        "Why single-shot retrieval fails for multi-hop",
+        "Query decomposition and iterative/agentic retrieval",
+        "Table parsing and structured metric extraction",
+        "Metadata filtering",
+        "Graph RAG: when it helps and its costs",
+        "Question routing",
+        "Per-hop and numeric-exactness evaluation"
+      ],
+      "followUps": [
+        "How do you keep the knowledge graph correct when new filings arrive daily?"
+      ],
+      "redFlags": [
+        "Increasing top-k until the answer appears",
+        "Letting the LLM do arithmetic on numbers pulled from text without verification"
+      ],
+      "askedAt": [
+        "ai-lab",
+        "fintech"
+      ],
+      "reported": [
+        {
+          "company": "EPAM Systems",
+          "round": "RAG project deep dive (multi-hop, tables, Graph RAG)",
+          "level": "Senior AI engineer",
+          "source": "https://leetcode.com/discuss/post/7876633/epam-systems-senior-ai-engineer-intervie-4l0h/"
+        }
+      ]
+    },
+    {
+      "id": "ai-037",
+      "level": "senior",
+      "topic": "AI system design",
+      "type": "design",
+      "question": "Design a long-running research agent: the user asks a question, the agent searches and reads sources for 10–30 minutes, and returns a cited report. Make it reliable and affordable.",
+      "answer": "**Requirements:** runs minutes to an hour; survives crashes and deploys; shows progress; can be cancelled; respects a cost budget; final report with verifiable citations; many concurrent users.\n\n**Architecture:**\n- **API:** `POST /research {question, depth}` → `202 {jobId}`; progress via SSE/WebSocket (`step`, `source_found`, `draft_ready`); `POST /research/{id}/cancel`.\n- **Durable execution:** run the agent as a workflow on a durable engine (Temporal, a workflow/queue system, or a job table with checkpoints). Each step (plan, search, fetch, read, write) is a recorded activity, so a crash resumes from the last completed step instead of restarting and re-paying for tokens.\n- **Orchestrator + workers:** a planner model breaks the question into sub-questions; parallel worker tasks search and read (with concurrency limits per user and per site); a writer synthesises.\n- **State:** a research notebook in storage (sources with URL, fetched content hash, extracted claims with quotes), not an ever-growing chat history. Each step gets a compact summary of what's known, which keeps context small.\n- **Budgets:** max tokens, tool calls, wall time and money per job; the planner sees remaining budget; stop gracefully with a partial report.\n- **Model routing:** small/cheap models for extraction and summarisation, the strong model for planning and final writing; prompt caching for shared instructions.\n- **Citations:** every claim in the report maps to a stored quote; a verification pass checks that each cited quote exists in the fetched source.\n- **Safety:** fetched pages are untrusted (prompt injection): tools are read-only, content is wrapped as data, no actions beyond search/fetch.\n- **Observability and evals:** per-step traces, cost per job, success rate; an eval set of research questions graded on coverage, citation accuracy and factual errors.",
+      "keyPoints": [
+        "Async job API with progress and cancel",
+        "Durable execution with checkpoints",
+        "Planner/worker/writer structure with parallelism",
+        "Notebook state instead of raw history",
+        "Token, time and money budgets with graceful stop",
+        "Model routing and caching",
+        "Citation verification, injection safety, evals"
+      ],
+      "followUps": [
+        "The job crashes at minute 25. Walk through exactly what happens on resume."
+      ],
+      "redFlags": [
+        "One giant synchronous HTTP request",
+        "Keeping all fetched pages in the context window"
+      ],
+      "askedAt": [
+        "ai-lab",
+        "startup"
+      ],
+      "reported": [
+        {
+          "company": "Harvey",
+          "year": 2026,
+          "round": "System design (long-running research agent)",
+          "level": "Software engineer, agents",
+          "source": "https://cowinx.com/interviews/harvey-software-engineer-agents-interview-experience"
+        }
+      ]
+    },
+    {
+      "id": "ai-038",
+      "level": "senior",
+      "topic": "MCP",
+      "type": "design",
+      "question": "You're exposing internal systems (tickets, customer data, deployments) to agents through MCP servers. How do you secure them?",
+      "answer": "**Threats:** an agent misled by prompt injection (from a ticket body, email or web page) calls tools it shouldn't; over-broad credentials let one compromised server reach everything; data leaks through tool results; malicious or spoofed third-party MCP servers.\n\n**Controls:**\n1. **Authentication and identity:** remote MCP servers use OAuth (per the MCP authorization spec) so calls carry the **end user's identity**, not a shared admin key. The server enforces that user's permissions in the backing system (RBAC/row-level access).\n2. **Least privilege tools:** narrow, purpose-built tools (`get_ticket(id)`, `add_comment`) instead of `run_sql` or generic HTTP; separate read and write servers; scopes per tool.\n3. **Human confirmation for impactful actions:** deploys, deletes, sending messages, refunds require explicit user approval in the client, with the exact action shown. Rate limits and amount caps for the rest.\n4. **Treat tool outputs as untrusted:** label them as data, strip or neutralise instructions, and don't let content from one tool trigger high-risk tools without confirmation (taint tracking: after reading external content, restrict which tools are allowed).\n5. **Data minimisation:** return only needed fields; redact secrets/PII; respect data residency.\n6. **Supply chain:** allow-list approved MCP servers; pin versions; review tool descriptions (they're prompts too and can carry injected instructions); run local servers sandboxed.\n7. **Audit and monitoring:** log every tool call with user, agent, arguments and result size; alert on unusual patterns (bulk reads, off-hours deploy attempts).\n8. **Testing:** red-team with injected content in tickets/pages; include those cases in CI evals.",
+      "keyPoints": [
+        "Threat model incl. injection and over-broad credentials",
+        "User-delegated OAuth identity and backend permission checks",
+        "Narrow least-privilege tools, read/write separation",
+        "Human confirmation for impactful actions",
+        "Untrusted tool output and taint-style restrictions",
+        "Data minimisation, server allow-listing and pinning",
+        "Audit logs, alerts and red-team evals"
+      ],
+      "followUps": [
+        "A tool description in a third-party MCP server contains hidden instructions. How would you detect and stop that?"
+      ],
+      "redFlags": [
+        "One service account with admin rights behind every tool",
+        "Relying on the system prompt to stop unsafe tool use"
+      ],
+      "askedAt": [
+        "ai-lab",
+        "product",
+        "faang"
+      ]
+    },
+    {
+      "id": "ai-039",
+      "level": "staff",
+      "topic": "AI system design",
+      "type": "design",
+      "question": "Ten teams are building agents independently with different frameworks, no shared evals and growing costs. Design the internal agent platform and the rollout.",
+      "answer": "**Goal:** make the safe, observable, cost-controlled path the easiest path, without blocking teams' experimentation.\n\n**Platform building blocks (paved road):**\n- **LLM gateway** (see ai-010): one entry point for all model calls with routing, fallbacks, caching, quotas, cost attribution per team/feature, PII redaction.\n- **Tool registry:** approved tools/MCP servers with owners, scopes, risk levels and auth; agents request tools rather than embedding credentials.\n- **Durable runtime:** a standard way to run long or multi-step agents (workflow engine, checkpoints, retries, human-approval steps, timeouts).\n- **Tracing and evals:** OpenTelemetry-style traces for every run (prompts, tool calls, tokens, latency); a shared eval service where each agent registers its eval set and quality gates; online feedback capture.\n- **Safety layer:** injection defences, output filters, confirmation policies for high-risk tools, audit logs.\n- **Templates/SDK:** a starter that wires all of the above, in the main languages (TypeScript, Python); framework-agnostic interfaces so teams can keep LangGraph/own loops if they integrate with the gateway, registry and tracing.\n\n**Governance (lightweight):** risk tiers: internal low-risk agents self-serve; customer-facing or write-capable agents need an eval report, security review and staged rollout.\n\n**Rollout:**\n1. Interview teams and measure: spend, incidents, duplicated work. Pick two willing teams as design partners.\n2. Ship the gateway first (immediate cost visibility and savings), then tracing, then evals, then the registry and runtime.\n3. Migrate by value: make the platform clearly better (free observability, higher quotas), and set a date after which production model calls must go through the gateway.\n4. Metrics: % of traffic through the gateway, cost per successful task, incidents, time-to-first-agent for a new team, eval coverage.\n\n**Pitfalls:** building a heavy framework nobody wants, centralising every decision, and freezing on today's model APIs; keep interfaces thin and versioned.",
+      "keyPoints": [
+        "Paved-road philosophy",
+        "Gateway, tool registry, durable runtime, tracing, evals, safety",
+        "Framework-agnostic SDK/templates",
+        "Risk-tiered governance",
+        "Phased rollout starting with highest-value piece",
+        "Adoption and outcome metrics",
+        "Avoiding over-centralisation"
+      ],
+      "followUps": [
+        "A team says the platform slows them down. How do you respond?"
+      ],
+      "redFlags": [
+        "Mandating one agent framework for everyone on day one",
+        "No cost attribution per team"
+      ],
+      "askedAt": [
+        "ai-lab",
+        "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "ai-040",
+      "level": "staff",
+      "topic": "Strategy",
+      "type": "scenario",
+      "question": "Leadership asks whether the AI features shipped this year are working. How do you measure their real impact and decide what to invest in, fix or shut down?",
+      "answer": "**Define success per feature before arguing about models:**\n- **Outcome metrics** tied to the business goal: resolution rate without a human (support bot), time saved per task (internal copilot), conversion or retention lift (product feature), revenue from paid tiers.\n- **Quality metrics:** task success on eval sets, groundedness/accuracy, escalation and override rates, user feedback (thumbs, edits, retries).\n- **Cost and reliability:** cost per successful task (not per call), latency, error rate.\n- **Risk:** incidents, policy violations, complaints, compliance findings.\n\n**Measure causally where possible:** A/B tests or holdouts (some users without the feature) rather than before/after comparisons; for internal tools, time-and-motion samples or matched cohorts. Watch for adoption vs usage: daily active use, repeat usage, and whether outputs are actually accepted.\n\n**Portfolio review (e.g. quarterly):**\n| Signal | Action |\n|---|---|\n| High value, acceptable quality, cost OK | Invest: scale, expand use cases |\n| High value, quality or cost problems | Fix: evals, retrieval, model routing, smaller fine-tuned model |\n| Low usage or no measurable lift after a fair trial | Shut down or merge; free the team |\n\n**Make it repeatable:** a standard AI feature scorecard (owner, goal metric, eval coverage, cost per task, incidents), dashboards fed by the gateway and product analytics, and a rule that new AI features launch with a measurement plan.\n\n**Communicating:** present ranges and confidence, not just wins; include total cost of ownership (team time, evaluation, vendor spend), and recommend specific decisions.",
+      "keyPoints": [
+        "Outcome, quality, cost and risk metrics per feature",
+        "Cost per successful task",
+        "Causal measurement: A/B, holdouts, cohorts",
+        "Adoption vs genuine usage",
+        "Invest/fix/shut-down portfolio decisions",
+        "Standard scorecard and measurement plans",
+        "Honest communication incl. total cost"
+      ],
+      "followUps": [
+        "A feature leadership loves shows no measurable lift. How do you handle that conversation?"
+      ],
+      "redFlags": [
+        "Reporting number of AI features shipped as success",
+        "Only measuring model accuracy, not business outcomes"
+      ],
+      "askedAt": [
+        "faang",
+        "product",
+        "ai-lab"
       ]
     }
   ]

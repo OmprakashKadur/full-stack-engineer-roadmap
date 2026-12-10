@@ -4,7 +4,7 @@
 
 1. Recruiter screen (20–30 min) → 2. Technical screen (45–60 min, DSA or practical) → 3. Onsite/virtual loop (4–6 rounds): DSA ×1–2, machine coding / practical, system design, domain deep-dive / project, behavioral / hiring manager → 4. Debrief & leveling → 5. Offer.
 
-AI-focused roles often swap one DSA round for an **LLM take-home or live build** (RAG/agent) and add an **AI system design** round. DevOps roles add a **live troubleshooting** round (broken VM/container/cluster).
+AI-focused roles often swap one DSA round for an **LLM take-home or live build** (RAG/agent) and add an **AI system design** round. DevOps roles add a **live troubleshooting** round (broken VM/container/cluster). Forward deployed engineer (FDE) loops add **decomposition**, **learning** and **re-engineering** rounds and often a customer role-play (see the FDE section below).
 
 ---
 
@@ -49,6 +49,15 @@ Prepare a one-page sheet per project: problem → architecture diagram → 3 key
 ## Live troubleshooting (DevOps)
 
 Think out loud with a method: **observe** (what's the symptom, since when, what changed?) → **hypothesize** → **test with the cheapest command** → narrow down. Start from outside in (DNS → network → LB → service → process → logs → resources).
+
+## Forward deployed engineer rounds
+
+- **Decomposition (45–60 min):** a vague real-world problem. Ask questions before solving, break it into parts, commit to a practical first version with a data model, then extend it and name a success metric. Large unchecked assumptions and jumping straight to a clever solution are the usual failures.
+- **Learning (60 min):** documentation for something new plus staged tasks. Skim for core concepts, run tiny experiments, think aloud, ask specific questions, and finish tasks cleanly rather than starting all of them.
+- **Re-engineering / debugging:** someone else's code with a bug. Build a minimal example with a known answer, find the root cause, fix it minimally, add a test.
+- **Customer role-play:** the interviewer is an unhappy or vague stakeholder. Understand the need, don't promise in the room, offer options, follow up in writing.
+
+Practise with the [FDE question bank](../questions/fde.json) and the [FDE roadmap](../roadmap/fde.md).
 
 ## Behavioral / hiring manager
 

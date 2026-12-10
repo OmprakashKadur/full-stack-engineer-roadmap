@@ -1,116 +1,966 @@
 {
   "domain": "cs-fundamentals",
   "title": "CS Fundamentals (OS, networks, DBMS)",
-  "version": "1",
-  "lastReviewed": "2026-12-09",
+  "version": "2",
+  "lastReviewed": "2026-12-10",
   "questions": [
     {
-      "id": "cs-001", "level": "junior", "topic": "Operating systems", "type": "concept", "market": ["india"],
+      "id": "cs-001",
+      "level": "junior",
+      "topic": "Operating systems",
+      "type": "concept",
+      "market": [
+        "india"
+      ],
       "question": "Process vs thread: what's the difference?",
       "answer": "A **process** is a running program with its **own address space** (memory), file descriptors and resources; the OS isolates processes from each other. A **thread** is a unit of execution **inside** a process; threads of one process **share** memory and resources but each has its own stack, registers and program counter.\n\n| | Process | Thread |\n|---|---|---|\n| Memory | Isolated | Shared within process |\n| Creation/switch cost | Higher | Lower |\n| Communication | IPC (pipes, sockets, shared memory) | Shared variables (needs synchronisation) |\n| Crash impact | Contained | Can bring down the whole process |\n\nPractical examples: Chrome uses processes per site for isolation; a web server uses a thread pool for throughput; Node.js runs JS on one thread plus a libuv thread pool; Python's multiprocessing sidesteps the GIL with processes.",
-      "keyPoints": ["Address space isolation vs sharing", "Per-thread stack and registers", "Cost of creation and context switches", "Communication mechanisms", "Real-world examples"],
-      "followUps": ["What does a context switch save and restore?"],
-      "redFlags": ["'Threads are lightweight processes' with nothing about shared memory"],
-      "askedAt": ["product", "startup"]
+      "keyPoints": [
+        "Address space isolation vs sharing",
+        "Per-thread stack and registers",
+        "Cost of creation and context switches",
+        "Communication mechanisms",
+        "Real-world examples"
+      ],
+      "followUps": [
+        "What does a context switch save and restore?"
+      ],
+      "redFlags": [
+        "'Threads are lightweight processes' with nothing about shared memory"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ]
     },
     {
-      "id": "cs-002", "level": "junior", "topic": "Operating systems", "type": "concept", "market": ["india"],
+      "id": "cs-002",
+      "level": "junior",
+      "topic": "Operating systems",
+      "type": "concept",
+      "market": [
+        "india"
+      ],
       "question": "What is a deadlock? State the four necessary conditions and how to prevent it.",
       "answer": "A deadlock is when two or more threads/processes each wait for a resource held by another, so none can proceed. Example: T1 holds lock A and waits for B; T2 holds B and waits for A.\n\n**Coffman conditions (all four must hold):**\n1. **Mutual exclusion:** a resource can be held by only one at a time.\n2. **Hold and wait:** holding one resource while waiting for another.\n3. **No preemption:** resources can't be forcibly taken away.\n4. **Circular wait:** a cycle of waiting.\n\n**Prevention:** break any one condition. The most practical is **global lock ordering** (always acquire A before B, which breaks circular wait); others are acquiring all locks at once, using `tryLock` with timeouts and backing off. **Avoidance:** Banker's algorithm (theoretical). **Detection:** a wait-for graph with a victim abort, which is what databases do; they detect deadlocks and kill one transaction, so apps must **retry**.",
-      "keyPoints": ["Definition with example", "All four Coffman conditions", "Lock ordering as practical prevention", "Timeouts/tryLock", "DB deadlock detection and retry"],
-      "followUps": ["Difference between deadlock, livelock and starvation?"],
-      "redFlags": ["Listing conditions with no practical prevention"],
-      "askedAt": ["product", "startup"]
+      "keyPoints": [
+        "Definition with example",
+        "All four Coffman conditions",
+        "Lock ordering as practical prevention",
+        "Timeouts/tryLock",
+        "DB deadlock detection and retry"
+      ],
+      "followUps": [
+        "Difference between deadlock, livelock and starvation?"
+      ],
+      "redFlags": [
+        "Listing conditions with no practical prevention"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ]
     },
     {
-      "id": "cs-003", "level": "junior", "topic": "Operating systems", "type": "concept", "market": ["india"],
+      "id": "cs-003",
+      "level": "junior",
+      "topic": "Operating systems",
+      "type": "concept",
+      "market": [
+        "india"
+      ],
       "question": "What is virtual memory? Explain paging and page faults.",
       "answer": "**Virtual memory** gives each process the illusion of a large, private, contiguous address space. The OS and the CPU's **MMU** translate virtual addresses to physical addresses.\n\n**Paging:** memory is split into fixed-size **pages** (commonly 4 KB) mapped to physical **frames** via **page tables**. A **TLB** caches recent translations because walking page tables is slow.\n\n**Page fault:** the process touches a page that isn't in physical memory. The OS loads it (from disk/swap, or allocates a zeroed page), updates the page table and resumes. Minor faults are cheap; major faults (disk I/O) are slow.\n\nBenefits: isolation between processes, memory larger than RAM, shared libraries mapped once, copy-on-write after fork, memory-mapped files. Downside: **thrashing**, when the working set exceeds RAM and the system spends its time swapping. In containers, there's usually no swap, so you get OOM kills instead.",
-      "keyPoints": ["Virtual-to-physical translation via MMU", "Pages, frames, page tables, TLB", "Page fault handling, minor vs major", "Benefits incl. isolation and COW", "Thrashing / OOM"],
-      "followUps": ["Why do huge pages help databases?"],
-      "redFlags": ["Confusing virtual memory with swap space only"],
-      "askedAt": ["product", "faang"]
+      "keyPoints": [
+        "Virtual-to-physical translation via MMU",
+        "Pages, frames, page tables, TLB",
+        "Page fault handling, minor vs major",
+        "Benefits incl. isolation and COW",
+        "Thrashing / OOM"
+      ],
+      "followUps": [
+        "Why do huge pages help databases?"
+      ],
+      "redFlags": [
+        "Confusing virtual memory with swap space only"
+      ],
+      "askedAt": [
+        "product",
+        "faang"
+      ]
     },
     {
-      "id": "cs-004", "level": "junior", "topic": "Networking", "type": "concept",
+      "id": "cs-004",
+      "level": "junior",
+      "topic": "Networking",
+      "type": "concept",
       "question": "TCP vs UDP: differences and when to use each.",
       "answer": "**TCP:** connection-oriented (3-way handshake), **reliable** (acks and retransmission), **ordered** byte stream, flow control (receiver window) and congestion control. Costs: handshake latency, head-of-line blocking (one lost packet stalls later data).\n\n**UDP:** connectionless datagrams, no delivery or ordering guarantees, minimal overhead, no head-of-line blocking.\n\n**Use TCP** for web (HTTP/1.1, HTTP/2), databases, APIs, file transfer: anything that needs every byte in order.\n**Use UDP** for latency-sensitive or loss-tolerant traffic: DNS queries, video/voice calls, online games, and as the base for **QUIC/HTTP/3**, which builds its own reliability and encryption on UDP per stream to avoid TCP's head-of-line blocking and to allow connection migration (Wi-Fi to mobile).",
-      "keyPoints": ["Reliability, ordering, flow and congestion control", "Handshake cost", "Head-of-line blocking", "Use cases for each", "QUIC builds on UDP"],
-      "followUps": ["What is TCP slow start?", "Why does DNS use UDP but fall back to TCP?"],
-      "redFlags": ["'UDP is unreliable so it's bad'"],
-      "askedAt": ["product", "startup", "faang"]
+      "keyPoints": [
+        "Reliability, ordering, flow and congestion control",
+        "Handshake cost",
+        "Head-of-line blocking",
+        "Use cases for each",
+        "QUIC builds on UDP"
+      ],
+      "followUps": [
+        "What is TCP slow start?",
+        "Why does DNS use UDP but fall back to TCP?"
+      ],
+      "redFlags": [
+        "'UDP is unreliable so it's bad'"
+      ],
+      "askedAt": [
+        "product",
+        "startup",
+        "faang"
+      ]
     },
     {
-      "id": "cs-005", "level": "junior", "topic": "DBMS", "type": "concept", "market": ["india"],
+      "id": "cs-005",
+      "level": "junior",
+      "topic": "DBMS",
+      "type": "concept",
+      "market": [
+        "india"
+      ],
       "question": "Explain database normalisation (1NF, 2NF, 3NF). When would you denormalise?",
       "answer": "Normalisation removes redundancy so each fact is stored once, avoiding update/insert/delete anomalies.\n\n- **1NF:** atomic values, no repeating groups (no comma-separated tags in one column).\n- **2NF:** 1NF + every non-key column depends on the **whole** primary key (no partial dependency on part of a composite key).\n- **3NF:** 2NF + no **transitive** dependencies (non-key columns depend only on the key). Example: storing `city_name` alongside `city_id` in an orders table violates 3NF; move it to a `cities` table.\n- (BCNF: every determinant is a candidate key.)\n\n**Denormalise** deliberately for read performance: precomputed counters (`comment_count`), copying the price onto an order line (it's historical data, so it *should* be copied), materialised views or read models for dashboards, and document stores where data is read as a unit. The cost: you must keep the copies consistent (triggers, events, background jobs).",
-      "keyPoints": ["Purpose: avoid anomalies", "1NF/2NF/3NF with examples", "Denormalisation for reads", "Historical snapshots are not redundancy", "Consistency cost"],
-      "followUps": ["Design tables for a many-to-many relationship (students and courses)"],
-      "redFlags": ["'Always normalise to the highest form'"],
-      "askedAt": ["product", "startup"]
+      "keyPoints": [
+        "Purpose: avoid anomalies",
+        "1NF/2NF/3NF with examples",
+        "Denormalisation for reads",
+        "Historical snapshots are not redundancy",
+        "Consistency cost"
+      ],
+      "followUps": [
+        "Design tables for a many-to-many relationship (students and courses)"
+      ],
+      "redFlags": [
+        "'Always normalise to the highest form'"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ]
     },
     {
-      "id": "cs-006", "level": "mid", "topic": "Operating systems", "type": "concept",
+      "id": "cs-006",
+      "level": "mid",
+      "topic": "Operating systems",
+      "type": "concept",
       "question": "What are user mode vs kernel mode, system calls and context switches, and why do they matter for performance?",
       "answer": "The CPU runs application code in **user mode** (restricted) and OS code in **kernel mode** (full hardware access). An app requests OS services (read a file, send on a socket, allocate memory) through a **system call**, which switches into kernel mode and back. Each crossing has a cost (hundreds of nanoseconds or more, more with security mitigations).\n\nA **context switch** saves one thread's registers and state and loads another's. Switching between processes may also flush or retag TLB entries, and it cools CPU caches.\n\n**Why it matters:**\n- Many tiny syscalls (writing 1 byte at a time) are slow → buffer I/O.\n- Thousands of threads → context-switch overhead and memory per stack, which is why event loops (Node, nginx), async I/O and `epoll`/`io_uring` scale better for many connections.\n- Tools: `strace -c` counts syscalls; `vmstat` shows context switches (cs) per second.",
-      "keyPoints": ["Privilege levels", "Syscalls as the boundary with cost", "What a context switch saves", "Cache/TLB effects", "Batching and event-driven designs", "Measuring tools"],
-      "followUps": ["What does io_uring improve over epoll?"],
-      "redFlags": ["Thinking syscalls are free"],
-      "askedAt": ["product", "faang"]
+      "keyPoints": [
+        "Privilege levels",
+        "Syscalls as the boundary with cost",
+        "What a context switch saves",
+        "Cache/TLB effects",
+        "Batching and event-driven designs",
+        "Measuring tools"
+      ],
+      "followUps": [
+        "What does io_uring improve over epoll?"
+      ],
+      "redFlags": [
+        "Thinking syscalls are free"
+      ],
+      "askedAt": [
+        "product",
+        "faang"
+      ]
     },
     {
-      "id": "cs-007", "level": "mid", "topic": "Operating systems", "type": "concept", "market": ["india"],
+      "id": "cs-007",
+      "level": "mid",
+      "topic": "Operating systems",
+      "type": "concept",
+      "market": [
+        "india"
+      ],
       "question": "Explain common CPU scheduling algorithms and their trade-offs.",
       "answer": "- **FCFS (first come, first served):** simple; one long job makes everyone wait (convoy effect).\n- **SJF / SRTF (shortest job first / shortest remaining time):** minimises average waiting time but needs to predict burst lengths, and long jobs can **starve**.\n- **Round Robin:** each process gets a time **quantum** in turn. Good responsiveness; too small a quantum means context-switch overhead, too large degrades to FCFS.\n- **Priority scheduling:** highest priority first; prevent starvation with **aging** (priority rises while waiting).\n- **Multilevel feedback queue:** multiple queues with different quanta; processes move down if CPU-heavy, up if interactive. Approximates SJF without knowing burst lengths.\n- **Linux CFS / EEVDF:** tracks 'virtual runtime' and gives the CPU to the task that has had the least, weighted by nice value. Aims for fairness.\n\nMetrics: throughput, turnaround time, waiting time, response time, fairness. Containers interact with this via cgroup CPU shares/quotas, which is where CPU throttling comes from.",
-      "keyPoints": ["Several algorithms explained", "Convoy effect and starvation", "Quantum trade-off", "Aging", "MLFQ and Linux fairness", "Link to cgroup throttling"],
-      "followUps": ["Compute average waiting time for a given set of jobs under SJF vs RR"],
-      "redFlags": ["Only naming algorithms with no trade-offs"],
-      "askedAt": ["product"]
+      "keyPoints": [
+        "Several algorithms explained",
+        "Convoy effect and starvation",
+        "Quantum trade-off",
+        "Aging",
+        "MLFQ and Linux fairness",
+        "Link to cgroup throttling"
+      ],
+      "followUps": [
+        "Compute average waiting time for a given set of jobs under SJF vs RR"
+      ],
+      "redFlags": [
+        "Only naming algorithms with no trade-offs"
+      ],
+      "askedAt": [
+        "product"
+      ]
     },
     {
-      "id": "cs-008", "level": "mid", "topic": "Networking", "type": "concept",
+      "id": "cs-008",
+      "level": "mid",
+      "topic": "Networking",
+      "type": "concept",
       "question": "Walk through a TLS 1.3 handshake. What does HTTPS actually protect?",
       "answer": "**TLS 1.3 handshake (1 round trip):**\n1. **ClientHello:** supported cipher suites and the client's ephemeral **key share** (e.g. X25519), plus SNI (the hostname).\n2. **ServerHello:** chosen cipher and the server's key share. Both sides derive shared secrets (ECDHE), and everything after this is encrypted.\n3. Server sends its **certificate** chain and a **CertificateVerify** signature proving it owns the private key, then Finished.\n4. Client **verifies the chain** up to a trusted CA, checks hostname and validity, sends Finished. Application data flows.\n\nResumption can use 0-RTT (with replay risks, so only for idempotent requests).\n\n**HTTPS protects:** confidentiality (encrypted traffic), integrity (tampering detected) and server authentication (you're talking to the real domain). Ephemeral keys give **forward secrecy**.\n\n**It doesn't protect:** the server itself being compromised, malicious content, metadata like the destination IP/hostname (SNI is visible unless Encrypted Client Hello is used), or a user trusting a bad root certificate.",
-      "keyPoints": ["Key exchange with ephemeral keys", "Certificate verification chain", "1-RTT and 0-RTT caveat", "Confidentiality, integrity, authentication", "Forward secrecy", "What it doesn't protect"],
-      "followUps": ["What is certificate pinning and why is it falling out of favour?", "What is mTLS?"],
-      "redFlags": ["Saying the server's certificate encrypts all traffic directly with RSA (TLS 1.2-era RSA key exchange)"],
-      "askedAt": ["product", "faang", "fintech"]
+      "keyPoints": [
+        "Key exchange with ephemeral keys",
+        "Certificate verification chain",
+        "1-RTT and 0-RTT caveat",
+        "Confidentiality, integrity, authentication",
+        "Forward secrecy",
+        "What it doesn't protect"
+      ],
+      "followUps": [
+        "What is certificate pinning and why is it falling out of favour?",
+        "What is mTLS?"
+      ],
+      "redFlags": [
+        "Saying the server's certificate encrypts all traffic directly with RSA (TLS 1.2-era RSA key exchange)"
+      ],
+      "askedAt": [
+        "product",
+        "faang",
+        "fintech"
+      ]
     },
     {
-      "id": "cs-009", "level": "mid", "topic": "DBMS", "type": "concept",
+      "id": "cs-009",
+      "level": "mid",
+      "topic": "DBMS",
+      "type": "concept",
       "question": "Why do databases use B+ trees for indexes instead of binary search trees or hash tables?",
       "answer": "Databases live on **pages** (e.g. 8–16 KB) read from disk/SSD, so the cost that matters is **how many pages you read**.\n\n- **Binary search trees** have fanout 2 → depth ~log₂(n): about 30 levels for a billion rows, which means 30 page reads. Too deep.\n- **B+ trees** have high fanout (hundreds of keys per node) → depth 3–4 for billions of rows. The top levels stay cached in memory, so a lookup is often 1–2 disk reads. All values sit in **leaf nodes linked together**, so **range scans** and `ORDER BY` are just a walk along the leaves.\n- **Hash indexes** give O(1) equality lookups but **no range queries or ordering**, and resizing is costly. They're useful for exact-match cases (and in-memory structures).\n\nOther structures: **LSM trees** (RocksDB, Cassandra) optimise write-heavy workloads by buffering writes in memory and merging sorted files, at some read and compaction cost.",
-      "keyPoints": ["Page-based I/O as the cost model", "High fanout means shallow trees", "Leaf linking enables range scans", "Hash limits", "LSM trees for write-heavy workloads"],
-      "followUps": ["What is write amplification in LSM trees?"],
-      "redFlags": ["'Because B-trees are faster' with no I/O reasoning"],
-      "askedAt": ["product", "faang"]
+      "keyPoints": [
+        "Page-based I/O as the cost model",
+        "High fanout means shallow trees",
+        "Leaf linking enables range scans",
+        "Hash limits",
+        "LSM trees for write-heavy workloads"
+      ],
+      "followUps": [
+        "What is write amplification in LSM trees?"
+      ],
+      "redFlags": [
+        "'Because B-trees are faster' with no I/O reasoning"
+      ],
+      "askedAt": [
+        "product",
+        "faang"
+      ]
     },
     {
-      "id": "cs-010", "level": "mid", "topic": "Runtimes & compilers", "type": "concept",
+      "id": "cs-010",
+      "level": "mid",
+      "topic": "Runtimes & compilers",
+      "type": "concept",
       "question": "How does garbage collection work (e.g. in V8/JVM), and how do memory leaks still happen?",
       "answer": "**Reachability:** objects reachable from **roots** (stack variables, globals, registers) are alive; everything else is garbage.\n\n**Algorithms:**\n- **Mark-and-sweep/compact:** mark reachable objects, free the rest, optionally compact to reduce fragmentation.\n- **Generational:** most objects die young, so allocate in a small **young generation** collected frequently and cheaply (copying/scavenging); survivors are promoted to the **old generation**, collected less often.\n- Modern collectors are **incremental/concurrent** to keep pauses short (V8 Orinoco, JVM G1/ZGC). Reference counting (Python's primary mechanism) frees immediately but needs a cycle detector.\n\n**Leaks still happen** when objects stay **reachable unintentionally:** caches/maps that grow forever (use LRU or WeakMap), event listeners or intervals never removed, closures capturing large objects, global arrays of request data, detached DOM nodes referenced from JS.\n\nDebug with heap snapshots (compare two snapshots, look at retainers), and watch heap growth after GC in production metrics.",
-      "keyPoints": ["Reachability from roots", "Mark-sweep and generational hypothesis", "Concurrent/incremental GC for pauses", "Leak causes: unbounded caches, listeners, closures", "Heap snapshots and retainers"],
-      "followUps": ["What's the difference between WeakMap and Map for caching?"],
-      "redFlags": ["'GC languages can't leak memory'"],
-      "askedAt": ["product", "startup"]
+      "keyPoints": [
+        "Reachability from roots",
+        "Mark-sweep and generational hypothesis",
+        "Concurrent/incremental GC for pauses",
+        "Leak causes: unbounded caches, listeners, closures",
+        "Heap snapshots and retainers"
+      ],
+      "followUps": [
+        "What's the difference between WeakMap and Map for caching?"
+      ],
+      "redFlags": [
+        "'GC languages can't leak memory'"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ]
     },
     {
-      "id": "cs-011", "level": "senior", "topic": "Operating systems", "type": "concept",
+      "id": "cs-011",
+      "level": "senior",
+      "topic": "Operating systems",
+      "type": "concept",
       "question": "What happens on fork() and exec()? What is copy-on-write and where does it matter?",
       "answer": "`fork()` creates a child process that is a copy of the parent: same memory contents, open file descriptors, environment. It returns the child's PID to the parent and 0 to the child. `exec()` **replaces** the current process image with a new program (same PID, new code/memory). Shells run commands with fork + exec (or `posix_spawn`).\n\n**Copy-on-write (COW):** fork doesn't actually copy memory. Parent and child share the physical pages marked read-only; when either writes, the kernel copies just that page. So fork is fast even for big processes.\n\n**Where it matters:**\n- **Redis** snapshots (BGSAVE) fork and let the child write the snapshot; heavy writes during the snapshot cause many page copies → memory can spike up to 2×.\n- Preforking servers (Gunicorn, PHP-FPM) share loaded code between workers, but reference counting in Python touches objects and defeats COW (hence `gc.freeze()`).\n- Forking a process with threads is dangerous: only the calling thread exists in the child, and locks held by other threads stay locked forever.\n- Containers and the OOM killer see the memory once pages are copied.",
-      "keyPoints": ["fork vs exec semantics", "Return values", "COW mechanism", "Redis snapshot memory spike", "Prefork servers and refcount interaction", "Fork with threads hazard"],
-      "followUps": ["Why might a Redis instance get OOM-killed during a snapshot?"],
-      "redFlags": ["Thinking fork copies all memory eagerly"],
-      "askedAt": ["faang", "product"]
+      "keyPoints": [
+        "fork vs exec semantics",
+        "Return values",
+        "COW mechanism",
+        "Redis snapshot memory spike",
+        "Prefork servers and refcount interaction",
+        "Fork with threads hazard"
+      ],
+      "followUps": [
+        "Why might a Redis instance get OOM-killed during a snapshot?"
+      ],
+      "redFlags": [
+        "Thinking fork copies all memory eagerly"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
     },
     {
-      "id": "cs-012", "level": "senior", "topic": "Networking", "type": "concept",
+      "id": "cs-012",
+      "level": "senior",
+      "topic": "Networking",
+      "type": "concept",
       "question": "Compare HTTP/1.1, HTTP/2 and HTTP/3. What is head-of-line blocking at each level?",
       "answer": "- **HTTP/1.1:** text protocol; one request at a time per connection (pipelining is effectively unused), so browsers open ~6 connections per host. **Application-level head-of-line (HOL) blocking:** a slow response blocks the next on that connection. Workarounds were domain sharding and bundling/spriting.\n- **HTTP/2:** binary framing, **multiplexing** many streams over one TCP connection, header compression (HPACK), stream prioritisation. It fixes application-level HOL blocking, but **TCP-level HOL blocking** remains: one lost packet stalls **all** streams, because TCP delivers bytes in order. On lossy mobile networks it can be worse than several HTTP/1.1 connections.\n- **HTTP/3:** HTTP over **QUIC** (on UDP). Streams are independent at the transport layer, so loss on one stream doesn't block the others. TLS 1.3 is built in (0/1-RTT setup), and connection IDs allow **migration** across networks.\n\nPractical effects: bundling matters less with HTTP/2+, but many small requests still have costs; CDNs make HTTP/3 easy to enable; some corporate networks block UDP, so clients fall back to HTTP/2.",
-      "keyPoints": ["HTTP/1.1 connection limits", "HTTP/2 multiplexing and HPACK", "TCP HOL blocking remains in HTTP/2", "QUIC independent streams, built-in TLS, migration", "Practical implications and UDP fallback"],
-      "followUps": ["Why was HTTP/2 server push removed from browsers?"],
-      "redFlags": ["'HTTP/2 completely eliminates head-of-line blocking'"],
-      "askedAt": ["faang", "product"]
+      "keyPoints": [
+        "HTTP/1.1 connection limits",
+        "HTTP/2 multiplexing and HPACK",
+        "TCP HOL blocking remains in HTTP/2",
+        "QUIC independent streams, built-in TLS, migration",
+        "Practical implications and UDP fallback"
+      ],
+      "followUps": [
+        "Why was HTTP/2 server push removed from browsers?"
+      ],
+      "redFlags": [
+        "'HTTP/2 completely eliminates head-of-line blocking'"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "cs-013",
+      "level": "junior",
+      "topic": "Operating systems",
+      "type": "concept",
+      "question": "A single-core CPU appears to run many programs at the same time. How? Explain process states and what a context switch does.",
+      "answer": "A single core runs **one** instruction stream at a time. It looks parallel because the OS **time-slices**: each runnable process (or thread) gets a short quantum (a few milliseconds), then the scheduler switches to another. That's **concurrency** (interleaving) without **parallelism** (simultaneous execution, which needs multiple cores).\n\n**Process states:**\n- **New** → **Ready** (waiting for the CPU) → **Running** → back to **Ready** when its time slice ends (preemption)\n- **Running** → **Waiting/Blocked** when it starts I/O or waits on a lock; → **Ready** when the I/O completes (interrupt)\n- **Running** → **Terminated** on exit\n\nMost programs spend much of their time **waiting for I/O**, and the CPU runs other ready processes meanwhile. That overlap is why multitasking on one core is efficient, not just an illusion.\n\n**Context switch:** triggered by a timer interrupt, a blocking system call or a higher-priority task. The kernel saves the current task's CPU state (registers, program counter, stack pointer) into its process control block, picks the next ready task (scheduler, cs-007), restores that task's state, and, when switching **processes**, changes the address space (page tables), which can flush TLB entries.\n\n**Cost:** a few microseconds directly, plus indirect costs from cold caches and TLB misses. Thread switches within one process are cheaper (same address space). Too many runnable threads cause **thrashing on context switches**, one reason for thread pools and async I/O.",
+      "keyPoints": [
+        "Time-slicing with a quantum",
+        "Concurrency vs parallelism",
+        "Process state transitions",
+        "I/O waiting overlaps with other work",
+        "Context switch steps: save/restore state, scheduler, address space",
+        "Direct and indirect costs; thread vs process switch"
+      ],
+      "followUps": [
+        "How would you measure how many context switches a service is doing, and when is it too many?"
+      ],
+      "redFlags": [
+        "Saying a single core runs processes in parallel",
+        "Not knowing what triggers a context switch"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ],
+      "market": [
+        "india"
+      ],
+      "reported": [
+        {
+          "company": "Media.net",
+          "year": 2026,
+          "round": "Round 1 (CS fundamentals before DSA: one core running a process 'in parallel', context switching)",
+          "level": "SDE 2",
+          "source": "https://leetcode.com/discuss/post/7555944/medianet-sde-2-interview-experience-by-j-l1i2/"
+        }
+      ]
+    },
+    {
+      "id": "cs-014",
+      "level": "junior",
+      "topic": "Operating systems",
+      "type": "concept",
+      "question": "Mutex vs semaphore: what's the difference? Solve the bounded-buffer (producer-consumer) problem with semaphores.",
+      "answer": "**Mutex (mutual exclusion lock):** protects a critical section so **one** thread at a time can enter. It has **ownership**: the thread that locked it must unlock it. Used for protecting shared data.\n\n**Semaphore:** an integer counter with two atomic operations: `wait`/`P`/`acquire` (decrement; block if it would go below zero) and `signal`/`V`/`release` (increment; wake a waiter).\n- **Counting semaphore:** allows up to N concurrent holders, e.g. a pool of 10 database connections.\n- **Binary semaphore** (0/1) looks like a mutex but has **no ownership**: any thread can signal it, which makes it useful for **signalling** between threads ('item ready'), and dangerous as a lock substitute (no priority inheritance, easy misuse).\n\n**Bounded buffer with semaphores (pseudocode):**\n```\nempty = Semaphore(N)    # free slots\nfull  = Semaphore(0)    # filled slots\nmutex = Mutex()\n\nproducer:                    consumer:\n  empty.acquire()              full.acquire()\n  mutex.lock()                 mutex.lock()\n  buffer.put(item)             item = buffer.take()\n  mutex.unlock()               mutex.unlock()\n  full.release()               empty.release()\n```\nOrder matters: acquiring `mutex` **before** `empty` would deadlock when the buffer is full (the producer holds the mutex while waiting, so no consumer can take an item). For the condition-variable version in Python, see conc-005.\n\n**Rule of thumb:** mutex for protecting data, semaphore for limiting concurrency or signalling, condition variable for 'wait until a condition on shared state becomes true'.",
+      "keyPoints": [
+        "Mutex: exclusive access with ownership",
+        "Semaphore: atomic counter with wait/signal",
+        "Counting vs binary semaphores",
+        "No ownership → signalling use, lock-misuse risk",
+        "Bounded buffer with empty/full/mutex",
+        "Acquire order to avoid deadlock"
+      ],
+      "followUps": [
+        "What is priority inversion, and how does priority inheritance in mutexes address it?"
+      ],
+      "redFlags": [
+        "Saying a binary semaphore and a mutex are identical",
+        "Locking the mutex before waiting on `empty`"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ],
+      "market": [
+        "india"
+      ],
+      "reported": [
+        {
+          "company": "NetApp",
+          "year": 2026,
+          "round": "Round 1 (DSA + multithreading: mutexes, semaphores, threads)",
+          "level": "SDE-1",
+          "source": "https://leetcode.com/discuss/post/7594349/netapp-sde1-interview-experience-bangalo-ftjf/"
+        }
+      ]
+    },
+    {
+      "id": "cs-015",
+      "level": "junior",
+      "topic": "Networking",
+      "type": "concept",
+      "question": "Explain the OSI model and the TCP/IP model. Where do HTTP, TLS, TCP, IP, Ethernet, switches and routers fit?",
+      "answer": "**OSI (7 layers, a reference model):**\n| # | Layer | Job | Examples |\n|---|---|---|---|\n| 7 | Application | Application protocols | HTTP, DNS, SMTP, gRPC |\n| 6 | Presentation | Encoding, encryption, compression | TLS (often placed here), JSON/UTF-8 |\n| 5 | Session | Session setup and management | (folded into apps/TLS in practice) |\n| 4 | Transport | Process-to-process delivery, ports | TCP, UDP, QUIC |\n| 3 | Network | Addressing and routing between networks | IP, ICMP; **routers** |\n| 2 | Data link | Delivery within one local network, MAC addresses | Ethernet, Wi-Fi; **switches** |\n| 1 | Physical | Bits on a medium | cables, radio, fibre |\n\n**TCP/IP model (what the internet actually uses, 4 layers):** Application (OSI 5–7) → Transport (4) → Internet (3) → Link (1–2).\n\n**Encapsulation:** an HTTP request is wrapped in a TLS record, then a TCP segment (ports), then an IP packet (IP addresses), then an Ethernet frame (MAC addresses). Each hop's router strips and rebuilds the link-layer frame but leaves the IP packet mostly unchanged (except TTL, and NAT rewriting addresses).\n\n**Why it matters in practice:** it tells you where to debug. 'Connection refused' is layer 4; DNS failure is the application layer; a wrong VLAN or ARP issue is layer 2. Load balancers are described as **L4** (route by IP/port, e.g. AWS NLB) or **L7** (route by HTTP path/headers, e.g. ALB, nginx).",
+      "keyPoints": [
+        "Seven OSI layers with jobs",
+        "TCP/IP four-layer mapping",
+        "Protocol and device placement (switch L2, router L3)",
+        "Encapsulation of an HTTP request",
+        "Using layers to localise faults",
+        "L4 vs L7 load balancers"
+      ],
+      "followUps": [
+        "At which layer does a VPN operate? Does it depend on the VPN?"
+      ],
+      "redFlags": [
+        "Placing routers at layer 2 or TCP at layer 3",
+        "Memorising layers without examples"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ],
+      "market": [
+        "india"
+      ],
+      "reported": [
+        {
+          "company": "WatchGuard Technologies",
+          "year": 2025,
+          "round": "Round 2, technical (explain the OSI model)",
+          "level": "Campus hire",
+          "source": "https://leetcode.com/discuss/post/6989249/watchguard-technologies-interview-experi-c2ya/"
+        }
+      ]
+    },
+    {
+      "id": "cs-016",
+      "level": "junior",
+      "topic": "DBMS",
+      "type": "concept",
+      "question": "What are the ACID properties? Use a bank transfer to explain each, and say how a database actually provides them.",
+      "answer": "Transfer ₹500 from A to B: `UPDATE accounts SET balance = balance - 500 WHERE id = 'A'; UPDATE ... + 500 WHERE id = 'B';`\n\n- **Atomicity:** both updates happen or neither does. If the server crashes after the first update, the transaction is rolled back. *Provided by:* transaction logs (undo information / write-ahead log, cs-027).\n- **Consistency:** the transaction moves the database from one valid state to another: constraints hold (`CHECK (balance >= 0)`, foreign keys, unique keys). The database enforces declared rules; business rules beyond that are the application's job.\n- **Isolation:** concurrent transactions don't see each other's partial work; another transaction never sees A debited but B not yet credited. *Provided by:* locks and/or **MVCC** snapshots, configurable via **isolation levels** (cs-018).\n- **Durability:** once `COMMIT` returns, the transfer survives crashes and power loss. *Provided by:* writing the WAL to disk (`fsync`) before acknowledging the commit, plus replication for machine loss.\n\n**Why it matters with many users:** without transactions, concurrent transfers lose updates or leave money half-moved. With them, application code can reason about each transfer as if it ran alone (to the degree the isolation level guarantees).\n\n**Note:** many NoSQL systems offer atomicity only per document or per key (or optional multi-document transactions with costs), which shapes how you model data there (cs-020).",
+      "keyPoints": [
+        "Atomicity with crash example",
+        "Consistency via constraints vs app rules",
+        "Isolation via locks/MVCC and levels",
+        "Durability via WAL fsync and replication",
+        "Why transactions matter under concurrency",
+        "NoSQL transaction scope differences"
+      ],
+      "followUps": [
+        "Does `COMMIT` returning mean the data is on the replica too?"
+      ],
+      "redFlags": [
+        "Defining consistency as 'replicas agree' (that's the CAP C)",
+        "Not knowing how durability is implemented"
+      ],
+      "askedAt": [
+        "product",
+        "fintech",
+        "startup"
+      ],
+      "market": [
+        "india"
+      ],
+      "reported": [
+        {
+          "company": "Cars24",
+          "year": 2024,
+          "round": "Round 1 (ACID, isolation levels, transactions with many users)",
+          "level": "SDE2 (senior Java developer)",
+          "source": "https://leetcode.com/discuss/post/5011069/cars24-senior-java-developer-sde2-by-ano-jkpw/"
+        },
+        {
+          "company": "PayPay",
+          "year": 2026,
+          "round": "Technical round 1 (ACID, CAP, isolation levels, indexes)",
+          "level": "SDE 2",
+          "source": "https://leetcode.com/discuss/post/7603671/paypay-sde-2-interview-experience-feb-20-uelh/"
+        },
+        {
+          "company": "D. E. Shaw",
+          "year": 2025,
+          "round": "Round 1, screening (OOP, OS and DBMS: ACID properties)",
+          "level": "SDE (new grad)",
+          "source": "https://leetcode.com/discuss/post/6637806/d-e-shaw-co-sde-new-grad-india-april-202-gzvs/"
+        }
+      ]
+    },
+    {
+      "id": "cs-017",
+      "level": "junior",
+      "topic": "DBMS",
+      "type": "concept",
+      "question": "Explain super, candidate, primary, alternate, composite and foreign keys, and what constraints the database enforces for each.",
+      "answer": "Using `students(id, email, roll_no, dept_id)` and `enrollments(student_id, course_id, grade)`:\n\n- **Super key:** any set of columns that uniquely identifies a row (`{id}`, `{id, email}`, `{email, roll_no}`…).\n- **Candidate key:** a **minimal** super key: remove any column and it's no longer unique (`{id}`, `{email}`, `{roll_no}`).\n- **Primary key:** the candidate key you choose as the main identifier (`id`). Enforced as **unique + NOT NULL**, and usually gets the clustered/main index.\n- **Alternate keys:** the other candidate keys (`email`, `roll_no`). Enforce them with `UNIQUE` constraints, or duplicates will creep in.\n- **Composite key:** a key with several columns: `PRIMARY KEY (student_id, course_id)` in `enrollments` stops a student enrolling twice in one course.\n- **Foreign key:** `enrollments.student_id REFERENCES students(id)`: values must exist in the referenced table (**referential integrity**). Options `ON DELETE CASCADE / RESTRICT / SET NULL` decide what happens when the parent row is deleted.\n\n**Practical points:**\n- **Surrogate keys** (auto-increment or UUID) vs **natural keys** (email): surrogates are stable when business values change; keep natural keys unique anyway.\n- Index foreign key columns used in joins and deletes (Postgres doesn't do it automatically; MySQL InnoDB does).\n- `UNIQUE` allows multiple NULLs in most databases; use `NOT NULL` or a partial unique index if that matters.",
+      "keyPoints": [
+        "Super vs candidate (minimality)",
+        "Primary key = unique + not null",
+        "Alternate keys need UNIQUE constraints",
+        "Composite keys for junction tables",
+        "Foreign keys and ON DELETE options",
+        "Surrogate vs natural keys; index FKs; NULL in UNIQUE"
+      ],
+      "followUps": [
+        "UUIDv4 vs auto-increment ids for a primary key: what are the trade-offs for index performance?"
+      ],
+      "redFlags": [
+        "Confusing candidate keys with super keys",
+        "Relying on application checks instead of constraints"
+      ],
+      "askedAt": [
+        "startup",
+        "product"
+      ],
+      "market": [
+        "india"
+      ]
+    },
+    {
+      "id": "cs-018",
+      "level": "mid",
+      "topic": "DBMS",
+      "type": "concept",
+      "question": "Explain isolation levels and the anomalies each allows (dirty read, non-repeatable read, phantom, write skew). What do Postgres and MySQL actually do by default?",
+      "answer": "**Anomalies:**\n- **Dirty read:** reading another transaction's uncommitted change (which may be rolled back).\n- **Non-repeatable read:** reading the same row twice in one transaction and getting different values because another transaction committed in between.\n- **Phantom:** re-running a range query (`WHERE amount > 100`) returns new rows inserted by another transaction.\n- **Lost update:** two read-modify-write cycles overwrite each other.\n- **Write skew:** two transactions read an overlapping set, each makes a decision and updates **different** rows, together breaking a rule. Classic: two doctors on call, each checks 'at least 2 on call' and goes off call; result: nobody on call.\n\n**Levels (SQL standard, weakest to strongest):** Read Uncommitted → Read Committed (no dirty reads) → Repeatable Read (no non-repeatable reads) → Serializable (as if transactions ran one at a time).\n\n**What real databases do:**\n- **Postgres** (MVCC): default **Read Committed**, where each *statement* sees a fresh snapshot. **Repeatable Read** is snapshot isolation: one snapshot per *transaction*, no phantoms, and a concurrent update of the same row fails with a serialization error instead of a lost update; **write skew is still possible**. **Serializable** (SSI) detects dangerous patterns and aborts one transaction with SQLSTATE `40001`, which the application must **retry**. Read Uncommitted behaves as Read Committed.\n- **MySQL InnoDB:** default **Repeatable Read**: plain `SELECT`s read a snapshot, while locking reads (`SELECT … FOR UPDATE`) and updates use next-key/gap locks to block phantoms.\n- Oracle and SQL Server default to Read Committed.\n\n**Choosing:** most apps use Read Committed plus targeted protection: atomic updates (`SET stock = stock - 1 WHERE stock >= 1`), `SELECT … FOR UPDATE` on the rows that matter, or unique constraints. Use Serializable for complex invariants, with retry logic.",
+      "keyPoints": [
+        "Definitions of dirty read, non-repeatable read, phantom, lost update, write skew",
+        "Standard levels",
+        "Postgres RC default and per-statement snapshots",
+        "Postgres RR = snapshot isolation: no phantoms, write skew possible",
+        "SSI aborts with 40001 and needs retries",
+        "MySQL RR default with gap locks",
+        "Practical protections: atomic updates, FOR UPDATE, constraints"
+      ],
+      "followUps": [
+        "Rewrite the doctors-on-call transaction so it's safe under Read Committed."
+      ],
+      "redFlags": [
+        "Thinking Repeatable Read prevents all anomalies",
+        "Using Serializable without retry handling"
+      ],
+      "askedAt": [
+        "fintech",
+        "product"
+      ],
+      "market": [
+        "india"
+      ],
+      "reported": [
+        {
+          "company": "PayPay",
+          "year": 2026,
+          "round": "Technical round 1 (isolation levels; optimistic vs pessimistic locking)",
+          "level": "SDE 2",
+          "source": "https://leetcode.com/discuss/post/7603671/paypay-sde-2-interview-experience-feb-20-uelh/"
+        },
+        {
+          "company": "Paytm",
+          "year": 2025,
+          "round": "Round 3, system design (pessimistic vs optimistic locking, isolation levels with examples)",
+          "level": "SDE-1",
+          "source": "https://leetcode.com/discuss/post/6677259/paytm-interview-experience-sde-1-by-nikh-3u7k/"
+        },
+        {
+          "company": "Dream11",
+          "year": 2024,
+          "round": "Round 2, database (Postgres concurrency control, isolation levels, locks, replication)",
+          "level": "SDE-2",
+          "source": "https://leetcode.com/discuss/post/6023577/dream11-sde-2-interview-experience-offer-a235/"
+        },
+        {
+          "company": "Cars24",
+          "year": 2024,
+          "round": "Round 1 (the four isolation levels and when to use each)",
+          "level": "SDE2 (senior Java developer)",
+          "source": "https://leetcode.com/discuss/post/5011069/cars24-senior-java-developer-sde2-by-ano-jkpw/"
+        }
+      ]
+    },
+    {
+      "id": "cs-019",
+      "level": "mid",
+      "topic": "Operating systems",
+      "type": "coding",
+      "question": "Compare page replacement algorithms (FIFO, LRU, optimal, clock). Show Belady's anomaly, and explain thrashing and how the OS avoids it.",
+      "answer": "When a page fault occurs and all frames are full, the OS must **evict** a page (cs-003).\n\n- **Optimal (OPT/Belady's):** evict the page used furthest in the future. Impossible in practice (needs the future) but the benchmark.\n- **FIFO:** evict the oldest loaded page. Simple, ignores usage, and suffers **Belady's anomaly**: more frames can cause *more* faults.\n- **LRU:** evict the least recently used page. Good approximation of OPT thanks to locality, but exact LRU needs work on every memory access.\n- **Clock (second chance):** pages in a circle with a hardware-set **reference bit**; the hand skips (and clears) pages with the bit set and evicts the first with it clear. Cheap LRU approximation; Linux uses a variant with active/inactive lists.\n\n**Simulation** (Python tab) for the reference string `1 2 3 4 1 2 5 1 2 3 4 5`:\n| Frames | FIFO | LRU | OPT |\n|---|---|---|---|\n| 3 | 9 | 10 | 7 |\n| 4 | **10** | 8 | 6 |\nFIFO gets *worse* with 4 frames: Belady's anomaly. LRU and OPT are **stack algorithms** (the pages kept with n frames are always a subset of those with n + 1), so they can't show it.\n\n**Thrashing:** when processes' active pages (**working sets**) don't fit in RAM, the system spends its time swapping pages in and out; CPU utilisation collapses while disk I/O spikes. Remedies: working-set or page-fault-frequency control (give a process more frames or suspend it), reduce the number of running processes, add RAM. In containers, a too-low memory limit can cause heavy reclaim or OOM kills instead.",
+      "keyPoints": [
+        "OPT as benchmark",
+        "FIFO and Belady's anomaly with numbers",
+        "LRU via locality; cost of exact LRU",
+        "Clock/second chance with reference bits",
+        "Stack algorithms can't show the anomaly",
+        "Thrashing, working sets and remedies"
+      ],
+      "followUps": [
+        "Why does a database often prefer its own buffer cache policy over the OS page cache?"
+      ],
+      "redFlags": [
+        "Claiming more frames always means fewer faults",
+        "Confusing paging with swapping whole processes"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ],
+      "codePython": "def page_faults(refs: list[int], frames: int, policy: str) -> int:\n    \"\"\"Count page faults for FIFO, LRU or OPT (Belady's optimal) replacement.\"\"\"\n    memory: list[int] = []          # FIFO: arrival order; LRU: least recent first\n    faults = 0\n    for i, page in enumerate(refs):\n        if page in memory:\n            if policy == \"LRU\":\n                memory.remove(page)\n                memory.append(page)    # mark as most recently used\n            continue\n        faults += 1\n        if len(memory) == frames:\n            if policy == \"OPT\":\n                future = refs[i + 1:]\n                victim = max(memory, key=lambda p: future.index(p) if p in future else len(future) + 1)\n                memory.remove(victim)  # evict the page used furthest in the future\n            else:\n                memory.pop(0)          # FIFO: oldest arrival; LRU: least recently used\n        memory.append(page)\n    return faults\n\nREFS = [1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5]",
+      "reported": [
+        {
+          "company": "Microsoft",
+          "year": 2025,
+          "round": "Round 1, core CS track (page faults, virtual memory)",
+          "level": "SDE intern",
+          "source": "https://leetcode.com/discuss/post/7400064/microsoft-sde-intern-interview-experienc-y5ap/"
+        }
+      ]
+    },
+    {
+      "id": "cs-020",
+      "level": "mid",
+      "topic": "DBMS",
+      "type": "concept",
+      "question": "SQL vs NoSQL: how do they differ in data model, consistency, scaling and querying? How do you choose for a new feature?",
+      "answer": "**Relational (Postgres, MySQL):** tables with a fixed schema, joins, constraints, multi-row ACID transactions, a powerful declarative query language. Scales vertically and with read replicas; horizontal write scaling needs sharding (or distributed SQL such as CockroachDB, Spanner, Yugabyte).\n\n**NoSQL is several families:**\n- **Key-value** (Redis, DynamoDB): get/put by key, extremely fast and scalable; queries limited to the key (plus secondary indexes in DynamoDB).\n- **Document** (MongoDB, Firestore): JSON-like documents, flexible schema, nested data read in one go; transactions mainly per document (multi-document ones exist with overhead).\n- **Wide-column** (Cassandra, ScyllaDB): partitioned by key, very high write throughput, tunable consistency, queries designed **per access pattern**.\n- **Graph** (Neo4j): relationship-heavy queries (multi-hop traversals).\n- Also search engines (Elasticsearch/OpenSearch) and time-series databases.\n\n**Trade-offs:** NoSQL systems typically gain horizontal scale and flexible schemas by giving up joins, multi-entity transactions or strong consistency by default. You model data **around queries** (denormalise, duplicate), while relational design models **entities** and lets queries vary.\n\n**Choosing:**\n1. Default to a relational database for core business data (orders, payments, users): integrity and ad-hoc queries matter, and Postgres scales further than most products need (JSONB covers flexible fields).\n2. Choose NoSQL for a **specific** need: massive write volume with simple key access (events, IoT), single-digit-millisecond key lookups at scale (sessions, carts), global multi-region writes, or search/graph workloads.\n3. Many systems use both: Postgres as the source of truth, Redis for caching, a search index fed by change data capture.\n\n'Schemaless' still has a schema; it just lives in application code, so validate on write (py-022).",
+      "keyPoints": [
+        "Relational strengths: joins, constraints, transactions",
+        "NoSQL families and their query limits",
+        "Scaling and consistency trade-offs",
+        "Query-driven vs entity-driven modelling",
+        "Default to relational for core data; NoSQL for specific needs",
+        "Polyglot persistence; implicit schemas"
+      ],
+      "followUps": [
+        "Design the data model for a chat app's messages in Cassandra. What's the partition key?"
+      ],
+      "redFlags": [
+        "'NoSQL is faster' without qualification",
+        "Choosing MongoDB to avoid designing a schema"
+      ],
+      "askedAt": [
+        "faang",
+        "fintech",
+        "product"
+      ],
+      "market": [
+        "india"
+      ],
+      "reported": [
+        {
+          "company": "D. E. Shaw",
+          "year": 2025,
+          "round": "Round 2 (CS questions: SQL vs NoSQL)",
+          "level": "SDE (new grad)",
+          "source": "https://leetcode.com/discuss/post/6637806/d-e-shaw-co-sde-new-grad-india-april-202-gzvs/"
+        },
+        {
+          "company": "PayPay",
+          "year": 2026,
+          "round": "Technical round 1 (SQL vs NoSQL; how NoSQL scales horizontally)",
+          "level": "SDE 2",
+          "source": "https://leetcode.com/discuss/post/7603671/paypay-sde-2-interview-experience-feb-20-uelh/"
+        }
+      ]
+    },
+    {
+      "id": "cs-021",
+      "level": "mid",
+      "topic": "Networking",
+      "type": "concept",
+      "question": "Walk through a TCP connection's lifecycle: the three-way handshake, data transfer, the four-way close and TIME_WAIT. What are SYN floods and ephemeral port exhaustion?",
+      "answer": "**Open (three-way handshake):** client `SYN` (with initial sequence number x) → server `SYN-ACK` (its own seq y, ack x+1) → client `ACK` (ack y+1). Both sides now know each other's sequence numbers; this costs **one round trip** before data (TLS adds more, cs-008).\n\n**Data transfer:** bytes are numbered; the receiver acknowledges what it got; lost segments are retransmitted; flow and congestion control limit the sending rate (cs-022).\n\n**Close (four-way):** each direction closes independently: A sends `FIN` → B `ACK`s; later B sends `FIN` → A `ACK`s. A connection can be **half-closed** in between.\n\n**TIME_WAIT:** the side that closes first stays in TIME_WAIT for 2 × MSL (60 s on Linux) so late packets from the old connection can't be confused with a new one using the same address/port tuple, and so the final ACK can be resent if lost.\n\n**Ephemeral port exhaustion:** a client opening many short-lived connections to the **same** destination IP and port leaves thousands of sockets in TIME_WAIT. The client's ephemeral port range (about 28,000 ports by default on Linux) runs out: `connect()` fails with `EADDRNOTAVAIL`. Fixes: **connection pooling / keep-alive** (the real fix), more destination IPs, widening `ip_local_port_range`, `tcp_tw_reuse` for outgoing connections.\n\n**SYN flood:** an attacker sends many SYNs and never completes the handshake, filling the server's half-open connection queue. Defences: **SYN cookies** (the server encodes state in its sequence number instead of storing it), larger backlogs, and upstream DDoS protection.\n\n**Inspect:** `ss -tan state time-wait | wc -l`, `ss -s`.",
+      "keyPoints": [
+        "Handshake with sequence numbers and its RTT cost",
+        "Reliable transfer basics",
+        "Four-way close and half-close",
+        "TIME_WAIT purpose and duration",
+        "Ephemeral port exhaustion and pooling fix",
+        "SYN flood and SYN cookies",
+        "Inspecting with ss"
+      ],
+      "followUps": [
+        "Why do servers usually avoid being the side that closes first?"
+      ],
+      "redFlags": [
+        "Thinking TIME_WAIT is a bug to disable",
+        "Opening a new connection per request at high volume"
+      ],
+      "askedAt": [
+        "product",
+        "faang"
+      ]
+    },
+    {
+      "id": "cs-022",
+      "level": "mid",
+      "topic": "Networking",
+      "type": "concept",
+      "question": "What's the difference between TCP flow control and congestion control? Explain slow start, congestion avoidance, and why a high-latency link can be slow despite high bandwidth.",
+      "answer": "**Flow control** protects the **receiver**: the receiver advertises a **receive window** (free buffer space); the sender never has more unacknowledged bytes in flight than that window. A slow consumer shrinks the window to zero and the sender pauses.\n\n**Congestion control** protects the **network**: the sender keeps a **congestion window (cwnd)** estimating how much the path can carry. Bytes in flight ≤ min(cwnd, receive window).\n- **Slow start:** cwnd starts small (about 10 segments) and **doubles every RTT** until loss or a threshold (`ssthresh`).\n- **Congestion avoidance:** then grows by about one segment per RTT (additive increase).\n- **On loss:** cut cwnd (multiplicative decrease; AIMD). Fast retransmit/recovery avoid restarting from scratch for a single loss.\n- Modern algorithms: **CUBIC** (Linux default, loss-based) and **BBR** (models bottleneck bandwidth and RTT, better on lossy, high-speed links).\n\n**Bandwidth-delay product:** to fill a 1 Gbit/s link with 100 ms RTT you need 1e9 × 0.1 / 8 ≈ **12.5 MB in flight**. If windows (buffers, or cwnd still in slow start) are smaller, throughput is capped at window / RTT regardless of bandwidth. Example: a 64 KB window at 100 ms gives ~5 Mbit/s.\n\n**Practical consequences:**\n- New connections start slow: reuse connections (keep-alive, HTTP/2), use CDNs to cut RTT.\n- Many small requests are **latency-bound**, not bandwidth-bound: batch them.\n- Nagle's algorithm (batching small writes) plus delayed ACKs can add ~40 ms delays to request/response protocols, hence `TCP_NODELAY` in many clients.",
+      "keyPoints": [
+        "Flow control: receive window protects receiver",
+        "Congestion control: cwnd protects network",
+        "Slow start, congestion avoidance, AIMD, fast recovery",
+        "CUBIC vs BBR",
+        "Bandwidth-delay product calculation",
+        "Connection reuse, CDNs, batching, TCP_NODELAY"
+      ],
+      "followUps": [
+        "A file transfer from Mumbai to Virginia tops out at 30 Mbit/s on a 1 Gbit/s link. What do you check?"
+      ],
+      "redFlags": [
+        "Confusing flow control with congestion control",
+        "Assuming bandwidth alone determines throughput"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "cs-023",
+      "level": "mid",
+      "topic": "DBMS",
+      "type": "concept",
+      "question": "What happens inside a database between receiving a SQL query and returning rows? Explain the planner, cost estimates and the three join algorithms.",
+      "answer": "**Pipeline:**\n1. **Parse:** SQL text → syntax tree; syntax errors are caught here.\n2. **Analyse/rewrite:** resolve table and column names and types, expand views, apply rules.\n3. **Plan/optimise:** generate alternative plans (access paths, join orders, join algorithms) and pick the cheapest by **estimated cost**, based on **statistics**: row counts, distinct values, most common values, histograms (collected by `ANALYZE`).\n4. **Execute:** run the plan tree; rows flow up through operators (scan → join → aggregate → sort → limit).\n\n**Access paths:** sequential scan (read everything; best when most rows match), index scan (seek + fetch rows), index-only scan (all needed columns in the index), bitmap scan (many matches via the index, fetched in physical order).\n\n**Join algorithms:**\n- **Nested loop:** for each outer row, look up matches in the inner side (ideally via an index). Best when the outer side is small.\n- **Hash join:** build a hash table on the smaller input, probe with the larger. Best for large, unsorted equality joins; needs memory (`work_mem`) or spills to disk.\n- **Merge join:** both inputs sorted on the join key, then walked together. Good when inputs are already sorted (indexes) or for very large joins.\n\n**Why plans go wrong:** stale or missing statistics, correlated columns the planner assumes independent, functions on columns blocking index use, parameter values with very different selectivity. Read `EXPLAIN (ANALYZE, BUFFERS)` and compare **estimated vs actual rows**: a big mismatch points at the cause. Fixes: `ANALYZE`, extended statistics, better indexes, rewriting the query (sql-024 for composite indexes).",
+      "keyPoints": [
+        "Parse, analyse/rewrite, plan, execute",
+        "Cost-based planning on statistics",
+        "Seq, index, index-only, bitmap scans",
+        "Nested loop, hash, merge join trade-offs",
+        "Causes of bad plans",
+        "EXPLAIN ANALYZE estimated vs actual rows"
+      ],
+      "followUps": [
+        "A query is fast for most customers but takes 30 s for your largest one. What's likely happening in the planner?"
+      ],
+      "redFlags": [
+        "Thinking an index is always faster than a sequential scan",
+        "Never checking estimated vs actual rows"
+      ],
+      "askedAt": [
+        "product",
+        "fintech"
+      ]
+    },
+    {
+      "id": "cs-024",
+      "level": "mid",
+      "topic": "Operating systems",
+      "type": "concept",
+      "question": "Describe a process's memory layout (text, data, BSS, heap, stack). What's the difference between stack and heap allocation, and what causes a stack overflow or fragmentation?",
+      "answer": "**Typical virtual address space layout (low → high addresses):**\n- **Text:** the program's machine code (read-only, shareable between processes running the same binary).\n- **Data:** initialised global and static variables.\n- **BSS:** uninitialised (zeroed) globals and statics; takes no space in the executable file.\n- **Heap:** dynamic allocations (`malloc`/`new`, every object in Java/Python/JS); grows upward via `brk`/`mmap`.\n- **Memory-mapped region:** shared libraries, mapped files, large allocations.\n- **Stack:** one per thread: function call frames (return address, saved registers, local variables); grows downward.\n\n**Stack vs heap:**\n| | Stack | Heap |\n|---|---|---|\n| Allocation | Move the stack pointer: very fast | Allocator search/bookkeeping, or GC |\n| Lifetime | Freed automatically when the function returns | Until freed or garbage-collected |\n| Size | Small and fixed per thread (often 8 MB main thread on Linux, less for others) | Large, limited by RAM/address space |\n| Sharing | Private to the thread | Shared by all threads (needs synchronisation) |\n\n**Stack overflow:** deep or unbounded recursion, or huge local arrays, exceed the stack size and hit a guard page → crash (`SIGSEGV`, `RecursionError` in Python, `RangeError` in JS). Fix with iteration or an explicit stack, or tail calls where supported.\n\n**Heap fragmentation:** after many allocations and frees of varying sizes, free memory is split into small holes; a large allocation can fail (or the process keeps growing) even though total free memory is enough. Allocators reduce it with size classes and arenas (jemalloc, tcmalloc); compacting garbage collectors (JVM, V8) move objects to defragment.\n\n**Security note:** stack buffer overflows can overwrite return addresses, hence stack canaries, non-executable stacks and ASLR.",
+      "keyPoints": [
+        "Text, data, BSS, heap, mmap, stack layout",
+        "Stack per thread, heap shared",
+        "Allocation speed and lifetime differences",
+        "Stack size limits and overflow causes/fixes",
+        "External fragmentation and allocator/GC mitigations",
+        "Buffer overflow protections"
+      ],
+      "followUps": [
+        "Why can a Java service run out of memory even though the heap usage graph looks fine?"
+      ],
+      "redFlags": [
+        "Saying objects in Python or JS live on the stack",
+        "Thinking each thread shares one stack"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ],
+      "market": [
+        "india"
+      ]
+    },
+    {
+      "id": "cs-025",
+      "level": "mid",
+      "topic": "Networking",
+      "type": "coding",
+      "question": "What does 10.0.1.0/24 mean? Explain CIDR, subnet masks, private ranges, NAT and the main differences between IPv4 and IPv6. Split a /16 VPC into /20 subnets.",
+      "answer": "**CIDR:** `10.0.1.0/24` means the first **24 bits** are the network part; the remaining 8 bits number hosts. Mask `255.255.255.0`; 2^8 = 256 addresses, 254 usable on a traditional LAN (network and broadcast addresses reserved; AWS reserves 5 per subnet). Each extra prefix bit halves the size: /16 = 65,536, /20 = 4,096, /28 = 16.\n\n**Private ranges (RFC 1918):** `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`. Not routed on the internet; reused inside every company network and VPC.\n\n**NAT:** a router rewrites private source addresses (and ports) to a public IP so many hosts share one address. It conserves IPv4 addresses but breaks end-to-end reachability (incoming connections need port forwarding or a load balancer). In cloud VPCs, a NAT gateway lets private subnets reach the internet outbound only.\n\n**Two hosts can talk directly** (without a router) only if they're in the same subnet: apply the mask to both addresses and compare (`same_subnet` in the Python tab).\n\n**Splitting a /16 VPC into /20s** gives 16 subnets of 4,096 addresses: `10.0.0.0/20`, `10.0.16.0/20`, `10.0.32.0/20`, … Typical layout: public and private subnets per availability zone, with spare ranges left for growth (ops-010). Avoid overlapping ranges between VPCs you might connect later (peering and VPNs require non-overlapping CIDRs).\n\n**IPv4 vs IPv6:**\n- 32-bit addresses (~4.3 billion, exhausted) vs **128-bit** (written in hex, e.g. `2001:db8::1`).\n- IPv6 doesn't need NAT for address shortage; devices get global addresses (firewalls still control access).\n- Autoconfiguration (SLAAC), no broadcast (multicast instead), simpler fixed-size header, no fragmentation by routers.\n- Most networks run **dual-stack**; clients prefer IPv6 when available ('Happy Eyeballs' falls back quickly).",
+      "keyPoints": [
+        "Prefix length → mask and address count",
+        "Reserved addresses per subnet incl. cloud",
+        "RFC 1918 private ranges",
+        "NAT purpose and trade-offs; NAT gateway",
+        "Same-subnet check by masking",
+        "Subnet splitting and non-overlapping VPC planning",
+        "IPv4 vs IPv6 differences and dual-stack"
+      ],
+      "followUps": [
+        "Two VPCs both use 10.0.0.0/16 and now must be connected. What are your options?"
+      ],
+      "redFlags": [
+        "Saying /24 has 24 hosts",
+        "Planning overlapping CIDRs across environments"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ],
+      "codePython": "import ipaddress\n\ndef describe(cidr: str) -> dict:\n    net = ipaddress.ip_network(cidr, strict=False)\n    return {\n        \"network\": str(net.network_address),\n        \"broadcast\": str(net.broadcast_address),\n        \"netmask\": str(net.netmask),\n        \"addresses\": net.num_addresses,\n        \"usable_hosts\": max(net.num_addresses - 2, 0),\n        \"private\": net.is_private,\n    }\n\ndef split(cidr: str, new_prefix: int) -> list[str]:\n    return [str(s) for s in ipaddress.ip_network(cidr).subnets(new_prefix=new_prefix)]\n\ndef same_subnet(a: str, b: str, prefix: int) -> bool:\n    return ipaddress.ip_interface(f\"{a}/{prefix}\").network == ipaddress.ip_interface(f\"{b}/{prefix}\").network"
+    },
+    {
+      "id": "cs-026",
+      "level": "mid",
+      "topic": "Runtimes & compilers",
+      "type": "concept",
+      "question": "Compiled vs interpreted vs JIT-compiled languages: what's the difference? Explain how V8 runs JavaScript (bytecode, optimising compiler, hidden classes, deoptimisation).",
+      "answer": "- **Ahead-of-time compiled** (C, C++, Rust, Go): source → native machine code before running. Fast start-up and predictable performance; separate builds per platform.\n- **Interpreted:** a program (the interpreter) executes source or bytecode step by step. CPython compiles to bytecode and interprets it (3.13+ adds an experimental JIT).\n- **JIT-compiled** (JVM, V8, .NET, PyPy): start by interpreting bytecode, **profile** which code is hot, then compile hot code to optimised machine code at runtime using the types actually observed.\n\n**V8's pipeline:**\n1. Parse JS to an AST, generate **bytecode** for the **Ignition** interpreter.\n2. Hot functions are compiled by faster tiers (Sparkplug baseline, Maglev mid-tier) and, if very hot, by **TurboFan**, an optimising compiler that **speculates** on types seen so far (e.g. 'this argument is always a small integer').\n3. **Hidden classes (shapes/maps):** objects created with the same properties in the same order share a shape, so property access compiles to a fixed memory offset. **Inline caches** remember shapes at each access site.\n4. **Deoptimisation:** when a speculation fails (a string arrives where integers were assumed, a property is added later), V8 throws away the optimised code and returns to the interpreter. Repeated deopts hurt performance.\n\n**Practical advice:** initialise all object properties in the constructor in a consistent order; keep functions **monomorphic** (same argument types); avoid `delete` on hot objects; measure with profilers rather than micro-optimising. This is also why benchmarks need warm-up runs.",
+      "keyPoints": [
+        "AOT vs interpreter vs JIT",
+        "Profiling and speculative optimisation",
+        "Ignition bytecode, baseline/mid tiers, TurboFan",
+        "Hidden classes and inline caches",
+        "Deoptimisation triggers",
+        "Monomorphic code, consistent object shapes, warm-up in benchmarks"
+      ],
+      "followUps": [
+        "Why might a Node.js function get slower after it has been running fast for a while?"
+      ],
+      "redFlags": [
+        "Saying JavaScript is purely interpreted",
+        "Micro-optimising without profiling"
+      ],
+      "askedAt": [
+        "product",
+        "faang"
+      ]
+    },
+    {
+      "id": "cs-027",
+      "level": "senior",
+      "topic": "DBMS",
+      "type": "concept",
+      "question": "How does a database guarantee durability and recover after a crash? Explain write-ahead logging, checkpoints, fsync and how the same log enables replication.",
+      "answer": "**The problem:** data pages are modified in memory (the buffer pool) and written to disk later, in any order. A crash can leave some committed changes unwritten and some uncommitted changes written.\n\n**Write-ahead logging (WAL):** before a modified data page may reach disk, the **log record** describing the change must be on disk. On `COMMIT`, the database writes and **fsyncs** the WAL up to that transaction's commit record, then acknowledges. Data pages can be flushed lazily. Sequential log writes are much cheaper than random page writes, and **group commit** fsyncs many transactions' records at once.\n\n**Checkpoints:** periodically flush all dirty pages and record a checkpoint in the log, so recovery only needs to replay WAL from the last checkpoint (bounding recovery time) and old WAL can be recycled. Checkpoints that are too frequent cause I/O spikes; too rare means long recovery.\n\n**Crash recovery (ARIES-style):**\n1. **Analysis:** from the last checkpoint, find which transactions were active and which pages may be dirty.\n2. **Redo:** replay logged changes to bring pages to their state at the crash ('repeating history').\n3. **Undo:** roll back changes of transactions that never committed (InnoDB uses undo logs; Postgres's MVCC simply leaves aborted tuple versions invisible, so it mostly needs redo).\n\nTorn pages (a partially written 8 KB page) are handled with full-page images after checkpoints (Postgres) or a doublewrite buffer (InnoDB).\n\n**fsync honesty:** durability depends on the storage actually persisting data on fsync (battery-backed caches, no lying disks). Settings like `synchronous_commit = off` trade a small window of lost transactions for speed, while consistency is still kept.\n\n**Replication from the log:** the same WAL stream is shipped to replicas, which replay it (physical streaming replication), and logical decoding of WAL powers **logical replication** and **change data capture** (Debezium). Point-in-time recovery = base backup + archived WAL replayed to a chosen moment. Synchronous replication waits for a replica to confirm the WAL before acknowledging commits (durability across machine loss, with added latency).",
+      "keyPoints": [
+        "Buffer pool and out-of-order page writes",
+        "WAL rule and fsync on commit; group commit",
+        "Checkpoints and their trade-offs",
+        "Recovery: analysis, redo, undo",
+        "Torn-page protection",
+        "fsync reliability and synchronous_commit trade-off",
+        "WAL for streaming/logical replication, CDC and PITR"
+      ],
+      "followUps": [
+        "Your Postgres primary fails and a replica is promoted. Which committed transactions can be lost, and how do you prevent that?"
+      ],
+      "redFlags": [
+        "Thinking data pages are written synchronously at commit",
+        "Not connecting WAL to replication and backups"
+      ],
+      "askedAt": [
+        "fintech",
+        "product",
+        "faang"
+      ]
+    },
+    {
+      "id": "cs-028",
+      "level": "senior",
+      "topic": "Operating systems",
+      "type": "concept",
+      "question": "Explain I/O models: blocking, non-blocking, I/O multiplexing (select/poll/epoll/kqueue) and io_uring. How do Node.js and nginx handle thousands of connections with few threads?",
+      "answer": "**Blocking I/O:** `read()` puts the thread to sleep until data arrives. Simple; needs **one thread per connection**, so 10,000 connections means 10,000 threads (memory for stacks, scheduler and context-switch overhead): the C10K problem.\n\n**Non-blocking I/O:** with `O_NONBLOCK`, `read()` returns `EAGAIN` immediately if no data is ready. Polling every socket in a loop would waste CPU, so it's combined with…\n\n**I/O multiplexing:** ask the kernel which of many file descriptors are ready.\n- `select`/`poll`: pass the whole fd list on every call: O(n) per call, `select` limited to 1024 fds.\n- **`epoll`** (Linux) / **`kqueue`** (BSD/macOS): register fds once; the kernel maintains a ready list, and `epoll_wait` returns only ready fds: O(ready). Edge-triggered vs level-triggered notification modes.\n\n**Event loop architecture:** one thread runs `epoll_wait` → for each ready socket, run its callback (read the request, start non-blocking work) → repeat. Thousands of idle keep-alive connections cost only memory for their buffers.\n- **nginx:** a few worker processes (one per core), each with its own event loop.\n- **Node.js:** libuv's event loop over epoll/kqueue for sockets; **file system** operations and DNS lookups (`getaddrinfo`) don't have good non-blocking kernel APIs, so libuv runs them in a **thread pool** (4 threads by default, `UV_THREADPOOL_SIZE`), which can become a bottleneck.\n- The catch: any CPU-heavy callback blocks all connections on that loop (conc-019, py-028).\n\n**io_uring** (Linux 5.1+): shared ring buffers between the application and kernel for submitting I/O requests and receiving completions, with few or no system calls per operation, and true async file I/O. A **completion** model (like Windows IOCP) rather than readiness. Used by newer runtimes and databases; some environments restrict it for security reasons.",
+      "keyPoints": [
+        "Blocking I/O and thread-per-connection limits (C10K)",
+        "Non-blocking calls and EAGAIN",
+        "select/poll O(n) vs epoll/kqueue O(ready)",
+        "Event loop over readiness notifications",
+        "nginx worker model; Node/libuv and its thread pool for fs/DNS",
+        "CPU work blocks the loop",
+        "io_uring completion model"
+      ],
+      "followUps": [
+        "Why might DNS lookups slow down a Node.js service under load, and how would you fix it?"
+      ],
+      "redFlags": [
+        "Thinking async I/O means the kernel uses one thread per request",
+        "Not knowing Node uses a thread pool for file I/O"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "cs-029",
+      "level": "senior",
+      "topic": "DBMS",
+      "type": "concept",
+      "question": "How does MVCC work in Postgres? Explain tuple versions, visibility, VACUUM, table bloat and transaction ID wraparound, and how InnoDB differs.",
+      "answer": "**Idea:** writers don't block readers and readers don't block writers, because each transaction reads a **snapshot**, and updates create **new versions** instead of overwriting.\n\n**Postgres implementation:**\n- Every row version (tuple) stores `xmin` (the transaction that created it) and `xmax` (the transaction that deleted or updated it, if any).\n- An `UPDATE` = mark the old tuple's `xmax` + insert a **new tuple** (new physical location, `ctid`). A `DELETE` only sets `xmax`.\n- A **snapshot** records which transactions were committed when it was taken; a tuple is visible if its `xmin` is committed-and-visible and its `xmax` is not. Commit status lives in the commit log (`pg_xact`).\n- Indexes point to tuple versions too, so an update normally adds index entries for every index (unless it's a **HOT update**: no indexed column changed and there's free space on the same page).\n\n**VACUUM:** dead tuples (invisible to every open transaction) aren't removed immediately. **Autovacuum** reclaims their space for reuse, updates the visibility map (enabling index-only scans) and statistics. Plain VACUUM doesn't shrink files; `VACUUM FULL`/`pg_repack` rewrite the table.\n\n**Bloat:** heavy update/delete churn, or **long-running transactions** (and idle-in-transaction sessions, abandoned replication slots) that hold back the oldest visible snapshot, prevent cleanup: tables and indexes grow, and scans slow down. Monitor `n_dead_tup`, transaction ages, and set `idle_in_transaction_session_timeout`.\n\n**Transaction ID wraparound:** XIDs are 32-bit and compared circularly. Old tuples must be **frozen** (marked visible to all) by vacuum before about 2 billion transactions pass; if freezing falls behind, Postgres eventually refuses new writes to protect data. Aggressive anti-wraparound autovacuum normally prevents this; alerts on `age(datfrozenxid)` are a must on busy systems.\n\n**InnoDB (MySQL) differs:** it updates rows **in place** and keeps old versions in **undo logs**; readers reconstruct older versions from the undo chain. A purge thread cleans up undo; long transactions make the undo history (history list length) grow instead of the table. Secondary indexes reference the primary key, not a physical location.",
+      "keyPoints": [
+        "Snapshots: readers and writers don't block each other",
+        "xmin/xmax tuple versions and visibility",
+        "UPDATE = new tuple; HOT updates",
+        "VACUUM purpose and limits; VACUUM FULL/pg_repack",
+        "Bloat from churn and long transactions; monitoring",
+        "XID wraparound and freezing",
+        "InnoDB in-place updates with undo logs and purge"
+      ],
+      "followUps": [
+        "A Postgres table with 1 million live rows is 40 GB. How do you investigate and fix it without downtime?"
+      ],
+      "redFlags": [
+        "Thinking UPDATE modifies the row in place in Postgres",
+        "Disabling autovacuum to 'improve performance'"
+      ],
+      "askedAt": [
+        "fintech",
+        "product"
+      ],
+      "reported": [
+        {
+          "company": "Dream11",
+          "year": 2024,
+          "round": "Round 2, database (Postgres concurrency control)",
+          "level": "SDE-2",
+          "source": "https://leetcode.com/discuss/post/6023577/dream11-sde-2-interview-experience-offer-a235/"
+        }
+      ]
+    },
+    {
+      "id": "cs-030",
+      "level": "senior",
+      "topic": "DBMS",
+      "type": "concept",
+      "question": "B+ trees vs LSM trees: how do they store data, and what are the trade-offs in read, write and space amplification? Which databases use which?",
+      "answer": "**B+ tree** (Postgres, MySQL InnoDB, SQL Server, most relational databases; cs-009):\n- Data lives in fixed-size pages in a sorted tree; updates modify pages **in place** (plus the WAL).\n- **Reads:** one root-to-leaf path, typically 3–4 page reads (mostly cached): fast, predictable point and range queries.\n- **Writes:** random page writes; small updates rewrite whole pages (**write amplification**), page splits, fragmentation over time.\n\n**LSM tree (log-structured merge)** (RocksDB, LevelDB, Cassandra, ScyllaDB, HBase, and many key-value/time-series stores):\n1. Writes go to the WAL and an in-memory sorted **memtable**: very fast, sequential I/O.\n2. A full memtable is flushed as an immutable sorted file (**SSTable**).\n3. Background **compaction** merges SSTables, discarding overwritten and deleted (tombstoned) entries.\n- **Reads** may check the memtable and several SSTables (**read amplification**); **Bloom filters** skip files that can't contain the key, and block indexes/caches help. Range scans merge multiple sorted runs.\n- **Compaction strategies:** *leveled* (less space and read amplification, more write amplification) vs *size-tiered* (cheaper writes, more space and read cost).\n\n**Trade-offs (RUM conjecture: you can't minimise Read, Update and Memory/space overhead all at once):**\n| | B+ tree | LSM tree |\n|---|---|---|\n| Write throughput | Moderate (random I/O) | High (sequential, batched) |\n| Point reads | Fast, predictable | Fast with Bloom filters; worse tail latency during compaction |\n| Range scans | Excellent | Good, merges runs |\n| Space | Page fragmentation, fill factor | Temporary duplicates until compaction; compresses well |\n| Deletes | Immediate | Tombstones until compacted |\n\n**Choosing:** B+ trees for read-heavy, transactional workloads with mixed queries; LSM trees for write-heavy ingest (events, metrics, messaging, large key-value stores), especially on SSDs, where compression and sequential writes matter. MyRocks shows the same database (MySQL) can use either engine.",
+      "keyPoints": [
+        "B+ tree in-place page updates and predictable reads",
+        "LSM memtable, SSTables, compaction",
+        "Bloom filters for read amplification",
+        "Leveled vs size-tiered compaction",
+        "Read/write/space amplification trade-offs (RUM)",
+        "Tombstones and compaction-related tail latency",
+        "Workload-based choice with real database examples"
+      ],
+      "followUps": [
+        "Cassandra read latency spikes every few hours. What's a likely cause, and how do you confirm it?"
+      ],
+      "redFlags": [
+        "Saying LSM trees are strictly better for writes with no downsides",
+        "Not knowing what compaction does"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
     }
   ]
 }

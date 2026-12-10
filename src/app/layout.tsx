@@ -11,7 +11,7 @@ const jetbrains = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["lati
 export const metadata: Metadata = {
   title: { default: "Interview Prep Notebook", template: "%s · Interview Prep Notebook" },
   description:
-    "Roadmaps, question banks, timed builds and projects for full stack, GenAI/agentic and DevOps engineering interviews.",
+    "Roadmaps, question banks, timed builds and projects for full stack, GenAI/agentic, DevOps and forward deployed engineering interviews.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -1,98 +1,755 @@
 {
   "domain": "concurrency",
   "title": "Concurrency",
-  "version": "1",
-  "lastReviewed": "2026-12-09",
+  "version": "2",
+  "lastReviewed": "2026-12-10",
   "questions": [
     {
-      "id": "conc-001", "level": "junior", "topic": "Fundamentals", "type": "concept",
+      "id": "conc-001",
+      "level": "junior",
+      "topic": "Fundamentals",
+      "type": "concept",
       "question": "What is a race condition? Give an example and the fix.",
       "answer": "A race condition is when the result depends on the **timing/interleaving** of concurrent operations on shared state.\n\nClassic example: two threads run `count = count + 1` on the same counter. Each reads 5, each writes 6: one increment is lost, because read-modify-write is **not atomic**.\n\nThe same bug appears between servers: two requests read `stock = 1`, both see it available, both sell it.\n\n**Fixes:**\n- Make the operation atomic: atomic integers/CAS, or a single SQL statement `UPDATE products SET stock = stock - 1 WHERE id = ? AND stock > 0`.\n- Protect the **critical section** with a lock/mutex.\n- Avoid shared mutable state: message passing, immutable data, one owner per piece of state.\n- In databases: row locks, unique constraints, optimistic versioning.",
-      "keyPoints": ["Definition: timing-dependent outcome", "Read-modify-write example", "Same issue across servers", "Atomic ops, locks, avoiding shared state", "DB-level fixes"],
-      "followUps": ["How would you test for a race condition?"],
-      "redFlags": ["'Node is single-threaded so it has no race conditions'"],
-      "askedAt": ["product", "startup"]
+      "keyPoints": [
+        "Definition: timing-dependent outcome",
+        "Read-modify-write example",
+        "Same issue across servers",
+        "Atomic ops, locks, avoiding shared state",
+        "DB-level fixes"
+      ],
+      "followUps": [
+        "How would you test for a race condition?"
+      ],
+      "redFlags": [
+        "'Node is single-threaded so it has no race conditions'"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ]
     },
     {
-      "id": "conc-002", "level": "junior", "topic": "Fundamentals", "type": "concept",
+      "id": "conc-002",
+      "level": "junior",
+      "topic": "Fundamentals",
+      "type": "concept",
       "question": "Concurrency vs parallelism: what's the difference?",
       "answer": "**Concurrency** is about **dealing with** many tasks at once: their lifetimes overlap, and progress interleaves. It's a structuring concept, possible on one CPU core (an event loop switching between waiting network requests).\n\n**Parallelism** is about **doing** many things at the same instant, on multiple cores or machines.\n\nExamples:\n- Node.js handling 10,000 connections on one thread: concurrent, not parallel (for JS execution).\n- Image resizing split across 8 cores: parallel.\n- Go goroutines or Java threads on a multi-core machine: concurrent **and** parallel.\n\nWhy it matters: I/O-bound workloads benefit from concurrency (overlap waiting); CPU-bound workloads need parallelism (more cores). Choose async I/O vs threads vs processes accordingly.",
-      "keyPoints": ["Overlapping lifetimes vs simultaneous execution", "Single-core concurrency example", "Parallel example", "I/O-bound vs CPU-bound choice"],
-      "followUps": ["Which would you use to speed up a CPU-heavy JSON transform in Node?"],
-      "redFlags": ["Treating the terms as synonyms"],
-      "askedAt": ["product", "startup"]
+      "keyPoints": [
+        "Overlapping lifetimes vs simultaneous execution",
+        "Single-core concurrency example",
+        "Parallel example",
+        "I/O-bound vs CPU-bound choice"
+      ],
+      "followUps": [
+        "Which would you use to speed up a CPU-heavy JSON transform in Node?"
+      ],
+      "redFlags": [
+        "Treating the terms as synonyms"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ]
     },
     {
-      "id": "conc-003", "level": "junior", "topic": "Async patterns", "type": "debugging",
+      "id": "conc-003",
+      "level": "junior",
+      "topic": "Async patterns",
+      "type": "debugging",
       "question": "Node.js is single-threaded. How can this code still have a race condition? `const user = await db.getUser(id); user.balance -= amount; await db.saveUser(user);`",
       "answer": "Each `await` **yields** to the event loop, so other requests run in between. Two concurrent withdrawals for the same user:\n1. Request A reads balance 100.\n2. Request B reads balance 100.\n3. A saves 100 − 30 = 70.\n4. B saves 100 − 50 = 50 → A's withdrawal is lost.\n\nThe same applies across multiple Node processes/pods, which are truly parallel anyway.\n\n**Fixes:**\n- Do the update atomically in the database: `UPDATE users SET balance = balance - $1 WHERE id = $2 AND balance >= $1 RETURNING balance`.\n- Or a transaction with `SELECT … FOR UPDATE`.\n- Or optimistic locking: `UPDATE … WHERE id = $1 AND version = $2`, and retry if 0 rows were updated.\n\nIn-process mutexes only help within one process, so they're not a real fix for a multi-instance service.",
-      "keyPoints": ["await yields control", "Lost update interleaving", "Multi-instance reality", "Atomic SQL / FOR UPDATE / optimistic versioning", "In-process locks are insufficient"],
-      "followUps": ["How would you prevent double-submitting an order from two tabs?"],
-      "redFlags": ["Believing single-threaded means no races"],
-      "askedAt": ["product", "startup", "fintech"]
+      "keyPoints": [
+        "await yields control",
+        "Lost update interleaving",
+        "Multi-instance reality",
+        "Atomic SQL / FOR UPDATE / optimistic versioning",
+        "In-process locks are insufficient"
+      ],
+      "followUps": [
+        "How would you prevent double-submitting an order from two tabs?"
+      ],
+      "redFlags": [
+        "Believing single-threaded means no races"
+      ],
+      "askedAt": [
+        "product",
+        "startup",
+        "fintech"
+      ]
     },
     {
-      "id": "conc-004", "level": "mid", "topic": "Locks & synchronization", "type": "concept",
+      "id": "conc-004",
+      "level": "mid",
+      "topic": "Locks & synchronization",
+      "type": "concept",
       "question": "Mutex vs semaphore vs read-write lock vs condition variable: when do you use each?",
       "answer": "- **Mutex:** one holder at a time, protecting a critical section (updating a shared map). The thread that locks must unlock.\n- **Semaphore:** a counter allowing up to **N** concurrent holders, used to limit concurrency (max 10 DB connections or 5 in-flight API calls). A binary semaphore resembles a mutex but has no ownership.\n- **Read-write lock:** many concurrent **readers** or one **writer**. Good for read-heavy shared data (a config cache). Watch for writer starvation.\n- **Condition variable:** lets threads **wait** until a condition becomes true (queue not empty), releasing the mutex while waiting; signal/broadcast wakes waiters. Always re-check the condition in a loop (spurious wakeups).\n\nHigher-level alternatives are usually better: thread-safe queues, channels, atomics, `asyncio.Semaphore`/`Lock` in async code. Keep critical sections small and never do slow I/O while holding a lock.",
-      "keyPoints": ["Each primitive's purpose", "Semaphore for limiting concurrency", "RW lock for read-heavy data", "Condition variables with while-loop re-check", "Prefer higher-level constructs", "Small critical sections"],
-      "followUps": ["What is priority inversion?"],
-      "redFlags": ["Holding a lock across a network call"],
-      "askedAt": ["product", "faang"]
+      "keyPoints": [
+        "Each primitive's purpose",
+        "Semaphore for limiting concurrency",
+        "RW lock for read-heavy data",
+        "Condition variables with while-loop re-check",
+        "Prefer higher-level constructs",
+        "Small critical sections"
+      ],
+      "followUps": [
+        "What is priority inversion?"
+      ],
+      "redFlags": [
+        "Holding a lock across a network call"
+      ],
+      "askedAt": [
+        "product",
+        "faang"
+      ]
     },
     {
-      "id": "conc-005", "level": "mid", "topic": "Locks & synchronization", "type": "coding",
+      "id": "conc-005",
+      "level": "mid",
+      "topic": "Locks & synchronization",
+      "type": "coding",
       "question": "Implement a bounded producer–consumer queue.",
       "answer": "Producers block when the buffer is full; consumers block when it's empty. Use a mutex with two condition variables (or a built-in thread-safe queue in practice).\n\n```python\nimport threading\nfrom collections import deque\n\nclass BoundedQueue:\n    def __init__(self, capacity: int):\n        self.items = deque()\n        self.capacity = capacity\n        self.lock = threading.Lock()\n        self.not_full = threading.Condition(self.lock)\n        self.not_empty = threading.Condition(self.lock)\n\n    def put(self, item):\n        with self.not_full:\n            while len(self.items) >= self.capacity:   # loop: spurious wakeups\n                self.not_full.wait()\n            self.items.append(item)\n            self.not_empty.notify()\n\n    def get(self):\n        with self.not_empty:\n            while not self.items:\n                self.not_empty.wait()\n            item = self.items.popleft()\n            self.not_full.notify()\n            return item\n```\nIn production use `queue.Queue(maxsize=…)` (threads), `asyncio.Queue(maxsize=…)` (async) or a channel. The bound gives **backpressure**: fast producers slow down instead of exhausting memory. Real systems add shutdown signals (sentinel values) and timeouts.",
-      "keyPoints": ["Mutex + two conditions", "while-loop waits", "notify the opposite condition", "Bounded buffer = backpressure", "Library equivalents", "Shutdown handling"],
-      "followUps": ["How do you shut down consumers cleanly?"],
-      "redFlags": ["Busy-waiting with sleep loops", "if instead of while around wait()"],
-      "askedAt": ["product", "faang"]
+      "keyPoints": [
+        "Mutex + two conditions",
+        "while-loop waits",
+        "notify the opposite condition",
+        "Bounded buffer = backpressure",
+        "Library equivalents",
+        "Shutdown handling"
+      ],
+      "followUps": [
+        "How do you shut down consumers cleanly?"
+      ],
+      "redFlags": [
+        "Busy-waiting with sleep loops",
+        "if instead of while around wait()"
+      ],
+      "askedAt": [
+        "product",
+        "faang"
+      ]
     },
     {
-      "id": "conc-006", "level": "mid", "topic": "Locks & synchronization", "type": "scenario",
+      "id": "conc-006",
+      "level": "mid",
+      "topic": "Locks & synchronization",
+      "type": "scenario",
       "question": "Your Postgres logs show 'deadlock detected' during peak traffic. How do you fix it?",
       "answer": "Postgres detects a cycle (transaction A holds row 1 and waits for row 2; B holds row 2 and waits for row 1) and aborts one transaction.\n\n**Diagnose:** the log lists the conflicting statements and locks; find which code paths touch the same rows in **different orders** (e.g. a transfer updating account A then B, while another updates B then A).\n\n**Fix:**\n- **Consistent lock ordering:** always lock or update rows in a deterministic order (sorted by id). This removes the cycle.\n- **Shorter transactions:** no network calls or slow work while holding locks; fewer statements per transaction.\n- Lock up front: `SELECT … FOR UPDATE` on all needed rows in one sorted statement.\n- Reduce contention: avoid hot rows (counters) by batching or sharding counters.\n- **Retry** aborted transactions (deadlocks and serialisation failures are expected occasionally; make operations idempotent).\n- Set `lock_timeout` so waits fail fast instead of piling up.",
-      "keyPoints": ["Understand the lock cycle from logs", "Consistent ordering", "Short transactions", "Explicit sorted locking", "Retry with idempotency", "lock_timeout"],
-      "followUps": ["How do foreign keys contribute to unexpected locks?"],
-      "redFlags": ["Raising isolation level to fix deadlocks"],
-      "askedAt": ["product", "fintech"]
+      "keyPoints": [
+        "Understand the lock cycle from logs",
+        "Consistent ordering",
+        "Short transactions",
+        "Explicit sorted locking",
+        "Retry with idempotency",
+        "lock_timeout"
+      ],
+      "followUps": [
+        "How do foreign keys contribute to unexpected locks?"
+      ],
+      "redFlags": [
+        "Raising isolation level to fix deadlocks"
+      ],
+      "askedAt": [
+        "product",
+        "fintech"
+      ]
     },
     {
-      "id": "conc-007", "level": "senior", "topic": "Locks & synchronization", "type": "concept",
+      "id": "conc-007",
+      "level": "senior",
+      "topic": "Locks & synchronization",
+      "type": "concept",
       "question": "Optimistic vs pessimistic concurrency control, and what compare-and-swap (CAS) is.",
       "answer": "**Pessimistic:** lock first, then work (`SELECT … FOR UPDATE`, mutexes). Correct under heavy contention, but blocks others, risks deadlocks, and holding locks across user think-time is impossible on the web.\n\n**Optimistic:** read freely, and at write time check that nothing changed; if it did, retry or report a conflict.\n```sql\nUPDATE documents SET body = $1, version = version + 1\nWHERE id = $2 AND version = $3;  -- 0 rows → someone else updated first\n```\nAPIs expose this with `ETag` + `If-Match` → `412 Precondition Failed`.\n\n**CAS** is the hardware/atomic version: `compareAndSet(expected, new)` succeeds only if the current value equals `expected`. It's the building block of lock-free structures, atomic counters and Redis `WATCH`/Lua patterns. Watch out for the **ABA problem** (value changed and changed back), solved with version stamps.\n\n**Choose:** optimistic when conflicts are rare (most web edits); pessimistic when conflicts are frequent and retries would be wasteful (hot inventory rows, ledgers).",
-      "keyPoints": ["Lock-first vs validate-at-write", "Version column / ETag pattern", "CAS semantics", "ABA problem", "Choose by contention level"],
-      "followUps": ["How would you handle two users editing the same form in a web app?"],
-      "redFlags": ["Holding DB locks while waiting for user input"],
-      "askedAt": ["faang", "product", "fintech"]
+      "keyPoints": [
+        "Lock-first vs validate-at-write",
+        "Version column / ETag pattern",
+        "CAS semantics",
+        "ABA problem",
+        "Choose by contention level"
+      ],
+      "followUps": [
+        "How would you handle two users editing the same form in a web app?"
+      ],
+      "redFlags": [
+        "Holding DB locks while waiting for user input"
+      ],
+      "askedAt": [
+        "faang",
+        "product",
+        "fintech"
+      ]
     },
     {
-      "id": "conc-008", "level": "senior", "topic": "Distributed coordination", "type": "design",
+      "id": "conc-008",
+      "level": "senior",
+      "topic": "Distributed coordination",
+      "type": "design",
       "question": "How do you implement a distributed lock (e.g. with Redis), and what can go wrong?",
       "answer": "**Basic Redis lock:** `SET lock:job42 <unique-token> NX PX 30000` (only if absent, with expiry). Release with a Lua script that deletes the key **only if the token matches** (so you don't delete someone else's lock after yours expired).\n\n**What goes wrong:**\n- **Expiry during work:** a GC pause or slow call outlasts the TTL; another worker takes the lock and both act. Renew the lease while working (watchdog), but pauses can still happen.\n- **Failover:** async Redis replication can lose a just-acquired lock when the primary fails. Multi-node algorithms (Redlock) are debated precisely because of timing assumptions.\n- **The real fix for correctness: fencing tokens.** The lock service hands out a monotonically increasing number; the protected resource (DB, storage) rejects writes with a token lower than the last one seen. Then a stale lock holder can't corrupt data.\n\n**Guidance:** use Redis locks for **efficiency** (avoid duplicate work) where an occasional double execution is tolerable and operations are idempotent. For **correctness**, use a consensus-backed system (etcd/ZooKeeper leases), database constraints/transactions, or design to not need a lock (idempotency keys, single-writer partitioning).",
-      "keyPoints": ["SET NX PX with unique token", "Token-checked release", "Lease expiry vs pauses", "Failover risk", "Fencing tokens", "Efficiency vs correctness locks"],
-      "followUps": ["How do etcd leases differ from Redis TTL locks?"],
-      "redFlags": ["DEL without checking ownership", "Assuming the lock guarantees mutual exclusion under all failures"],
-      "askedAt": ["faang", "product"]
+      "keyPoints": [
+        "SET NX PX with unique token",
+        "Token-checked release",
+        "Lease expiry vs pauses",
+        "Failover risk",
+        "Fencing tokens",
+        "Efficiency vs correctness locks"
+      ],
+      "followUps": [
+        "How do etcd leases differ from Redis TTL locks?"
+      ],
+      "redFlags": [
+        "DEL without checking ownership",
+        "Assuming the lock guarantees mutual exclusion under all failures"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
     },
     {
-      "id": "conc-009", "level": "senior", "topic": "Debugging", "type": "scenario",
+      "id": "conc-009",
+      "level": "senior",
+      "topic": "Debugging",
+      "type": "scenario",
       "question": "A bug appears in production about once a day and disappears when you add logging. How do you track down a concurrency bug like this?",
       "answer": "This is a 'heisenbug': logging changes timing and hides the race.\n\n1. **Gather evidence without changing timing much:** structured logs and traces already in place, correlated by request id; metrics around the failure time (concurrency level, retries, deploys); core dumps or thread dumps if it hangs.\n2. **Form hypotheses** from shared state: what data do two code paths touch? Look for read-modify-write sequences, check-then-act patterns, missing transactions, caches updated non-atomically, retries without idempotency.\n3. **Reproduce deliberately:** a stress test running the suspicious operation in parallel thousands of times; inject delays (sleep between read and write) to widen the window; deterministic schedulers or tools (Go race detector, ThreadSanitizer, Java stress tools, property-based tests with concurrency).\n4. **Fix the class of bug,** not the symptom: atomic DB operations, constraints, locks with ordering, idempotency keys.\n5. **Prove it:** the stress test fails before and passes after; add invariant checks/alerts (e.g. 'balance never negative') in production.",
-      "keyPoints": ["Recognise timing sensitivity", "Use existing telemetry", "Hypothesise from shared state patterns", "Stress tests and delay injection", "Race-detection tools", "Fix the pattern and verify with tests + invariants"],
-      "followUps": ["What invariants would you monitor for a payments service?"],
-      "redFlags": ["Adding sleeps as the fix"],
-      "askedAt": ["faang", "product"]
+      "keyPoints": [
+        "Recognise timing sensitivity",
+        "Use existing telemetry",
+        "Hypothesise from shared state patterns",
+        "Stress tests and delay injection",
+        "Race-detection tools",
+        "Fix the pattern and verify with tests + invariants"
+      ],
+      "followUps": [
+        "What invariants would you monitor for a payments service?"
+      ],
+      "redFlags": [
+        "Adding sleeps as the fix"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
     },
     {
-      "id": "conc-010", "level": "staff", "topic": "Distributed coordination", "type": "concept",
+      "id": "conc-010",
+      "level": "staff",
+      "topic": "Distributed coordination",
+      "type": "concept",
       "question": "When do you need consensus (Raft/Paxos) and leader election, and when can you avoid it?",
       "answer": "**Consensus** lets a group of nodes agree on a sequence of values despite crashes and partitions, as long as a **majority** (quorum) is alive. **Raft:** nodes elect a **leader** (randomised election timeouts, terms); the leader appends entries to its log and replicates them; an entry is committed once a majority stores it. Followers that fall behind are caught up from the leader's log.\n\n**You need it when** a single source of truth must survive node failures without split-brain: cluster membership and configuration (Kubernetes uses etcd), distributed locks for correctness, leader election for a singleton job, strongly consistent replicated databases (CockroachDB, Spanner-style systems, Kafka's KRaft).\n\n**Avoid building it yourself.** Use etcd/ZooKeeper/Consul or a managed database. Often you can avoid needing it at all: lean on the database's transactions and constraints, partition work so each key has one owner (a queue partition), make operations idempotent so duplicate execution is harmless, or accept eventual consistency where the business allows.\n\nCosts: write latency (a majority round trip), at least 3 nodes (5 to survive two failures), and reduced availability during partitions (the minority side can't progress).",
-      "keyPoints": ["Majority quorum agreement", "Raft leader election and log replication", "Use cases: config, locks, leader election, consistent DBs", "Don't implement it yourself", "Alternatives: DB constraints, partitioned ownership, idempotency", "Latency and availability costs"],
-      "followUps": ["Why do consensus clusters use an odd number of nodes?"],
-      "redFlags": ["Rolling your own leader election with heartbeats and timestamps"],
-      "askedAt": ["faang", "product"]
+      "keyPoints": [
+        "Majority quorum agreement",
+        "Raft leader election and log replication",
+        "Use cases: config, locks, leader election, consistent DBs",
+        "Don't implement it yourself",
+        "Alternatives: DB constraints, partitioned ownership, idempotency",
+        "Latency and availability costs"
+      ],
+      "followUps": [
+        "Why do consensus clusters use an odd number of nodes?"
+      ],
+      "redFlags": [
+        "Rolling your own leader election with heartbeats and timestamps"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "conc-011",
+      "level": "junior",
+      "topic": "Fundamentals",
+      "type": "concept",
+      "question": "Process vs thread: what's the difference? What is a thread pool, and when would you use multiple processes instead of threads?",
+      "answer": "**Process:** a running program with its **own memory space**, file descriptors and at least one thread. Processes are isolated: a crash or memory corruption in one doesn't affect another. Communication needs IPC (pipes, sockets, shared memory). Creating one is relatively expensive.\n\n**Thread:** a unit of execution **inside** a process. Threads share the process's memory (heap, globals, open files) but each has its own stack and registers. Cheap to create and switch between, and they communicate through shared memory, which is exactly why they need **synchronisation** (locks, atomics) to avoid races (conc-001).\n\n**Thread pool:** a fixed set of worker threads that take tasks from a queue (conc-017). It avoids the cost of creating a thread per task, **caps concurrency** (so 10,000 requests don't become 10,000 threads) and gives backpressure through a bounded queue. Examples: Java `ExecutorService` (`Executors.newFixedThreadPool(8)`), Python `concurrent.futures.ThreadPoolExecutor`, Node's libuv pool for file I/O and crypto.\n\n**Threads or processes?**\n- **I/O-bound** work (HTTP calls, DB queries): threads or async I/O are fine.\n- **CPU-bound** work in **CPython**: the GIL lets only one thread run Python bytecode at a time, so use `ProcessPoolExecutor`/multiprocessing (or native libraries that release the GIL; free-threaded CPython builds exist but aren't the default yet).\n- **Node.js:** one main JavaScript thread; use `worker_threads` for CPU-heavy tasks and multiple processes (cluster, or several containers) to use all cores.\n- **Isolation:** run untrusted or crash-prone work in separate processes.",
+      "keyPoints": [
+        "Separate memory vs shared memory",
+        "Own stack per thread; synchronisation needed",
+        "Thread pool caps concurrency and reuses threads",
+        "Executor examples in Java/Python/Node",
+        "I/O-bound vs CPU-bound choice",
+        "Python GIL and process pools",
+        "Node worker_threads and cluster"
+      ],
+      "followUps": [
+        "Your Python service resizes images in a thread pool and CPU stays at 100% of one core. Why, and what do you change?"
+      ],
+      "redFlags": [
+        "Saying threads have separate memory",
+        "Spawning one thread per request with no limit"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ],
+      "market": [
+        "india"
+      ],
+      "reported": [
+        {
+          "company": "Safe Security",
+          "year": 2026,
+          "round": "Technical round (processes vs threads, Java multithreading, ExecutorService)",
+          "level": "Software engineer 3",
+          "source": "https://leetcode.com/discuss/post/8378004/"
+        }
+      ]
+    },
+    {
+      "id": "conc-012",
+      "level": "junior",
+      "topic": "Async patterns",
+      "type": "coding",
+      "question": "A page needs the user, their orders and recommendations, each from a separate API taking ~100 ms. The code awaits them one by one. Make it faster, and explain Promise.all, allSettled, race and any.",
+      "answer": "Three sequential `await`s take ~300 ms; the calls don't depend on each other, so run them **concurrently** (~100 ms):\n```ts\ntype Fetch<T> = () => Promise<T>;\n\nexport async function loadDashboard<U, O, R>(getUser: Fetch<U>, getOrders: Fetch<O>, getRecs: Fetch<R>) {\n  // Sequential awaits would take time(user) + time(orders) + time(recs).\n  // The calls are independent, so start all three now and wait for them together.\n  const recs = getRecs().catch(() => null);   // optional: on failure show none instead of failing the page\n  const [user, orders, recommendations] = await Promise.all([getUser(), getOrders(), recs]);\n  return { user, orders, recommendations };\n}\n```\nThe optional call gets a `.catch` fallback so its failure can't reject `Promise.all`.\n\n**The combinators:**\n- `Promise.all`: resolves with all values; **rejects as soon as one rejects** (the other calls keep running, their results are ignored).\n- `Promise.allSettled`: waits for all; gives `{status, value | reason}` per item. Use when partial results are acceptable.\n- `Promise.race`: settles with the **first to settle** (fulfil or reject); classic use is a timeout, though `AbortSignal.timeout` is better because it also cancels the work (conc-024).\n- `Promise.any`: the first to **fulfil**; rejects only if all reject (e.g. query two mirrors).\n\n**Pitfalls:** `await` inside a `for` loop serialises work; `array.forEach(async …)` doesn't wait at all; `Promise.all` over 10,000 items fires 10,000 requests at once, so limit concurrency instead (conc-015).",
+      "keyPoints": [
+        "Independent calls run concurrently",
+        "Promise.all fail-fast semantics",
+        "allSettled for optional parts",
+        "race vs any",
+        "await-in-loop and forEach(async) pitfalls",
+        "Unbounded Promise.all risk"
+      ],
+      "followUps": [
+        "How would you add a 300 ms timeout to the recommendations call only?"
+      ],
+      "redFlags": [
+        "Awaiting independent calls sequentially",
+        "Using forEach with async callbacks"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ],
+      "codePython": "import asyncio\n\nasync def load_dashboard(get_user, get_orders, get_recs):\n    user, orders, recs = await asyncio.gather(\n        get_user(), get_orders(), get_recs(), return_exceptions=True)\n    for required in (user, orders):\n        if isinstance(required, BaseException):\n            raise required\n    return {\"user\": user, \"orders\": orders,\n            \"recs\": [] if isinstance(recs, BaseException) else recs}"
+    },
+    {
+      "id": "conc-013",
+      "level": "mid",
+      "topic": "Locks & synchronization",
+      "type": "coding",
+      "question": "Make a lazily created singleton thread-safe. Why is naive double-checked locking broken in Java, and what are the simpler alternatives?",
+      "answer": "**The race:** two threads call `getInstance()` at once, both see `null`, and both create an instance (two 'singletons', or one half-initialised).\n\n**Java, double-checked locking done right:**\n```java\npublic final class Config {\n  private static volatile Config instance;          // volatile is essential\n  private Config() { /* load */ }\n  public static Config getInstance() {\n    Config local = instance;\n    if (local == null) {                             // 1st check, no lock\n      synchronized (Config.class) {\n        local = instance;\n        if (local == null) instance = local = new Config();   // 2nd check\n      }\n    }\n    return local;\n  }\n}\n```\nWithout `volatile`, the JIT/CPU may **reorder** the steps of `new Config()` so another thread sees a non-null reference to an object whose constructor hasn't finished (conc-023). `volatile` adds the happens-before guarantee.\n\n**Simpler and preferred in Java:**\n- **Holder idiom:** `private static class Holder { static final Config INSTANCE = new Config(); }`: class initialisation is lazy and thread-safe by the JVM spec.\n- **Enum singleton:** `enum Config { INSTANCE; }`, which also handles serialisation.\n- Or just **eager** initialisation if creation is cheap.\n\n**Python:** a module-level object is already a singleton (modules are imported once, under the import lock). If you need lazy creation, double-checked locking with a `threading.Lock` works (see the Python tab; the GIL doesn't make check-then-create atomic).\n\n**Design note:** in application code, prefer **dependency injection** of one shared instance over global singletons; they make testing and configuration harder.",
+      "keyPoints": [
+        "Check-then-create race",
+        "Double-checked locking with volatile",
+        "Reordering explains why volatile is needed",
+        "Holder idiom and enum singleton",
+        "Python module-level singleton or locked lazy init",
+        "Prefer dependency injection"
+      ],
+      "followUps": [
+        "Your singleton holds a cache that many threads update. Is the singleton pattern enough to make that safe?"
+      ],
+      "redFlags": [
+        "synchronized on every call without discussing cost",
+        "Double-checked locking without volatile"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ],
+      "codePython": "import threading\n\nclass Config:\n    _instance: \"Config | None\" = None\n    _lock = threading.Lock()\n\n    def __init__(self) -> None:\n        self.values = {\"region\": \"ap-south-1\"}   # imagine an expensive load here\n\n    @classmethod\n    def instance(cls) -> \"Config\":\n        if cls._instance is None:              # fast path: no lock once created\n            with cls._lock:\n                if cls._instance is None:      # second check inside the lock\n                    cls._instance = cls()\n        return cls._instance",
+      "market": [
+        "india"
+      ],
+      "reported": [
+        {
+          "company": "Nykaa",
+          "year": 2026,
+          "round": "LLD round (make a singleton class thread-safe)",
+          "level": "SDE 2",
+          "source": "https://leetcode.com/discuss/post/7773726/"
+        }
+      ]
+    },
+    {
+      "id": "conc-014",
+      "level": "mid",
+      "topic": "Locks & synchronization",
+      "type": "concept",
+      "question": "An interviewer asks you to make a builder (or a shared config/counter object) thread-safe. You add `synchronized` everywhere and they're not satisfied. What better options are there: atomics, immutability or thread confinement?",
+      "answer": "Locking every method works but **serialises** all callers and invites contention and deadlocks. Choose the lightest tool that is correct:\n\n**1. Thread confinement (best for builders):** a builder is usually created, filled and used by **one thread**; it shouldn't be shared at all. Make `build()` produce an **immutable** object, which can then be shared freely.\n\n**2. Immutability:** final fields, no setters, defensive copies of collections. Immutable objects need no synchronisation. To 'change' config, build a new object and swap the reference.\n\n**3. Atomic reference swap (copy-on-write):**\n```java\nprivate final AtomicReference<Config> current = new AtomicReference<>(Config.defaults());\nvoid update(UnaryOperator<Config> change) { current.updateAndGet(change); }  // CAS retry loop\nConfig get() { return current.get(); }                                       // lock-free read\n```\nReaders never block; writers retry on conflict. Good for read-heavy shared state.\n\n**4. Atomic variables for counters and flags:** `AtomicInteger.incrementAndGet()`, `compareAndSet` (conc-007), or `LongAdder` for highly contended counters (it spreads updates across cells and sums on read).\n\n**5. Locks** when an invariant spans **several fields** that must change together (atomics on each field separately don't make the combination atomic); use `ReentrantReadWriteLock` if reads dominate (conc-004).\n\n**Python:** no standard atomic integers; `x += 1` is not atomic even with the GIL. Use a `Lock` (Python tab), `queue.Queue`, or `itertools.count()` for unique ids.\n\n**JavaScript:** single-threaded per isolate, so plain objects are safe within the event loop; `Atomics` on a `SharedArrayBuffer` for shared memory between workers.",
+      "keyPoints": [
+        "Thread confinement for builders",
+        "Immutable results shared freely",
+        "AtomicReference copy-on-write swap",
+        "Atomics/CAS and LongAdder for counters",
+        "Locks for multi-field invariants",
+        "Language specifics: Python lock, JS Atomics"
+      ],
+      "followUps": [
+        "When does an AtomicInteger-based counter perform worse than a lock?"
+      ],
+      "redFlags": [
+        "Synchronising a builder instead of not sharing it",
+        "Thinking the GIL makes += atomic"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ],
+      "codePython": "import threading\n\nclass Counter:\n    \"\"\"Python has no atomic integers in the standard library: use a lock.\n    Even with the GIL, `self.n += 1` is a read-modify-write that can interleave.\"\"\"\n    def __init__(self) -> None:\n        self._n = 0\n        self._lock = threading.Lock()\n\n    def increment(self) -> int:\n        with self._lock:\n            self._n += 1\n            return self._n\n\n    @property\n    def value(self) -> int:\n        with self._lock:\n            return self._n",
+      "market": [
+        "india"
+      ],
+      "reported": [
+        {
+          "company": "MakeMyTrip",
+          "round": "Technical round (thread-safe builder; interviewer expected atomic variables over synchronized)",
+          "level": "SSE 2",
+          "source": "https://leetcode.com/discuss/post/5916765/"
+        }
+      ]
+    },
+    {
+      "id": "conc-015",
+      "level": "mid",
+      "topic": "Async patterns",
+      "type": "coding",
+      "question": "You must call an API for 5,000 items, but the API allows at most 10 concurrent requests. Implement a concurrency-limited map that preserves result order.",
+      "answer": "`Promise.all(items.map(call))` would start 5,000 requests at once: rate-limit errors, exhausted sockets and memory. Use a **fixed number of workers** pulling from a shared index:\n```ts\nexport async function mapLimit<T, R>(\n  items: readonly T[], limit: number, fn: (item: T, index: number) => Promise<R>,\n): Promise<R[]> {\n  const results = new Array<R>(items.length);\n  let next = 0;\n  let failed = false;\n\n  async function worker(): Promise<void> {\n    while (!failed && next < items.length) {\n      const i = next++;                 // safe: no await between the check and the increment\n      try {\n        results[i] = await fn(items[i], i);\n      } catch (err) {\n        failed = true;                  // stop other workers from taking new items\n        throw err;\n      }\n    }\n  }\n\n  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));\n  return results;                       // same order as the input\n}\n```\n**Why it's safe without locks:** JavaScript runs one callback at a time; `next++` happens synchronously, so two workers can't take the same index.\n\n**Python:** an `asyncio.Semaphore` around each call (Python tab). It creates all coroutines up front, which is fine for thousands; for millions, use a bounded `asyncio.Queue` with N worker tasks instead.\n\n**Production extras:**\n- Combine with **retries with backoff** for 429/503 responses (conc-016) and respect `Retry-After`.\n- Rate limits are often **per second** as well as per concurrency: add a token bucket.\n- Decide the failure policy: fail fast (above) or collect errors per item (`allSettled` style) and report them.\n- Libraries: `p-limit`/`p-map` (Node), `asyncio.TaskGroup` + semaphore (Python 3.11+).",
+      "keyPoints": [
+        "Recognises unbounded fan-out risk",
+        "Worker pool over a shared index",
+        "Order preserved by index",
+        "Why no lock is needed in JS",
+        "Semaphore approach in Python and its memory trade-off",
+        "Fail-fast vs collect errors; retries and rate limits"
+      ],
+      "followUps": [
+        "The API also allows only 50 requests per second. How do you add that?"
+      ],
+      "redFlags": [
+        "Promise.all over all items",
+        "Chunking into batches of 10 and waiting for each full batch (idle slots)"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ],
+      "codePython": "import asyncio\n\nasync def map_limit(items, limit, fn):\n    sem = asyncio.Semaphore(limit)\n\n    async def run(item):\n        async with sem:                  # at most `limit` coroutines inside at once\n            return await fn(item)\n\n    return await asyncio.gather(*(run(x) for x in items))   # results keep input order"
+    },
+    {
+      "id": "conc-016",
+      "level": "mid",
+      "topic": "Async patterns",
+      "type": "coding",
+      "question": "Implement retries with exponential backoff and jitter for calls to a flaky service. Which errors should be retried, and how do retries interact with timeouts?",
+      "answer": "```ts\nexport interface RetryOptions {\n  retries: number;                              // extra attempts after the first\n  baseMs: number;\n  maxMs: number;\n  isRetryable?: (err: unknown) => boolean;\n  sleep?: (ms: number) => Promise<void>;        // injectable for tests\n}\n\nexport async function retry<T>(fn: (attempt: number) => Promise<T>, opts: RetryOptions): Promise<T> {\n  const sleep = opts.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));\n  for (let attempt = 0; ; attempt++) {\n    try {\n      return await fn(attempt);\n    } catch (err) {\n      const retryable = opts.isRetryable ? opts.isRetryable(err) : true;\n      if (!retryable || attempt >= opts.retries) throw err;\n      const cap = Math.min(opts.maxMs, opts.baseMs * 2 ** attempt);\n      await sleep(Math.random() * cap);         // exponential backoff with \"full jitter\"\n    }\n  }\n}\n```\nUsage with a per-attempt timeout:\n```ts\nconst res = await retry(\n  () => fetch(url, { signal: AbortSignal.timeout(2000) }).then((r) => {\n    if (r.status === 429 || r.status >= 500) throw new HttpError(r.status);\n    return r;\n  }),\n  { retries: 3, baseMs: 200, maxMs: 5000, isRetryable: (e) => e instanceof HttpError || isTimeout(e) },\n);\n```\n**Why jitter:** if 1,000 clients fail at the same moment and all wait exactly 200, 400, 800 ms, they retry in synchronised waves and knock the service over again. Random delays spread them out ('full jitter': random between 0 and the exponential cap).\n\n**What to retry:** timeouts, connection resets, 429 (honour `Retry-After`), 502/503/504. **Don't** retry 400/401/403/404/422 (they'll fail again) or non-idempotent operations unless you send an **idempotency key** (be-011): retrying a payment POST without one can charge twice.\n\n**Timeouts and budgets:** each attempt needs its own timeout, and the whole operation needs an overall deadline (e.g. the caller's request timeout). Retries multiply load, so in a chain of services retry at **one layer** only, and use a **circuit breaker** to stop retrying a service that's clearly down.",
+      "keyPoints": [
+        "Exponential backoff with cap",
+        "Full jitter and why (thundering herd)",
+        "Retryable vs non-retryable errors",
+        "Idempotency keys for unsafe operations",
+        "Per-attempt timeout and overall deadline",
+        "Retry at one layer; circuit breakers"
+      ],
+      "followUps": [
+        "Three services each retry 3 times. How many calls can one user request cause at the bottom service?"
+      ],
+      "redFlags": [
+        "Retrying every error including 400s",
+        "Fixed retry delays with no jitter"
+      ],
+      "askedAt": [
+        "product",
+        "fintech",
+        "startup"
+      ],
+      "codePython": "import asyncio\nimport random\n\nasync def retry(fn, *, retries, base_s, max_s, is_retryable=lambda e: True, sleep=asyncio.sleep):\n    attempt = 0\n    while True:\n        try:\n            return await fn(attempt)\n        except Exception as err:\n            if not is_retryable(err) or attempt >= retries:\n                raise\n            cap = min(max_s, base_s * 2 ** attempt)\n            await sleep(random.uniform(0, cap))   # exponential backoff with full jitter\n            attempt += 1"
+    },
+    {
+      "id": "conc-017",
+      "level": "mid",
+      "topic": "Locks & synchronization",
+      "type": "coding",
+      "question": "Implement a simple fixed-size thread pool with submit() returning a future, error handling and graceful shutdown.",
+      "answer": "Workers loop over a shared **blocking queue**; `submit` wraps each task in a `Future`; shutdown sends one **sentinel** per worker so queued tasks still finish.\n```python\nimport queue\nimport threading\nfrom concurrent.futures import Future\n\nclass ThreadPool:\n    def __init__(self, workers: int, max_queue: int = 0) -> None:\n        self._tasks: queue.Queue = queue.Queue(maxsize=max_queue)   # 0 = unbounded\n        self._shutdown = False\n        self._lock = threading.Lock()\n        self._threads = [threading.Thread(target=self._worker, daemon=True) for _ in range(workers)]\n        for t in self._threads:\n            t.start()\n\n    def submit(self, fn, *args, **kwargs) -> Future:\n        with self._lock:\n            if self._shutdown:\n                raise RuntimeError(\"pool is shut down\")\n            fut: Future = Future()\n            self._tasks.put((fut, fn, args, kwargs))   # blocks when full: backpressure\n        return fut\n\n    def _worker(self) -> None:\n        while True:\n            item = self._tasks.get()\n            if item is None:                           # sentinel: exit the thread\n                return\n            fut, fn, args, kwargs = item\n            if not fut.set_running_or_notify_cancel():  # skip tasks cancelled while queued\n                continue\n            try:\n                fut.set_result(fn(*args, **kwargs))\n            except BaseException as exc:               # never let one task kill the worker\n                fut.set_exception(exc)\n\n    def shutdown(self, wait: bool = True) -> None:\n        with self._lock:\n            if self._shutdown:\n                return\n            self._shutdown = True\n            for _ in self._threads:\n                self._tasks.put(None)                  # queued after existing tasks\n        if wait:\n            for t in self._threads:\n                t.join()\n```\n**Design points to explain:**\n- The queue does the synchronisation; the lock only protects the shutdown flag so no task is accepted after shutdown starts.\n- A failing task sets the exception on its future instead of killing the worker thread.\n- A bounded queue (`max_queue`) gives **backpressure**: callers block instead of growing memory without limit. Alternatives: reject (raise) or run the task in the caller's thread (Java's `CallerRunsPolicy`).\n- Sentinels are queued after existing tasks, so `shutdown(wait=True)` drains the queue. A 'shutdown now' variant would empty the queue and cancel pending futures.\n\n**In real code** use `concurrent.futures.ThreadPoolExecutor` (Python), `ExecutorService`/`ThreadPoolExecutor` (Java) or `piscina` with `worker_threads` (Node). Size pools by workload: about the number of cores for CPU-bound tasks (processes in CPython, conc-011), more for I/O-bound tasks, ideally measured. Watch for **deadlock** when tasks submit tasks to the same bounded pool and wait for them.",
+      "keyPoints": [
+        "Blocking queue + worker loop",
+        "Future for results and exceptions",
+        "Sentinel-based graceful shutdown",
+        "Reject submissions after shutdown",
+        "Bounded queue backpressure and rejection policies",
+        "Pool sizing; nested-submit deadlock"
+      ],
+      "followUps": [
+        "Add a `map(fn, items)` method that returns results in order, and a timeout per task."
+      ],
+      "redFlags": [
+        "Busy-waiting workers polling an empty list",
+        "A task exception that silently kills a worker"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ],
+      "reported": [
+        {
+          "company": "Databricks",
+          "round": "Coding round (multithreading approach; interviewer expected the code)",
+          "level": "SDE-2",
+          "source": "https://leetcode.com/discuss/post/4285067/Databricksor-SDE-2-or-India/"
+        }
+      ]
+    },
+    {
+      "id": "conc-018",
+      "level": "mid",
+      "topic": "Locks & synchronization",
+      "type": "concept",
+      "question": "Two threads transfer money between the same two accounts in opposite directions and the program hangs. Explain deadlock, livelock and starvation, and fix the transfer.",
+      "answer": "**Deadlock:** thread 1 locks account A then waits for B; thread 2 locks B then waits for A. Neither can proceed. All four **Coffman conditions** hold: mutual exclusion, hold-and-wait, no preemption, circular wait. Break any one to prevent it.\n\n**Fix: a global lock order** (breaks circular wait):\n```python\nimport threading\nfrom dataclasses import dataclass, field\n\n@dataclass\nclass Account:\n    id: int\n    balance: int\n    lock: threading.Lock = field(default_factory=threading.Lock, repr=False)\n\ndef transfer(src: Account, dst: Account, amount: int) -> bool:\n    if src.id == dst.id:\n        return False\n    first, second = sorted((src, dst), key=lambda a: a.id)   # one global lock order\n    with first.lock, second.lock:\n        if src.balance < amount:\n            return False\n        src.balance -= amount\n        dst.balance += amount\n        return True\n```\nBoth directions now lock the lower id first, so a cycle can't form.\n\n**Other techniques:**\n- `tryLock` with timeout and back off (breaks hold-and-wait), but beware **livelock**.\n- One coarser lock (simpler, less concurrency).\n- Avoid holding locks while calling unknown code (callbacks, I/O).\n- In databases, the same idea applies: update rows in a consistent order (conc-006).\n\n**Livelock:** threads keep reacting to each other and retrying but make no progress (two people stepping aside in a corridor). Fix with randomised backoff.\n\n**Starvation:** a thread never gets the resource because others keep winning (e.g. writers starved by a stream of readers on a read-write lock). Fix with fair locks or queues that preserve order.\n\n**Diagnosis:** thread dumps (`jstack`, `py-spy dump`) show threads blocked on each other's locks; Java detects monitor deadlocks in dumps automatically.",
+      "keyPoints": [
+        "Coffman conditions",
+        "Lock ordering breaks circular wait",
+        "tryLock with timeout and its livelock risk",
+        "Don't hold locks across unknown calls",
+        "Livelock and starvation definitions and fixes",
+        "Thread dumps for diagnosis"
+      ],
+      "followUps": [
+        "How would you detect a deadlock in a running production JVM or Python service?"
+      ],
+      "redFlags": [
+        "Fixing it with sleep() calls",
+        "Locking in argument order (src then dst)"
+      ],
+      "askedAt": [
+        "product",
+        "fintech"
+      ]
+    },
+    {
+      "id": "conc-019",
+      "level": "mid",
+      "topic": "Async patterns",
+      "type": "concept",
+      "question": "Predict the output of this Node.js script and explain the event loop: synchronous code, process.nextTick, microtasks and timers. What happens if you block the loop?",
+      "answer": "```js\nconsole.log(\"1\");\nsetTimeout(() => console.log(\"2\"), 0);\nPromise.resolve().then(() => console.log(\"3\"));\nprocess.nextTick(() => console.log(\"4\"));\nqueueMicrotask(() => console.log(\"5\"));\n(async () => { console.log(\"6\"); await null; console.log(\"7\"); })();\nconsole.log(\"8\");\n```\n**Output (as a CommonJS script):** `1 6 8 4 3 5 7 2`\n\n1. **Synchronous code runs first:** `1`, then the async function runs synchronously up to its first `await` (`6`), then `8`.\n2. When the call stack empties, Node runs the **`process.nextTick` queue** (`4`), then the **promise microtask queue** in order: `3`, `5`, then the continuation after `await` (`7`).\n3. Only then does the event loop move to the **timers** phase: `2`. (Then I/O callbacks, `setImmediate` in the check phase, close callbacks; all microtasks are drained between each callback.)\n\n**ES-module caveat:** in an `.mjs` file the output is `1 6 8 3 5 7 4 2`, because module code itself runs inside a promise job, so promise microtasks drain before the `nextTick` queue. Good to know, not something to memorise.\n\n**Blocking the loop:** a CPU-heavy synchronous task (a big `JSON.parse`, a regex with catastrophic backtracking, a tight loop, `fs.readFileSync` in a handler) stops **every** request on that process: latency for all users jumps. Fixes: move CPU work to `worker_threads` or another service, stream large data, split work into chunks with `setImmediate`, and monitor **event loop lag** (`perf_hooks.monitorEventLoopDelay`).\n\nAlso: a recursive `nextTick` or endless microtask chain can **starve** I/O completely.",
+      "keyPoints": [
+        "Sync code first, async function runs until first await",
+        "nextTick queue before promise microtasks (CommonJS)",
+        "Microtasks drained before timers",
+        "Event loop phases",
+        "ESM ordering difference",
+        "Blocking the loop and fixes; event loop lag metric",
+        "Microtask starvation"
+      ],
+      "followUps": [
+        "Where does `setImmediate` print relative to `setTimeout(…, 0)` in the main module, and why is that non-deterministic?"
+      ],
+      "redFlags": [
+        "Saying setTimeout(…, 0) runs immediately",
+        "Thinking async functions run on another thread"
+      ],
+      "askedAt": [
+        "product",
+        "startup",
+        "faang"
+      ]
+    },
+    {
+      "id": "conc-020",
+      "level": "senior",
+      "topic": "Locks & synchronization",
+      "type": "coding",
+      "question": "Design a thread-safe parking lot where cars take one spot and trucks need two consecutive spots, with many entry and exit gates operating concurrently.",
+      "answer": "**The core bug to avoid:** 'find free spots' and 'mark them taken' must be **one atomic step**; otherwise two gates find the same free pair and both park there (check-then-act race, conc-001).\n\n**Correct baseline: one lock around find + claim:**\n```python\nimport threading\n\nclass ParkingLot:\n    \"\"\"Spots in a row. A car needs 1 free spot; a truck needs 2 consecutive free spots.\"\"\"\n\n    def __init__(self, spots: int) -> None:\n        self._spots: list[str | None] = [None] * spots     # vehicle id per spot\n        self._where: dict[str, list[int]] = {}             # vehicle id -> spots\n        self._lock = threading.Lock()\n\n    def park(self, vehicle_id: str, kind: str) -> list[int] | None:\n        need = 2 if kind == \"truck\" else 1\n        with self._lock:                                   # find AND claim atomically\n            if vehicle_id in self._where:\n                return self._where[vehicle_id]\n            run = 0\n            for i, occupant in enumerate(self._spots):\n                run = run + 1 if occupant is None else 0\n                if run == need:\n                    taken = list(range(i - need + 1, i + 1))\n                    for s in taken:\n                        self._spots[s] = vehicle_id\n                    self._where[vehicle_id] = taken\n                    return taken\n            return None                                    # lot full for this vehicle type\n\n    def leave(self, vehicle_id: str) -> bool:\n        with self._lock:\n            taken = self._where.pop(vehicle_id, None)\n            if taken is None:\n                return False\n            for s in taken:\n                self._spots[s] = None\n            return True\n```\nState the invariants and test them under concurrency: no spot belongs to two vehicles; a truck's spots are adjacent; `leave` frees exactly what `park` took; parking the same vehicle twice is idempotent.\n\n**Scaling beyond one lock (discuss trade-offs):**\n- **Partition by floor/section**, one lock each. A truck spanning a boundary needs two locks: take them in a fixed order (conc-018), or don't allow cross-section trucks.\n- **Faster search:** keep free-run indexes (e.g. a set of free single spots and a set of free adjacent pairs) instead of scanning; update them under the same lock.\n- **Fragmentation:** cars parked in the middle of free pairs block trucks. Use **best fit**: put cars in isolated single gaps first and keep pairs for trucks.\n- **Optimistic alternative:** read without a lock, then claim with compare-and-set per spot; on conflict release and retry (conc-007). More complex, worth it only under real contention.\n\n**Real deployment:** gates are separate devices, so the 'lock' becomes the **database**: an `assignments` table with a unique constraint on active `spot_id`, claims done in one transaction (a conditional update or `SELECT … FOR UPDATE SKIP LOCKED` on candidate spots), with retries on conflict.",
+      "keyPoints": [
+        "Atomic find-and-claim",
+        "Explicit invariants and concurrent tests",
+        "Idempotent park, correct leave",
+        "Partitioned locks with ordered acquisition for boundary trucks",
+        "Free-run indexes and best-fit against fragmentation",
+        "Optimistic CAS alternative",
+        "Database constraints when gates are distributed"
+      ],
+      "followUps": [
+        "Add reservations: a truck can book two spots 10 minutes ahead. What changes?"
+      ],
+      "redFlags": [
+        "Checking availability and claiming in separate locked sections",
+        "A lock per spot taken in arbitrary order"
+      ],
+      "askedAt": [
+        "product",
+        "faang"
+      ],
+      "reported": [
+        {
+          "company": "Rubrik",
+          "year": 2026,
+          "round": "LLD / multithreading round (thread-safe parking lot, trucks take two consecutive spots)",
+          "level": "SDE-2",
+          "source": "https://leetcode.com/discuss/post/8524180/giving-back-to-community-sharing-invterv-3bal/"
+        }
+      ]
+    },
+    {
+      "id": "conc-021",
+      "level": "senior",
+      "topic": "Distributed coordination",
+      "type": "design",
+      "question": "A food-ordering service gets hundreds of concurrent orders. Each burger consumes several ingredients from shared stock. How do you guarantee stock never goes negative and an order gets all its ingredients or none?",
+      "answer": "**Wrong approach:** read stock, check in code, then write `stock = stock - qty`. Two orders read 1 bun left, both succeed, stock becomes −1 (lost update).\n\n**Make the database do the check and decrement atomically:**\n```sql\nUPDATE inventory SET stock = stock - :qty\nWHERE sku = :sku AND stock >= :qty;     -- 1 row updated = reserved, 0 rows = not enough stock\n```\n**All-or-nothing for multiple ingredients:** run the updates for one order in **one transaction**, in a **consistent order** (sorted by sku) so two orders can't deadlock, and roll back if any update affects 0 rows (Python tab). Add `CHECK (stock >= 0)` as a safety net.\n\n**At scale and in real flows:**\n- **Reservations with expiry:** at checkout, reserve stock (a `reservations` row with `expires_at`) and confirm on payment; a job releases expired holds. Avoids blocking stock for abandoned carts while preventing overselling.\n- **Hot items:** one popular row (buns) becomes a lock hotspot. Options: shard the counter into N buckets per store and decrement any bucket with stock; or keep counts in **Redis** with a Lua script that checks and decrements atomically, reconciled to the database.\n- **Per-store scope:** stock is per kitchen, so contention is naturally partitioned by `store_id`.\n- **Idempotency:** a retried order request must not reserve twice (idempotency key on the order).\n- **Isolation levels:** the conditional update is safe under Read Committed; a 'SELECT then UPDATE' version would need `SELECT … FOR UPDATE` or Serializable with retries.\n- **Observability:** alert on reservation failures, expired-hold rate and reconciliation differences.",
+      "keyPoints": [
+        "Lost update with read-check-write",
+        "Conditional atomic UPDATE with rowcount check",
+        "Single transaction, consistent lock order, rollback",
+        "CHECK constraint safety net",
+        "Reservations with expiry",
+        "Hot-row strategies: bucket sharding, Redis Lua",
+        "Idempotency and isolation-level reasoning"
+      ],
+      "followUps": [
+        "The kitchen updates stock from a tablet while orders are flowing. How do you avoid overwriting their counts?"
+      ],
+      "redFlags": [
+        "Checking stock in application code before updating",
+        "Locking the whole inventory table"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ],
+      "codePython": "import sqlite3\n\nclass OutOfStock(Exception):\n    pass\n\ndef place_order(conn: sqlite3.Connection, items: dict[str, int]) -> bool:\n    \"\"\"Reserve every ingredient or none. Each UPDATE is atomic and only succeeds if enough stock is left.\"\"\"\n    try:\n        with conn:                                   # one transaction: commit, or roll back on exception\n            for sku in sorted(items):                # consistent order avoids deadlocks between orders\n                qty = items[sku]\n                cur = conn.execute(\n                    \"UPDATE inventory SET stock = stock - ? WHERE sku = ? AND stock >= ?\",\n                    (qty, sku, qty))\n                if cur.rowcount == 0:\n                    raise OutOfStock(sku)\n        return True\n    except OutOfStock:\n        return False",
+      "market": [
+        "india"
+      ],
+      "reported": [
+        {
+          "company": "Nykaa",
+          "year": 2026,
+          "round": "LLD round (fast-food ordering: concurrent orders with consistent ingredient stock)",
+          "level": "SDE 2",
+          "source": "https://leetcode.com/discuss/post/7773726/"
+        }
+      ]
+    },
+    {
+      "id": "conc-022",
+      "level": "senior",
+      "topic": "Async patterns",
+      "type": "coding",
+      "question": "A popular product's cache entry expires and 2,000 concurrent requests all hit the database at once. Implement request coalescing (single-flight) and describe other stampede defences.",
+      "answer": "**Cache stampede (thundering herd):** every request misses at the same moment and recomputes the same value. Coalesce them so **one** call loads the value and the rest wait for it:\n```ts\nexport class SingleFlight<K, V> {\n  private inflight = new Map<K, Promise<V>>();\n\n  /** Concurrent callers with the same key share one execution of fn. */\n  do(key: K, fn: () => Promise<V>): Promise<V> {\n    const existing = this.inflight.get(key);\n    if (existing) return existing;\n    const p = fn().finally(() => this.inflight.delete(key));\n    this.inflight.set(key, p);\n    return p;\n  }\n}\n```\nUse it on the miss path:\n```ts\nconst flights = new SingleFlight<string, Product>();\n\nasync function getProduct(id: string): Promise<Product> {\n  const cached = await cache.get(id);\n  if (cached) return cached;\n  return flights.do(id, async () => {\n    const product = await db.loadProduct(id);\n    await cache.set(id, product, { ttlSec: 300 + Math.floor(Math.random() * 60) });  // jittered TTL\n    return product;\n  });\n}\n```\n`finally` removes the entry on success **and** failure, so an error isn't cached forever (all current waiters do receive that error). In a threaded runtime you need a lock around the map (Python tab).\n\n**Limits and other defences:**\n- Single-flight is **per process**. With 50 pods you still get up to 50 loads; add a short **distributed lock** in Redis (`SET key NX PX 5000`) so one pod recomputes while others serve stale or wait briefly (conc-008).\n- **Jittered TTLs** so many keys don't expire together.\n- **Stale-while-revalidate:** keep serving the old value while one request refreshes it in the background (soft TTL + hard TTL).\n- **Proactive refresh** for known hot keys, and **early probabilistic expiration** (refresh with rising probability as expiry approaches).\n- Protect the database anyway: connection pool limits and load shedding.",
+      "keyPoints": [
+        "Explains stampede",
+        "Single-flight via shared in-flight promise",
+        "Cleanup on success and failure",
+        "Lock needed in threaded runtimes",
+        "Per-process limit; distributed lock across pods",
+        "Jittered TTL, stale-while-revalidate, early refresh",
+        "Database protection"
+      ],
+      "followUps": [
+        "How would you serve stale data safely when the value is a product price shown at checkout?"
+      ],
+      "redFlags": [
+        "Caching the failed promise forever",
+        "Assuming an in-process fix solves multi-pod stampedes"
+      ],
+      "askedAt": [
+        "product",
+        "startup",
+        "faang"
+      ],
+      "codePython": "import threading\nfrom concurrent.futures import Future\n\nclass SingleFlight:\n    \"\"\"Thread version: concurrent callers with the same key share one call of fn.\"\"\"\n    def __init__(self) -> None:\n        self._lock = threading.Lock()\n        self._calls: dict = {}\n\n    def do(self, key, fn):\n        with self._lock:\n            fut = self._calls.get(key)\n            leader = fut is None\n            if leader:\n                fut = Future()\n                self._calls[key] = fut\n        if not leader:\n            return fut.result()                 # wait for the leader's result (or exception)\n        try:\n            fut.set_result(fn())\n        except BaseException as exc:\n            fut.set_exception(exc)\n        finally:\n            with self._lock:\n                self._calls.pop(key, None)\n        return fut.result()"
+    },
+    {
+      "id": "conc-023",
+      "level": "senior",
+      "topic": "Fundamentals",
+      "type": "concept",
+      "question": "What is a memory model? Explain visibility, instruction reordering and happens-before, and the difference between a data race and a race condition.",
+      "answer": "Compilers, JITs and CPUs **reorder** and **cache** memory operations for speed. Single-threaded code can't tell; multi-threaded code can. A **memory model** defines which writes one thread is guaranteed to see from another.\n\n**Visibility example (Java):**\n```java\nclass Worker implements Runnable {\n  private boolean running = true;          // BUG: should be volatile\n  public void run() { while (running) { /* work */ } }\n  public void stop() { running = false; }\n}\n```\nThe JIT may hoist `running` out of the loop, so `stop()` from another thread is never seen and the loop spins forever. Declaring it `volatile` (or using `AtomicBoolean`) fixes it.\n\n**Happens-before:** the rule that makes a write visible to a later read. Established by: unlocking a lock before another thread locks it; writing a `volatile`/atomic before reading it; `Thread.start()` and `join()`; publishing through concurrent collections. If two accesses aren't ordered by happens-before and one is a write, you have a **data race** and the result is undefined or surprising (in C/C++/Go it's undefined behaviour).\n\n**Reordering example:** `instance = new Singleton()` can publish the reference before the constructor's writes are visible, which is why double-checked locking needs `volatile` (conc-013).\n\n**Data race vs race condition:**\n- **Data race:** unsynchronised concurrent access to the same memory location with at least one write: a memory-model violation.\n- **Race condition:** the program's correctness depends on timing, even with every access properly synchronised. Example: two transactions each check the balance (synchronised reads) and then both withdraw: no data race, still a bug. Fixing data races doesn't remove race conditions; you need atomic check-and-act (conc-021).\n\n**Other runtimes:** Go and C++ have similar models (use channels/mutexes/atomics; `go test -race`, ThreadSanitizer); JavaScript is single-threaded except `SharedArrayBuffer` + `Atomics`; CPython's GIL hides many visibility issues but not race conditions (`x += 1` still interleaves).",
+      "keyPoints": [
+        "Reordering and caching by compiler/CPU",
+        "Visibility bug and volatile/atomic fix",
+        "Happens-before edges",
+        "Safe publication and DCL",
+        "Data race vs race condition with examples",
+        "Tools: race detectors; per-language notes"
+      ],
+      "followUps": [
+        "Is `volatile long counter; counter++` thread-safe in Java? Why not?"
+      ],
+      "redFlags": [
+        "Thinking volatile makes compound operations atomic",
+        "Treating 'no data races' as 'no concurrency bugs'"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "conc-024",
+      "level": "senior",
+      "topic": "Async patterns",
+      "type": "coding",
+      "question": "A report endpoint starts several slow downstream calls. When the client disconnects or a deadline passes, the work keeps running and wastes capacity. How do you implement cancellation properly?",
+      "answer": "**Problem:** `Promise.race` with a timer only stops *waiting*; the underlying requests continue, holding sockets, DB connections and CPU. Under load, abandoned work piles up and causes outages. You need **cancellation that propagates** to every child operation, plus **structured concurrency**: child tasks never outlive their parent.\n\n**Node.js with `AbortSignal`:**\n```ts\nexport function sleep(ms: number, signal?: AbortSignal): Promise<void> {\n  return new Promise((resolve, reject) => {\n    if (signal?.aborted) return reject(signal.reason);\n    const timer = setTimeout(() => {\n      signal?.removeEventListener(\"abort\", onAbort);\n      resolve();\n    }, ms);\n    const onAbort = () => { clearTimeout(timer); reject(signal!.reason); };\n    signal?.addEventListener(\"abort\", onAbort, { once: true });\n  });\n}\n\n/** Run steps that all stop when the caller aborts or the deadline passes. */\nexport async function buildReport(parent: AbortSignal, deadlineMs: number): Promise<string[]> {\n  const signal = AbortSignal.any([parent, AbortSignal.timeout(deadlineMs)]);\n  const parts = await Promise.all(\n    [\"sales\", \"refunds\", \"inventory\"].map(async (name, i) => {\n      await sleep(50 * (i + 1), signal);   // stands in for fetch(url, { signal }) or a DB query\n      signal.throwIfAborted();             // check between steps of long CPU work too\n      return name;\n    }),\n  );\n  return parts;\n}\n```\nWire it to the request:\n```ts\napp.get(\"/report\", async (req, res) => {\n  const controller = new AbortController();\n  res.on(\"close\", () => { if (!res.writableEnded) controller.abort(); });   // client went away\n  try {\n    res.json(await buildReport(controller.signal, 5000));\n  } catch (err) {\n    if (controller.signal.aborted) return;                          // nobody is listening\n    res.status(504).json({ error: \"report timed out\" });\n  }\n});\n```\n- Pass the same `signal` to `fetch`, database drivers that support it, and your own long loops (`signal.throwIfAborted()`).\n- `AbortSignal.any` combines the client's signal with a deadline; `AbortSignal.timeout` creates the deadline.\n- Always remove listeners/timers when work finishes, or long-lived signals leak memory.\n\n**Python:** `asyncio.TaskGroup` cancels sibling tasks when one fails, and `asyncio.timeout()` cancels everything inside it (Python tab). Code must not swallow `CancelledError`.\n\n**Across services:** propagate **deadlines** (gRPC deadlines, or a header with the remaining budget) so downstream services stop work the caller no longer needs. In databases, set `statement_timeout`, and cancel queries when the request is cancelled.",
+      "keyPoints": [
+        "Timeout without cancellation keeps work running",
+        "Structured concurrency: children don't outlive parent",
+        "AbortController/AbortSignal propagation incl. any and timeout",
+        "Client disconnect detection",
+        "Cleanup of listeners and timers",
+        "Python TaskGroup and asyncio.timeout; don't swallow CancelledError",
+        "Deadline propagation and DB statement timeouts"
+      ],
+      "followUps": [
+        "A cancelled request had already sent a payment call downstream. What should happen?"
+      ],
+      "redFlags": [
+        "Promise.race with a timer as the only timeout",
+        "Catching and ignoring cancellation errors"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ],
+      "codePython": "import asyncio\n\nasync def fetch_part(name: str, delay: float) -> str:\n    await asyncio.sleep(delay)          # stands in for an HTTP call or DB query\n    return name\n\nasync def build_report(deadline_s: float) -> list[str]:\n    # TaskGroup (3.11+): if one task fails or we time out, the others are cancelled.\n    async with asyncio.timeout(deadline_s):\n        async with asyncio.TaskGroup() as tg:\n            tasks = [tg.create_task(fetch_part(n, 0.05 * (i + 1)))\n                     for i, n in enumerate([\"sales\", \"refunds\", \"inventory\"])]\n    return [t.result() for t in tasks]"
+    },
+    {
+      "id": "conc-025",
+      "level": "staff",
+      "topic": "Distributed coordination",
+      "type": "design",
+      "question": "A ledger service consumes account events with one worker and is falling behind. Scale it to 50 workers without breaking per-account ordering or double-applying events, including during worker crashes and rebalancing.",
+      "answer": "**Requirements:** events for the **same account** must apply in order; different accounts can run in parallel; each event applies exactly once **in effect**, even though delivery is at-least-once.\n\n**1. Partition by key.** Publish events keyed by `account_id` (Kafka partitions, or SQS FIFO message groups). All events for one account land in one partition, consumed by one worker at a time, so ordering holds while throughput scales with partitions. Choose enough partitions up front (e.g. 200 for 50 workers) because repartitioning changes key placement.\n\n**2. Within a worker, keep per-key order.** If a worker processes a partition's events concurrently, use per-account queues (or hash accounts to N internal lanes) and commit offsets only up to the **lowest fully processed** event.\n\n**3. Make applying idempotent.** Store `last_applied_seq` per account (or a processed-events table with a unique event id) and apply the event plus that marker in **one database transaction**: duplicates after a crash become no-ops, and a sequence gap means 'wait or fetch the missing event'.\n\n**4. Survive rebalancing and zombies.** During a rebalance, a slow or paused old worker may still think it owns a partition. Protect writes with **fencing**: the consumer generation/epoch (or a lease token from conc-008) is checked in the database update (`WHERE account_id = ? AND owner_epoch <= ?`), so a zombie's late write is rejected. Use cooperative rebalancing and commit offsets after the DB transaction.\n\n**5. Hot accounts and skew.** One huge merchant can saturate a partition. Options: dedicated partitions for big keys, or splitting work that doesn't need strict order (e.g. analytics side effects go to a separate topic).\n\n**6. Operate it:** lag per partition (not just total), alerts on sequence gaps, poison-message handling (dead-letter queue **pauses that account** rather than skipping an event out of order), replay tooling from a stored offset, and reconciliation against balances (sec/sql-027-style checks).\n\n**Trade-off to state:** strict per-key order limits parallelism to the number of active keys, and any blocked event blocks its account. That's the price of correctness for a ledger.",
+      "keyPoints": [
+        "Partition by account for ordering plus parallelism",
+        "Partition count planning",
+        "Per-key ordering inside a worker and safe offset commits",
+        "Idempotent apply with sequence numbers in one transaction",
+        "Fencing against zombie consumers during rebalances",
+        "Hot-key skew strategies",
+        "Lag per partition, gap alerts, DLQ that pauses the key, replay"
+      ],
+      "followUps": [
+        "Product wants a 'replay last 7 days' feature after a bug fix. How does your design support it safely?"
+      ],
+      "redFlags": [
+        "Round-robin distribution of events across workers",
+        "Relying on 'exactly-once delivery' without idempotent writes"
+      ],
+      "askedAt": [
+        "fintech",
+        "product",
+        "faang"
+      ]
     }
   ]
 }

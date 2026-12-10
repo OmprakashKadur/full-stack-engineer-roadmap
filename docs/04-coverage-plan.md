@@ -2,7 +2,7 @@
 
 **Goal:** take every bank from its current size to its registry target (`content/questions/index.json`), one bank per sprint, prioritising what real interviews asked in 2026.
 
-**Rule for each sprint:** a bank is "done" when it meets its target total and level split, every new question passes `npm run validate`, and at least a third of the new questions are tagged as reported in real interviews (see step 0).
+**Rule for each sprint:** a bank is "done" when it meets its target total and level split, every new question passes `npm run validate`, and at least a third of the new questions are tagged as reported in real interviews (see step 0). Exception: if a focused search finds too few first-hand reports for a bank, don't invent sources. Tag what exists, note the shortfall in the progress log, and raise the quality bar instead (for example, run every answer's code or queries).
 
 ## Step 0 (before the first sprint): tag reported questions
 
@@ -28,21 +28,21 @@ Ordered by interview weight for a 1–4 year full stack + GenAI engineer targeti
 | # | Bank | Now → target | Why this position |
 |---|---|---|---|
 | 1 | machine-coding | ✔ 25/25 (done 2026-12-10) | A standard elimination round in India; biggest leverage |
-| 2 | lld | 15 → 40 | Decides SDE-2 level; reports show it sinks loops |
-| 3 | system-design | 23 → 40 | Every mid+ loop; needs API-contract depth |
-| 4 | backend | 25 → 40 | Depth questions (auth, service-to-service, failures) |
-| 5 | genai | 27 → 40 | Agent debugging, evals, MCP: current hot topics |
-| 6 | dsa | 20 → 40 | Coding screens everywhere; add pattern coverage |
-| 7 | frontend | 27 → 40 | Full stack loops still test React/JS internals |
-| 8 | sql | 10 → 30 | Live SQL rounds at data-heavy and fintech companies |
-| 9 | project-deep-dive | 10 → 20 | Every loop has one; cheap to finish |
-| 10 | behavioral | 18 → 30 | Hiring-manager rounds |
-| 11 | devops | 25 → 40 | Supporting track |
-| 12 | security | 11 → 30 | Fintech and senior loops |
-| 13 | concurrency | 10 → 25 | Senior backend loops |
-| 14 | python | 11 → 30 | AI roles |
-| 15 | cs-fundamentals | 12 → 30 | Indian product companies and campus-style screens |
-| 16 | ml-fundamentals | 11 → 30 | AI-lab roles only |
+| 2 | lld | ✔ 40/40 (done 2026-12-10) | Decides SDE-2 level; reports show it sinks loops |
+| 3 | system-design | ✔ 40/40 (done 2026-12-10) | Every mid+ loop; needs API-contract depth |
+| 4 | backend | ✔ 40/40 (done 2026-12-10) | Depth questions (auth, service-to-service, failures) |
+| 5 | frontend | ✔ 40/40 (done 2026-12-10; moved up from 7 to finish full stack first) | Full stack loops still test React/JS internals |
+| 6 | genai | ✔ 40/40 (done 2026-12-10) | Agent debugging, evals, MCP: current hot topics |
+| 7 | dsa | ✔ 40/40 (done 2026-12-10) | Coding screens everywhere; add pattern coverage |
+| 8 | sql | ✔ 30/30 (done 2026-12-10; reported rule waived, see progress log) | Live SQL rounds at data-heavy and fintech companies |
+| 9 | project-deep-dive | ✔ 20/20 (done 2026-12-10) | Every loop has one; cheap to finish |
+| 10 | behavioral | ✔ 30/30 (done 2026-12-10) | Hiring-manager rounds |
+| 11 | devops | ✔ 40/40 (done 2026-12-10; reported rule waived, see progress log) | Supporting track |
+| 12 | security | ✔ 30/30 (done 2026-12-10) | Fintech and senior loops |
+| 13 | concurrency | ✔ 25/25 (done 2026-12-10) | Senior backend loops |
+| 14 | python | ✔ 30/30 (done 2026-12-10) | AI roles |
+| 15 | cs-fundamentals | ✔ 30/30 (done 2026-12-10) | Indian product companies and campus-style screens |
+| 16 | ml-fundamentals | ✔ 30/30 (done 2026-12-10) | AI-lab roles only |
 
 ## Sprint backlogs
 

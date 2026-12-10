@@ -1,108 +1,904 @@
 {
   "domain": "python",
   "title": "Python for engineers",
-  "version": "1",
-  "lastReviewed": "2026-12-09",
+  "version": "2",
+  "lastReviewed": "2026-12-10",
   "notes": "Python is the main language in this bank, so code lives in the answer; codePython is not used here.",
   "questions": [
     {
-      "id": "py-001", "level": "junior", "topic": "Language core", "type": "debugging",
+      "id": "py-001",
+      "level": "junior",
+      "topic": "Language core",
+      "type": "debugging",
       "question": "What's wrong with `def add_item(item, items=[]): items.append(item); return items`?",
       "answer": "Default argument values are evaluated **once**, when the function is defined, not on each call. The same list object is shared across calls:\n\n```python\nadd_item(1)  # [1]\nadd_item(2)  # [1, 2]  ← surprise\n```\nFix with a `None` sentinel:\n```python\ndef add_item(item, items=None):\n    if items is None:\n        items = []\n    items.append(item)\n    return items\n```\nThe same trap applies to any mutable default (dicts, sets, dataclass fields: use `field(default_factory=list)`). Linters flag it (e.g. Ruff/flake8-bugbear B006).",
-      "keyPoints": ["Defaults evaluated at definition time", "Shared mutable object", "None sentinel fix", "dataclass default_factory"],
-      "followUps": ["Is there ever a legitimate use of this behaviour?"],
-      "redFlags": ["Not knowing why it happens"],
-      "askedAt": ["startup", "product"]
+      "keyPoints": [
+        "Defaults evaluated at definition time",
+        "Shared mutable object",
+        "None sentinel fix",
+        "dataclass default_factory"
+      ],
+      "followUps": [
+        "Is there ever a legitimate use of this behaviour?"
+      ],
+      "redFlags": [
+        "Not knowing why it happens"
+      ],
+      "askedAt": [
+        "startup",
+        "product"
+      ]
     },
     {
-      "id": "py-002", "level": "junior", "topic": "Language core", "type": "concept",
+      "id": "py-002",
+      "level": "junior",
+      "topic": "Language core",
+      "type": "concept",
       "question": "list vs tuple vs set vs dict: when do you use each, and what are the time complexities?",
       "answer": "| | Ordered | Mutable | Lookup `x in c` | Notes |\n|---|---|---|---|---|\n| `list` | yes | yes | O(n) | append O(1) amortised; insert/pop at front O(n) (use `collections.deque`) |\n| `tuple` | yes | no | O(n) | hashable if its items are, so usable as dict keys; fixed records |\n| `set` | no | yes | **O(1)** avg | uniqueness, membership tests, set algebra |\n| `dict` | insertion-ordered | yes | **O(1)** avg | key → value; keys must be hashable |\n\nRules: checking membership in a big list inside a loop is a classic O(n²) bug, so convert to a set. Use tuples for fixed-shape data (or `NamedTuple`/dataclasses for readability). `frozenset` for hashable sets. `collections.Counter`, `defaultdict` and `deque` cover most other needs.",
-      "keyPoints": ["Mutability and hashability", "Average O(1) for set/dict lookups", "deque for queue operations", "Membership-test pitfall", "collections helpers"],
-      "followUps": ["Why must dict keys be hashable?"],
-      "redFlags": ["Using a list for frequent membership checks"],
-      "askedAt": ["startup", "product"]
+      "keyPoints": [
+        "Mutability and hashability",
+        "Average O(1) for set/dict lookups",
+        "deque for queue operations",
+        "Membership-test pitfall",
+        "collections helpers"
+      ],
+      "followUps": [
+        "Why must dict keys be hashable?"
+      ],
+      "redFlags": [
+        "Using a list for frequent membership checks"
+      ],
+      "askedAt": [
+        "startup",
+        "product"
+      ]
     },
     {
-      "id": "py-003", "level": "junior", "topic": "Language core", "type": "concept",
+      "id": "py-003",
+      "level": "junior",
+      "topic": "Language core",
+      "type": "concept",
       "question": "What are generators and `yield`, and why are they useful?",
       "answer": "A function containing `yield` returns a **generator**: a lazy iterator that produces values one at a time and pauses between them, keeping its local state.\n\n```python\ndef read_large_file(path):\n    with open(path) as f:\n        for line in f:\n            yield line.rstrip('\\n')\n\nerrors = (l for l in read_large_file('app.log') if 'ERROR' in l)  # generator expression\nfor e in errors:\n    print(e)\n```\n**Why:** constant memory for huge or infinite sequences, pipelines of transformations, and producing results as soon as they're ready (streaming LLM tokens, paginated API results).\n\nDetails: a generator can be consumed **only once**; `yield from` delegates to another iterable; `itertools` (islice, chain, groupby) composes them. Async generators (`async def` + `yield`) power async streaming.",
-      "keyPoints": ["Lazy evaluation with preserved state", "Memory efficiency", "Generator expressions", "Single-use", "yield from / itertools / async generators"],
-      "followUps": ["Write a generator that paginates through an API"],
-      "redFlags": ["Calling list() on a huge generator and losing the benefit"],
-      "askedAt": ["startup", "product", "ai-lab"]
+      "keyPoints": [
+        "Lazy evaluation with preserved state",
+        "Memory efficiency",
+        "Generator expressions",
+        "Single-use",
+        "yield from / itertools / async generators"
+      ],
+      "followUps": [
+        "Write a generator that paginates through an API"
+      ],
+      "redFlags": [
+        "Calling list() on a huge generator and losing the benefit"
+      ],
+      "askedAt": [
+        "startup",
+        "product",
+        "ai-lab"
+      ]
     },
     {
-      "id": "py-004", "level": "mid", "topic": "Language core", "type": "coding",
+      "id": "py-004",
+      "level": "mid",
+      "topic": "Language core",
+      "type": "coding",
       "question": "Write a `@retry` decorator with exponential backoff that works on both sync and async functions.",
       "answer": "```python\nimport asyncio, functools, random, time\n\ndef retry(times=3, base=0.2, exceptions=(Exception,)):\n    def decorate(fn):\n        if asyncio.iscoroutinefunction(fn):\n            @functools.wraps(fn)\n            async def async_wrapper(*args, **kwargs):\n                for attempt in range(times):\n                    try:\n                        return await fn(*args, **kwargs)\n                    except exceptions:\n                        if attempt == times - 1:\n                            raise\n                        await asyncio.sleep(base * 2 ** attempt + random.uniform(0, base))\n            return async_wrapper\n\n        @functools.wraps(fn)\n        def wrapper(*args, **kwargs):\n            for attempt in range(times):\n                try:\n                    return fn(*args, **kwargs)\n                except exceptions:\n                    if attempt == times - 1:\n                        raise\n                    time.sleep(base * 2 ** attempt + random.uniform(0, base))\n        return wrapper\n    return decorate\n\n@retry(times=5, exceptions=(TimeoutError, ConnectionError))\nasync def call_api(): ...\n```\nPoints: a decorator with arguments is a function returning a decorator; `functools.wraps` keeps the name/docstring/signature; retry only **specific, transient** exceptions; add jitter; only retry idempotent operations; never block the event loop with `time.sleep` in async code.",
-      "keyPoints": ["Decorator factory structure", "functools.wraps", "Sync vs async handling", "Backoff with jitter", "Retry only transient exceptions", "Re-raise after final attempt"],
-      "followUps": ["How would you add a total timeout across all attempts?"],
-      "redFlags": ["Catching all exceptions including KeyboardInterrupt", "time.sleep inside async code"],
-      "askedAt": ["startup", "ai-lab", "product"]
+      "keyPoints": [
+        "Decorator factory structure",
+        "functools.wraps",
+        "Sync vs async handling",
+        "Backoff with jitter",
+        "Retry only transient exceptions",
+        "Re-raise after final attempt"
+      ],
+      "followUps": [
+        "How would you add a total timeout across all attempts?"
+      ],
+      "redFlags": [
+        "Catching all exceptions including KeyboardInterrupt",
+        "time.sleep inside async code"
+      ],
+      "askedAt": [
+        "startup",
+        "ai-lab",
+        "product"
+      ]
     },
     {
-      "id": "py-005", "level": "mid", "topic": "Concurrency & async", "type": "concept",
+      "id": "py-005",
+      "level": "mid",
+      "topic": "Concurrency & async",
+      "type": "concept",
       "question": "What is the GIL? When do you use threads vs multiprocessing vs asyncio?",
       "answer": "The **Global Interpreter Lock** in CPython lets only one thread execute Python bytecode at a time. The GIL is **released during blocking I/O** and in many C extensions (NumPy, hashing), so:\n\n- **I/O-bound, moderate concurrency** (calling APIs, DB queries) → **threads** (`ThreadPoolExecutor`) work fine.\n- **I/O-bound, high concurrency** (thousands of connections, many LLM calls) → **asyncio**: one thread, cooperative tasks, very low overhead. Needs async libraries throughout (httpx, asyncpg).\n- **CPU-bound pure Python** (parsing, number crunching) → **multiprocessing** / `ProcessPoolExecutor` for true parallelism (costs: process startup, pickling data between processes), or push work into native code (NumPy, Rust/C extensions).\n\nNote: Python 3.13+ has an optional free-threaded (no-GIL) build, still experimental and not the default. The GIL doesn't make your code thread-safe: compound operations like `counter += 1` can still race.",
-      "keyPoints": ["GIL definition and release on I/O", "Threads for I/O", "asyncio for high-concurrency I/O", "Processes or native code for CPU", "Free-threaded build status", "GIL is not thread safety"],
-      "followUps": ["Why is `x += 1` not atomic even with the GIL?"],
-      "redFlags": ["'Python can't do concurrency'", "Using threads to speed up CPU-bound pure Python"],
-      "askedAt": ["ai-lab", "product", "startup"]
+      "keyPoints": [
+        "GIL definition and release on I/O",
+        "Threads for I/O",
+        "asyncio for high-concurrency I/O",
+        "Processes or native code for CPU",
+        "Free-threaded build status",
+        "GIL is not thread safety"
+      ],
+      "followUps": [
+        "Why is `x += 1` not atomic even with the GIL?"
+      ],
+      "redFlags": [
+        "'Python can't do concurrency'",
+        "Using threads to speed up CPU-bound pure Python"
+      ],
+      "askedAt": [
+        "ai-lab",
+        "product",
+        "startup"
+      ]
     },
     {
-      "id": "py-006", "level": "mid", "topic": "Concurrency & async", "type": "coding",
+      "id": "py-006",
+      "level": "mid",
+      "topic": "Concurrency & async",
+      "type": "coding",
       "question": "You need to call an LLM API for 1,000 documents. Write async code with a concurrency limit, timeouts and error isolation.",
       "answer": "```python\nimport asyncio\n\nasync def summarise(client, doc: str) -> str:\n    resp = await client.generate(prompt=f'Summarise:\\n{doc}')\n    return resp.text\n\nasync def process_all(client, docs: list[str], limit: int = 10):\n    sem = asyncio.Semaphore(limit)\n\n    async def one(i, doc):\n        async with sem:\n            try:\n                return i, await asyncio.wait_for(summarise(client, doc), timeout=60)\n            except Exception as e:  # isolate failures per document\n                return i, e\n\n    results = await asyncio.gather(*(one(i, d) for i, d in enumerate(docs)))\n    ok = {i: r for i, r in results if not isinstance(r, Exception)}\n    failed = {i: r for i, r in results if isinstance(r, Exception)}\n    return ok, failed\n```\nPoints: the **semaphore** caps in-flight requests (respect rate limits; ideally limit by tokens/min too); `wait_for` adds per-call timeouts; one failure doesn't cancel the batch (or use `return_exceptions=True`); retries with backoff on 429/5xx; for very large lists use a worker pool over an `asyncio.Queue` instead of creating 1,000 tasks at once. Never call blocking code (`requests`, `time.sleep`) inside async functions; use `asyncio.to_thread` for unavoidable blocking calls. For offline jobs, consider the provider's batch API (cheaper).",
-      "keyPoints": ["Semaphore for concurrency limit", "Per-task timeouts", "Error isolation", "Retry on rate limits", "Avoid blocking calls / to_thread", "Batch API alternative"],
-      "followUps": ["How would you limit by tokens per minute instead of requests?"],
-      "redFlags": ["Unbounded gather of 1,000 requests", "Using requests inside async def"],
-      "askedAt": ["ai-lab", "startup"]
+      "keyPoints": [
+        "Semaphore for concurrency limit",
+        "Per-task timeouts",
+        "Error isolation",
+        "Retry on rate limits",
+        "Avoid blocking calls / to_thread",
+        "Batch API alternative"
+      ],
+      "followUps": [
+        "How would you limit by tokens per minute instead of requests?"
+      ],
+      "redFlags": [
+        "Unbounded gather of 1,000 requests",
+        "Using requests inside async def"
+      ],
+      "askedAt": [
+        "ai-lab",
+        "startup"
+      ]
     },
     {
-      "id": "py-007", "level": "mid", "topic": "Typing", "type": "concept",
+      "id": "py-007",
+      "level": "mid",
+      "topic": "Typing",
+      "type": "concept",
       "question": "How do you use type hints effectively? Compare dataclasses, TypedDict, Protocol and Pydantic models.",
       "answer": "Type hints are checked by tools (mypy, pyright), not at runtime. Use them on public functions and data boundaries, and run a checker in CI.\n\n- **`@dataclass`:** internal value objects with less boilerplate (init, repr, eq); `frozen=True` for immutability; no runtime validation.\n- **`TypedDict`:** typing for dict-shaped data you can't change (JSON payloads passed around as dicts); static only.\n- **`Protocol`:** structural typing ('anything with a `.send(msg)` method'), great for dependency injection and fakes in tests without inheritance.\n- **Pydantic `BaseModel`:** **runtime validation and parsing** at system boundaries (API requests, config, LLM structured output), with JSON Schema generation. FastAPI builds on it.\n\nRule: validate untrusted data at the edge with Pydantic, then pass typed dataclasses/models inside. Also know `Optional[X]` / `X | None`, generics (`list[int]`, `TypeVar`), `Literal` for enums of strings, and `Annotated` for metadata.",
-      "keyPoints": ["Static checking with mypy/pyright in CI", "dataclass vs TypedDict vs Protocol vs Pydantic", "Runtime validation at boundaries", "Structural typing for DI", "Common typing constructs"],
-      "followUps": ["How do you get an LLM to return a Pydantic-validated object?"],
-      "redFlags": ["Believing type hints validate data at runtime"],
-      "askedAt": ["ai-lab", "startup", "product"]
+      "keyPoints": [
+        "Static checking with mypy/pyright in CI",
+        "dataclass vs TypedDict vs Protocol vs Pydantic",
+        "Runtime validation at boundaries",
+        "Structural typing for DI",
+        "Common typing constructs"
+      ],
+      "followUps": [
+        "How do you get an LLM to return a Pydantic-validated object?"
+      ],
+      "redFlags": [
+        "Believing type hints validate data at runtime"
+      ],
+      "askedAt": [
+        "ai-lab",
+        "startup",
+        "product"
+      ]
     },
     {
-      "id": "py-008", "level": "mid", "topic": "Language core", "type": "coding",
+      "id": "py-008",
+      "level": "mid",
+      "topic": "Language core",
+      "type": "coding",
       "question": "What are context managers? Write one that times a block and one that manages a DB transaction.",
       "answer": "A context manager guarantees setup and teardown around a block, even if an exception occurs (`__enter__`/`__exit__`, or `@contextmanager` with try/finally).\n\n```python\nimport time\nfrom contextlib import contextmanager\n\n@contextmanager\ndef timer(label: str):\n    start = time.perf_counter()\n    try:\n        yield\n    finally:\n        print(f'{label}: {(time.perf_counter() - start) * 1000:.1f} ms')\n\n@contextmanager\ndef transaction(conn):\n    try:\n        yield conn\n        conn.commit()\n    except Exception:\n        conn.rollback()\n        raise\n\nwith timer('load'), transaction(conn) as c:\n    c.execute('UPDATE accounts SET balance = balance - 10 WHERE id = 1')\n```\nUses: files, locks, transactions, temporary settings, tracing spans. `contextlib.ExitStack` manages a dynamic number of contexts; async versions use `async with` and `@asynccontextmanager`.",
-      "keyPoints": ["Guaranteed cleanup", "__enter__/__exit__ vs @contextmanager", "try/finally around yield", "Rollback and re-raise", "Async variants and ExitStack"],
-      "followUps": ["What does returning True from __exit__ do?"],
-      "redFlags": ["Swallowing exceptions in the transaction manager"],
-      "askedAt": ["startup", "product"]
+      "keyPoints": [
+        "Guaranteed cleanup",
+        "__enter__/__exit__ vs @contextmanager",
+        "try/finally around yield",
+        "Rollback and re-raise",
+        "Async variants and ExitStack"
+      ],
+      "followUps": [
+        "What does returning True from __exit__ do?"
+      ],
+      "redFlags": [
+        "Swallowing exceptions in the transaction manager"
+      ],
+      "askedAt": [
+        "startup",
+        "product"
+      ]
     },
     {
-      "id": "py-009", "level": "mid", "topic": "Testing", "type": "concept",
+      "id": "py-009",
+      "level": "mid",
+      "topic": "Testing",
+      "type": "concept",
       "question": "How do you test Python services with pytest? Fixtures, mocking and testing code that calls an LLM.",
       "answer": "- **Fixtures** provide setup with scopes (`function`, `module`, `session`) and teardown via `yield`: a test DB per session with a transaction rolled back per test; an app client fixture.\n- **Parametrize** to cover many cases: `@pytest.mark.parametrize('inp,expected', [...])`.\n- **Mocking:** prefer **dependency injection** (pass a fake client implementing a `Protocol`) over patching internals; use `unittest.mock`/`monkeypatch` at boundaries; `respx`/`responses` to mock HTTP.\n- **Async tests:** `pytest-asyncio` or `anyio`.\n- **LLM code:** unit-test the deterministic parts (prompt building, parsing, tool routing, retries) with a **fake model** returning canned responses, including malformed outputs and errors; record/replay real responses for integration tests; keep quality evaluation in a separate **eval suite** (scored, not pass/fail on exact text).\n- Coverage as a guide, not a goal; run tests in CI with type checks and lint.",
-      "keyPoints": ["Fixtures with scopes and teardown", "Parametrize", "DI fakes over deep patching", "Async test support", "Fake LLM for deterministic tests; evals separate", "CI integration"],
-      "followUps": ["How do you keep a test database fast and isolated?"],
-      "redFlags": ["Tests that call the real LLM API and assert exact text"],
-      "askedAt": ["ai-lab", "startup"]
+      "keyPoints": [
+        "Fixtures with scopes and teardown",
+        "Parametrize",
+        "DI fakes over deep patching",
+        "Async test support",
+        "Fake LLM for deterministic tests; evals separate",
+        "CI integration"
+      ],
+      "followUps": [
+        "How do you keep a test database fast and isolated?"
+      ],
+      "redFlags": [
+        "Tests that call the real LLM API and assert exact text"
+      ],
+      "askedAt": [
+        "ai-lab",
+        "startup"
+      ]
     },
     {
-      "id": "py-010", "level": "senior", "topic": "Web & APIs", "type": "design",
+      "id": "py-010",
+      "level": "senior",
+      "topic": "Web & APIs",
+      "type": "design",
       "question": "How do you build and run a production FastAPI service?",
       "answer": "**Code:**\n- Pydantic models for request/response; routers per domain; dependencies (`Depends`) for DB sessions, auth and settings; a service layer separate from routes.\n- `async def` endpoints **only** with async libraries (asyncpg/SQLAlchemy async, httpx); otherwise use plain `def` (FastAPI runs them in a threadpool). Mixing in a blocking call inside `async def` stalls every request.\n- Config via environment (pydantic-settings); structured JSON logging; OpenTelemetry instrumentation; consistent error handlers.\n- Lifespan events to create/close connection pools and HTTP clients once.\n\n**Running:**\n- Uvicorn workers (or Gunicorn with Uvicorn workers), roughly 1 worker per core for CPU, more when I/O-bound; behind a reverse proxy/LB.\n- Container: slim image, non-root, health and readiness endpoints, graceful shutdown (finish in-flight requests).\n- DB pool sizes × workers × replicas must stay under the database's connection limit (use PgBouncer).\n- Long-running work (LLM batch jobs) goes to a task queue (Celery/RQ/Arq), not the request path; stream LLM responses with `StreamingResponse`.\n- Tests with `httpx.AsyncClient`; load test before launch.",
-      "keyPoints": ["Pydantic + Depends + service layer", "async only with async libraries", "Lifespan-managed pools", "Worker model and connection budgeting", "Background tasks to a queue", "Observability, health checks, graceful shutdown"],
-      "followUps": ["Your FastAPI p99 spikes under load. What do you check first?"],
-      "redFlags": ["requests.get inside async def endpoints", "Creating a new DB connection per request"],
-      "askedAt": ["ai-lab", "startup", "product"]
+      "keyPoints": [
+        "Pydantic + Depends + service layer",
+        "async only with async libraries",
+        "Lifespan-managed pools",
+        "Worker model and connection budgeting",
+        "Background tasks to a queue",
+        "Observability, health checks, graceful shutdown"
+      ],
+      "followUps": [
+        "Your FastAPI p99 spikes under load. What do you check first?"
+      ],
+      "redFlags": [
+        "requests.get inside async def endpoints",
+        "Creating a new DB connection per request"
+      ],
+      "askedAt": [
+        "ai-lab",
+        "startup",
+        "product"
+      ]
     },
     {
-      "id": "py-011", "level": "senior", "topic": "Performance", "type": "scenario",
+      "id": "py-011",
+      "level": "senior",
+      "topic": "Performance",
+      "type": "scenario",
       "question": "A Python data-processing job takes 3 hours. How do you make it faster?",
       "answer": "1. **Profile first:** `cProfile` + snakeviz for function-level hotspots, `py-spy` (sampling, works on running processes) for production, `line_profiler` for hot functions, `tracemalloc`/memray for memory.\n2. **Algorithmic fixes:** O(n²) loops → dicts/sets, avoid repeated work, cache (`functools.lru_cache`), batch DB queries instead of row-by-row.\n3. **Vectorise:** move loops into NumPy/pandas or Polars (columnar, multi-threaded, often much faster than pandas for large data).\n4. **I/O:** batch network calls, use async/threads for I/O-bound stages, stream instead of loading everything, faster formats (Parquet instead of CSV/JSON).\n5. **Parallelism for CPU-bound parts:** `ProcessPoolExecutor`/multiprocessing with large chunks to amortise pickling; or distributed (Dask/Ray/Spark) if data exceeds one machine.\n6. **Native speed:** Cython, Numba for numeric loops, or a Rust extension (PyO3) for the hottest kernel.\n7. Measure after each change; keep a benchmark.\n\nOften the biggest win is 2 or 4 (algorithm/I/O), not micro-optimisation.",
-      "keyPoints": ["Profile before optimising", "Algorithmic and batching wins", "Vectorisation / Polars", "Efficient I/O and formats", "Processes for CPU-bound work", "Native acceleration last", "Benchmark each step"],
-      "followUps": ["When is Polars better than pandas?"],
-      "redFlags": ["Adding multiprocessing before profiling"],
-      "askedAt": ["product", "ai-lab"]
+      "keyPoints": [
+        "Profile before optimising",
+        "Algorithmic and batching wins",
+        "Vectorisation / Polars",
+        "Efficient I/O and formats",
+        "Processes for CPU-bound work",
+        "Native acceleration last",
+        "Benchmark each step"
+      ],
+      "followUps": [
+        "When is Polars better than pandas?"
+      ],
+      "redFlags": [
+        "Adding multiprocessing before profiling"
+      ],
+      "askedAt": [
+        "product",
+        "ai-lab"
+      ]
+    },
+    {
+      "id": "py-012",
+      "level": "junior",
+      "topic": "Language core",
+      "type": "coding",
+      "question": "Write a decorator that logs how long a function takes. Explain what `@` does, why the wrapper uses `*args, **kwargs`, and why `functools.wraps` matters.",
+      "answer": "```python\nimport functools\nimport logging\nimport time\n\nlog = logging.getLogger(__name__)\n\ndef timed(fn):\n    @functools.wraps(fn)                 # keep fn's __name__, __doc__ and signature\n    def wrapper(*args, **kwargs):        # accept any arguments and pass them through\n        start = time.perf_counter()\n        try:\n            return fn(*args, **kwargs)\n        finally:                         # log even when fn raises\n            log.info(\"%s took %.1f ms\", fn.__name__, (time.perf_counter() - start) * 1000)\n    return wrapper\n\n@timed\ndef add(a: int, b: int = 0) -> int:\n    \"\"\"Add two numbers.\"\"\"\n    return a + b\n```\n- `@timed` above `def add` is shorthand for `add = timed(add)`: the decorator receives the function and returns a **replacement** (the wrapper), which runs extra code around the original.\n- `*args, **kwargs` collect any positional and keyword arguments so the wrapper works for every signature, then unpack them into the real call.\n- Without `functools.wraps`, `add.__name__` would be `\"wrapper\"` and the docstring would be lost, breaking logs, debugging, documentation tools and frameworks that inspect signatures (FastAPI, pytest, Click).\n- `try/finally` logs the timing even when the function raises.\n- `time.perf_counter()` is the right clock for durations (monotonic, high resolution), not `time.time()`.\n\nAn **async** function needs an `async def` wrapper that `await`s it, otherwise you'd time how long it takes to create the coroutine (see py-004 for one decorator that handles both).",
+      "keyPoints": [
+        "@ is sugar for fn = deco(fn)",
+        "Wrapper with *args/**kwargs passes everything through",
+        "functools.wraps preserves metadata",
+        "try/finally for exceptions",
+        "perf_counter for durations",
+        "Async functions need an async wrapper"
+      ],
+      "followUps": [
+        "How would you let callers choose the log level, as in `@timed(level=logging.DEBUG)`?"
+      ],
+      "redFlags": [
+        "Forgetting to return the wrapped function's result",
+        "Hard-coding the wrapped function's parameters"
+      ],
+      "askedAt": [
+        "startup",
+        "product"
+      ],
+      "market": [
+        "india"
+      ],
+      "reported": [
+        {
+          "company": "CloudSEK",
+          "round": "Python/backend round (write a simple decorator; *args and **kwargs)",
+          "level": "SDE-1",
+          "source": "https://leetcode.com/discuss/post/7416000/"
+        }
+      ]
+    },
+    {
+      "id": "py-013",
+      "level": "junior",
+      "topic": "Language core",
+      "type": "concept",
+      "question": "What's the difference between a shallow and a deep copy? Explain why `[[0] * 3] * 3` behaves strangely, and when to use `is` vs `==`.",
+      "answer": "Python variables are **names bound to objects**; assignment never copies. A copy only happens when you ask for one, and its depth matters:\n\n```python\nimport copy\n\ngrid = [[0] * 3] * 3                 # BUG: three references to the SAME inner list\ngrid[0][0] = 1                       # -> [[1, 0, 0], [1, 0, 0], [1, 0, 0]]\n\ngrid_ok = [[0] * 3 for _ in range(3)]  # three independent rows\ngrid_ok[0][0] = 1                    # -> [[1, 0, 0], [0, 0, 0], [0, 0, 0]]\n\norder = {\"id\": 7, \"tags\": [\"new\"]}\nshallow = order.copy()               # new dict, but the SAME tags list inside\nshallow[\"tags\"].append(\"vip\")        # order[\"tags\"] is now [\"new\", \"vip\"] too\n\ndeep = copy.deepcopy(order)          # recursively copies nested objects\ndeep[\"tags\"].append(\"refund\")        # order is unaffected\n```\n- **Shallow copy** (`list(x)`, `x[:]`, `x.copy()`, `copy.copy(x)`): a new outer container whose elements are the **same objects**. Fine for flat data of immutable items.\n- **Deep copy** (`copy.deepcopy`): copies nested objects recursively (handles cycles). Slower; often a sign you should restructure, e.g. build new data instead of copying and mutating.\n- Immutable objects (ints, strings, tuples of immutables) can be shared safely; mutation of shared **mutable** objects is where bugs come from (also the mutable-default trap, py-001).\n\n**`is` vs `==`:** `==` compares **values** (`__eq__`); `is` checks **identity** (same object). Use `is` only for singletons: `x is None`, `x is True` in rare cases, sentinels. `a is b` for numbers or strings may *seem* to work because CPython caches small ints and interns some strings, but that's an implementation detail.",
+      "keyPoints": [
+        "Names bind to objects; assignment doesn't copy",
+        "List multiplication repeats references",
+        "Shallow copy shares nested objects",
+        "deepcopy recursion and cost",
+        "Immutable objects safe to share",
+        "is for identity/None, == for values; caching is an implementation detail"
+      ],
+      "followUps": [
+        "How does a dataclass with a list field behave when you copy it with `dataclasses.replace`?"
+      ],
+      "redFlags": [
+        "Using `is` to compare strings or numbers",
+        "Assuming `.copy()` copies nested lists"
+      ],
+      "askedAt": [
+        "startup",
+        "product"
+      ],
+      "market": [
+        "india"
+      ],
+      "reported": [
+        {
+          "company": "Fynd",
+          "round": "Technical round (GIL, shallow vs deep copy, async/await)",
+          "source": "https://leetcode.com/discuss/post/7183172/"
+        }
+      ]
+    },
+    {
+      "id": "py-014",
+      "level": "junior",
+      "topic": "Language core",
+      "type": "coding",
+      "question": "How do try/except/else/finally work? Design custom exceptions for a payment client and show how to wrap a low-level error without losing it.",
+      "answer": "```python\nclass PaymentError(Exception):\n    \"\"\"Base class: callers can catch every payment failure with one except.\"\"\"\n\nclass CardDeclined(PaymentError):\n    def __init__(self, reason: str) -> None:\n        super().__init__(f\"card declined: {reason}\")\n        self.reason = reason\n\ndef charge(gateway, order_id: str, amount_paise: int, metrics: list) -> str:\n    try:\n        resp = gateway.charge(order_id, amount_paise)\n    except TimeoutError as err:\n        # Translate the low-level error, keeping the original as __cause__.\n        raise PaymentError(f\"gateway timeout for order {order_id}\") from err\n    else:                                  # runs only if no exception was raised\n        if resp[\"status\"] == \"declined\":\n            raise CardDeclined(resp[\"reason\"])\n        return resp[\"payment_id\"]\n    finally:                               # always runs: success, error or return\n        metrics.append(\"payments.attempted\")\n```\n**The four blocks:** `try` holds the risky call; `except` handles **specific** errors; `else` runs only when nothing was raised (keeps the `try` small, so you don't accidentally catch errors from the follow-up code); `finally` always runs (cleanup, metrics, releasing resources; prefer `with` for resources).\n\n**Good practice:**\n- Catch the narrowest exception you can handle. A bare `except:` or `except Exception: pass` hides bugs (and bare `except` even catches `KeyboardInterrupt`).\n- A small **hierarchy** (`PaymentError` → `CardDeclined`) lets callers choose their granularity.\n- `raise NewError(...) from err` keeps the original traceback as the cause, which is essential when debugging production errors. `from None` deliberately hides it.\n- Log with `log.exception(...)` inside `except` to include the traceback, and don't log *and* re-raise at every layer (duplicate noise).\n- Python 3.11+: `ExceptionGroup` and `except*` for several concurrent failures (e.g. from `asyncio.TaskGroup`), and `err.add_note(...)` to add context.",
+      "keyPoints": [
+        "Semantics of try/except/else/finally",
+        "Narrow excepts; no bare except",
+        "Custom exception hierarchy",
+        "raise … from err to chain causes",
+        "Logging with tracebacks without duplication",
+        "ExceptionGroup/except* and add_note"
+      ],
+      "followUps": [
+        "When is it OK to catch Exception broadly?"
+      ],
+      "redFlags": [
+        "except: pass",
+        "Raising a new exception without `from`, losing the root cause"
+      ],
+      "askedAt": [
+        "startup",
+        "product",
+        "fintech"
+      ]
+    },
+    {
+      "id": "py-015",
+      "level": "junior",
+      "topic": "Web & APIs",
+      "type": "concept",
+      "question": "How are Python projects structured? Explain modules vs packages, `if __name__ == \"__main__\"`, virtual environments, and how dependencies should be declared and locked.",
+      "answer": "**Modules and packages:** a module is one `.py` file; a package is a directory of modules (with `__init__.py`, which can expose the package's public API). Prefer the **src layout** so tests import the installed package, not files by accident:\n```\npyproject.toml\nsrc/invoices/__init__.py\nsrc/invoices/api.py\ntests/test_api.py\n```\n**`if __name__ == \"__main__\":`** code under it runs only when the file is executed directly (`python -m invoices.cli`), not when it's imported. Without it, importing a module would run its script code.\n\n**Imports:** absolute imports (`from invoices.api import app`) are clearest. **Circular imports** (a imports b, b imports a) usually signal a design problem; move shared code to a third module or import inside a function as a last resort.\n\n**Virtual environments:** an isolated interpreter plus site-packages per project, so projects don't fight over versions and you never install into the system Python. `python -m venv .venv`, or let a tool manage it.\n\n**Dependencies:**\n- Declare them in **`pyproject.toml`** (`[project] dependencies = [\"fastapi>=0.115\", \"httpx>=0.27\"]`) with compatible ranges for libraries.\n- Applications also need a **lockfile** with exact versions and hashes for reproducible builds: `uv.lock` (uv), `poetry.lock`, or `pip-tools`' `requirements.txt`.\n- Separate dev dependencies (pytest, ruff, mypy).\n- Install from the lockfile in CI and Docker, and update deliberately (Dependabot/Renovate) with tests.",
+      "keyPoints": [
+        "Module vs package and __init__.py",
+        "src layout",
+        "__name__ == '__main__' guard",
+        "Absolute imports; circular imports as a design smell",
+        "Virtual environments per project",
+        "pyproject.toml declarations, lockfiles for apps, dev deps"
+      ],
+      "followUps": [
+        "Your Docker image builds differently on Monday than Friday with the same code. Why, and how do you fix it?"
+      ],
+      "redFlags": [
+        "pip install into the system Python",
+        "Unpinned requirements for a deployed service"
+      ],
+      "askedAt": [
+        "startup",
+        "product",
+        "ai-lab"
+      ]
+    },
+    {
+      "id": "py-016",
+      "level": "junior",
+      "topic": "Language core",
+      "type": "coding",
+      "question": "Return the k most frequent words in a text (ties alphabetical), then group a list of words into anagrams. Use the standard library well.",
+      "answer": "```python\nimport re\nfrom collections import Counter, defaultdict\n\ndef top_words(text: str, k: int) -> list[tuple[str, int]]:\n    words = re.findall(r\"[a-z']+\", text.lower())\n    counts = Counter(words)\n    # Sort by count descending, then alphabetically so ties are deterministic.\n    return sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))[:k]\n\ndef group_anagrams(words: list[str]) -> list[list[str]]:\n    groups: defaultdict[str, list[str]] = defaultdict(list)   # missing keys start as []\n    for w in words:\n        groups[\"\".join(sorted(w))].append(w)\n    return list(groups.values())\n```\n**Standard-library tools worth knowing:**\n- `collections.Counter`: counting in one line; `most_common(k)` exists, but ties come out in first-seen order, so sort explicitly when the order of ties matters.\n- `collections.defaultdict(list)`: no `if key not in d` boilerplate when grouping.\n- `sorted(..., key=...)` with a **tuple key** for multi-level sorting; negate numbers for descending order.\n- `heapq.nlargest(k, ...)` is O(n log k) when k is much smaller than n.\n- Also: `enumerate` instead of `range(len(...))`, `zip` to walk lists together (`strict=True` in 3.10+ catches length mismatches), `itertools.groupby` for sorted runs.\n\nComplexity: counting is O(n); sorting the distinct words is O(m log m); anagram grouping is O(n · L log L) for word length L (use a 26-letter count tuple as the key for O(n · L)).",
+      "keyPoints": [
+        "Counter for frequencies",
+        "Deterministic tie-breaking with a tuple sort key",
+        "defaultdict for grouping",
+        "heapq.nlargest for small k",
+        "enumerate, zip(strict=True), groupby",
+        "Complexity analysis"
+      ],
+      "followUps": [
+        "The input is a 30 GB log file. How does your solution change?"
+      ],
+      "redFlags": [
+        "Manual dict counting with nested ifs",
+        "Relying on most_common for tie order"
+      ],
+      "askedAt": [
+        "startup",
+        "product"
+      ]
+    },
+    {
+      "id": "py-017",
+      "level": "mid",
+      "topic": "Language core",
+      "type": "coding",
+      "question": "Write a decorator that takes arguments, like `@require_role(\"admin\")`. Then explain the order in which stacked decorators are applied and executed.",
+      "answer": "A decorator with arguments is a **factory**: three nested levels (arguments → function → call).\n```python\nimport functools\n\ndef require_role(role: str):                # 1) factory: takes the decorator's arguments\n    def decorator(fn):                      # 2) the real decorator: takes the function\n        @functools.wraps(fn)\n        def wrapper(user: dict, *args, **kwargs):   # 3) runs on every call\n            if role not in user.get(\"roles\", ()):\n                raise PermissionError(f\"{role} role required\")\n            return fn(user, *args, **kwargs)\n        return wrapper\n    return decorator\n\n@require_role(\"admin\")\ndef delete_project(user: dict, project_id: int) -> str:\n    return f\"deleted {project_id}\"\n\ncalls: list[str] = []\n\ndef tag(name: str):\n    def decorator(fn):\n        calls.append(f\"decorate {name}\")      # happens at definition time\n        @functools.wraps(fn)\n        def wrapper(*args, **kwargs):\n            calls.append(f\"enter {name}\")\n            return f\"<{name}>{fn(*args, **kwargs)}</{name}>\"\n        return wrapper\n    return decorator\n\n@tag(\"b\")\n@tag(\"i\")\ndef hello() -> str:\n    return \"hi\"\n```\n**Stacking order:**\n- **Applied bottom-up** at definition time: `hello = tag(\"b\")(tag(\"i\")(hello))`, so `calls` starts with `decorate i`, then `decorate b`.\n- **Executed top-down** on each call: the outermost wrapper (`b`) runs first and calls the inner one, so `hello()` returns `\"<b><i>hi</i></b>\"` and logs `enter b` before `enter i`.\n- Order matters in real code: `@app.get(...)` above `@require_role(...)` registers the protected function; reversed, the framework would register the unprotected one. Put caching outside or inside auth deliberately.\n\n**Variations:** decorators usable both with and without arguments (`@timed` and `@timed(level=...)`, by checking whether the first argument is callable); class-based decorators (`__call__`) when you need state; `functools.wraps` at every level that returns a wrapper.",
+      "keyPoints": [
+        "Three-level factory pattern",
+        "Arguments captured by closure",
+        "Applied bottom-up at definition time",
+        "Executed top-down at call time",
+        "Real-world ordering consequences (routes, auth, caching)",
+        "Optional-argument and class-based variants"
+      ],
+      "followUps": [
+        "Make `@require_role` work on async endpoints as well."
+      ],
+      "redFlags": [
+        "Calling the decorated function at decoration time",
+        "Assuming stacked decorators run in the order applied"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ],
+      "market": [
+        "india"
+      ],
+      "reported": [
+        {
+          "company": "EPAM Systems",
+          "year": 2026,
+          "level": "Senior software engineer (Python full stack)",
+          "source": "https://leetcode.com/discuss/post/7509167/",
+          "round": "Python round (parameterized decorators)"
+        },
+        {
+          "company": "EPAM Systems",
+          "round": "Python interview (decorators, stacked decorator execution order)",
+          "source": "https://leetcode.com/discuss/post/7303754/"
+        }
+      ]
+    },
+    {
+      "id": "py-018",
+      "level": "mid",
+      "topic": "Language core",
+      "type": "coding",
+      "question": "Explain the iterator protocol: what's the difference between an iterable and an iterator? Implement both by hand, then write a lazy iterator over a paginated API.",
+      "answer": "```python\nfrom itertools import islice\n\nclass Countdown:\n    \"\"\"An iterable: each for-loop gets a fresh iterator.\"\"\"\n    def __init__(self, start: int) -> None:\n        self.start = start\n    def __iter__(self) -> \"CountdownIterator\":\n        return CountdownIterator(self.start)\n\nclass CountdownIterator:\n    \"\"\"An iterator: holds the position; __iter__ returns itself.\"\"\"\n    def __init__(self, n: int) -> None:\n        self.n = n\n    def __iter__(self) -> \"CountdownIterator\":\n        return self\n    def __next__(self) -> int:\n        if self.n <= 0:\n            raise StopIteration\n        self.n -= 1\n        return self.n + 1\n\ndef iter_items(fetch_page):\n    \"\"\"Lazily walk a cursor-paginated API: pages are fetched only as items are consumed.\"\"\"\n    cursor = None\n    while True:\n        page = fetch_page(cursor)\n        yield from page[\"items\"]\n        cursor = page.get(\"next_cursor\")\n        if not cursor:\n            return\n\ndef first_n(fetch_page, n: int) -> list:\n    return list(islice(iter_items(fetch_page), n))\n```\n- **Iterable:** has `__iter__` returning a **new** iterator (lists, dicts, `Countdown`). You can loop over it many times.\n- **Iterator:** has `__next__` (raises `StopIteration` when done) and `__iter__` returning itself. It's **single-use**: once exhausted, it stays exhausted. Files, generators and `map`/`zip` objects are iterators.\n- A `for` loop calls `iter(obj)` once, then `next()` until `StopIteration`.\n\n**Generators** (py-003) are the easy way to write iterators: `iter_items` keeps its local state (`cursor`) between `next()` calls. Because it's lazy, `first_n(fetch, 5)` fetches only the pages needed for 5 items, and `islice` stops early.\n\n**Gotchas:** iterating an iterator twice silently yields nothing the second time; `len()` doesn't work on iterators; modifying a list while iterating over it skips elements.\n\n**Useful `itertools`:** `islice`, `chain`, `groupby`, `pairwise`, `batched` (3.12+, for sending items to an API in chunks), `tee`.",
+      "keyPoints": [
+        "Iterable vs iterator roles",
+        "__iter__/__next__/StopIteration",
+        "for-loop mechanics",
+        "Iterators are single-use",
+        "Generators as concise iterators with preserved state",
+        "Lazy pagination with islice early stop",
+        "itertools helpers incl. batched"
+      ],
+      "followUps": [
+        "Make `iter_items` async for an httpx-based client. What changes?"
+      ],
+      "redFlags": [
+        "Returning self from __iter__ on a container (only one loop works)",
+        "Loading every page into a list first"
+      ],
+      "askedAt": [
+        "product",
+        "ai-lab"
+      ],
+      "reported": [
+        {
+          "company": "EPAM Systems",
+          "year": 2026,
+          "level": "Senior software engineer (Python full stack)",
+          "source": "https://leetcode.com/discuss/post/7509167/",
+          "round": "Python round (iterators, fixtures, event loop)"
+        }
+      ]
+    },
+    {
+      "id": "py-019",
+      "level": "mid",
+      "topic": "Performance",
+      "type": "concept",
+      "question": "How does CPython manage memory? Explain reference counting and the garbage collector, and how you'd find a memory leak in a long-running service.",
+      "answer": "**Reference counting:** every object counts references to it; when the count drops to zero it's freed **immediately** (that's why `with open(...)` closes promptly and `del` often frees memory at once). `sys.getrefcount(obj)` shows the count (+1 for the call itself).\n\n**Cyclic garbage collector:** reference counting can't free **cycles** (a ↔ b). The generational GC periodically finds unreachable groups of container objects and frees them (`gc.collect()` forces it). Objects that survive collections move to older generations and are scanned less often.\n\n```python\nimport gc\nimport sys\nimport tracemalloc\nimport weakref\n\nclass Node:\n    def __init__(self) -> None:\n        self.peer: \"Node | None\" = None\n\ndef make_cycle() -> weakref.ref:\n    a, b = Node(), Node()\n    a.peer, b.peer = b, a          # a reference cycle: refcounts never reach zero\n    return weakref.ref(a)          # a weak reference doesn't keep `a` alive\n\ndef cycle_is_collected() -> bool:\n    ref = make_cycle()\n    gc.collect()                   # the cyclic garbage collector frees unreachable cycles\n    return ref() is None\n\ndef leaky_growth(n: int) -> int:\n    \"\"\"Measure memory growth of a suspect code path with tracemalloc snapshots.\"\"\"\n    cache: list[bytearray] = []\n    tracemalloc.start()\n    before = tracemalloc.take_snapshot()\n    for i in range(n):\n        cache.append(bytearray(1000))  # new object each time; stands in for an unbounded cache\n    after = tracemalloc.take_snapshot()\n    tracemalloc.stop()\n    top = after.compare_to(before, \"lineno\")[0]\n    return top.size_diff            # bytes allocated by the worst line\n```\n**Other facts:** small objects come from pymalloc arenas, and freed memory isn't always returned to the OS, so RSS can stay high after a spike without being a leak. `weakref` lets caches and observers refer to objects without keeping them alive.\n\n**Common 'leaks' in services:** unbounded module-level caches or lists, `lru_cache` with `maxsize=None` on high-cardinality arguments (or on methods, which holds `self`), growing dicts keyed by request id, references kept in closures or exception tracebacks, C extensions.\n\n**Finding one:**\n1. Confirm growth over time (container memory metric) and correlate with traffic or a specific endpoint.\n2. `tracemalloc` snapshots compared over time (as above) show which lines allocate the growth; `memray` or `py-spy` help in production-like environments.\n3. `gc.get_objects()` / `objgraph` to see which types multiply and what refers to them.\n4. Fix with bounded caches (`maxsize`, TTL), weak references, or clearing per-request state; as a stop-gap, recycle workers (`--max-requests` in gunicorn).",
+      "keyPoints": [
+        "Reference counting frees at zero immediately",
+        "Generational cyclic GC for cycles",
+        "pymalloc arenas and RSS not shrinking",
+        "weakref for caches/observers",
+        "Typical service leaks incl. lru_cache on methods",
+        "tracemalloc snapshot diffs, memray, objgraph",
+        "Bounded caches and worker recycling"
+      ],
+      "followUps": [
+        "Memory grows only under load and drops at night. Is it a leak? How do you tell?"
+      ],
+      "redFlags": [
+        "Calling gc.collect() in request handlers as a fix",
+        "Assuming Python can't leak because it has a GC"
+      ],
+      "askedAt": [
+        "product",
+        "ai-lab"
+      ],
+      "market": [
+        "india"
+      ],
+      "reported": [
+        {
+          "company": "Fynd",
+          "round": "Technical round (GIL, memory management, threading vs multiprocessing)",
+          "source": "https://leetcode.com/discuss/post/6024407/Fynd-Mumbai-Interview-Questions/"
+        }
+      ]
+    },
+    {
+      "id": "py-020",
+      "level": "mid",
+      "topic": "Concurrency & async",
+      "type": "coding",
+      "question": "How does the asyncio event loop work? What's the difference between a coroutine and a task, and what happens when you call blocking code inside `async def`?",
+      "answer": "**Model:** one thread runs an **event loop** that switches between tasks only at `await` points where the task waits (I/O, sleep, a future). It's cooperative: a task that doesn't `await` keeps the loop to itself.\n\n- **Coroutine:** what calling an `async def` function returns; it does nothing until awaited or scheduled.\n- **Task:** a coroutine wrapped and **scheduled** on the loop (`asyncio.create_task`, `TaskGroup.create_task`, or implicitly by `gather`). Tasks run concurrently with the code that created them. Keep a reference to tasks you create, or they can be garbage-collected mid-flight.\n\n**Blocking code is the classic bug:**\n```python\nimport asyncio\nimport time\n\ndef blocking_lookup(key: str) -> str:\n    time.sleep(0.2)                 # a sync library call (requests, a C driver, file I/O)\n    return key.upper()\n\nasync def lookup_all_blocking(keys: list[str]) -> list[str]:\n    # BAD: each call blocks the whole event loop; nothing else runs meanwhile.\n    return [blocking_lookup(k) for k in keys]\n\nasync def lookup_all(keys: list[str]) -> list[str]:\n    # GOOD: run blocking calls in worker threads; the loop stays free.\n    return await asyncio.gather(*(asyncio.to_thread(blocking_lookup, k) for k in keys))\n\nasync def tick_while(coro) -> tuple[list[str], int]:\n    \"\"\"Count how often a heartbeat task gets to run while `coro` works.\"\"\"\n    ticks = 0\n    async def heartbeat():\n        nonlocal ticks\n        while True:\n            ticks += 1\n            await asyncio.sleep(0.01)\n    hb = asyncio.create_task(heartbeat())\n    await asyncio.sleep(0)          # let the heartbeat start\n    try:\n        result = await coro\n    finally:\n        hb.cancel()\n    return result, ticks\n```\n`lookup_all_blocking` takes ~0.6 s for 3 keys and the heartbeat barely runs: every other request on that worker is frozen meanwhile. `lookup_all` takes ~0.2 s and the loop keeps serving. Fixes, in order of preference:\n1. Use an async library (`httpx.AsyncClient`, `asyncpg`, `aiofiles`).\n2. `asyncio.to_thread` (or `loop.run_in_executor`) for blocking I/O you can't replace.\n3. A **process pool** for CPU-heavy work (the GIL means threads won't help).\n\n**Also:** `asyncio.gather` vs `TaskGroup` (3.11+): TaskGroup cancels siblings when one fails (structured concurrency). Forgetting `await` gives a 'coroutine was never awaited' warning and the work never runs. Debug blocking with `PYTHONASYNCIODEBUG=1`, which logs slow callbacks (py-028).",
+      "keyPoints": [
+        "Single-threaded cooperative scheduling at awaits",
+        "Coroutine vs scheduled task; keep task references",
+        "Blocking calls freeze all tasks",
+        "Async libraries, to_thread, process pools",
+        "gather vs TaskGroup",
+        "Unawaited coroutine warning; asyncio debug mode"
+      ],
+      "followUps": [
+        "A FastAPI endpoint is declared `async def` but uses the `requests` library. What happens under load, and what are two fixes?"
+      ],
+      "redFlags": [
+        "time.sleep inside async code",
+        "Believing async makes CPU-bound code faster"
+      ],
+      "askedAt": [
+        "product",
+        "ai-lab",
+        "startup"
+      ],
+      "reported": [
+        {
+          "company": "EPAM Systems",
+          "year": 2026,
+          "level": "Senior software engineer (Python full stack)",
+          "source": "https://leetcode.com/discuss/post/7509167/",
+          "round": "Python round (event loop, iterators, fixtures)"
+        }
+      ]
+    },
+    {
+      "id": "py-021",
+      "level": "mid",
+      "topic": "Typing",
+      "type": "coding",
+      "question": "Type a decorator so the decorated function keeps its exact signature for the type checker, and write a generic repository class. Explain TypeVar, ParamSpec and bounds.",
+      "answer": "```python\nimport functools\nimport time\nfrom collections.abc import Callable\nfrom typing import Protocol\n\n# Python 3.12+ syntax for generics. (3.10/3.11: P = ParamSpec(\"P\"); R = TypeVar(\"R\"))\ndef timed[**P, R](fn: Callable[P, R]) -> Callable[P, R]:\n    @functools.wraps(fn)\n    def wrapper(*args: P.args, **kwargs: P.kwargs) -> R:\n        start = time.perf_counter()\n        try:\n            return fn(*args, **kwargs)\n        finally:\n            wrapper.last_ms = (time.perf_counter() - start) * 1000  # type: ignore[attr-defined]\n    return wrapper\n\nclass HasId(Protocol):\n    id: int\n\nclass Repository[T: HasId]:\n    \"\"\"Generic in-memory repository: works for any type with an `id`.\"\"\"\n    def __init__(self) -> None:\n        self._items: dict[int, T] = {}\n    def add(self, item: T) -> T:\n        self._items[item.id] = item\n        return item\n    def get(self, item_id: int) -> T | None:\n        return self._items.get(item_id)\n```\n- **`TypeVar` / type parameters** (`R`, `T`): placeholders that link types together. `Repository[User]().get(1)` is typed as `User | None`, not `Any`.\n- **Bounds** (`T: HasId`): `T` must satisfy `HasId`, so the class can safely use `item.id`. `HasId` is a **Protocol**: structural typing, any class with an `id: int` attribute qualifies without inheriting (py-007).\n- **`ParamSpec`** (`**P`): captures a function's **whole parameter list**. Without it, a decorator typed as `Callable[..., R]` erases the signature, so `timed(add)(\"x\")` wouldn't be flagged. With it, editors and mypy/pyright check calls to the decorated function exactly like the original.\n- For decorators that **add** a parameter, use `Concatenate[Request, P]`.\n\n**In practice:** run **mypy or pyright in strict mode in CI**; type public interfaces fully and let inference handle locals; avoid `Any` leaking from untyped libraries (`cast` at the boundary, or stub packages). Type hints aren't enforced at runtime; use Pydantic where external data enters (py-022).",
+      "keyPoints": [
+        "Type parameters link input and output types",
+        "Bounds with a Protocol for structural typing",
+        "ParamSpec preserves decorator signatures",
+        "Concatenate for added parameters",
+        "3.12 syntax vs TypeVar/ParamSpec on older versions",
+        "Strict type checking in CI; runtime validation separate"
+      ],
+      "followUps": [
+        "How would you type an async version of `timed`?"
+      ],
+      "redFlags": [
+        "Typing decorators as Callable[..., Any]",
+        "Thinking type hints validate data at runtime"
+      ],
+      "askedAt": [
+        "product",
+        "ai-lab"
+      ]
+    },
+    {
+      "id": "py-022",
+      "level": "mid",
+      "topic": "Typing",
+      "type": "coding",
+      "question": "An LLM extracts invoices from documents as JSON. Use Pydantic to validate the output, enforce business rules, and retry with the validation errors when the model gets it wrong.",
+      "answer": "```python\nfrom decimal import Decimal\nfrom typing import Literal\n\nfrom pydantic import BaseModel, Field, ValidationError, model_validator\n\nclass LineItem(BaseModel):\n    description: str = Field(min_length=1)\n    amount: Decimal = Field(gt=0, decimal_places=2)\n\nclass Invoice(BaseModel):\n    vendor: str = Field(min_length=1)\n    currency: Literal[\"INR\", \"USD\", \"EUR\"]\n    total: Decimal = Field(gt=0, decimal_places=2)\n    line_items: list[LineItem] = Field(min_length=1)\n\n    @model_validator(mode=\"after\")\n    def total_matches_items(self) -> \"Invoice\":\n        if sum(item.amount for item in self.line_items) != self.total:\n            raise ValueError(\"total does not equal the sum of line items\")\n        return self\n\ndef extract_invoice(llm, text: str, max_attempts: int = 3) -> Invoice:\n    \"\"\"`llm(prompt) -> str` is any model call. Validate, and on failure retry with the errors.\"\"\"\n    prompt = f\"Extract the invoice as JSON matching this schema:\\n{Invoice.model_json_schema()}\\n\\n{text}\"\n    last_error: ValidationError | None = None\n    for _ in range(max_attempts):\n        raw = llm(prompt)\n        try:\n            return Invoice.model_validate_json(raw)\n        except ValidationError as err:\n            last_error = err\n            problems = [f\"{'.'.join(map(str, e['loc']))}: {e['msg']}\" for e in err.errors()]\n            prompt += f\"\\n\\nYour previous answer was invalid: {problems}. Return corrected JSON only.\"\n    assert last_error is not None\n    raise last_error\n```\n**What this shows:**\n- **Field constraints** (`min_length`, `gt`, `Literal`) reject malformed values; `Decimal` for money, never `float`.\n- A **model validator** enforces cross-field business rules (line items add up to the total).\n- `model_validate_json` parses and validates in one step (fast, Rust-based core in Pydantic v2).\n- `model_json_schema()` gives the JSON Schema to put in the prompt or, better, pass to the provider's **structured output / tool-calling** feature, which constrains the model's output format.\n- On failure, **feed the specific errors back** and retry a bounded number of times; after that, raise and route the document to human review.\n\n**Remember:** schema-valid isn't the same as *correct*: the vendor name can be well-formed and wrong. Track extraction accuracy on a labelled evaluation set (ai-033) and add cheap cross-checks (totals, dates, known vendors).",
+      "keyPoints": [
+        "Typed Pydantic models with field constraints",
+        "Decimal for money",
+        "Cross-field model validator",
+        "model_validate_json and JSON Schema for structured output",
+        "Bounded retry with error feedback",
+        "Validation vs correctness; evaluation and human review"
+      ],
+      "followUps": [
+        "The model sometimes returns amounts like '1,234.50'. Where do you handle that?"
+      ],
+      "redFlags": [
+        "json.loads and trusting the dict",
+        "Unbounded retries on validation errors"
+      ],
+      "askedAt": [
+        "ai-lab",
+        "startup",
+        "fintech"
+      ]
+    },
+    {
+      "id": "py-023",
+      "level": "mid",
+      "topic": "Testing",
+      "type": "concept",
+      "question": "Your test patches `app.email.send_email`, but the real email function still runs. Why? Explain where to patch, autospec, and how to test time- and async-dependent code.",
+      "answer": "**Patch where the name is looked up, not where it's defined.** If `app/notify.py` does `from app.email import send_email`, then `notify` holds its **own reference**. Patching `app.email.send_email` replaces the original module's attribute, but `notify.send_email` still points at the real function.\n```python\n# app/notify.py\nfrom app.email import send_email\ndef welcome(user):\n    send_email(user[\"email\"], \"Welcome!\")\n\n# tests/test_notify.py\nfrom unittest import mock\nfrom app import notify\n\ndef test_welcome_sends_email():\n    with mock.patch(\"app.notify.send_email\", autospec=True) as send:   # patch the user, not the definer\n        notify.welcome({\"email\": \"a@x.com\"})\n    send.assert_called_once_with(\"a@x.com\", \"Welcome!\")\n```\n(If the code did `import app.email` and called `app.email.send_email(...)`, then patching `app.email.send_email` would be right.)\n\n**`autospec=True`** makes the mock enforce the real signature, so a call with wrong arguments fails the test instead of silently passing.\n\n**Time:** inject a clock (`now: Callable[[], datetime]`) or use `freezegun`/`time-machine`, rather than sleeping in tests.\n\n**Async:** `pytest-asyncio` or `anyio`'s pytest plugin to run `async def` tests; `mock.AsyncMock` for awaited dependencies; `respx` to mock `httpx` calls.\n\n**Don't over-mock:** mocking every collaborator tests the implementation, not behaviour, and breaks on refactors. Prefer fakes (an in-memory repository), real dependencies in containers for integration tests (Postgres via testcontainers), and mocks mainly at true external boundaries (email, payment, LLM APIs; py-009).",
+      "keyPoints": [
+        "Patch where the name is looked up",
+        "from-import creates a separate reference",
+        "autospec enforces real signatures",
+        "Inject clocks or freeze time",
+        "pytest-asyncio/anyio, AsyncMock, respx",
+        "Prefer fakes and real integration dependencies over excessive mocks"
+      ],
+      "followUps": [
+        "How do you test a function that retries with exponential backoff without making the test slow?"
+      ],
+      "redFlags": [
+        "Patching the definition module after a from-import",
+        "Mocks without autospec that accept any arguments"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "py-024",
+      "level": "mid",
+      "topic": "Performance",
+      "type": "coding",
+      "question": "When is `functools.lru_cache` a good idea and when is it a trap? Write a small LRU cache with a time-to-live for exchange rates that refresh every minute.",
+      "answer": "**Good fit for `lru_cache` / `cache`:** pure functions with hashable arguments and a bounded set of inputs (parsing config, expensive computations in a script).\n\n**Traps:**\n- Arguments must be **hashable** (no lists or dicts).\n- `maxsize=None` (or `@cache`) grows forever: a memory leak if arguments are high-cardinality (user ids).\n- On **methods**, `self` is part of the key, so every instance stays alive as long as the cache does. Use `functools.cached_property` or a per-instance cache.\n- **No expiry:** stale data forever (prices, rates, permissions).\n- Returned **mutable** objects are shared: a caller mutating the result corrupts the cache.\n- It's per process: 8 workers means 8 caches (use Redis when consistency across workers matters).\n\n**TTL + LRU cache:**\n```python\nimport functools\nimport threading\nimport time\nfrom collections import OrderedDict\n\ndef ttl_cache(seconds: float, maxsize: int = 1024, clock=time.monotonic):\n    \"\"\"LRU cache whose entries also expire after `seconds`. Thread-safe.\"\"\"\n    def decorator(fn):\n        store: OrderedDict = OrderedDict()   # key -> (value, expires_at)\n        lock = threading.Lock()\n\n        @functools.wraps(fn)\n        def wrapper(*args):\n            now = clock()\n            with lock:\n                hit = store.get(args)\n                if hit is not None and hit[1] > now:\n                    store.move_to_end(args)     # mark as recently used\n                    return hit[0]\n            value = fn(*args)                   # compute outside the lock\n            with lock:\n                store[args] = (value, now + seconds)\n                store.move_to_end(args)\n                while len(store) > maxsize:\n                    store.popitem(last=False)   # evict least recently used\n            return value\n\n        wrapper.cache_clear = store.clear\n        return wrapper\n    return decorator\n```\n```python\n@ttl_cache(seconds=60, maxsize=256)\ndef exchange_rate(base: str, quote: str) -> Decimal: ...\n```\nThe lock keeps the dictionary consistent across threads; computing outside the lock means a slow fetch doesn't block other keys, at the cost that two threads might compute the same missing key at once (add single-flight if that matters, conc-022). In production, `cachetools.TTLCache` provides the same idea.",
+      "keyPoints": [
+        "Fits pure functions with bounded hashable inputs",
+        "Unbounded caches as leaks",
+        "Methods keep self alive; cached_property",
+        "No TTL and shared mutable results",
+        "Per-process scope",
+        "TTL + LRU implementation with lock and eviction; cachetools"
+      ],
+      "followUps": [
+        "How do you invalidate one cached rate early when an admin updates it?"
+      ],
+      "redFlags": [
+        "@cache on a function taking user ids",
+        "lru_cache on methods of short-lived objects"
+      ],
+      "askedAt": [
+        "product",
+        "fintech"
+      ]
+    },
+    {
+      "id": "py-025",
+      "level": "senior",
+      "topic": "Language core",
+      "type": "coding",
+      "question": "How do decorators differ from metaclasses? When would you use a metaclass, `__init_subclass__` or a descriptor, and how does `@property` work underneath?",
+      "answer": "**Decorators** transform a function or class **after** it's created (`cls = deco(cls)`): simple, explicit and local. **Metaclasses** control **how classes are created** (`type` is the default metaclass), and are inherited by all subclasses, which makes them powerful and easy to overuse.\n\n```python\nclass Plugin:\n    registry: dict[str, type[\"Plugin\"]] = {}\n\n    def __init_subclass__(cls, *, name: str, **kwargs) -> None:\n        super().__init_subclass__(**kwargs)\n        Plugin.registry[name] = cls            # runs when a subclass is *defined*\n\nclass CsvExporter(Plugin, name=\"csv\"):\n    pass\n\nclass Positive:\n    \"\"\"A data descriptor: controls get/set of an attribute on every instance.\"\"\"\n    def __set_name__(self, owner, name: str) -> None:\n        self.private = f\"_{name}\"\n    def __get__(self, obj, objtype=None):\n        if obj is None:\n            return self\n        return getattr(obj, self.private)\n    def __set__(self, obj, value) -> None:\n        if value <= 0:\n            raise ValueError(f\"{self.private[1:]} must be positive\")\n        setattr(obj, self.private, value)\n\nclass Order:\n    quantity = Positive()\n    def __init__(self, quantity: int) -> None:\n        self.quantity = quantity               # goes through Positive.__set__\n\nclass UpperAttrs(type):\n    \"\"\"A metaclass customises class creation itself.\"\"\"\n    def __new__(mcls, name, bases, ns):\n        ns = {(k.upper() if not k.startswith(\"__\") else k): v for k, v in ns.items()}\n        return super().__new__(mcls, name, bases, ns)\n\nclass Settings(metaclass=UpperAttrs):\n    debug = False                              # becomes Settings.DEBUG\n```\n**Choosing the tool (simplest first):**\n- **Class decorator:** modify or register one class (`@dataclass` is one).\n- **`__init_subclass__`** (3.6+): run code whenever a subclass is defined: plugin registries, validating that subclasses define required attributes. Covers most former metaclass uses.\n- **Descriptors** (`__get__`/`__set__`/`__set_name__`): per-attribute behaviour on instances: validation, lazy loading, ORM columns. **`@property` is a descriptor**: `property(fget, fset)` stored on the class intercepts attribute access on instances. Methods themselves are descriptors (that's how `self` gets bound).\n- **Metaclass:** when you must change class creation itself or class-level behaviour (ORMs like Django models and SQLAlchemy's declarative base, Pydantic's model construction, enum). Conflicts arise when combining classes with different metaclasses.\n\n**Interview angle:** knowing the lookup order (data descriptors on the class > instance `__dict__` > non-data descriptors/class attributes) explains why `property` can't be bypassed by setting `obj.__dict__`.",
+      "keyPoints": [
+        "Decorators transform after creation; metaclasses control creation",
+        "__init_subclass__ for registries/validation",
+        "Descriptors with __set_name__ for per-attribute behaviour",
+        "property and methods are descriptors",
+        "Where frameworks use metaclasses",
+        "Attribute lookup order"
+      ],
+      "followUps": [
+        "How does SQLAlchemy know that `User.email == 'x'` should build SQL instead of returning a bool?"
+      ],
+      "redFlags": [
+        "Reaching for a metaclass when a decorator or __init_subclass__ is enough",
+        "Not knowing property is a descriptor"
+      ],
+      "askedAt": [
+        "faang",
+        "fintech",
+        "product"
+      ],
+      "market": [
+        "india"
+      ],
+      "reported": [
+        {
+          "company": "D. E. Shaw",
+          "round": "Onsite round (decorators vs metaclasses, with a metaclass example)",
+          "source": "https://leetcode.com/discuss/post/5976979/DE-shaw-Interview-Experience-or-onsite-or-India/"
+        }
+      ]
+    },
+    {
+      "id": "py-026",
+      "level": "senior",
+      "topic": "Web & APIs",
+      "type": "coding",
+      "question": "Stream LLM tokens from a Python API to the browser as they're generated. How do you handle client disconnects, proxies and errors mid-stream?",
+      "answer": "Use **Server-Sent Events** over a streaming HTTP response: simple, works through most infrastructure, and the browser's `EventSource` (or `fetch` with a reader) consumes it.\n```python\nimport json\nfrom collections.abc import AsyncIterator\n\nfrom starlette.requests import Request\nfrom starlette.responses import StreamingResponse   # FastAPI re-exports this class\n\nasync def sse_events(tokens: AsyncIterator[str], request: Request) -> AsyncIterator[str]:\n    \"\"\"Turn model tokens into Server-Sent Events; stop generating if the client leaves.\"\"\"\n    try:\n        async for token in tokens:\n            if await request.is_disconnected():\n                break                                   # don't pay for tokens nobody reads\n            yield f\"data: {json.dumps({'token': token})}\\n\\n\"\n        else:\n            yield \"data: [DONE]\\n\\n\"\n    finally:\n        await tokens.aclose()                           # cancel the upstream LLM stream\n\ndef stream_response(tokens: AsyncIterator[str], request: Request) -> StreamingResponse:\n    return StreamingResponse(\n        sse_events(tokens, request),\n        media_type=\"text/event-stream\",\n        headers={\"Cache-Control\": \"no-cache\", \"X-Accel-Buffering\": \"no\"},  # disable proxy buffering\n    )\n```\nIn FastAPI:\n```python\n@app.post(\"/chat\")\nasync def chat(body: ChatRequest, request: Request):\n    tokens = llm_client.stream(body.messages)          # an async generator of text chunks\n    return stream_response(tokens, request)\n```\n**Details that matter in production:**\n- **Disconnects:** stop the upstream generation when the user closes the tab, or you keep paying for tokens. Check `is_disconnected()`, and rely on `finally` + `aclose()` because the server may also cancel the generator (raising `CancelledError` at an `await`).\n- **Proxies/CDNs buffer** responses: disable buffering (`X-Accel-Buffering: no` for nginx, proxy/CDN settings), set long enough idle timeouts, and send periodic **heartbeat** comments (`: ping\\n\\n`) during slow tool calls.\n- **Errors mid-stream:** the status code (200) is already sent, so emit an `event: error` message with a safe description and close; log the details server-side.\n- **Backpressure:** an async generator only produces the next chunk when the server is ready to send it, so slow clients don't make memory grow (unlike pushing into an unbounded queue).\n- **Workers:** each open stream holds a connection; size workers and timeouts for long-lived requests, and keep the event loop free of blocking calls (py-020).\n- **Persistence:** save the final message (and token usage) after the stream completes, even if the client left, if the product needs history.",
+      "keyPoints": [
+        "SSE over a streaming response",
+        "Async generator producing events",
+        "Stop generation on disconnect; aclose in finally",
+        "Proxy buffering, timeouts, heartbeats",
+        "In-stream error events after headers are sent",
+        "Natural backpressure",
+        "Capacity planning and saving the final result"
+      ],
+      "followUps": [
+        "Users on a corporate network see the whole answer appear at once at the end. What's happening?"
+      ],
+      "redFlags": [
+        "Collecting the full response before returning it",
+        "Ignoring client disconnects while the model keeps generating"
+      ],
+      "askedAt": [
+        "ai-lab",
+        "startup",
+        "product"
+      ]
+    },
+    {
+      "id": "py-027",
+      "level": "senior",
+      "topic": "Performance",
+      "type": "coding",
+      "question": "You need daily revenue by country from a 20 GB gzipped CSV, on a machine with 8 GB of RAM. How do you process it in Python, and when do you reach for pandas, Polars or DuckDB?",
+      "answer": "`pandas.read_csv(\"orders.csv.gz\")` would try to load everything (and use several times the file size in memory). **Stream** instead:\n```python\nimport csv\nimport gzip\nfrom collections import defaultdict\nfrom pathlib import Path\n\ndef revenue_by_country(path: Path) -> dict[str, int]:\n    \"\"\"Stream a (possibly gzipped) CSV row by row: memory stays flat whatever the file size.\"\"\"\n    opener = gzip.open if path.suffix == \".gz\" else open\n    totals: defaultdict[str, int] = defaultdict(int)\n    with opener(path, \"rt\", newline=\"\", encoding=\"utf-8\") as f:\n        for row in csv.DictReader(f):\n            if row[\"status\"] != \"PAID\":\n                continue\n            totals[row[\"country\"]] += int(row[\"amount_paise\"])   # integers for money\n    return dict(totals)\n```\nMemory depends on the number of countries, not the number of rows. This is single-threaded and fine for a nightly job of moderate size.\n\n**Faster options, by effort:**\n- **DuckDB:** SQL directly over the file, streaming and multi-threaded, often the best effort/speed ratio:\n  ```python\n  import duckdb\n  duckdb.sql(\"SELECT country, sum(amount_paise) FROM 'orders.csv.gz' WHERE status = 'PAID' GROUP BY country\").fetchall()\n  ```\n- **Polars lazy:** `pl.scan_csv(path).filter(...).group_by(\"country\").agg(pl.col(\"amount_paise\").sum()).collect(engine=\"streaming\")`, a query plan executed in parallel and in chunks.\n- **pandas in chunks:** `pd.read_csv(path, chunksize=1_000_000, usecols=[...], dtype={...})`, aggregating each chunk and combining. Always select only needed columns and set dtypes (category for low-cardinality strings).\n- **Parallelism:** one gzip file can't be split for parallel reading; if you control the producer, write many smaller files or **Parquet** (columnar, compressed, splittable), then process files in a `ProcessPoolExecutor`.\n\n**Measure, don't guess:** `tracemalloc`/`memray` for peak memory, `py-spy` or `cProfile` for CPU (py-011). For recurring large jobs, convert the raw CSV to Parquet once, partitioned by date.",
+      "keyPoints": [
+        "Streaming row by row with flat memory",
+        "gzip text mode and csv module",
+        "Integers/Decimal for money",
+        "DuckDB SQL over files",
+        "Polars lazy streaming",
+        "pandas chunks with usecols/dtypes",
+        "Splittable formats (Parquet) and process pools; measure memory/CPU"
+      ],
+      "followUps": [
+        "The job must also compute the median order value per country. What changes, given medians can't be summed across chunks?"
+      ],
+      "redFlags": [
+        "Loading the whole file into pandas",
+        "Using float for money totals"
+      ],
+      "askedAt": [
+        "ai-lab",
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "py-028",
+      "level": "senior",
+      "topic": "Concurrency & async",
+      "type": "debugging",
+      "question": "An async Python API (FastAPI) is fine at low traffic, but under load latency jumps for every endpoint and health checks time out, while CPU is only 40%. How do you find the cause?",
+      "answer": "**Symptom pattern:** all endpoints slow down together, and health checks fail even though they do nothing. That points to the **event loop being blocked** (or a shared pool being exhausted), not to one slow query.\n\n**Investigation:**\n1. **Find blocking calls.** Run with asyncio debug mode, which logs any callback that holds the loop too long:\n```python\nimport asyncio\nimport logging\nimport time\n\ndef find_slow_callbacks(threshold_s: float = 0.05) -> list[str]:\n    \"\"\"Run a handler that blocks the loop with asyncio debug mode on, and capture the warning.\"\"\"\n    records: list[str] = []\n\n    class Collect(logging.Handler):\n        def emit(self, record: logging.LogRecord) -> None:\n            records.append(record.getMessage())\n\n    handler = Collect()\n    logging.getLogger(\"asyncio\").addHandler(handler)\n\n    async def handler_with_blocking_call() -> None:\n        time.sleep(0.2)            # e.g. requests.get(...) or a big json.loads in a request handler\n\n    async def main() -> None:\n        asyncio.get_running_loop().slow_callback_duration = threshold_s\n        await handler_with_blocking_call()\n\n    try:\n        asyncio.run(main(), debug=True)     # same as PYTHONASYNCIODEBUG=1\n    finally:\n        logging.getLogger(\"asyncio\").removeHandler(handler)\n    return [r for r in records if \"took\" in r]\n```\nThe log reads like `Executing <Task ...> took 0.200 seconds`, naming the task. In production, `py-spy dump --pid <pid>` (no restart needed) shows what the main thread is doing: often `requests`, `time.sleep`, a sync DB driver, large `json` (de)serialisation or Pydantic validation of huge payloads.\n2. **Check thread pool exhaustion.** In FastAPI, `def` (non-async) endpoints and dependencies run in a thread pool (40 threads by default via AnyIO). If they call slow services, requests queue for a free thread while CPU stays low.\n3. **Check connection pools.** DB or HTTP pool size vs concurrency (`pool_timeout` errors, waits on acquiring connections). A pool of 10 with 200 concurrent requests means queueing.\n4. **Check for missing timeouts:** one slow downstream service without a timeout holds connections and tasks indefinitely.\n5. **Correlate with traces/metrics:** event-loop lag metric, pool wait time, p99 per endpoint, downstream latency.\n\n**Fixes:** async clients (`httpx.AsyncClient`, `asyncpg`), `asyncio.to_thread` for unavoidable blocking calls, process pools or separate services for CPU work, right-sized pools with timeouts, bounded concurrency to downstream services (py-006), and a cheap health check that doesn't depend on downstream services. Add a load test reproducing the issue before and after.",
+      "keyPoints": [
+        "Recognises loop blocking from all-endpoints slowdown",
+        "asyncio debug mode / slow_callback_duration",
+        "py-spy dump in production",
+        "FastAPI sync endpoints and AnyIO thread pool limit",
+        "Connection pool sizing and timeouts",
+        "Metrics: loop lag, pool waits",
+        "Fixes and load-test verification"
+      ],
+      "followUps": [
+        "Health checks should keep passing during a downstream outage. How do you design them?"
+      ],
+      "redFlags": [
+        "Adding more replicas without finding the cause",
+        "Making every endpoint `def` to 'avoid async problems'"
+      ],
+      "askedAt": [
+        "product",
+        "ai-lab",
+        "startup"
+      ]
+    },
+    {
+      "id": "py-029",
+      "level": "senior",
+      "topic": "Web & APIs",
+      "type": "design",
+      "question": "How do you run a Python API in production across CPU cores? Compare process models (Gunicorn with Uvicorn workers, multiple pods), and handle a CPU-heavy model inference step without hurting latency.",
+      "answer": "**One Python process uses about one core** for Python code (GIL), so you scale with **processes**:\n- **Gunicorn + Uvicorn workers** (`gunicorn app:app -k uvicorn.workers.UvicornWorker -w 4`), or `uvicorn --workers 4`: a master process manages N workers and restarts crashed ones. Rule of thumb: workers ≈ cores for async apps (each worker handles many concurrent requests), then tune by load test.\n- **On Kubernetes**, a common choice is **one worker process per pod** with small CPU requests and let the HPA scale pods: simpler metrics and failure isolation. Multiple workers per pod save memory overhead per pod but hide per-worker problems.\n\n**Memory:** each worker loads the app and models separately. `--preload` loads the app in the master before forking so workers share pages **copy-on-write**; reference counting writes to object headers and gradually un-shares pages, so `gc.freeze()` after loading helps keep them shared. Big ML models usually belong in a separate model server anyway.\n\n**CPU-heavy inference inside an async API** blocks the event loop (py-028). Options:\n1. **Separate model server** (Triton, TorchServe, vLLM/TGI for LLMs, or a small dedicated service) with its own batching and autoscaling; the API calls it over HTTP/gRPC. Best for anything significant.\n2. **Process pool** within the service (`ProcessPoolExecutor` via `loop.run_in_executor`) for moderate CPU work; mind serialisation cost and memory per process.\n3. Native libraries that release the GIL (NumPy, ONNX Runtime, PyTorch ops) can run in threads (`asyncio.to_thread`) with real parallelism.\n4. **Async jobs** for work users don't need immediately: queue + workers, return 202 + job id.\n\n**Operations:** graceful shutdown (finish in-flight requests on SIGTERM), `--max-requests` with jitter to recycle workers that leak, timeouts at every layer, and per-worker metrics (event-loop lag, memory).",
+      "keyPoints": [
+        "Processes for multi-core; GIL reasoning",
+        "Gunicorn/Uvicorn worker model and sizing by load test",
+        "One worker per pod vs many per pod trade-offs",
+        "Preload, copy-on-write and gc.freeze",
+        "Model server vs process pool vs GIL-releasing libraries vs async jobs",
+        "Graceful shutdown, worker recycling, metrics"
+      ],
+      "followUps": [
+        "Your pods with 4 workers each use 6 GB of memory. How do you bring that down?"
+      ],
+      "redFlags": [
+        "Running inference directly in async handlers",
+        "Setting workers to 2×cores + 1 for an async app without measuring"
+      ],
+      "askedAt": [
+        "ai-lab",
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "py-030",
+      "level": "staff",
+      "topic": "Performance",
+      "type": "scenario",
+      "question": "Your AI company's backend is mostly Python and some teams want to rewrite services in Go or Rust for performance. How do you decide, and what standards would you set for Python across 15 teams?",
+      "answer": "**Decide with data, per service, not by language preference:**\n1. **Profile first.** Most 'Python is slow' services are slow because of I/O patterns (N+1 queries, sequential network calls, no batching, blocking the event loop) that a rewrite wouldn't fix. Measure where time and money go.\n2. **Escape hatches before rewrites:** vectorise with NumPy/Polars/DuckDB; push hot loops into existing native libraries; write a small native extension (**Rust via PyO3/maturin**, or Cython) for a proven hotspot; move CPU-heavy inference into a dedicated model server.\n3. **Rewrite when** the service is CPU-bound in pure Python after optimisation, needs very low or predictable latency (a gateway, streaming proxy), or needs high concurrency with low memory per connection, **and** a team can own the new language long-term (hiring, on-call, libraries). AI/ML-adjacent code usually stays in Python because of its ecosystem.\n4. **Watch the platform:** free-threaded CPython (officially supported but optional in 3.14) may remove the GIL limit for some workloads over time; don't plan around it yet, but test key libraries.\n\n**Python standards across teams (a paved road):**\n- **Tooling:** one dependency manager with lockfiles (e.g. uv), Ruff for lint and format, mypy or pyright strict on new code, pytest with coverage on critical paths, pre-commit hooks, all in a template repository.\n- **Service template:** FastAPI (or the chosen framework) with structured logging, OpenTelemetry tracing, health endpoints, settings via Pydantic, graceful shutdown, and the async rules (no blocking calls; py-028).\n- **Contracts:** OpenAPI generated from typed models, generated TypeScript clients for frontends, shared event schemas versioned in one place.\n- **Supported versions:** a policy such as 'latest two Python minor versions', with automated upgrade PRs.\n- **Security and dependencies:** vulnerability scanning, internal package index for shared libraries, licence checks.\n- **Performance guardrails:** load tests in CI for key services, profiling guides, and a review process for proposed rewrites (a short RFC with measurements and an ownership plan).\n\n**Measure the outcome:** p95 latency and cost per request for services, lead time for changes, incident rate. The goal is fewer, deliberate language choices, not zero.",
+      "keyPoints": [
+        "Profile before rewriting; I/O patterns dominate",
+        "Optimisation ladder: vectorisation, native libraries, PyO3/Cython, model servers",
+        "Criteria for rewrites including team ownership",
+        "Free-threaded Python status",
+        "Paved-road tooling: uv, Ruff, strict typing, pytest, templates",
+        "Typed contracts and generated clients",
+        "Version policy, dependency security, RFC for rewrites, outcome metrics"
+      ],
+      "followUps": [
+        "A team has already rewritten one service in Rust and it's 5× faster, but nobody else can maintain it. What do you do?"
+      ],
+      "redFlags": [
+        "Rewriting for performance without profiling",
+        "Letting every team choose its own tooling"
+      ],
+      "askedAt": [
+        "ai-lab",
+        "product",
+        "faang"
+      ]
     }
   ]
 }

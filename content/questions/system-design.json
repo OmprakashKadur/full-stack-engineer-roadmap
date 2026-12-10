@@ -1,8 +1,8 @@
 {
   "domain": "system-design",
   "title": "System Design (classic + AI systems)",
-  "version": "2",
-  "lastReviewed": "2026-12-09",
+  "version": "3",
+  "lastReviewed": "2026-12-10",
   "questions": [
     {
       "id": "sd-001",
@@ -604,6 +604,539 @@
         "faang",
         "ai-lab",
         "product"
+      ]
+    },
+    {
+      "id": "sd-024",
+      "level": "junior",
+      "topic": "Fundamentals",
+      "type": "concept",
+      "question": "How do you structure a 45–60 minute system design interview so you don't run out of time?",
+      "answer": "Use a visible plan and say the time budget out loud:\n\n1. **Requirements (5 min):** functional (the 3–4 core features, stated as user actions) and **non-functional**: scale (DAU, requests/s), latency targets, availability, consistency needs, data retention. Write them down. Ask what's out of scope.\n2. **Estimates (3–5 min):** requests/s at peak, storage per year, bandwidth. Only as much as drives a decision (see sd-014).\n3. **API (5 min):** the main endpoints with request/response shapes, pagination and idempotency where it matters. Interviewers increasingly reject vague APIs.\n4. **Data model (5 min):** entities, keys, access patterns, choice of store.\n5. **High-level design (10 min):** clients → LB/gateway → services → stores, caches, queues. Walk one request end to end.\n6. **Deep dives (15 min):** the 1–2 hardest parts (hot keys, fan-out, consistency, failure handling). Let the interviewer steer, but propose where to go.\n7. **Wrap-up (3 min):** bottlenecks, failure modes, monitoring, what you'd do next.\n\nTips: check in with the interviewer at each step; don't spend 20 minutes on requirements; if time is short, state the non-functional requirements and how your design meets them rather than skipping them (a common reason for a weak signal).",
+      "keyPoints": [
+        "Explicit time-boxed structure",
+        "Functional and non-functional requirements",
+        "Concrete API and data model",
+        "End-to-end request walkthrough",
+        "Focused deep dives",
+        "Checks in with the interviewer"
+      ],
+      "followUps": [
+        "The interviewer interrupts at minute 10 to ask about the database. Do you follow or finish your plan?"
+      ],
+      "redFlags": [
+        "Drawing boxes before agreeing on requirements",
+        "No numbers at all"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ],
+      "reported": [
+        {
+          "company": "Amazon",
+          "year": 2026,
+          "round": "HLD (candidate ran out of time for non-functional requirements)",
+          "level": "SDE-2 (L5)",
+          "source": "https://leetcode.com/discuss/post/8633808/amazon-interview-experience-sde2-l5-indi-n5yf/"
+        }
+      ]
+    },
+    {
+      "id": "sd-025",
+      "level": "junior",
+      "topic": "Fundamentals",
+      "type": "concept",
+      "question": "What makes a good API in a system design interview? Cover resources, pagination, idempotency, versioning and errors.",
+      "answer": "- **Resources and verbs:** nouns in paths, HTTP methods for actions: `GET /videos/{id}`, `POST /videos/{id}/comments`. Use sub-resources for ownership. For actions that aren't CRUD, a clear verb resource is fine: `POST /payments/{id}/refunds`.\n- **Request/response shapes:** list the important fields and types. 'Returns the feed' is not an API; this is:\n  ```\n  GET /feed?cursor=abc&limit=20\n  200 { items: [{ videoId, title, thumbnailUrl, channel, durationSec, score }], nextCursor: \"def\" | null }\n  ```\n- **Pagination:** cursor-based for feeds and large or changing lists (stable under inserts); offset only for small, static lists.\n- **Idempotency:** for creates with side effects (payments, orders), accept an `Idempotency-Key` header and return the original result on retry.\n- **Errors:** consistent body `{ code, message, details }` with correct status codes: 400 validation, 401/403 auth, 404, 409 conflict, 422 business rule, 429 rate limit (with `Retry-After`), 5xx server.\n- **Versioning and evolution:** add fields without breaking clients; version in the path or header when you must break.\n- **Auth and limits:** who can call it, per-user rate limits.\n\nFor real-time features, name the channel too (WebSocket/SSE events and their payloads).",
+      "keyPoints": [
+        "Resource-oriented paths and methods",
+        "Concrete request/response fields",
+        "Cursor pagination with reasoning",
+        "Idempotency keys for side effects",
+        "Consistent errors and status codes",
+        "Versioning, auth, rate limits"
+      ],
+      "followUps": [
+        "When would you choose gRPC or GraphQL for the same API?"
+      ],
+      "redFlags": [
+        "APIs described in one vague sentence",
+        "Offset pagination for an infinite feed without discussing duplicates"
+      ],
+      "askedAt": [
+        "product",
+        "faang",
+        "startup"
+      ],
+      "reported": [
+        {
+          "company": "Fox",
+          "year": 2026,
+          "round": "HLD (rejected for vague API contracts)",
+          "level": "SDE-2",
+          "source": "https://leetcode.com/discuss/post/7714527/"
+        }
+      ]
+    },
+    {
+      "id": "sd-026",
+      "level": "junior",
+      "topic": "Fundamentals",
+      "type": "concept",
+      "question": "Why put a message queue between services? Explain at-least-once delivery and idempotent consumers.",
+      "answer": "**Why a queue:**\n- **Decoupling:** the producer doesn't wait for, or even know about, consumers (order service publishes `OrderPlaced`; email, analytics and inventory react).\n- **Smoothing load:** a spike becomes a backlog processed at a steady rate instead of overloading downstream services.\n- **Reliability:** if a consumer is down, messages wait instead of being lost; failed messages can be retried or parked in a dead-letter queue.\n- **Slow work off the request path:** image processing, emails, LLM batch jobs.\n\n**Delivery guarantees:**\n- *At-most-once:* may lose messages, never duplicates.\n- *At-least-once* (the common default): a message is redelivered if the consumer doesn't acknowledge it (crash after processing but before ack), so **duplicates happen**.\n- *Exactly-once* end to end is generally achieved as at-least-once delivery **plus idempotent processing**.\n\n**Idempotent consumer:** processing the same message twice has the same effect as once: dedupe on a message id stored in the same transaction as the side effect (`processed_messages` table with a unique key), or make the operation naturally idempotent (`SET status = 'SHIPPED'` rather than `count = count + 1`).\n\nCosts: eventual consistency, ordering only within a partition/queue, more moving parts to monitor (queue depth, consumer lag).",
+      "keyPoints": [
+        "Decoupling, buffering, reliability, async work",
+        "Delivery semantics",
+        "Duplicates are normal under at-least-once",
+        "Idempotency techniques",
+        "Ordering and eventual consistency trade-offs",
+        "Monitoring lag/depth"
+      ],
+      "followUps": [
+        "How do you publish to the queue and update your database without losing either? (See be-008.)"
+      ],
+      "redFlags": [
+        "Assuming the queue guarantees exactly-once processing",
+        "Using a queue for a request that needs an immediate answer"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "sd-027",
+      "level": "junior",
+      "topic": "Fundamentals",
+      "type": "concept",
+      "question": "What do 99.9% and 99.99% availability mean in downtime, and how do dependencies affect a system's availability?",
+      "answer": "**Downtime budgets (per year / per month):**\n| Availability | Per year | Per 30 days |\n|---|---|---|\n| 99% | ~3.65 days | ~7.2 hours |\n| 99.9% | ~8.8 hours | ~43 minutes |\n| 99.95% | ~4.4 hours | ~22 minutes |\n| 99.99% | ~53 minutes | ~4.3 minutes |\n\n**Dependencies in series multiply:** if a request needs services A (99.9%) **and** B (99.9%), availability ≈ 0.999 × 0.999 ≈ 99.8%. Ten 99.9% hard dependencies in series ≈ 99.0%. So deep synchronous call chains lower availability.\n\n**Redundancy in parallel adds nines:** two independent replicas at 99% each, where either can serve: 1 − (0.01 × 0.01) = 99.99%, if failures really are independent (different zones, no shared dependency).\n\n**Design consequences:** remove hard dependencies from the critical path (cache, async, defaults), replicate across zones, use timeouts and fallbacks so an optional dependency failing doesn't fail the request, and remember each extra nine costs a lot more (on-call, multi-region, testing). Also useful: rough latency numbers (memory ~100 ns, SSD read ~100 µs, same-region round trip ~0.5 ms, cross-continent ~100–150 ms) to sanity-check designs.",
+      "keyPoints": [
+        "Downtime per nine",
+        "Series dependencies multiply",
+        "Parallel redundancy and independence assumption",
+        "Design implications: fewer hard deps, fallbacks, multi-AZ",
+        "Cost of extra nines",
+        "Latency rules of thumb"
+      ],
+      "followUps": [
+        "Your service must be 99.99% but its database is 99.95%. What do you do?"
+      ],
+      "redFlags": [
+        "Assuming a system is as available as its best component",
+        "Claiming 'five nines' without discussing cost"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "sd-028",
+      "level": "mid",
+      "topic": "Classic",
+      "type": "design",
+      "question": "Design a movie/event ticket booking platform (like BookMyShow) that handles popular shows without double booking.",
+      "answer": "**Requirements:** browse cities, movies, theatres and shows; view a seat map; select seats and hold them for ~8 minutes during payment; confirm; no double booking; handle spikes when a big release opens (100k users on one show).\n\n**APIs:**\n```\nGET  /shows?city=&movie=&date=\nGET  /shows/{id}/seats                          → seat map with status\nPOST /shows/{id}/holds {seatIds}  (auth)         → 201 {holdId, expiresAt} | 409 {unavailable: [...]}\nPOST /bookings {holdId, paymentId} (Idempotency-Key) → 201 booking | 410 hold expired\n```\n**Data:** catalogue (movies, theatres, screens, shows) in a relational DB with read replicas and heavy caching; seat inventory per show `show_seat(show_id, seat_id, status, hold_id, hold_expires_at)`.\n\n**Holding seats:** atomic conditional update in the DB (`… WHERE status='AVAILABLE' OR hold expired`), or Redis `SET seat:{show}:{seat} holdId NX EX 480` for every seat in a Lua script (all-or-nothing), with the DB as the source of truth on confirmation. Expired holds release automatically.\n\n**Hot shows:** a **virtual waiting room** (queue tokens admitting N users/minute into seat selection), rate limits per user, seat-map responses cached for 1–2 s with status updates pushed, and sharding inventory by show id so one blockbuster doesn't hurt others.\n\n**Payment:** booking stays PENDING until the payment callback; reconcile with the gateway for timeouts; confirmation is idempotent on the payment id. Tickets and notifications are sent asynchronously.",
+      "keyPoints": [
+        "Clear APIs with hold/confirm split",
+        "Seat-level inventory per show",
+        "Atomic, expiring holds (DB or Redis)",
+        "Waiting room and rate limiting for spikes",
+        "Payment confirmation idempotency and reconciliation",
+        "Catalogue caching separate from inventory"
+      ],
+      "followUps": [
+        "Payment succeeded but the hold expired a second earlier. What does the user see?"
+      ],
+      "redFlags": [
+        "Locking seats only after payment",
+        "One global lock for all bookings"
+      ],
+      "askedAt": [
+        "product",
+        "fintech"
+      ],
+      "market": [
+        "india"
+      ],
+      "reported": [
+        {
+          "company": "PayPay",
+          "year": 2026,
+          "round": "LLD + high-level discussion (concurrent bookings)",
+          "level": "SDE-2",
+          "source": "https://leetcode.com/discuss/post/7603671/"
+        }
+      ]
+    },
+    {
+      "id": "sd-029",
+      "level": "mid",
+      "topic": "Classic",
+      "type": "design",
+      "question": "Design a customer support chat system for a large e-commerce site: customers chat with a bot first, then get routed to the right human agent.",
+      "answer": "**Requirements:** customers start a chat from an order page; a bot answers common questions (order status, returns) and hands off to a human with context; routing by skill (payments, delivery), language and load; agents handle several chats at once; history kept; SLAs on wait time; supervisors see queues.\n\n**Components:**\n- **Chat gateway:** WebSocket connections for customers and agents (sticky sessions or a connection registry in Redis mapping user → gateway node); messages persisted before being acknowledged.\n- **Conversation service:** conversations and messages (`conversation(id, customer_id, order_id, status, assigned_agent, queue)`, `message(id, conversation_id, sender, body, created_at)`); a wide-column or partitioned store keyed by conversation id for messages.\n- **Bot service:** intent detection + tools (order lookup, initiate return) with an LLM or rules; on low confidence or 'talk to agent', it emits a handoff with a summary.\n- **Routing service:** per-skill queues; assigns to the agent with the right skills and spare capacity (max concurrent chats), longest-idle first; re-queues on agent disconnect; escalates on SLA breach.\n- **Agent desktop:** customer profile, order details, conversation summary.\n- **Events** (`ChatStarted`, `HandedOff`, `Resolved`) feed analytics (CSAT, handle time).\n\n**APIs:** `POST /conversations {orderId}`, WebSocket events `message.new`, `typing`, `agent.assigned`; `POST /agents/{id}/status {available|away}`.\n\nScale and reliability: message fan-out is tiny (1:1 plus supervisors), so the hard parts are connection management, ordering per conversation, and the routing state (single owner per queue partition).",
+      "keyPoints": [
+        "Bot-to-human handoff with context",
+        "Skill/capacity-based routing with queues and SLAs",
+        "WebSocket gateway with connection registry",
+        "Message persistence and ordering per conversation",
+        "Agent presence and reassignment",
+        "Analytics events"
+      ],
+      "followUps": [
+        "An agent's browser crashes mid-chat. What happens to their 4 open conversations?"
+      ],
+      "redFlags": [
+        "Polling for messages every second at scale",
+        "Routing randomly without skills or capacity"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ],
+      "reported": [
+        {
+          "company": "Amazon",
+          "year": 2026,
+          "round": "HLD",
+          "level": "SDE-2",
+          "source": "https://leetcode.com/discuss/post/8512004/amazon-sde2-interview-experience-oa-phon-jhvj/"
+        }
+      ]
+    },
+    {
+      "id": "sd-030",
+      "level": "mid",
+      "topic": "Classic",
+      "type": "design",
+      "question": "Design an online multiplayer turn-based game service (e.g. Battleship): matchmaking, game state, moves in real time, and reconnects.",
+      "answer": "**Requirements:** players queue for a match; two players get a game; ships placed secretly; players alternate shots; both see results instantly; a player can reconnect; turn timeouts; no cheating (a client must never learn the opponent's ship positions).\n\n**Components:**\n- **Matchmaking service:** queue (Redis list/sorted set by skill rating and wait time); pairs players and creates a game.\n- **Game service (authoritative server):** holds game state and validates every move: it's your turn, cell not shot before, game not over. Clients only send intents (`fire(x, y)`); the server computes hit/miss/sunk and sends each player **only what they're allowed to see**.\n- **Real-time channel:** WebSocket per player. Route all of a game's traffic to the node that owns the game (consistent hashing on game id), or keep state in Redis and broadcast via pub/sub.\n- **State storage:** current state in memory/Redis with every move appended to a **move log** (`game_move(game_id, seq, player, x, y, result)`); the log allows reconnect (replay or snapshot), auditing and recovery if a node dies.\n- **Timers:** per-turn deadline; on timeout, forfeit the turn or the game.\n\n**APIs/events:** `POST /matchmaking/join`, `GET /games/{id}` (state visible to the caller), WS `move.submit {seq, x, y}` → `move.result {seq, result}`, `turn.changed`, `game.over`.\n\n**Correctness:** a move carries the expected sequence number, so duplicates and out-of-turn moves are rejected (idempotent). Reconnect: client sends its last seen seq and gets the missing events.",
+      "keyPoints": [
+        "Authoritative server validates all moves",
+        "Per-player visibility of state (anti-cheat)",
+        "Matchmaking queue",
+        "Game ownership/routing for real-time",
+        "Move log for reconnect and recovery",
+        "Sequence numbers for idempotency; turn timers"
+      ],
+      "followUps": [
+        "How would this change for a real-time action game at 30 updates per second?"
+      ],
+      "redFlags": [
+        "Sending the full board (including opponent ships) to clients",
+        "Trusting the client to report hits"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ],
+      "reported": [
+        {
+          "company": "Amazon",
+          "round": "HLD",
+          "level": "SDE-2 (L5)",
+          "source": "https://leetcode.com/discuss/post/8624935/"
+        }
+      ]
+    },
+    {
+      "id": "sd-031",
+      "level": "mid",
+      "topic": "Classic",
+      "type": "design",
+      "question": "Design real-time order tracking for a food delivery app: rider location on a map, status updates and a live ETA.",
+      "answer": "**Scale estimate:** 200k active riders sending GPS every 4 s ≈ 50k location writes/s; 1M customers watching orders at peak.\n\n**Ingestion:** rider app → location API (or MQTT/WebSocket) → validate and **write the latest position to Redis** (`rider:{id} → {lat, lng, ts}`, with a geo index for dispatch) and publish to a stream (Kafka) for history and ETA models. Don't write every ping to the primary database; store sampled history in a time-series or cheap object storage.\n\n**Fan-out to customers:** the customer app subscribes via WebSocket/SSE to `order:{id}`. A tracking service consumes rider location events, looks up which order(s) the rider is carrying, and pushes updates to the subscribed connection (a pub/sub channel per order). Throttle to one push every few seconds; interpolate smoothly on the client.\n\n**Status updates:** order state changes (`ACCEPTED → PREPARING → PICKED_UP → DELIVERED`) come from the order service as events and go through the same channel; they're also persisted.\n\n**ETA:** prep time estimate + travel time from a routing engine (road graph + live traffic) + historical corrections per area/time; recomputed on significant movement or every ~30 s, not on every ping.\n\n**Reliability:** if the socket drops, the client polls `GET /orders/{id}/tracking` until it reconnects; location older than 30 s shows 'updating'.\n\nPrivacy: share rider location only while the order is active; never expose a customer's address to other parties.",
+      "keyPoints": [
+        "Back-of-envelope load numbers",
+        "Latest location in Redis, history to a stream",
+        "Per-order pub/sub fan-out over WebSockets",
+        "Throttling and client interpolation",
+        "ETA computation strategy",
+        "Fallback polling and stale-data handling",
+        "Privacy"
+      ],
+      "followUps": [
+        "How do you scale the WebSocket layer to 1M concurrent connections?"
+      ],
+      "redFlags": [
+        "Writing every GPS ping to the relational DB",
+        "Customers polling the server every second"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ],
+      "market": [
+        "india"
+      ]
+    },
+    {
+      "id": "sd-032",
+      "level": "mid",
+      "topic": "Classic",
+      "type": "design",
+      "question": "Design a real-time leaderboard and 'top K trending' service for a game or social app.",
+      "answer": "**Leaderboard (exact, per game/season):**\n- Redis **sorted set** per leaderboard: `ZINCRBY lb:{season} delta userId` on score events; `ZREVRANGE lb 0 99 WITHSCORES` for the top 100; `ZREVRANK lb userId` for a user's rank; `ZREVRANGE` around that rank for 'players near me'. All O(log n).\n- Scores also persisted (event log + periodic snapshot) so Redis can be rebuilt.\n- Very large boards (100M users): shard by score range or user hash and merge top-K across shards; or serve exact ranks only near the top and approximate percentiles further down ('top 12%').\n- Ties: compose the score with a timestamp so earlier achievers rank first.\n\n**Trending top K (approximate, sliding window):**\n- Events (views, likes) flow into a stream; a stream processor counts per item in time buckets (e.g. 1-minute buckets, keep the last 60).\n- Memory-safe counting with **Count-Min Sketch** + a min-heap of size K per bucket, or exact counts per partition followed by a merge of per-partition top-Ks.\n- Score = recent count with time decay, normalised by baseline popularity so always-popular items don't dominate.\n- Results cached and refreshed every few seconds.\n\n**APIs:** `GET /leaderboards/{id}?limit=100`, `GET /leaderboards/{id}/me`, `GET /trending?region=IN&window=1h`.",
+      "keyPoints": [
+        "Sorted sets for exact ranks and operations",
+        "Persistence and rebuild",
+        "Sharding strategy for huge boards",
+        "Tie-breaking",
+        "Sliding-window approximate top-K (Count-Min Sketch + heap)",
+        "Decay/normalisation for trending"
+      ],
+      "followUps": [
+        "How do you prevent bots from pushing items into trending?"
+      ],
+      "redFlags": [
+        "SELECT … ORDER BY score LIMIT 100 on every request at scale",
+        "Counting trending over all time"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "sd-033",
+      "level": "mid",
+      "topic": "Fundamentals",
+      "type": "design",
+      "question": "A product page gets 100k reads/s. Design the caching: layers, invalidation, hot keys and stampede protection.",
+      "answer": "**Layers (outside in):**\n1. **CDN** for static assets and, where possible, the cacheable parts of the page (short TTL + `stale-while-revalidate`).\n2. **Application cache** (Redis/Memcached cluster) for product data: cache-aside, key `product:{id}:v{schemaVersion}`.\n3. Optional **in-process cache** (a few seconds TTL) for the hottest keys to remove network hops.\n4. Database with read replicas behind it.\n\n**Split by volatility:** product description changes rarely (long TTL, invalidated on edit); price and stock change often (short TTL or fetched separately and merged); personalisation is never cached in shared layers.\n\n**Invalidation:** on update, write the DB, then **delete** the cache key (not set) and publish an event so other caches (in-process, CDN purge) invalidate too. Use the outbox pattern so the event isn't lost. Accept a few seconds of staleness where the business allows.\n\n**Hot keys:** one viral product can overload a single cache node. Mitigations: in-process cache for that key, replicate hot keys across nodes (`product:123#1..#8`, read a random one), or request coalescing at the edge.\n\n**Stampede protection:** when a hot key expires, thousands of requests hit the DB at once. Use a per-key lock/single-flight (only one request recomputes, others wait or get stale data), stale-while-revalidate, and jittered TTLs so many keys don't expire together.\n\nMeasure hit ratio per layer, latency and DB load; size memory from the working set.",
+      "keyPoints": [
+        "Multiple cache layers with roles",
+        "Separate caching by data volatility",
+        "Delete-on-write plus event-driven invalidation",
+        "Hot-key mitigation",
+        "Stampede protection (single-flight, stale-while-revalidate, jitter)",
+        "Metrics to verify"
+      ],
+      "followUps": [
+        "How do you keep the price shown on the page consistent with the price charged at checkout?"
+      ],
+      "redFlags": [
+        "Caching personalised data in a shared cache",
+        "Updating the cache before the DB write commits"
+      ],
+      "askedAt": [
+        "product",
+        "faang"
+      ]
+    },
+    {
+      "id": "sd-034",
+      "level": "mid",
+      "topic": "Reliability",
+      "type": "design",
+      "question": "Your checkout calls 8 downstream services. How do you design it so one slow or failing dependency doesn't take checkout down?",
+      "answer": "1. **Classify dependencies:** *critical* (payments, inventory reservation: checkout can't complete without them) vs *optional* (recommendations, loyalty points display, fraud score enrichment with a default, analytics).\n2. **Timeouts everywhere,** set from the dependency's p99 and the overall budget (e.g. checkout 2 s total; each call 300–500 ms). Use a deadline propagated through calls so work stops when the caller has given up.\n3. **Retries** only for idempotent, transient failures, with backoff + jitter, a small cap, and a **retry budget** (e.g. at most 10% extra traffic) so retries don't amplify an outage.\n4. **Circuit breakers:** after an error threshold, fail fast for a cool-down period, then probe. Protects both sides.\n5. **Bulkheads:** separate connection pools/concurrency limits per dependency so a slow loyalty service can't exhaust threads needed for payments.\n6. **Fallbacks and graceful degradation:** optional calls return defaults or are skipped (no recommendations, points shown later); move non-critical work **async** via a queue (emails, analytics, loyalty accrual).\n7. **Load shedding:** under overload, reject low-priority traffic early with 503/429 rather than slowing everything.\n8. **Observe and test:** per-dependency latency/error dashboards, alerts on breaker state, and chaos/failure-injection tests (add 2 s latency to a dependency in staging and watch checkout).",
+      "keyPoints": [
+        "Critical vs optional dependencies",
+        "Timeouts and deadline propagation",
+        "Bounded retries with budgets",
+        "Circuit breakers",
+        "Bulkheads",
+        "Fallbacks, async offload, load shedding",
+        "Failure-injection testing"
+      ],
+      "followUps": [
+        "Why can retries make an outage worse, and how does a retry budget help?"
+      ],
+      "redFlags": [
+        "Default (infinite or 60 s) timeouts",
+        "Retrying non-idempotent payment calls blindly"
+      ],
+      "askedAt": [
+        "product",
+        "faang",
+        "fintech"
+      ]
+    },
+    {
+      "id": "sd-035",
+      "level": "mid",
+      "topic": "AI systems",
+      "type": "design",
+      "question": "Design the backend for an LLM chat product: streaming responses, conversation history, per-user limits, model routing and cost control.",
+      "answer": "**Requirements:** users chat in threads; responses stream token by token; history persists; free and paid tiers with different limits and models; 99.9% availability despite provider outages; cost visibility.\n\n**Request path:** client → API gateway (auth, rate limit) → **chat service** → **LLM gateway** → model providers. Stream back over SSE/WebSocket.\n\n**Chat service:**\n- Loads the thread, builds the prompt: system prompt + summary of older turns + recent messages within a **token budget**. Long threads get rolling summaries stored with the thread.\n- Persists the user message before calling the model and the assistant message as it streams (update at the end, mark partial if cancelled).\n- Supports cancel (closes the upstream stream to stop paying for tokens).\n\n**LLM gateway:** model routing by tier and task (small model for titles and summaries, larger for answers), **fallback** to another provider on 5xx/timeouts (before the first token), prompt caching for the shared system prompt, token accounting per request.\n\n**Limits and cost:** per-user quotas in tokens/day (Redis counters), concurrency limit per user, max output tokens per tier; cost dashboards per feature and tier; alerts on spend anomalies.\n\n**Storage:** `thread(id, user_id, title, summary, updated_at)`, `message(id, thread_id, role, content, model, input_tokens, output_tokens, created_at)`, partitioned by thread.\n\n**Safety and quality:** moderation on input/output where required, PII redaction in logs, feedback (thumbs) captured with the message id for evals.",
+      "keyPoints": [
+        "Streaming path with cancellation",
+        "Context building within a token budget, summaries",
+        "Persistence of partial and final messages",
+        "Gateway with routing, fallback, caching",
+        "Token-based quotas and cost tracking",
+        "Safety, privacy and feedback capture"
+      ],
+      "followUps": [
+        "A provider's latency doubles for an hour. What does your system do automatically?"
+      ],
+      "redFlags": [
+        "Sending the entire history on every turn forever",
+        "Rate limiting by requests only, ignoring tokens"
+      ],
+      "askedAt": [
+        "ai-lab",
+        "startup",
+        "product"
+      ]
+    },
+    {
+      "id": "sd-036",
+      "level": "senior",
+      "topic": "Classic",
+      "type": "design",
+      "question": "Design a YouTube-style personalised home feed. Be concrete about API contracts, ranking pipeline and caching.",
+      "answer": "**Requirements:** personalised feed of videos on app open (p99 < 200 ms), infinite scroll, no duplicates across pages, fresh content within minutes, 100M DAU.\n\n**API contracts (be explicit):**\n```\nGET /v1/feed?cursor={opaque}&limit=20\nHeaders: Authorization, X-Device, Accept-Language\n200 {\n  items: [{ videoId, title, thumbnailUrl, durationSec, channel: {id, name, avatarUrl},\n            viewCount, publishedAt, reason: \"Because you watched …\", position }],\n  nextCursor: \"eyJzZXNzaW9uIjoi…\" | null,\n  feedSessionId: \"fs_123\"\n}\nPOST /v1/feed/events  [{ feedSessionId, videoId, position, type: impression|click|watch, watchMs, ts }]  → 202\n```\nThe cursor encodes the feed session and offset, so pages come from the same ranked list (no duplicates) and refresh creates a new session.\n\n**Ranking pipeline:**\n1. **Candidate generation** (~1,000 items) from several sources: subscriptions, embedding nearest-neighbours from watch history (ANN index), trending in region, continue-watching.\n2. **Filtering:** already watched, blocked channels, policy/age restrictions.\n3. **Ranking:** a model scores candidates on predicted watch time/engagement using user, video and context features from a **feature store**.\n4. **Re-ranking:** diversity (not 10 videos from one channel), freshness boosts, business rules.\n5. Store the ranked list (e.g. 200 items) for the session in Redis with a TTL; pages read from it.\n\n**Caching:** video metadata in a distributed cache keyed by id (hydration step), CDN for thumbnails; precompute candidates for heavy users offline, with online ranking at request time.\n\n**Feedback loop:** feed events → stream → feature updates (recent watches within minutes) and training data. Fallback when ranking is slow: serve the cached previous feed or a popular-in-region list.",
+      "keyPoints": [
+        "Concrete feed and event API contracts",
+        "Session-based cursor avoids duplicates",
+        "Candidate generation → filter → rank → re-rank",
+        "Feature store and ANN retrieval",
+        "Metadata hydration and caching",
+        "Event feedback loop and fallbacks"
+      ],
+      "followUps": [
+        "How do you get a newly uploaded video from a big creator into subscribers' feeds within a minute?",
+        "How would you A/B test a new ranking model safely?"
+      ],
+      "redFlags": [
+        "'Use ML to rank' with no pipeline or APIs",
+        "Offset pagination over a re-ranked list (duplicates and gaps)"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ],
+      "reported": [
+        {
+          "company": "Fox",
+          "year": 2026,
+          "round": "HLD",
+          "level": "SDE-2",
+          "source": "https://leetcode.com/discuss/post/7714527/"
+        }
+      ]
+    },
+    {
+      "id": "sd-037",
+      "level": "senior",
+      "topic": "Classic",
+      "type": "design",
+      "question": "Design a payments system for a marketplace (UPI and cards) that never loses money or charges twice, including reconciliation with the payment gateway.",
+      "answer": "**Core principle:** every payment is a **state machine** backed by a **double-entry ledger**; every external call is idempotent; anything uncertain is reconciled.\n\n**Flow:**\n1. `POST /payments {orderId, amount, method}` with `Idempotency-Key` → create `payment(id, order_id, amount, currency, status=CREATED, idempotency_key UNIQUE)`.\n2. Call the gateway with **our payment id as their reference** (so the gateway also dedupes). Status → `PENDING`. UPI is asynchronous: the user approves in their app.\n3. Gateway **webhook** (signature verified, deduped by event id) or our status poll moves it to `SUCCEEDED`/`FAILED`. Transitions are guarded: `UPDATE payment SET status='SUCCEEDED' WHERE id=? AND status='PENDING'`.\n4. On success, in the same DB transaction: ledger entries (debit customer-funds clearing, credit merchant payable, credit platform fee), outbox event `PaymentSucceeded` → order service confirms the order.\n\n**Unknown outcomes:** timeouts leave payments `PENDING`; a reconciler polls the gateway status API with backoff; after the gateway's final window, mark failed and release the order. Never retry a charge with a new reference when the outcome is unknown.\n\n**Reconciliation:** daily (and intraday) import of gateway settlement reports; match by reference and amount against our ledger; classify mismatches (missing on our side → late webhook, missing on theirs, amount differs); auto-fix known patterns, queue the rest for finance ops. Refunds follow the same pattern (`refund` table, idempotent, webhooks, ledger reversal).\n\n**Payouts** to sellers run as batched, idempotent transfers from the ledger balances after the settlement/hold period.\n\n**Non-functional:** strong consistency for ledger writes (single relational DB, partitioned by merchant if needed), audit logs, PCI scope minimised by tokenising cards at the gateway.",
+      "keyPoints": [
+        "Payment state machine with guarded transitions",
+        "Idempotency at every hop incl. gateway reference",
+        "Double-entry ledger in the same transaction",
+        "Webhook verification and dedupe",
+        "Handling unknown outcomes via status polling",
+        "Settlement-file reconciliation and mismatch handling",
+        "Refunds and payouts with the same rigour"
+      ],
+      "followUps": [
+        "The webhook says SUCCEEDED but the order was already cancelled for timeout. What happens?"
+      ],
+      "redFlags": [
+        "Retrying a charge after a timeout with a new reference",
+        "Balances as a mutable column with no ledger"
+      ],
+      "askedAt": [
+        "fintech",
+        "product",
+        "faang"
+      ],
+      "market": [
+        "india"
+      ]
+    },
+    {
+      "id": "sd-038",
+      "level": "senior",
+      "topic": "Classic",
+      "type": "design",
+      "question": "Design ride-hailing dispatch: ingest driver locations, match riders to drivers quickly, and compute surge pricing.",
+      "answer": "**Load:** 1M online drivers pinging every 4 s ≈ 250k writes/s; 20k ride requests/min at peak.\n\n**Location service:** drivers send location over a persistent connection; the service updates an **in-memory geo index** partitioned by area: H3/S2 cells or geohash, `cell → set of available drivers`, with each driver's last location and status. Partition by city/region so each shard owns a geography; replicate for failover. Writes are last-write-wins with timestamps; stale drivers (no ping for 30 s) drop out.\n\n**Matching:**\n1. Rider requests → dispatch service queries nearby cells (expanding rings) for available drivers of the right type.\n2. Compute **ETA** with a routing engine (road distance, not straight line) for the top ~10 candidates.\n3. Offer to the best driver with a short accept timeout; **atomically reserve** the driver (status AVAILABLE → OFFERED via compare-and-set) so two riders can't get one driver.\n4. Optionally **batch** requests over 1–2 s windows and solve a global assignment (minimise total ETA) instead of greedy matching, which improves efficiency at peak.\n\n**Surge pricing:** per cell (or cluster of cells), every 1–2 minutes compute demand (requests, app opens) vs supply (available drivers) and map the ratio to a multiplier with smoothing and caps; publish per-cell multipliers to the pricing service; quote prices with the multiplier locked for a few minutes.\n\n**Trip state** lives in a durable store (trip service), separate from the high-churn location data. Events (`TripRequested`, `DriverAssigned`) feed ETA models and analytics.\n\nFailure: if a geo shard dies, its replica takes over; dispatch degrades to wider search rather than failing.",
+      "keyPoints": [
+        "Throughput estimate drives design",
+        "Partitioned in-memory geo index (H3/S2/geohash)",
+        "ETA-based candidate ranking",
+        "Atomic driver reservation",
+        "Greedy vs batched assignment",
+        "Cell-based surge with smoothing and price lock",
+        "Separation of location data from trip state"
+      ],
+      "followUps": [
+        "How would you prevent drivers from gaming surge by going offline together?"
+      ],
+      "redFlags": [
+        "Storing every location ping in a relational DB and querying by lat/lng ranges",
+        "Straight-line distance as ETA"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "sd-039",
+      "level": "senior",
+      "topic": "AI systems",
+      "type": "design",
+      "question": "Design enterprise search with AI-generated answers across Confluence, Jira, Drive and Slack, respecting each user's permissions.",
+      "answer": "**Requirements:** one search box; results and a cited AI answer from many sources; users must **only** see content they can access in the source system; fresh within minutes; 50k employees, 100M documents.\n\n**Ingestion:** connectors per source (webhooks + periodic sync) → normalise documents (title, body, author, updated_at, url) → chunk by structure → embed → index in a **hybrid index** (BM25 + vectors). Store **ACL metadata** with every chunk: allowed users and groups as resolved by the source.\n\n**Permissions (the hard part):**\n- Sync group memberships from the identity provider and sources; expand a user to their set of principals at query time (cached).\n- **Filter at retrieval** with ACL terms inside the index query (pre-filter), never after generation.\n- Handle permission changes quickly: ACL updates are prioritised over content updates; for very sensitive sources, re-check access with the source API on the final top results.\n\n**Query path:** query understanding (filters like 'in Jira, last week') → hybrid retrieval with ACL filter → rerank → results list immediately; AI answer generated from the top chunks with citations, streamed. If evidence is weak, show results without a generated answer.\n\n**Quality:** evaluation set per source and department (retrieval recall@k, citation accuracy), click/feedback logging.\n\n**Security:** tenant isolation per company, encryption, audit of queries, prompt-injection defences (document text treated as data; the answer model has no tools that can act).",
+      "keyPoints": [
+        "Connector-based ingestion with freshness",
+        "Hybrid index with ACL metadata per chunk",
+        "Permission filtering at retrieval time",
+        "Fast propagation of permission changes",
+        "Results first, cited answer second, abstain when weak",
+        "Evaluation and security"
+      ],
+      "followUps": [
+        "A user is removed from a Confluence space. How quickly do they stop seeing its content, and how do you prove it?"
+      ],
+      "redFlags": [
+        "Filtering permissions after the LLM has seen the content",
+        "One shared index with no ACL metadata"
+      ],
+      "askedAt": [
+        "faang",
+        "ai-lab",
+        "product"
+      ]
+    },
+    {
+      "id": "sd-040",
+      "level": "staff",
+      "topic": "Reliability",
+      "type": "design",
+      "question": "Migrate a critical, high-traffic table (e.g. orders, 2B rows) from a single Postgres to a sharded datastore with zero downtime and no data loss.",
+      "answer": "**Plan in phases, each reversible:**\n\n0. **Prepare:** choose the shard key from access patterns (e.g. `customer_id`; check cross-shard queries and hot keys); build a data-access layer so all reads/writes go through one module (find and remove direct SQL elsewhere); define correctness checks.\n1. **Dual write:** writes go to the old DB (source of truth) and the new store. Best done via **change data capture** from the old DB's WAL (Debezium) into the new store, so writes aren't lost if the second write fails. Idempotent upserts keyed by primary key + version.\n2. **Backfill** historical rows in batches at a controlled rate, using the same idempotent upsert so CDC and backfill can overlap safely.\n3. **Verify:** continuous row-count and checksum comparisons per range; **shadow reads** (read both, compare, serve the old one, log mismatches) until mismatch rate is ~0 for weeks of traffic patterns (month-end included).\n4. **Cut over reads** gradually by percentage or by customer cohort behind a flag; monitor latency and errors; instant rollback by flipping the flag.\n5. **Cut over writes:** make the new store the source of truth, with reverse CDC to the old DB for a rollback window.\n6. **Decommission** the old path after the rollback window; remove dual-write code.\n\n**Org side:** an RFC with success metrics and rollback criteria, a runbook per phase, game days, communication to dependent teams, freeze periods (avoid sale days), and a clear owner. Expect weeks to months; the verify phase is where most of the time should go.",
+      "keyPoints": [
+        "Shard key from access patterns",
+        "Single data-access layer first",
+        "CDC-based dual write with idempotent upserts",
+        "Backfill compatible with live replication",
+        "Checksums and shadow reads before cutover",
+        "Gradual, flag-controlled read then write cutover",
+        "Rollback path and organisational plan"
+      ],
+      "followUps": [
+        "During shadow reads, 0.01% of orders differ. How do you investigate before continuing?"
+      ],
+      "redFlags": [
+        "A big-bang cutover over a maintenance weekend for a critical table",
+        "Application-level dual writes with no plan for partial failures"
+      ],
+      "askedAt": [
+        "faang",
+        "product",
+        "fintech"
       ]
     }
   ]
