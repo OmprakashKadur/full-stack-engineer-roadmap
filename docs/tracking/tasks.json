@@ -358,8 +358,8 @@
       "stream": "content",
       "title": "Sprint 6: genai bank 27 → 40 (agent debugging, evals, MCP)",
       "priority": "P1",
-      "status": "todo",
-      "notes": ""
+      "status": "done",
+      "notes": "genai 40/40 (8/16/12/4), 5 reported: EPAM x3, Harvey x2."
     },
     {
       "id": "T-125",
@@ -369,6 +369,15 @@
       "priority": "P1",
       "status": "done",
       "notes": "frontend 40/40 (10/16/10/4), 6 reported: BlackBuck x3, Quince, UiPath, MoEngage."
+    },
+    {
+      "id": "T-126",
+      "phase": 1,
+      "stream": "content",
+      "title": "Sprint 7: dsa bank 20 → 40 (pattern coverage)",
+      "priority": "P1",
+      "status": "todo",
+      "notes": ""
     }
   ]
 }

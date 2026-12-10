@@ -2,6 +2,14 @@
 
 Newest first. One entry per working session: what changed, why, and what's next.
 
+## 2026-12-10: Sprint 6 done: genai 27 → 40
+
+- 13 new questions (ai-028..ai-040): 3 junior, 5 mid, 3 senior, 2 staff. Bank now 8/16/12/4, on target.
+- New areas: how LLMs are trained, hybrid search and reranking for exact IDs, function calling vs MCP, resilient LLM endpoint (TS + FastAPI), retrieve-rerank-generate with citations, RAG eval split by retrieval and generation, agent tool loops, safe model upgrades, multi-hop and Graph RAG, long-running research agents, securing MCP servers, agent platform, measuring AI feature impact.
+- 5 questions tagged from 2026 reports (EPAM senior AI engineer, Harvey agents engineer). First-hand AI loop reports are still scarce; most search results are prep guides, which are not used as sources.
+- Coverage: 363/530 overall (68%). All full stack banks and genai complete.
+- **Next:** Sprint 7, dsa 20 → 40 (T-126).
+
 ## 2026-12-10: Sprint 5 done: frontend 27 → 40 (moved up)
 
 - At the owner's request, frontend moved up from sprint 7 so full stack coverage finishes first; genai is now sprint 6 and dsa sprint 7.
