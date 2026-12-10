@@ -5,7 +5,7 @@ Newest first. One entry per working session: what changed, why, and what's next.
 ## 2026-12-11 (latest): Real-interview tags at 38% (T-141)
 
 - **Result:** 226 of 592 questions now carry a `reported` tag, up from 116 (20% -> 38%, target one third). 110 questions tagged for the first time, 181 entries added, from 52 interview posts. No question or answer text changed.
-- **Method:** every source is a LeetCode Discuss post where the candidate describes their own interview, read in full. Each tag was then checked again against the saved post text. Where a post didn't clearly ask the question, the tag was dropped.
+- **Method:** every source is a LeetCode Discuss post where the candidate describes their own interview, opened and read (long ones up to the tagged questions). Each tag was then checked again against the saved post text. Where a post didn't clearly ask the question, the tag was dropped.
 
 | Bank | Before | After | | Bank | Before | After |
 |---|---|---|---|---|---|---|

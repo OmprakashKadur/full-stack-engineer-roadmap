@@ -635,7 +635,7 @@
       "priority": "P2",
       "status": "done",
       "done": "2026-12-11",
-      "note": "Tagged 116 -> 226 of 592 (38%), past one third overall. Every tag comes from a LeetCode Discuss interview post read in full (52 posts). behavioral 26/34 and project-deep-dive 12/20 are past a third; fde stays at 7/26 because almost everything public is prep-guide marketing. Also under a third: devops 11/50, sql 7/32, python 7/30, security 8/30, genai 14/50, cs-fundamentals 9/32. From the new questions only ai-048, ai-049, be-041, be-043, beh-031 and beh-032 had reports; none for ops-041..050, fe-041..044, sql-031/032 or cs-031/032. Glassdoor (bot check) and Reddit (not searchable) were skipped."
+      "note": "Tagged 116 -> 226 of 592 (38%), past one third overall. Every tag comes from a LeetCode Discuss interview post opened and read (52 posts). behavioral 26/34 and project-deep-dive 12/20 are past a third; fde stays at 7/26 because almost everything public is prep-guide marketing. Also under a third: devops 11/50, sql 7/32, python 7/30, security 8/30, genai 14/50, cs-fundamentals 9/32. From the new questions only ai-048, ai-049, be-041, be-043, beh-031 and beh-032 had reports; none for ops-041..050, fe-041..044, sql-031/032 or cs-031/032. Glassdoor (bot check) and Reddit (not searchable) were skipped."
     }
   ]
 }
