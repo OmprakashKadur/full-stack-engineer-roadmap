@@ -2,6 +2,15 @@
 
 Newest first. One entry per working session: what changed, why, and what's next.
 
+## 2026-12-10: Sprint 12 done: security 11 → 30
+
+- 19 new questions (sec-012..sec-030): 4 junior, 8 mid, 5 senior, 2 staff. Bank now 6/12/9/3, on target.
+- New areas: authentication vs authorization and token flows, JWT structure, token storage in the browser, SQL injection, XSS and CSP, CSRF and cookie flags, a login-page security review, credential stuffing, refresh-token rotation and logout, IDOR/BOLA, CORS, TLS and mTLS, prompt injection in an email agent, multi-tenant isolation with Postgres RLS, field-level encryption and key management, AWS IAM least privilege, webhook signature verification, a secure development lifecycle at scale, and breach response with regulatory timelines (CERT-In, DPDP, GDPR, SEC).
+- **Code tested:** webhook verification (Python and TypeScript, strict mode) against valid, tampered, wrong-secret, replayed and malformed inputs; the SQL-injection fix with sqlite; the RLS policy on Postgres 16. The RLS test found that on a pooled connection that previously ran `SET LOCAL`, the setting comes back as an empty string rather than NULL, so the policy now uses `NULLIF(…, '')` and the answer explains why.
+- 7 reported tags (meets the one-third rule): JPMorgan 2026 (authN vs authZ, token architecture), Zscaler 2026 (security practices), Meta product security screen (login review, and rate limiting), Meta new-grad security screen (CSRF, cookies), HashedIn 2024 (JWT), Livspace (token and password storage). No 2026 report focused on security specifically; these come from general SDE and security-engineer loops.
+- Coverage: 459/530 overall (87%).
+- **Next:** Sprint 13, concurrency 10 → 25 (T-132).
+
 ## 2026-12-10: Sprint 11 done: devops 25 → 40
 
 - 15 new questions (ops-026..ops-040): 4 junior, 5 mid, 4 senior, 2 staff. Bank now 9/17/10/4, on target.

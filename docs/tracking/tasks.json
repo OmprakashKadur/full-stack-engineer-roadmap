@@ -421,6 +421,15 @@
       "stream": "content",
       "title": "Sprint 12: security bank 11 → 30",
       "priority": "P1",
+      "status": "done",
+      "notes": "security 30/30 (6/12/9/3), 7 reported (JPMorgan 2026, Zscaler 2026, Meta x3, HashedIn 2024, Livspace). Webhook HMAC (Python + TS), SQL injection fix and RLS policy tested."
+    },
+    {
+      "id": "T-132",
+      "phase": 1,
+      "stream": "content",
+      "title": "Sprint 13: concurrency bank 10 → 25",
+      "priority": "P1",
       "status": "todo",
       "notes": ""
     }

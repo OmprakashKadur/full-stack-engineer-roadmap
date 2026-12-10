@@ -38,7 +38,7 @@ Ordered by interview weight for a 1–4 year full stack + GenAI engineer targeti
 | 9 | project-deep-dive | ✔ 20/20 (done 2026-12-10) | Every loop has one; cheap to finish |
 | 10 | behavioral | ✔ 30/30 (done 2026-12-10) | Hiring-manager rounds |
 | 11 | devops | ✔ 40/40 (done 2026-12-10; reported rule waived, see progress log) | Supporting track |
-| 12 | security | 11 → 30 | Fintech and senior loops |
+| 12 | security | ✔ 30/30 (done 2026-12-10) | Fintech and senior loops |
 | 13 | concurrency | 10 → 25 | Senior backend loops |
 | 14 | python | 11 → 30 | AI roles |
 | 15 | cs-fundamentals | 12 → 30 | Indian product companies and campus-style screens |
