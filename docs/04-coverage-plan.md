@@ -41,7 +41,7 @@ Ordered by interview weight for a 1–4 year full stack + GenAI engineer targeti
 | 12 | security | ✔ 30/30 (done 2026-12-10) | Fintech and senior loops |
 | 13 | concurrency | ✔ 25/25 (done 2026-12-10) | Senior backend loops |
 | 14 | python | ✔ 30/30 (done 2026-12-10) | AI roles |
-| 15 | cs-fundamentals | 12 → 30 | Indian product companies and campus-style screens |
+| 15 | cs-fundamentals | ✔ 30/30 (done 2026-12-10) | Indian product companies and campus-style screens |
 | 16 | ml-fundamentals | 11 → 30 | AI-lab roles only |
 
 ## Sprint backlogs

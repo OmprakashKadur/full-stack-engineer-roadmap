@@ -2,6 +2,15 @@
 
 Newest first. One entry per working session: what changed, why, and what's next.
 
+## 2026-12-10: Sprint 15 done: cs-fundamentals 12 → 30
+
+- 18 new questions (cs-013..cs-030): 5 junior, 9 mid, 4 senior. Bank now 10/14/6/0, on target.
+- New areas: time-slicing and context switches, mutex vs semaphore, OSI/TCP-IP, ACID, keys and constraints, isolation levels and anomalies (with real Postgres/MySQL defaults), page replacement and Belady's anomaly, SQL vs NoSQL, the TCP lifecycle and TIME_WAIT, flow vs congestion control, the query planner and join algorithms, process memory layout, subnetting and IPv4 vs IPv6, JIT compilation in V8, WAL and crash recovery, I/O models (epoll, io_uring), Postgres MVCC and VACUUM, B+ trees vs LSM trees.
+- **Code tested:** the page-replacement simulator reproduces the FIFO/LRU/OPT fault counts in the answer's table (Belady's anomaly: FIFO 9 → 10 faults going from 3 to 4 frames), and the subnet helpers were checked with `ipaddress`. The bandwidth-delay numbers were recomputed.
+- 7 reported tags (meets the one-third rule): Media.net (single core and context switching), NetApp (mutex vs semaphore), WatchGuard (OSI), Cars24 and PayPay Feb 2026 (ACID), PayPay, Paytm and Dream11 (isolation levels), Microsoft intern core-CS round (page faults), D. E. Shaw (SQL vs NoSQL). **Caveat:** LeetCode returned 403 to direct fetches this sprint, so these tags rest on search-result excerpts of first-hand posts rather than a full read; re-check them when the pages can be opened.
+- Coverage: 511/530 overall (96%).
+- **Next:** Sprint 16, ml-fundamentals 11 → 30 (T-135), the last bank.
+
 ## 2026-12-10: Sprint 14 done: python 11 → 30
 
 - 19 new questions (py-012..py-030): 5 junior, 8 mid, 5 senior, 1 staff. Bank now 8/14/7/1, on target.
