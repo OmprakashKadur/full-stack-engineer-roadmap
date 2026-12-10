@@ -29,7 +29,7 @@ Ordered by interview weight for a 1–4 year full stack + GenAI engineer targeti
 |---|---|---|---|
 | 1 | machine-coding | ✔ 25/25 (done 2026-12-10) | A standard elimination round in India; biggest leverage |
 | 2 | lld | ✔ 40/40 (done 2026-12-10) | Decides SDE-2 level; reports show it sinks loops |
-| 3 | system-design | 23 → 40 | Every mid+ loop; needs API-contract depth |
+| 3 | system-design | ✔ 40/40 (done 2026-12-10) | Every mid+ loop; needs API-contract depth |
 | 4 | backend | 25 → 40 | Depth questions (auth, service-to-service, failures) |
 | 5 | genai | 27 → 40 | Agent debugging, evals, MCP: current hot topics |
 | 6 | dsa | 20 → 40 | Coding screens everywhere; add pattern coverage |

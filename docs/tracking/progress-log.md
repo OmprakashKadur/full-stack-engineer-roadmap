@@ -2,6 +2,14 @@
 
 Newest first. One entry per working session: what changed, why, and what's next.
 
+## 2026-12-10: Sprint 3 done: system-design 23 → 40
+
+- 17 new questions (sd-024..sd-040): 4 junior, 6 mid, 4 senior, 1 staff, plus 2 more mid. Bank now 8/16/12/4, on target.
+- Added interview structure and API-contract questions, since 2026 reports show candidates losing marks for vague APIs and missed non-functional requirements.
+- 6 tagged as reported: Amazon (chat support, Battleship, HLD timing), Fox (API contracts, feed design), PayPay (booking concurrency).
+- Coverage now 322/530 overall (61%). First five sprint banks: 157/185 (85%); backend and genai still open.
+- **Next:** Sprint 4, backend 25 → 40 (T-123).
+
 ## 2026-12-10: Sprint 2 done: lld 15 → 40
 
 - 25 new questions (lld-016..lld-040): 6 junior, 8 mid, 8 senior, 3 staff. Bank now 9/16/11/4, on target.

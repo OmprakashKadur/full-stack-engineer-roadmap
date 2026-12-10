@@ -340,7 +340,17 @@
       "stream": "content",
       "title": "Sprint 3: system-design 23 → 40",
       "priority": "P1",
-      "status": "doing"
+      "status": "done",
+      "notes": "system-design 40/40 (8/16/12/4), 6 reported: Amazon x3, Fox x2, PayPay."
+    },
+    {
+      "id": "T-123",
+      "phase": 1,
+      "stream": "content",
+      "title": "Sprint 4: backend bank 25 → 40 (auth, service-to-service, failure handling)",
+      "priority": "P1",
+      "status": "doing",
+      "notes": ""
     }
   ]
 }
