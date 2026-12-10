@@ -2,6 +2,12 @@
 
 Newest first. One entry per working session: what changed, why, and what's next.
 
+## 2026-12-10: Tracker audit and CI
+
+- `tasks.json` was out of date after PR #3 merged. I checked each open task against the repo and marked 18 as done: all bank growth tasks (every bank is on its registry target), the web UI tasks (pages, filters, progress with export/import, weekly plan, drill scheduling), LLD and level balance.
+- Still open: system design case studies (T-103), Python appendix for GenAI projects (T-111), the 150-problem DSA list (T-106), project lab write-ups (T-108), market guides (T-109), the senior path in the strategy (T-112), mock interview mode (T-302) and the AI interviewer (T-303).
+- Added `.github/workflows/ci.yml`: validate, lint and build on pushes to `main` and on every pull request (T-207).
+
 ## 2026-12-10: Forward Deployed Engineer track added
 
 - New track `fde` (5 phases, guide `content/roadmap/fde.md`, project `fde-pilot`), and the dsa, python, sql, machine-coding, system-design, genai, security, project-deep-dive and behavioral banks now also list it.

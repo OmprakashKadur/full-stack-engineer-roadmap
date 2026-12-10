@@ -17,6 +17,8 @@ Two streams run in parallel: **Content** (what learners study) and **Platform** 
 
 ## Phase 1 — Content depth (weeks 1–4)
 
+> Status 2026-12-10: all 17 banks on their registry targets (556 questions). Open: case studies, DSA problem list, project labs.
+
 - Grow each question bank to **40+** questions (currently ~12–15 each), balanced junior → staff.
 - Add **machine-coding prompts** bank (UI, API, agent) with rubrics.
 - Add **system design case studies** as long-form md (URL shortener, chat, feed, RAG platform, CI system, multi-tenant SaaS).
@@ -24,6 +26,8 @@ Two streams run in parallel: **Content** (what learners study) and **Platform** 
 - **Exit:** audit shows no domain below 40 questions; every senior+ question has follow-ups.
 
 ## Phase 2 — Platform MVP (weeks 3–6)
+
+> Status 2026-12-10: pages, filters, progress and CI done. Open: deployment and the Lighthouse check.
 
 - Next.js App Router pages: Home, Tracks, Track detail, Question bank (flashcard + list), Projects, Resources, Plan.
 - Content loaded at build time from `content/` (static, no DB needed).
