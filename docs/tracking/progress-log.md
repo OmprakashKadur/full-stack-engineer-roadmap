@@ -2,6 +2,15 @@
 
 Newest first. One entry per working session: what changed, why, and what's next.
 
+## 2026-12-10: Sprint 14 done: python 11 → 30
+
+- 19 new questions (py-012..py-030): 5 junior, 8 mid, 5 senior, 1 staff. Bank now 8/14/7/1, on target.
+- New areas: writing decorators, shallow vs deep copy, exceptions and chaining, project structure and lockfiles, Counter/defaultdict, decorators with arguments and stacking order, the iterator protocol, memory management and leaks, the asyncio event loop and blocking calls, typed decorators and generics, Pydantic validation of LLM output, where to patch mocks, TTL caches, metaclasses/descriptors/__init_subclass__, streaming LLM tokens over SSE, processing a 20 GB CSV, debugging a blocked event loop, production process models, and Python vs Go/Rust standards for an org.
+- **Code tested on Python 3.14:** 16 code blocks, incl. Pydantic retry-with-errors, starlette streaming (FastAPI's StreamingResponse) with upstream close, 200k-row gzipped CSV aggregation at ~0.6 MB peak memory, asyncio debug mode catching a blocking handler, and a demo that patching the defining module misses a from-import. Two bugs were caught and fixed: the leak demo used `b"x" * 1000`, which the compiler folds into one shared constant (so nothing grew); and a test fixture import. FastAPI itself isn't installed, so routes were tested through starlette.
+- 7 reported tags (meets the one-third rule): EPAM India Jan 2026 (parameterized decorators, iterators, event loop), EPAM (stacked decorator order), Fynd (shallow/deep copy; memory management), CloudSEK (writing a decorator), D. E. Shaw (decorators vs metaclasses).
+- Coverage: 493/530 overall (93%).
+- **Next:** Sprint 15, cs-fundamentals 12 → 30 (T-134).
+
 ## 2026-12-10: Sprint 13 done: concurrency 10 → 25
 
 - 15 new questions (conc-011..conc-025): 2 junior, 7 mid, 5 senior, 1 staff. Bank now 5/10/8/2, on target.

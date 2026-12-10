@@ -439,6 +439,15 @@
       "stream": "content",
       "title": "Sprint 14: python bank 11 → 30",
       "priority": "P1",
+      "status": "done",
+      "notes": "python 30/30 (8/14/7/1), 7 reported (EPAM 2026 x3, EPAM, Fynd x2, CloudSEK, D. E. Shaw). 16 code blocks tested on Python 3.14 incl. pydantic and starlette streaming."
+    },
+    {
+      "id": "T-134",
+      "phase": 1,
+      "stream": "content",
+      "title": "Sprint 15: cs-fundamentals bank 12 → 30",
+      "priority": "P1",
       "status": "todo",
       "notes": ""
     }
