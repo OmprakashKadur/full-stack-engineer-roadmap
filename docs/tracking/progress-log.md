@@ -2,6 +2,14 @@
 
 Newest first. One entry per working session: what changed, why, and what's next.
 
+## 2026-12-10: Sprint 4 done: backend 25 → 40
+
+- 15 new questions (be-026..be-040): 4 junior, 6 mid, 4 senior, 1 staff. Bank now 8/17/11/4, on target.
+- New areas: Kafka internals, debugging and exactly-once limits; optimistic vs pessimistic locking; OAuth/OIDC with PKCE and service-to-service auth; blocked Node.js event loop; observability and SLO alerts; read-replica lag; sagas; multi-region strategy.
+- 6 questions tagged from 2026 reports (PeopleStrong, PayPay, PayU, Tekion, Microsoft on be-002).
+- Coverage: 337/530 overall (64%). First five sprint banks: 172/185 (93%); only genai left.
+- **Next:** Sprint 5, genai 27 → 40 (T-124).
+
 ## 2026-12-10: Sprint 3 done: system-design 23 → 40
 
 - 17 new questions (sd-024..sd-040): 4 junior, 8 mid, 4 senior, 1 staff. Bank now 8/16/12/4, on target.

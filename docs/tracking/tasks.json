@@ -349,7 +349,16 @@
       "stream": "content",
       "title": "Sprint 4: backend bank 25 → 40 (auth, service-to-service, failure handling)",
       "priority": "P1",
-      "status": "doing",
+      "status": "done",
+      "notes": "backend 40/40 (8/17/11/4), 6 reported: PeopleStrong, PayPay x2, PayU, Tekion x2, Microsoft."
+    },
+    {
+      "id": "T-124",
+      "phase": 1,
+      "stream": "content",
+      "title": "Sprint 5: genai bank 27 → 40 (agent debugging, evals, MCP)",
+      "priority": "P1",
+      "status": "todo",
       "notes": ""
     }
   ]

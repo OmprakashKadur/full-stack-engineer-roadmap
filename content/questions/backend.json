@@ -1,8 +1,8 @@
 {
   "domain": "backend",
   "title": "Backend, APIs & Databases",
-  "version": "2",
-  "lastReviewed": "2026-12-09",
+  "version": "3",
+  "lastReviewed": "2026-12-10",
   "questions": [
     {
       "id": "be-001",
@@ -56,6 +56,15 @@
         "fintech",
         "product",
         "faang"
+      ],
+      "reported": [
+        {
+          "company": "Microsoft",
+          "year": 2026,
+          "round": "Technical (checkout idempotency pseudocode)",
+          "level": "SDE-2",
+          "source": "https://leetcode.com/discuss/post/7545165/microsoft-sde-2-l6162-interview-experien-e5q7/"
+        }
       ]
     },
     {
@@ -657,6 +666,487 @@
       ],
       "askedAt": [
         "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "be-026",
+      "level": "junior",
+      "topic": "Auth",
+      "type": "concept",
+      "question": "Authentication vs authorization: what's the difference, and how should a backend store passwords?",
+      "answer": "- **Authentication** answers *who are you?* (password, OTP, SSO, API key). **Authorization** answers *what may you do?* (roles, permissions, ownership checks). A request can authenticate fine and still get **403** because the user isn't allowed; missing or invalid credentials are **401**.\n- **Authorization belongs on every request, on the server**, close to the data: 'can user 42 edit order 9?' means checking ownership, not just 'is logged in'. Missing object-level checks (IDOR) are the most common API vulnerability.\n\n**Storing passwords:**\n- Never store plain text or reversible encryption. Store a **slow, salted hash** made for passwords: **Argon2id** (preferred), bcrypt or scrypt. Each has a per-user random salt built in and a tunable work factor.\n- Fast hashes (SHA-256, MD5) are wrong: GPUs try billions per second.\n- Compare with the library's verify function (constant time). Rehash on login when you raise the work factor.\n- Around it: rate-limit login attempts, lock or add delays after failures, check against breached-password lists, offer MFA, and never log passwords or tokens.\n\n```ts\nimport argon2 from \"argon2\";\nconst hash = await argon2.hash(password);          // store this\nconst ok = await argon2.verify(hash, attempt);     // on login\n```",
+      "keyPoints": [
+        "401 vs 403 and who-vs-what distinction",
+        "Server-side, object-level authorization on every request",
+        "Argon2id/bcrypt/scrypt with salt and work factor",
+        "Why fast hashes are wrong",
+        "Rate limiting, MFA, no secrets in logs"
+      ],
+      "followUps": [
+        "Where would you put the 'can this user edit this order' check in your code?"
+      ],
+      "redFlags": [
+        "Hashing passwords with SHA-256 or MD5",
+        "Checking permissions only in the frontend"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ],
+      "codePython": "from argon2 import PasswordHasher\n\nph = PasswordHasher()\nstored = ph.hash(password)          # save this\n\ndef check(stored: str, attempt: str) -> bool:\n    try:\n        return ph.verify(stored, attempt)\n    except Exception:\n        return False"
+    },
+    {
+      "id": "be-027",
+      "level": "junior",
+      "topic": "Web",
+      "type": "concept",
+      "question": "What is CORS, why does the browser block my API call, and how do you configure it correctly on the server?",
+      "answer": "**Same-origin policy:** a page from `https://app.example.com` can't read responses from another origin (scheme + host + port) unless that server allows it. **CORS** is how the server says which other origins may read its responses. It's enforced by the **browser**: curl and server-to-server calls ignore it.\n\n**Simple vs preflighted requests:** GET/POST with basic headers go straight through, and the browser checks `Access-Control-Allow-Origin` on the response. Requests with `PUT`/`DELETE`, JSON content type or custom headers (`Authorization`) first send an **OPTIONS preflight**; the server must answer with allowed origin, methods and headers.\n\n**Correct configuration:**\n```\nAccess-Control-Allow-Origin: https://app.example.com   (an allow-list, echo only if matched)\nAccess-Control-Allow-Methods: GET, POST, PUT, DELETE\nAccess-Control-Allow-Headers: Content-Type, Authorization\nAccess-Control-Allow-Credentials: true   (only if you use cookies)\nAccess-Control-Max-Age: 600              (cache the preflight)\nVary: Origin\n```\n- `*` can't be combined with credentials, and reflecting any `Origin` with credentials lets any site act as the user.\n- CORS is **not** a security boundary for your API: it doesn't stop attackers calling it directly. Auth and CSRF protection still matter.\n- Often the cleanest fix is the same origin: serve the API behind the same domain via a reverse proxy.",
+      "keyPoints": [
+        "Same-origin policy and what counts as an origin",
+        "Browser-enforced, not server-enforced",
+        "Preflight triggers and OPTIONS handling",
+        "Allow-list origins, credentials rules, Vary: Origin",
+        "CORS is not API security"
+      ],
+      "followUps": [
+        "Why does the request succeed in Postman but fail in the browser?"
+      ],
+      "redFlags": [
+        "Reflecting any Origin with credentials allowed",
+        "Thinking CORS protects the API from attackers"
+      ],
+      "askedAt": [
+        "startup",
+        "product"
+      ]
+    },
+    {
+      "id": "be-028",
+      "level": "junior",
+      "topic": "Databases",
+      "type": "concept",
+      "question": "What is database normalization, and when would you deliberately denormalize?",
+      "answer": "**Normalization** organises tables so each fact is stored once, which prevents update anomalies.\n- **1NF:** atomic columns, no repeating groups (no `phone1, phone2, phone3`; no comma-separated lists).\n- **2NF:** every non-key column depends on the whole key (in `order_item(order_id, product_id, product_name)`, `product_name` depends only on `product_id`: move it to `product`).\n- **3NF:** no non-key column depends on another non-key column (`customer.city_pin → city_name` belongs in a separate table).\n\nResult: an update happens in one place, and you can't have two different spellings of a customer's email.\n\n**Denormalize on purpose when reads dominate and joins are measured to be the bottleneck:**\n- Store a snapshot that should *not* change: the price and product name on an order line at purchase time (that's correctness, not just speed).\n- Counters (`post.comment_count`) updated in the same transaction or asynchronously.\n- Read models for feeds, search indexes, reporting tables.\n- Document/NoSQL stores shaped around access patterns.\n\nCosts: duplicated data can drift, so name the source of truth and how copies are kept in sync (same transaction, triggers, events), and accept some staleness only where the product allows it.",
+      "keyPoints": [
+        "Goal: each fact once, avoid anomalies",
+        "1NF/2NF/3NF with examples",
+        "Denormalize for measured read performance",
+        "Snapshots like order-line price are correct denormalization",
+        "Source of truth and sync strategy"
+      ],
+      "followUps": [
+        "Should an order store the customer's address or reference the address table?"
+      ],
+      "redFlags": [
+        "Comma-separated IDs in a column",
+        "Denormalizing without saying how copies stay in sync"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ],
+      "market": [
+        "india"
+      ]
+    },
+    {
+      "id": "be-029",
+      "level": "junior",
+      "topic": "Node.js",
+      "type": "coding",
+      "question": "Callbacks, promises and async/await: how do they relate, and how do you handle errors and run work in parallel correctly?",
+      "answer": "- **Callbacks** were the original style (`fs.readFile(path, (err, data) => …)`); nesting leads to 'callback hell' and errors are easy to miss.\n- **Promises** represent a future value with `.then/.catch` and compose well.\n- **async/await** is syntax over promises: an `async` function always returns a promise; `await` pauses that function (not the event loop) until the promise settles.\n\n**Errors:** use `try/catch` around `await`; a rejected promise nobody handles triggers `unhandledRejection` (crashes the process in modern Node). In Express 4, async route errors must be passed to `next(err)` or wrapped; Express 5 handles rejected promises.\n\n**Sequential vs parallel:**\n```ts\n// Slow: one after another (~3 round trips)\nconst user = await getUser(id);\nconst orders = await getOrders(id);\nconst prefs = await getPrefs(id);\n\n// Faster: independent calls in parallel\nconst [user2, orders2, prefs2] = await Promise.all([getUser(id), getOrders(id), getPrefs(id)]);\n\n// When some may fail and you still want the rest\nconst results = await Promise.allSettled(urls.map((u) => fetch(u)));\n```\n- `Promise.all` rejects on the first failure; `allSettled` gives every outcome; `race`/`any` for first-to-finish.\n- Don't `await` inside a `for` loop over 10,000 items unless you mean to go one at a time; don't fire 10,000 at once either: limit concurrency (e.g. batches or `p-limit`).\n- `forEach` with an async callback doesn't wait; use `for…of` or `Promise.all(map)`.",
+      "keyPoints": [
+        "Relationship between callbacks, promises, async/await",
+        "await pauses the function, not the event loop",
+        "try/catch and unhandled rejections",
+        "Promise.all vs allSettled vs race/any",
+        "Bounded concurrency",
+        "forEach + async pitfall"
+      ],
+      "followUps": [
+        "How would you call an API for 5,000 users with at most 20 requests in flight?"
+      ],
+      "redFlags": [
+        "Sequential awaits for independent calls without noticing",
+        "async callback in forEach expecting it to wait"
+      ],
+      "askedAt": [
+        "startup",
+        "product"
+      ],
+      "market": [
+        "india"
+      ],
+      "codePython": "import asyncio\n\nasync def load(uid):\n    user, orders, prefs = await asyncio.gather(\n        get_user(uid), get_orders(uid), get_prefs(uid)\n    )\n    return user, orders, prefs\n\n# bounded concurrency\nsem = asyncio.Semaphore(20)\nasync def limited(coro):\n    async with sem:\n        return await coro\n\nresults = await asyncio.gather(*(limited(fetch(u)) for u in urls), return_exceptions=True)"
+    },
+    {
+      "id": "be-030",
+      "level": "mid",
+      "topic": "Messaging",
+      "type": "concept",
+      "question": "Explain how Kafka works: topics, partitions, consumer groups and offsets. What happens when a broker or a consumer fails?",
+      "answer": "- **Topic:** a named log of events. Split into **partitions**, each an append-only, ordered log stored on brokers. Records with the same **key** go to the same partition, so ordering is guaranteed **per key/partition**, not across the topic.\n- **Replication:** each partition has a **leader** and follower replicas on other brokers. Producers write to the leader; followers copy. `acks=all` + `min.insync.replicas=2` means a write is acknowledged only once enough in-sync replicas have it.\n- **Consumer group:** consumers sharing a group id split the partitions between them; each partition is read by exactly one consumer in the group. More consumers than partitions → some sit idle, so partitions cap parallelism. Different groups each get every message (fan-out).\n- **Offsets:** each consumer group stores how far it has read per partition (in the `__consumer_offsets` topic). Commit **after** processing for at-least-once; committing before processing risks losing messages on a crash.\n\n**Failures:**\n- **Broker dies:** for each partition it led, a new leader is elected from in-sync replicas; producers and consumers reconnect. With `acks=all` no acknowledged data is lost.\n- **Consumer dies or stops polling** (`max.poll.interval.ms` exceeded): the group **rebalances** and its partitions move to other consumers, which resume from the last committed offset, so some messages are processed again → consumers must be idempotent.\n- **Retention:** messages stay for a time/size period regardless of consumption, so consumers can replay by resetting offsets.\n\nRetries and duplicates: failed messages go to a retry topic with delay, then a dead-letter topic, instead of blocking the partition forever.",
+      "keyPoints": [
+        "Partitions and per-key ordering",
+        "Leader/follower replication, acks and ISR",
+        "Consumer groups split partitions; partitions cap parallelism",
+        "Offset commit timing and delivery semantics",
+        "Broker failover and consumer rebalance behaviour",
+        "Retry/DLQ topics and idempotent consumers"
+      ],
+      "followUps": [
+        "Your consumer group lag keeps growing. What are your options?"
+      ],
+      "redFlags": [
+        "Claiming Kafka guarantees global ordering across a topic",
+        "Adding consumers beyond the partition count to scale"
+      ],
+      "askedAt": [
+        "product",
+        "fintech"
+      ],
+      "market": [
+        "india"
+      ],
+      "reported": [
+        {
+          "company": "PeopleStrong",
+          "year": 2026,
+          "round": "Technical (project deep dive on Kafka)",
+          "level": "SDE-2",
+          "source": "https://leetcode.com/discuss/post/7483809/"
+        }
+      ]
+    },
+    {
+      "id": "be-031",
+      "level": "mid",
+      "topic": "Databases",
+      "type": "concept",
+      "question": "Optimistic vs pessimistic locking: how does each work, and when do you use which?",
+      "answer": "Both prevent **lost updates** when two requests modify the same row.\n\n**Pessimistic locking:** lock the row before changing it; others wait.\n```sql\nBEGIN;\nSELECT balance FROM wallet WHERE user_id = 42 FOR UPDATE;   -- row locked until commit\nUPDATE wallet SET balance = balance - 100 WHERE user_id = 42;\nCOMMIT;\n```\nGood for **high contention** and short transactions where conflicts are likely (wallet balance, seat inventory). Costs: waiting, possible deadlocks (lock rows in a consistent order), and never hold locks across slow calls (network, user think time).\n\n**Optimistic locking:** read freely, then update only if nobody changed the row since you read it, using a version column.\n```sql\nUPDATE product SET stock = 9, version = 8 WHERE id = 1 AND version = 7;\n-- 0 rows updated → someone else won: reload and retry or report a conflict (409)\n```\nGood for **low contention** and long-lived edits (a user editing a profile form, admin editing a product), and across HTTP requests via `ETag`/`If-Match`. Costs: retries under high contention can waste work or starve.\n\n**Often simplest:** an atomic conditional update with no explicit lock: `UPDATE wallet SET balance = balance - 100 WHERE user_id = 42 AND balance >= 100`. Check rows affected.\n\nORMs: JPA `@Version`, Prisma/TypeORM version fields, Django `select_for_update()`.",
+      "keyPoints": [
+        "Problem solved: lost updates",
+        "SELECT … FOR UPDATE semantics and costs",
+        "Version column / ETag for optimistic",
+        "Contention level drives the choice",
+        "Atomic conditional update as an alternative",
+        "Deadlock and retry considerations"
+      ],
+      "followUps": [
+        "How does optimistic locking work across two HTTP requests in a REST API?"
+      ],
+      "redFlags": [
+        "Read-modify-write in application code with no locking or version check",
+        "Holding a DB lock while calling a payment gateway"
+      ],
+      "askedAt": [
+        "fintech",
+        "product"
+      ],
+      "market": [
+        "india"
+      ],
+      "reported": [
+        {
+          "company": "PayPay",
+          "year": 2026,
+          "round": "Technical",
+          "level": "SDE-2",
+          "source": "https://leetcode.com/discuss/post/7603671/"
+        }
+      ]
+    },
+    {
+      "id": "be-032",
+      "level": "mid",
+      "topic": "Messaging",
+      "type": "concept",
+      "question": "Does Kafka support idempotency and guarantee ordering? Explain idempotent producers, transactions and what 'exactly-once' really means.",
+      "answer": "**Ordering:** guaranteed **within a partition** only. To keep all events for an order in sequence, use the order id as the message key. Retries could reorder messages in old configurations; with the idempotent producer, ordering is kept even with retries (up to 5 in-flight requests).\n\n**Idempotent producer** (`enable.idempotence=true`, default in recent clients): the broker tracks a producer id + sequence number per partition and drops duplicates caused by producer retries. Prevents duplicates **from the producer to Kafka**, not duplicates caused by your application sending the same business event twice.\n\n**Transactions:** a producer can write to several partitions and commit consumer offsets atomically (`read-process-write`); consumers with `isolation.level=read_committed` only see committed data. This gives **exactly-once processing within Kafka** (Kafka Streams uses it).\n\n**What it doesn't cover:** side effects outside Kafka. If your consumer writes to Postgres or calls a payment API, Kafka can redeliver after a crash, so you still need an **idempotent consumer**: dedupe on an event id in the same DB transaction, or use upserts keyed by the event id. Producing an event when your DB changes needs the **outbox pattern** (be-008).\n\nSummary for interviews: *Kafka gives per-partition ordering, duplicate-free producer retries, and exactly-once within Kafka; end-to-end exactly-once effects require idempotent consumers.*",
+      "keyPoints": [
+        "Per-partition ordering and keying",
+        "Idempotent producer mechanism (PID + sequence)",
+        "Transactions and read_committed",
+        "Exactly-once limited to Kafka-to-Kafka",
+        "Idempotent consumers and outbox for external effects"
+      ],
+      "followUps": [
+        "Two events for the same order land in different partitions. What breaks and how do you fix it?"
+      ],
+      "redFlags": [
+        "'Kafka is exactly-once so consumers don't need dedupe'",
+        "Assuming topic-wide ordering"
+      ],
+      "askedAt": [
+        "fintech",
+        "product"
+      ],
+      "market": [
+        "india"
+      ],
+      "reported": [
+        {
+          "company": "PayU",
+          "round": "Technical",
+          "level": "SDE-2 (backend)",
+          "source": "https://leetcode.com/discuss/post/7851983/payu-interview-experience-software-engin-x8p5/"
+        }
+      ]
+    },
+    {
+      "id": "be-033",
+      "level": "mid",
+      "topic": "Auth",
+      "type": "concept",
+      "question": "Explain OAuth 2.0 and OpenID Connect: the authorization code flow with PKCE, and how services authenticate to each other.",
+      "answer": "- **OAuth 2.0** is for **delegated authorization**: an app gets an **access token** to call an API on a user's behalf, without seeing their password.\n- **OpenID Connect (OIDC)** adds **authentication** on top: an **ID token** (a signed JWT) tells the app who the user is. 'Sign in with Google' is OIDC.\n\n**Authorization code flow + PKCE** (use this for web, mobile and SPAs):\n1. App creates a random `code_verifier` and sends its hash (`code_challenge`) with the redirect to the identity provider, plus `state` (CSRF protection) and scopes.\n2. User logs in and consents; the IdP redirects back with a short-lived **authorization code**.\n3. The app's backend exchanges the code + `code_verifier` for tokens. PKCE ensures a stolen code is useless to anyone else.\n4. Validate the ID token (signature via the IdP's JWKS, `iss`, `aud`, `exp`, `nonce`), create your own session.\n\nThe **implicit flow** and **password grant** are deprecated. Keep tokens out of `localStorage` where possible: a backend-for-frontend with httpOnly session cookies is the safer pattern.\n\n**Service-to-service:**\n- **Client credentials grant:** a service authenticates with its own id/secret (or a signed assertion) to get a token with service scopes.\n- **mTLS** in a service mesh: identity from certificates, often with SPIFFE IDs.\n- **Workload identity:** cloud-issued tokens (Kubernetes service account tokens, AWS IAM roles) instead of long-lived secrets.\n- The receiving service validates the token and checks scopes/audience; avoid passing the end user's token everywhere without scoping (or use token exchange).",
+      "keyPoints": [
+        "OAuth = authorization, OIDC = authentication",
+        "Code flow with PKCE steps",
+        "ID token validation checks",
+        "Deprecated flows and token storage",
+        "Client credentials, mTLS, workload identity for services",
+        "Audience/scope checks on the receiving side"
+      ],
+      "followUps": [
+        "Why is PKCE needed even when you have a client secret?"
+      ],
+      "redFlags": [
+        "Using OAuth access tokens as proof of identity without OIDC",
+        "Using the implicit flow for a new SPA"
+      ],
+      "askedAt": [
+        "product",
+        "faang",
+        "fintech"
+      ]
+    },
+    {
+      "id": "be-034",
+      "level": "mid",
+      "topic": "Node.js",
+      "type": "scenario",
+      "question": "Latency rose on every endpoint of a Node.js service at the same time, while the database looks healthy. How do you find and fix the cause?",
+      "answer": "All endpoints slowing together while dependencies are fine points to the **event loop being blocked** or the **libuv thread pool being saturated**, not one slow query.\n\n**Confirm:**\n- Measure **event loop delay/lag** (`perf_hooks.monitorEventLoopDelay`, or APM metrics). Spikes of 100+ ms mean synchronous work is hogging the single JS thread.\n- Check CPU: one core at 100% for the process.\n- Profile: `node --cpu-prof`, `clinic flame`, or `0x` to get a flame graph; look for wide synchronous frames.\n\n**Usual culprits:**\n- Large `JSON.parse`/`JSON.stringify` on big payloads.\n- Sync APIs in request paths: `fs.readFileSync`, `crypto.pbkdf2Sync`, `zlib.*Sync`.\n- Catastrophic regex backtracking (ReDoS) on user input.\n- Heavy loops: sorting/transforming 100k items, PDF/image generation, template rendering.\n- Thread pool saturation: many concurrent `bcrypt`/`crypto`/`fs`/DNS calls with the default `UV_THREADPOOL_SIZE=4`.\n- GC pauses from memory pressure (check heap growth, a leak).\n\n**Fixes:**\n- Move CPU-heavy work to **worker threads** or a separate job service/queue.\n- Stream large payloads; paginate; avoid huge JSON responses.\n- Use async APIs; raise `UV_THREADPOOL_SIZE` when thread-pool bound.\n- Fix regexes (linear-time patterns, input length limits).\n- Run several processes (cluster/containers) to use all cores, and add event-loop-lag alerts so it's caught early.",
+      "keyPoints": [
+        "All-endpoint slowdown suggests event loop/thread pool",
+        "Measure event loop delay and profile with flame graphs",
+        "Common blockers: sync APIs, big JSON, ReDoS, CPU loops",
+        "Thread pool size and GC pressure",
+        "Worker threads, streaming, scaling across cores, alerting"
+      ],
+      "followUps": [
+        "How do worker threads differ from the cluster module?"
+      ],
+      "redFlags": [
+        "Jumping straight to 'add more servers'",
+        "Blaming the database without evidence"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ],
+      "market": [
+        "india"
+      ]
+    },
+    {
+      "id": "be-035",
+      "level": "mid",
+      "topic": "Reliability",
+      "type": "scenario",
+      "question": "You're launching a new backend service. What logs, metrics and traces do you add, and which alerts do you set up?",
+      "answer": "**Logs (what happened):**\n- Structured JSON with `timestamp`, `level`, `service`, `requestId`/`traceId`, `userId` (if allowed), route, status, duration.\n- Log errors with stack traces and context; don't log secrets, tokens, full card numbers or unnecessary PII.\n- Sensible levels and sampling for high-volume debug logs.\n\n**Metrics (how much, how fast):**\n- **RED** per endpoint: **R**ate, **E**rrors, **D**uration (p50/p95/p99 histograms).\n- **USE** for resources: utilisation, saturation, errors (CPU, memory, DB pool in use/waiting, queue lag, event loop lag).\n- Dependency metrics: latency/errors per downstream call.\n- Business metrics: orders placed, payments failed, signups.\n- Keep label cardinality low (route templates, not raw URLs with ids).\n\n**Traces (where time goes):** OpenTelemetry instrumentation for HTTP, DB, cache, queue; propagate trace context (`traceparent`) across services and into async messages; sample (e.g. head sampling plus always keep errors/slow traces).\n\n**Alerts (wake a human only when users are hurt):**\n- **SLO-based**: e.g. 99.9% of requests succeed under 500 ms; alert on **error budget burn rate** (fast and slow windows) rather than every spike.\n- A few symptom alerts: high 5xx rate, p99 latency, queue lag growing, dead-letter queue receiving messages.\n- Cause-level metrics (CPU, memory) go on dashboards, not pagers.\n- Every alert links to a runbook and a dashboard.",
+      "keyPoints": [
+        "Structured logs with correlation ids, no secrets",
+        "RED and USE metrics, business metrics, low cardinality",
+        "Distributed tracing with context propagation",
+        "SLOs and burn-rate alerts",
+        "Symptom-based paging, runbooks"
+      ],
+      "followUps": [
+        "How do you connect a log line to the trace and the metrics for the same request?"
+      ],
+      "redFlags": [
+        "Paging on CPU > 80%",
+        "Unstructured console.log strings as the only telemetry"
+      ],
+      "askedAt": [
+        "product",
+        "faang",
+        "startup"
+      ]
+    },
+    {
+      "id": "be-036",
+      "level": "senior",
+      "topic": "Messaging",
+      "type": "scenario",
+      "question": "A producer says it's publishing to a Kafka topic, but the consumer service never processes the messages. How do you debug it?",
+      "answer": "Work along the path: **producer → broker/topic → consumer group → processing**.\n\n**1. Is the producer really writing?**\n- Check producer logs and delivery callbacks/futures: errors are often swallowed when nobody awaits `send()`.\n- Producer metrics: record send rate, error rate, retries. Confirm topic name (typos, environment prefixes) and cluster/bootstrap servers.\n- Check `acks` and authorization (ACL denied errors).\n\n**2. Is data in the topic?**\n- `kafka-console-consumer --from-beginning` or a UI (AKHQ, Kafka UI) on the topic; check end offsets increasing per partition.\n- Retention or compaction deleting data before consumption? Serialization format as expected (Avro/JSON, schema registry)?\n\n**3. Is the consumer group subscribed and assigned?**\n- `kafka-consumer-groups --describe --group X`: members, partition assignment, **current offset vs log-end offset (lag)**.\n- No members → consumer not running/connecting (config, network, auth). Constant rebalancing → `max.poll.interval.ms` exceeded by slow processing, or crash loops.\n- `auto.offset.reset=latest` on a new group skips messages produced before it started.\n- Wrong group id (shared with another service, so that service is 'stealing' the messages).\n\n**4. Is processing failing silently?**\n- Deserialization errors (poison pill) stuck on one offset; exceptions swallowed and offsets committed anyway; a filter dropping everything; messages sent to the DLQ.\n\n**Fix and prevent:** alert on consumer lag and DLQ volume, fail loudly on deserialization errors with a DLQ, await producer sends, and add a trace id to message headers to follow one event end to end.",
+      "keyPoints": [
+        "Systematic path-based debugging",
+        "Producer send errors and config/ACLs",
+        "Verifying data in the topic and offsets",
+        "Consumer group describe, lag, rebalances, auto.offset.reset",
+        "Silent processing failures and poison pills",
+        "Monitoring lag/DLQ and tracing through headers"
+      ],
+      "followUps": [
+        "One partition's lag keeps growing while others are at zero. What does that tell you?"
+      ],
+      "redFlags": [
+        "Restarting services repeatedly without checking group state",
+        "Not knowing how to see consumer lag"
+      ],
+      "askedAt": [
+        "product",
+        "fintech"
+      ],
+      "market": [
+        "india"
+      ],
+      "reported": [
+        {
+          "company": "Tekion",
+          "year": 2026,
+          "round": "Technical",
+          "level": "SDE-2",
+          "source": "https://leetcode.com/discuss/post/7774031/tekion-corp-sde-2-interview-experience-m-a4qs/"
+        }
+      ]
+    },
+    {
+      "id": "be-037",
+      "level": "senior",
+      "topic": "Distributed systems",
+      "type": "design",
+      "question": "A user's payment request times out and the app retries (maybe from a second device). How do you guarantee the wallet is debited exactly once end to end?",
+      "answer": "Duplicates can enter at several hops, so make each hop idempotent.\n\n**1. Client → API:** the client generates an **idempotency key per user intent** (not per HTTP attempt) and reuses it on retry. For multi-device cases, derive it from a business identity: e.g. a payment intent id created first (`POST /payment-intents` → `pi_123`), and both devices confirm `pi_123`.\n\n**2. API → DB:** store the key with a unique constraint in the same transaction as the debit.\n```sql\nBEGIN;\nINSERT INTO idempotency(key, user_id, status) VALUES ($1, $2, 'IN_PROGRESS');   -- unique violation → duplicate\nUPDATE wallet SET balance = balance - $amt WHERE user_id = $2 AND balance >= $amt;  -- 0 rows → insufficient\nINSERT INTO ledger(...);                     -- double-entry record\nUPDATE idempotency SET status='DONE', response=$resp WHERE key=$1;\nCOMMIT;\n```\nA duplicate request returns the stored response; one arriving while the first is `IN_PROGRESS` gets 409/'processing' and polls. The request hash is stored too, so the same key with a different body is rejected.\n\n**3. Service → payment gateway / bank:** pass your payment id as the provider's idempotency key/reference so their side dedupes. On timeout, **don't** retry with a new reference: query status, and let a reconciler settle `PENDING` payments.\n\n**4. Events and consumers:** publish `WalletDebited` via the outbox; consumers dedupe on the event id.\n\n**5. Reconciliation:** periodic comparison of ledger vs provider settlement files catches anything that slipped through.\n\nAn optimistic in-memory or Redis-only check is not enough: the uniqueness must be enforced by the same durable store as the debit.",
+      "keyPoints": [
+        "Idempotency key per intent, shared across devices",
+        "Unique constraint + debit + ledger in one transaction",
+        "Stored responses, in-progress handling, request hash",
+        "Provider-side idempotency and status checks on timeout",
+        "Outbox and idempotent consumers",
+        "Reconciliation as a safety net"
+      ],
+      "followUps": [
+        "How long do you keep idempotency keys, and what happens after they expire?"
+      ],
+      "redFlags": [
+        "Checking for duplicates in Redis and debiting in Postgres separately",
+        "Generating a new idempotency key on each retry"
+      ],
+      "askedAt": [
+        "fintech",
+        "product",
+        "faang"
+      ],
+      "market": [
+        "india"
+      ],
+      "reported": [
+        {
+          "company": "Tekion",
+          "year": 2026,
+          "round": "Technical",
+          "level": "SDE-2",
+          "source": "https://leetcode.com/discuss/post/7774031/tekion-corp-sde-2-interview-experience-m-a4qs/"
+        },
+        {
+          "company": "PayPay",
+          "year": 2026,
+          "round": "Technical (multi-device double payment)",
+          "level": "SDE-2",
+          "source": "https://leetcode.com/discuss/post/7603671/"
+        }
+      ]
+    },
+    {
+      "id": "be-038",
+      "level": "senior",
+      "topic": "Databases",
+      "type": "scenario",
+      "question": "You added read replicas to scale reads, and users now see stale data right after saving (e.g. their profile update 'disappears'). How do you fix it?",
+      "answer": "**Cause:** asynchronous replication. The write goes to the primary; the next read goes to a replica that hasn't applied it yet (replication lag is usually milliseconds, but spikes to seconds under load, long transactions or vacuum).\n\n**Options, from simplest:**\n1. **Read-your-writes routing:** after a user writes, route *that user's* reads to the primary for a short window (e.g. 5–10 s, tracked in the session or a cookie).\n2. **LSN/GTID tracking:** return the primary's log position (Postgres `pg_current_wal_lsn()`) after the write; reads carry it and go to a replica only if it has replayed past that position (`pg_last_wal_replay_lsn()`), else to the primary. Precise, a bit more work.\n3. **Route by query type:** critical reads (balances, checkout, permissions) always hit the primary; replicas serve feeds, search, reports.\n4. **Return the written data** in the write response so the UI doesn't need an immediate re-read.\n5. **Synchronous replication** for a replica, which costs write latency and availability.\n\n**Operational:** monitor replication lag and take replicas out of rotation when lag exceeds a threshold; beware long-running analytics queries on replicas causing conflicts or lag (Postgres `hot_standby_feedback` trade-offs); size connection pools for both.\n\nAlso mention other consistency surprises: monotonic reads (a user bouncing between replicas sees data go 'back in time'), fixed by sticky replica per session.",
+      "keyPoints": [
+        "Replication lag as the cause",
+        "Read-your-writes window routing",
+        "LSN-based consistency checks",
+        "Critical reads on primary",
+        "Returning written data",
+        "Lag monitoring and monotonic reads"
+      ],
+      "followUps": [
+        "How would you handle this for a cache in front of the database too?"
+      ],
+      "redFlags": [
+        "Adding retries/sleeps in the client",
+        "Sending all reads back to the primary and calling it fixed"
+      ],
+      "askedAt": [
+        "product",
+        "faang"
+      ]
+    },
+    {
+      "id": "be-039",
+      "level": "senior",
+      "topic": "Distributed systems",
+      "type": "design",
+      "question": "An order spans three services (orders, payments, inventory) with separate databases. How do you keep them consistent without a distributed transaction? Explain sagas.",
+      "answer": "Two-phase commit across services is fragile (blocking coordinator, poor availability, often unsupported). Use a **saga**: a sequence of local transactions, each publishing an event or command, with **compensating actions** to undo earlier steps when a later one fails.\n\n**Example (order placement):**\n1. Orders: create order `PENDING`.\n2. Inventory: reserve items → `ItemsReserved` (or `ReservationFailed`).\n3. Payments: charge → `PaymentSucceeded` (or `PaymentFailed`).\n4. Orders: mark `CONFIRMED`.\nOn `PaymentFailed`: compensate → release reservation → mark order `CANCELLED`.\n\n**Orchestration vs choreography:**\n- **Orchestration:** a saga orchestrator (state machine, e.g. Temporal, Step Functions, a workflow table) sends commands and tracks state. Easier to reason about, monitor and change; good for many steps.\n- **Choreography:** services react to each other's events. Less central coupling, but the flow is implicit and hard to follow beyond 3–4 steps.\n\n**Making it correct:**\n- Each step's local DB update and its message go out together (**outbox**).\n- Every step and compensation is **idempotent** (messages are redelivered).\n- Compensations are semantic, not rollbacks: a refund, not deleting the charge; some steps can't be undone (email sent), so order steps to do irreversible ones last.\n- Intermediate states are visible (`PENDING`), so design the UI and other readers for them; isolation issues (another order sees reserved stock) are handled with reservations/semantic locks.\n- Timeouts and a dead-letter/manual-intervention path for stuck sagas.",
+      "keyPoints": [
+        "Why not 2PC",
+        "Saga as local transactions + compensations",
+        "Orchestration vs choreography trade-offs",
+        "Outbox and idempotency per step",
+        "Semantic compensation and ordering irreversible steps last",
+        "Visible intermediate states, timeouts, stuck-saga handling"
+      ],
+      "followUps": [
+        "The refund compensation itself fails. What now?"
+      ],
+      "redFlags": [
+        "Calling three services synchronously in one HTTP request and hoping",
+        "Compensation that assumes it can delete history"
+      ],
+      "askedAt": [
+        "product",
+        "fintech",
+        "faang"
+      ]
+    },
+    {
+      "id": "be-040",
+      "level": "staff",
+      "topic": "Architecture",
+      "type": "design",
+      "question": "Leadership wants the backend to survive a full region outage. Lay out the options (backup region to active-active), the data strategy and the costs.",
+      "answer": "**Start from requirements:** RTO (how long down) and RPO (how much data loss) per capability. Checkout may need RTO 15 min / RPO ~0; analytics can be down a day. Not everything needs the same tier.\n\n**Options:**\n1. **Backup and restore:** backups copied cross-region; rebuild on disaster. Cheap; RTO hours, RPO minutes–hours.\n2. **Pilot light / warm standby:** infrastructure as code ready, databases replicated asynchronously to the second region, small or scaled-down compute running. RTO minutes–1 hour, RPO seconds (async lag). Most companies' sweet spot.\n3. **Active-passive hot standby:** full capacity ready; failover via DNS/global load balancer. Faster RTO, double cost.\n4. **Active-active:** both regions serve traffic. Lowest RTO; hardest because of **data**.\n\n**Data strategy (the real problem):**\n- Partition users/tenants by **home region** (each tenant's writes go to one region; reads anywhere), so most data has a single writer.\n- Globally consistent data (payments, inventory) needs either a single-writer region with failover, or a consensus-based database (Spanner, CockroachDB, Aurora DSQL-style) with higher write latency.\n- Truly multi-writer data needs conflict resolution (CRDTs, last-writer-wins only where acceptable).\n- Caches, queues, search indexes and object storage each need a replication plan; idempotency keys and IDs must be globally unique.\n\n**Operating it:** failover runbooks and automation, **regular game days** (fail over for real, quarterly), capacity headroom in the surviving region, dependency audit (third parties, auth provider, DNS) and observability that doesn't live in the failed region.\n\n**Costs:** 1.5–2× infrastructure, engineering time to make services region-aware, more complex deploys and data. Recommend tiers: active-active or hot standby for the few critical paths, warm standby for the rest.",
+      "keyPoints": [
+        "RTO/RPO per capability drives the choice",
+        "Spectrum from backup/restore to active-active",
+        "Data partitioning by home region",
+        "Consensus databases vs single writer for global data",
+        "Replication of caches, queues, indexes",
+        "Game days, dependency audit, cost and tiering"
+      ],
+      "followUps": [
+        "What breaks first in your first real failover drill, in your experience or expectation?"
+      ],
+      "redFlags": [
+        "'Just deploy to two regions' with no data strategy",
+        "Never testing failover"
+      ],
+      "askedAt": [
+        "faang",
+        "fintech",
         "product"
       ]
     }

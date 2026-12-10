@@ -10,7 +10,7 @@ npm run dev        # http://localhost:3000
 ```
 
 - **Drill:** spaced-repetition sessions across any banks and levels. Rate each card; missed cards return soon, known ones less often.
-- **Questions:** 16 banks (322 questions) with search and filters by level, topic and status.
+- **Questions:** 16 banks (337 questions) with search and filters by level, topic and status.
 - **24-week plan**, **tracks**, **projects** (with build status), **guides** and **resources**.
 - Progress is stored in your browser (`localStorage`, key `progress:v1`). Export or import it on the Drill page.
 
