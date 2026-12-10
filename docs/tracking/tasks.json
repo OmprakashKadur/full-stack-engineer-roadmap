@@ -331,7 +331,8 @@
       "stream": "content",
       "title": "Sprint 2: lld 15 → 40, with API + schema emphasis",
       "priority": "P0",
-      "status": "doing"
+      "status": "done",
+      "notes": "lld 40/40 (9/16/11/4), 11 reported: Syfe, Fox, Amazon x4, Nykaa x2, Flipkart, PayPay, LinkedIn."
     },
     {
       "id": "T-122",
@@ -339,7 +340,7 @@
       "stream": "content",
       "title": "Sprint 3: system-design 23 → 40",
       "priority": "P1",
-      "status": "todo"
+      "status": "doing"
     }
   ]
 }

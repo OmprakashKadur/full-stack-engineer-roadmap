@@ -1,8 +1,8 @@
 {
   "domain": "lld",
   "title": "Low-Level Design (OOP, patterns, machine-coding LLD)",
-  "version": "1",
-  "lastReviewed": "2026-12-09",
+  "version": "2",
+  "lastReviewed": "2026-12-10",
   "notes": "Common in SDE-2 loops, especially in India. Code in TypeScript; codePython gives the Python equivalent where code is central.",
   "questions": [
     {
@@ -232,6 +232,15 @@
         "product",
         "faang",
         "startup"
+      ],
+      "reported": [
+        {
+          "company": "Amazon",
+          "year": 2026,
+          "round": "LLD",
+          "level": "SDE-2",
+          "source": "https://leetcode.com/discuss/post/8512004/amazon-sde2-interview-experience-oa-phon-jhvj/"
+        }
       ]
     },
     {
@@ -290,6 +299,15 @@
       "askedAt": [
         "product",
         "startup"
+      ],
+      "reported": [
+        {
+          "company": "PayPay",
+          "year": 2026,
+          "round": "LLD (requirements, schema, APIs)",
+          "level": "SDE-2",
+          "source": "https://leetcode.com/discuss/post/7603671/"
+        }
       ]
     },
     {
@@ -423,6 +441,789 @@
       "askedAt": [
         "product",
         "faang"
+      ]
+    },
+    {
+      "id": "lld-016",
+      "level": "junior",
+      "topic": "Principles",
+      "type": "concept",
+      "question": "Explain encapsulation, abstraction, inheritance and polymorphism with one practical example each.",
+      "answer": "- **Encapsulation:** keep state private and expose behaviour that protects invariants. A `BankAccount` exposes `deposit()`/`withdraw()` and rejects overdrafts; nobody can set `balance` directly.\n- **Abstraction:** callers depend on *what* something does, not *how*. A `PaymentGateway` interface with `charge(amount, token)` hides whether Stripe or Razorpay sits behind it.\n- **Inheritance:** a subclass reuses and specialises a parent. `SavingsAccount extends BankAccount` adds interest. Use it for true *is-a* relationships only, and prefer composition otherwise (see lld-003).\n- **Polymorphism:** one call, behaviour chosen at runtime by the object. `notifier.send(msg)` works for `EmailNotifier`, `SmsNotifier`, `PushNotifier`, so adding a channel needs no change to callers.\n\n```ts\ninterface Notifier { send(to: string, msg: string): Promise<void> }\nclass EmailNotifier implements Notifier { async send(to: string, msg: string) { /* SMTP */ } }\nclass SmsNotifier implements Notifier { async send(to: string, msg: string) { /* SMS API */ } }\n\nasync function alertAll(notifiers: Notifier[], to: string, msg: string) {\n  await Promise.all(notifiers.map((n) => n.send(to, msg))); // polymorphic call\n}\n```\nIn interviews, tie each pillar to a benefit: encapsulation protects invariants, abstraction and polymorphism make code open for extension, inheritance reduces duplication when used carefully.",
+      "keyPoints": [
+        "Each pillar defined correctly",
+        "Concrete example per pillar",
+        "Encapsulation protects invariants, not just getters/setters",
+        "Polymorphism enables extension without changing callers",
+        "Caution about inheritance"
+      ],
+      "followUps": [
+        "Are getters and setters for every field good encapsulation?"
+      ],
+      "redFlags": [
+        "Defining encapsulation as 'making fields private and adding getters/setters'"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ],
+      "market": [
+        "india"
+      ]
+    },
+    {
+      "id": "lld-017",
+      "level": "junior",
+      "topic": "Principles",
+      "type": "concept",
+      "question": "Interface vs abstract class: what's the difference and when do you use each?",
+      "answer": "- **Interface:** a pure contract (method signatures, no state). A class can implement many. Use it to describe a **capability** that unrelated classes share (`Comparable`, `Notifier`, `PaymentGateway`) and to decouple callers from implementations (dependency inversion, easy test fakes).\n- **Abstract class:** a partial implementation with shared state and code, plus abstract methods subclasses must fill in. A class can extend only one (in Java/TS/C#). Use it when related classes share real behaviour, e.g. the **template method** pattern:\n\n```ts\nabstract class ReportExporter {\n  export(data: Row[]): string {          // fixed algorithm\n    return this.header() + data.map((r) => this.row(r)).join(\"\\n\");\n  }\n  protected abstract header(): string;    // steps subclasses vary\n  protected abstract row(r: Row): string;\n}\nclass CsvExporter extends ReportExporter { /* header(), row() */ }\n```\n\n**Rule of thumb:** depend on interfaces at boundaries; use an abstract class internally when it removes real duplication. In TypeScript, interfaces vanish at runtime (structural typing), while abstract classes exist at runtime. In Python the equivalents are `Protocol` (structural) and `abc.ABC` (nominal, with shared code).",
+      "keyPoints": [
+        "Contract vs partial implementation",
+        "Multiple implementation vs single inheritance",
+        "Capability vs shared behaviour",
+        "Template method example",
+        "Language specifics (TS structural typing, Python Protocol/ABC)"
+      ],
+      "followUps": [
+        "Java and TypeScript interfaces can have default methods or optional members now. Does that change your answer?"
+      ],
+      "redFlags": [
+        "'Abstract classes are faster'",
+        "No example of when each fits"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ],
+      "market": [
+        "india"
+      ]
+    },
+    {
+      "id": "lld-018",
+      "level": "junior",
+      "topic": "Patterns",
+      "type": "coding",
+      "question": "Use the Strategy pattern to implement pricing for a cart that supports flat discounts, percentage discounts and 'buy 2 get 1 free'.",
+      "answer": "Strategy encapsulates interchangeable algorithms behind one interface, so the cart doesn't change when a new discount type is added.\n\n```ts\ntype Line = { sku: string; unitPrice: number; qty: number }; // paise\n\ninterface DiscountStrategy {\n  discount(lines: Line[]): number; // amount to subtract, in paise\n}\n\nclass FlatDiscount implements DiscountStrategy {\n  constructor(private amount: number, private minTotal = 0) {}\n  discount(lines: Line[]) {\n    const total = subtotal(lines);\n    return total >= this.minTotal ? Math.min(this.amount, total) : 0;\n  }\n}\n\nclass PercentDiscount implements DiscountStrategy {\n  constructor(private pct: number, private cap = Infinity) {}\n  discount(lines: Line[]) {\n    return Math.min(Math.floor((subtotal(lines) * this.pct) / 100), this.cap);\n  }\n}\n\nclass BuyXGetYFree implements DiscountStrategy {\n  constructor(private sku: string, private x = 2, private y = 1) {}\n  discount(lines: Line[]) {\n    const l = lines.find((x) => x.sku === this.sku);\n    if (!l) return 0;\n    const free = Math.floor(l.qty / (this.x + this.y)) * this.y;\n    return free * l.unitPrice;\n  }\n}\n\nconst subtotal = (lines: Line[]) => lines.reduce((s, l) => s + l.unitPrice * l.qty, 0);\n\nclass Cart {\n  constructor(private lines: Line[], private strategy: DiscountStrategy | null = null) {}\n  setDiscount(s: DiscountStrategy) { this.strategy = s; }\n  total() {\n    const sub = subtotal(this.lines);\n    return sub - (this.strategy?.discount(this.lines) ?? 0);\n  }\n}\n```\nPoints to mention: money in integer paise; caps and minimums live inside each strategy; a factory can build strategies from config (`{type: 'percent', pct: 10, cap: 5000}`); combining several discounts is a separate policy (best-of or stacking order), which is where lld-034 goes.",
+      "keyPoints": [
+        "Common interface for all discount algorithms",
+        "Cart closed for modification, open for new strategies",
+        "Integer money and caps",
+        "Factory from config",
+        "Separates combination policy from individual strategies"
+      ],
+      "followUps": [
+        "How would you apply the best single discount vs stack them?"
+      ],
+      "redFlags": [
+        "A switch on discount type inside Cart.total()",
+        "Floats for prices"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "lld-019",
+      "level": "junior",
+      "topic": "Classic problems",
+      "type": "coding",
+      "question": "Design tic-tac-toe for an N×N board with a move() that reports the winner in O(1).",
+      "answer": "**Classes:** `Game` (board size, players, current turn, status), `Player`, `Board`. Keep the board for display/validation, but don't scan it to detect a win.\n\n**O(1) win check:** keep per-player counters for each row, column and the two diagonals. Player 1 adds +1, player 2 adds −1; if any counter reaches ±N after a move, that player wins.\n\n```ts\nclass TicTacToe {\n  private rows: number[]; private cols: number[];\n  private diag = 0; private anti = 0; private moves = 0;\n  private cells: (0 | 1 | 2)[][];\n  constructor(private n: number) {\n    this.rows = Array(n).fill(0); this.cols = Array(n).fill(0);\n    this.cells = Array.from({ length: n }, () => Array(n).fill(0));\n  }\n  /** Returns 0 (no winner yet), 1 or 2 (winner), or -1 for a draw. */\n  move(r: number, c: number, player: 1 | 2): number {\n    if (r < 0 || c < 0 || r >= this.n || c >= this.n) throw new Error(\"Off the board\");\n    if (this.cells[r][c]) throw new Error(\"Cell taken\");\n    this.cells[r][c] = player; this.moves++;\n    const d = player === 1 ? 1 : -1;\n    this.rows[r] += d; this.cols[c] += d;\n    if (r === c) this.diag += d;\n    if (r + c === this.n - 1) this.anti += d;\n    const target = d * this.n;\n    if ([this.rows[r], this.cols[c], this.diag, this.anti].includes(target)) return player;\n    return this.moves === this.n * this.n ? -1 : 0;\n  }\n}\n```\nAlso: validate turn order in `Game`, reject moves after the game ends, and keep rendering/input (CLI or UI) outside the game logic so it's testable.",
+      "keyPoints": [
+        "Clean separation of game, board and I/O",
+        "Counter trick for O(1) win detection",
+        "Handles both diagonals",
+        "Validation: bounds, taken cell, turn order, finished game",
+        "Draw detection"
+      ],
+      "followUps": [
+        "How would you change it for 'K in a row' on an N×N board?"
+      ],
+      "redFlags": [
+        "Scanning the whole board after every move without noting the cost",
+        "Game logic mixed with console input"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "lld-020",
+      "level": "junior",
+      "topic": "Approach",
+      "type": "scenario",
+      "question": "Turn requirements into a design: walk through a library management system from requirements to entities, relationships, APIs and tables.",
+      "answer": "**1. Clarify requirements (2–3 min):** members borrow and return books; a book title can have many physical copies; max 5 books per member; 14-day loan; late fee ₹10/day; reservations when no copy is free; librarians add books.\n\n**2. Entities from nouns:** `Book` (title, ISBN, author), `BookCopy` (barcode, status), `Member`, `Loan` (copy, member, issuedAt, dueAt, returnedAt), `Reservation`, `Fine`.\n\n**3. Relationships:** Book 1–N BookCopy; Member 1–N Loan; BookCopy 1–N Loan over time (at most one active); Book 1–N Reservation.\n\n**4. Behaviour from verbs → services/APIs:**\n```\nPOST /loans              {memberId, barcode}   → 201 Loan | 409 limit reached / copy unavailable\nPOST /loans/{id}/return                         → Loan (+ fine if late)\nPOST /books/{isbn}/reservations {memberId}      → 201 | 409 copy available\nGET  /members/{id}/loans?active=true\n```\n**5. Tables:**\n```sql\nbook(isbn PK, title, author)\nbook_copy(barcode PK, isbn FK, status CHECK (status IN ('AVAILABLE','ON_LOAN','LOST')))\nmember(id PK, name, max_loans DEFAULT 5)\nloan(id PK, barcode FK, member_id FK, issued_at, due_at, returned_at NULL)\n-- at most one active loan per copy:\nCREATE UNIQUE INDEX one_active_loan ON loan(barcode) WHERE returned_at IS NULL;\n```\n**6. Classes:** `LoanService` enforces rules (limit, availability) and uses a `FinePolicy` strategy; repositories hide storage.\n\nThis order (requirements → entities → relationships → APIs → schema → classes) is what interviewers increasingly expect, not class diagrams alone.",
+      "keyPoints": [
+        "Clarifies requirements and limits first",
+        "Distinguishes Book from BookCopy",
+        "Entities and relationships with cardinality",
+        "APIs with error cases",
+        "Schema with constraints enforcing rules",
+        "Rules in services with pluggable policies"
+      ],
+      "followUps": [
+        "How do you notify the next member in the reservation queue when a copy is returned?"
+      ],
+      "redFlags": [
+        "One Book class with a quantity field and no copy tracking",
+        "Jumping straight to classes without requirements"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ],
+      "market": [
+        "india"
+      ]
+    },
+    {
+      "id": "lld-021",
+      "level": "junior",
+      "topic": "Principles",
+      "type": "concept",
+      "question": "What are coupling and cohesion? How do DRY, KISS and YAGNI apply in a design interview?",
+      "answer": "- **Cohesion:** how closely the responsibilities inside one module belong together. High cohesion: `InvoiceCalculator` only calculates invoices. Low cohesion: a `Utils` class with dates, emails and pricing.\n- **Coupling:** how much one module depends on another's internals. Low coupling: `OrderService` depends on a `PaymentGateway` interface. High coupling: it constructs `StripeClient` and reads its private fields.\n\nAim for **high cohesion, low coupling**: changes stay local, and parts can be tested and replaced independently.\n\n- **DRY (don't repeat yourself):** one source of truth for each piece of *knowledge* (a pricing rule), not for every similar-looking line. Premature deduplication couples things that change for different reasons.\n- **KISS:** the simplest design that meets the stated requirements. In an interview, a working simple design beats an unfinished clever one.\n- **YAGNI:** don't build for requirements nobody asked for. Instead, leave **extension points** where change is likely (new payment method, new vehicle type) and say so.\n\nCode smells that show violations: god classes, long `switch` on a type field, classes that change for many reasons, long parameter lists, feature envy (a method using another object's data more than its own).",
+      "keyPoints": [
+        "Correct definitions of coupling and cohesion",
+        "Goal: high cohesion, low coupling, with benefits",
+        "DRY is about knowledge, not text",
+        "KISS and YAGNI balanced with extension points",
+        "Recognisable code smells"
+      ],
+      "followUps": [
+        "Give an example where removing duplication made the code worse."
+      ],
+      "redFlags": [
+        "Treating DRY as 'never have two similar lines'",
+        "Over-engineering with layers nobody needs"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "lld-022",
+      "level": "mid",
+      "topic": "Patterns",
+      "type": "coding",
+      "question": "Design a vending machine using the State pattern: select item, insert money, dispense, return change, cancel.",
+      "answer": "**States:** `Idle` → `HasSelection` → `HasMoney` (enough inserted) → `Dispensing` → `Idle`; plus `OutOfService`. Each state decides which actions are valid, so there's no giant `if (state === …)` block.\n\n```ts\ninterface State {\n  select(m: VendingMachine, code: string): void;\n  insert(m: VendingMachine, amount: number): void;\n  cancel(m: VendingMachine): void;\n}\n\nclass Idle implements State {\n  select(m: VendingMachine, code: string) {\n    const slot = m.inventory.get(code);\n    if (!slot || slot.qty === 0) throw new Error(\"Sold out\");\n    m.selected = code; m.setState(new HasSelection());\n  }\n  insert() { throw new Error(\"Select an item first\"); }\n  cancel() {}\n}\n\nclass HasSelection implements State {\n  select(m: VendingMachine, code: string) { m.selected = code; }\n  insert(m: VendingMachine, amount: number) {\n    m.balance += amount;\n    if (m.balance >= m.priceOfSelected()) m.dispense();\n  }\n  cancel(m: VendingMachine) { m.refund(m.balance); m.reset(); }\n}\n\nclass VendingMachine {\n  state: State = new Idle(); selected: string | null = null; balance = 0;\n  constructor(public inventory: Map<string, { price: number; qty: number }>, private coins: CoinBox) {}\n  setState(s: State) { this.state = s; }\n  select(code: string) { this.state.select(this, code); }\n  insert(amount: number) { this.state.insert(this, amount); }\n  cancel() { this.state.cancel(this); }\n  priceOfSelected() { return this.inventory.get(this.selected!)!.price; }\n  dispense() {\n    const change = this.balance - this.priceOfSelected();\n    if (!this.coins.canMakeChange(change)) { this.refund(this.balance); this.reset(); throw new Error(\"Exact change only\"); }\n    this.inventory.get(this.selected!)!.qty--;\n    this.refund(change); this.reset();\n  }\n  refund(amount: number) { this.coins.payOut(amount); }\n  reset() { this.selected = null; this.balance = 0; this.state = new Idle(); }\n}\n```\nDiscuss: change-making (greedy works for canonical coin systems; otherwise a small DP), what happens if the motor fails after payment (refund + `OutOfService`), admin restock operations, and testing each state transition.",
+      "keyPoints": [
+        "States as classes with valid actions",
+        "Explicit transitions",
+        "Change-making with refusal when impossible",
+        "Cancel/refund paths",
+        "Failure handling during dispense",
+        "Transition tests"
+      ],
+      "followUps": [
+        "How would you add card payments without touching every state?"
+      ],
+      "redFlags": [
+        "One big switch on a status string",
+        "Dispensing before verifying change can be returned"
+      ],
+      "askedAt": [
+        "product",
+        "faang"
+      ],
+      "reported": [
+        {
+          "company": "LinkedIn",
+          "round": "LLD",
+          "level": "fullstack (mid)",
+          "source": "https://github.com/sumitsingh4411/interview-rounds/blob/main/content/interviews/linkedin-1.md"
+        }
+      ]
+    },
+    {
+      "id": "lld-023",
+      "level": "mid",
+      "topic": "Classic problems",
+      "type": "design",
+      "question": "Design a bus ticket booking system. The interviewer wants APIs and the database schema, not just classes.",
+      "answer": "**Requirements:** search buses by route and date, view the seat layout, **hold** seats for ~10 minutes during payment, confirm or release, cancel with a refund policy. No double booking.\n\n**APIs:**\n```\nGET  /trips?from=BLR&to=HYD&date=2026-12-20          → trips with fare, departure, available seats\nGET  /trips/{tripId}/seats                            → seat map with status\nPOST /trips/{tripId}/holds {seatIds, userId}          → 201 {holdId, expiresAt} | 409 seats taken\nPOST /bookings {holdId, paymentRef}  (Idempotency-Key) → 201 booking | 410 hold expired\nPOST /bookings/{id}/cancel                            → refund amount by policy\n```\n**Schema:**\n```sql\nroute(id, from_city, to_city)\nbus(id, operator_id, layout_id)\ntrip(id, route_id, bus_id, departs_at, arrives_at, base_fare)\ntrip_seat(trip_id, seat_no, status, hold_id NULL, booking_id NULL, hold_expires_at NULL,\n          PRIMARY KEY (trip_id, seat_no))\nbooking(id, trip_id, user_id, status, amount, payment_ref UNIQUE, created_at)\nbooking_seat(booking_id, trip_id, seat_no, PRIMARY KEY (trip_id, seat_no))  -- a seat can't be in two bookings\n```\n**Concurrency:** holding is a conditional update, so only one request wins:\n```sql\nUPDATE trip_seat SET status='HELD', hold_id=$1, hold_expires_at=now()+interval '10 min'\nWHERE trip_id=$2 AND seat_no = ANY($3)\n  AND (status='AVAILABLE' OR (status='HELD' AND hold_expires_at < now()));\n-- if rows updated < seats requested → roll back, 409\n```\n**Classes:** `SearchService`, `SeatHoldService`, `BookingService`, `CancellationPolicy` (strategy: refund % by hours before departure), `PaymentGateway`.\n\nAlso: expired holds are released lazily (the condition above) and by a sweeper; booking confirmation is idempotent on the payment reference.",
+      "keyPoints": [
+        "Clear API contracts with status codes",
+        "Normalised schema with trip-level seat inventory",
+        "Seat hold with expiry",
+        "Atomic conditional update prevents double booking",
+        "Idempotent confirmation",
+        "Cancellation policy as a strategy"
+      ],
+      "followUps": [
+        "A route has intermediate stops. How do you sell BLR→Kurnool and Kurnool→HYD on the same seat?"
+      ],
+      "redFlags": [
+        "Check-then-update in two queries without locking",
+        "Only a class diagram when asked for APIs and schema"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ],
+      "market": [
+        "india"
+      ],
+      "reported": [
+        {
+          "company": "Amazon",
+          "round": "LLD",
+          "level": "SDE-2",
+          "source": "https://leetcode.com/discuss/post/7176045/amazon-sde-2-chennai-rejected-by-anonymo-txfr/"
+        }
+      ]
+    },
+    {
+      "id": "lld-024",
+      "level": "mid",
+      "topic": "Classic problems",
+      "type": "design",
+      "question": "Design an airline ticket management system: flights, fare classes, seat inventory, bookings with multiple passengers, and cancellations. Give entities, schema and APIs.",
+      "answer": "**Entities:** `Airport`, `Aircraft` (seat map), `Flight` (number, route, schedule), `FlightInstance` (a flight on a date), `FareClass` (economy/business, price, rules), `Seat`, `Booking` (PNR), `Passenger`, `Ticket` (one per passenger per flight segment), `Payment`.\n\n**Schema (core):**\n```sql\nflight(id, number, origin, destination, departs_local, duration_min)\nflight_instance(id, flight_id, date, aircraft_id, status)\nfare_class(id, flight_instance_id, cabin, code, price, seats_total, seats_sold,\n           CHECK (seats_sold <= seats_total))\nseat_assignment(flight_instance_id, seat_no, ticket_id UNIQUE, PRIMARY KEY (flight_instance_id, seat_no))\nbooking(pnr PK, user_id, status, total_amount, created_at)\npassenger(id, pnr FK, name, dob, doc_number)\nticket(id, pnr FK, passenger_id FK, flight_instance_id FK, fare_class_id FK, status)\n```\n**APIs:**\n```\nGET  /flights/search?from&to&date&pax=2&cabin=economy\nPOST /bookings {itinerary:[{flightInstanceId, fareClassId}], passengers:[…]} → 201 {pnr, status: HELD, expiresAt}\nPOST /bookings/{pnr}/pay {paymentRef}   → CONFIRMED, tickets issued\nPUT  /tickets/{id}/seat {seatNo}        → 409 if taken\nPOST /bookings/{pnr}/cancel             → refund by fare rules\n```\n**Rules and concurrency:** selling a fare class is `UPDATE fare_class SET seats_sold = seats_sold + :pax WHERE id=:id AND seats_sold + :pax <= seats_total`; a multi-segment booking succeeds only if every segment succeeds (one transaction). Fare rules (refundable, change fee) as policy objects attached to the fare class. Overbooking is a deliberate business setting (`seats_total` above physical seats).\n\nDistinguish *inventory per fare class* from *seat assignment*: you can sell a seat count before anyone picks a specific seat.",
+      "keyPoints": [
+        "Flight vs flight instance distinction",
+        "Fare-class inventory separate from seat assignment",
+        "Multi-passenger, multi-segment booking model (PNR, tickets)",
+        "Atomic inventory update in one transaction",
+        "APIs covering hold, pay, seat selection, cancel",
+        "Fare rules as policies"
+      ],
+      "followUps": [
+        "How would you support overbooking and involuntary bumping?"
+      ],
+      "redFlags": [
+        "One table with a seats_available counter per flight number regardless of date",
+        "No hold/expiry between booking and payment"
+      ],
+      "askedAt": [
+        "product",
+        "faang"
+      ],
+      "market": [
+        "india"
+      ],
+      "reported": [
+        {
+          "company": "Flipkart",
+          "year": 2026,
+          "round": "design",
+          "level": "SDE-2",
+          "source": "https://leetcode.com/discuss/post/7591327/"
+        }
+      ]
+    },
+    {
+      "id": "lld-025",
+      "level": "mid",
+      "topic": "Classic problems",
+      "type": "design",
+      "question": "Design a payment-options service: given a user, a cart and an active offer, return which payment methods to show and which are eligible for the offer.",
+      "answer": "**Requirements:** methods like UPI, cards (by network and bank), wallets, EMI, pay-later, COD. Eligibility depends on user (KYC, risk score, past COD abuse), cart (amount, category), offer (e.g. '10% off on HDFC credit cards over ₹2,000') and provider health (a bank's downtime). Response: ordered list with `eligible`, `offerApplicable` and a reason when not.\n\n**Design:**\n- Build a **context object up front** with everything rules need: user profile, cart summary, offer, saved instruments, provider health. Fetch these in parallel once, so rules are pure functions and fast.\n- `EligibilityRule { id; evaluate(ctx, method): RuleResult }` with results `ALLOW | DENY(reason) | SKIP`. Examples: `MinAmountRule`, `CodLimitRule`, `KycRequiredRule`, `ProviderDownRule`, `OfferBinRule` (card BIN range matches the bank).\n- Rules configured per method (data, not code), evaluated in a **chain**; first DENY wins.\n- `Ranker` strategy orders the eligible methods (offer-eligible first, then user's last used, then success rate).\n\n**API:**\n```\nPOST /payment-options {userId, cartId, offerId?}\n→ { methods: [{type:'CARD', id:'card_123', eligible:true, offerApplicable:true},\n               {type:'COD', eligible:false, reason:'ORDER_ABOVE_COD_LIMIT'}] }\n```\n**Schema:** `payment_method(id, type, provider, enabled)`, `method_rule(method_id, rule_type, params JSON, priority)`, `offer(id, discount, conditions JSON, valid_from, valid_to)`.\n\nTest each rule in isolation and the whole chain with table-driven cases; log decisions with reasons for support teams.",
+      "keyPoints": [
+        "Pre-fetched context so rules are pure",
+        "Rules as a configurable chain with reasons",
+        "Offer applicability separate from eligibility",
+        "Provider health considered",
+        "Ranking as a separate strategy",
+        "API contract with reasons, table-driven tests"
+      ],
+      "followUps": [
+        "The list must return in 50 ms at checkout peak. What do you cache and where?"
+      ],
+      "redFlags": [
+        "Nested if/else per payment method",
+        "Rules making their own database calls one by one"
+      ],
+      "askedAt": [
+        "fintech",
+        "product"
+      ],
+      "market": [
+        "india"
+      ],
+      "reported": [
+        {
+          "company": "Fox",
+          "year": 2026,
+          "round": "LLD",
+          "level": "SDE-2",
+          "source": "https://leetcode.com/discuss/post/7714527/"
+        }
+      ]
+    },
+    {
+      "id": "lld-026",
+      "level": "mid",
+      "topic": "Patterns",
+      "type": "coding",
+      "question": "Implement undo/redo for a text editor using the Command pattern.",
+      "answer": "Each user action becomes a **command object** that knows how to apply and revert itself. Two stacks hold history.\n\n```ts\ninterface Command { execute(): void; undo(): void }\n\nclass Doc { text = \"\"; }\n\nclass InsertText implements Command {\n  constructor(private doc: Doc, private pos: number, private s: string) {}\n  execute() { const t = this.doc.text; this.doc.text = t.slice(0, this.pos) + this.s + t.slice(this.pos); }\n  undo() { const t = this.doc.text; this.doc.text = t.slice(0, this.pos) + t.slice(this.pos + this.s.length); }\n}\n\nclass DeleteText implements Command {\n  private removed = \"\";\n  constructor(private doc: Doc, private pos: number, private len: number) {}\n  execute() { const t = this.doc.text; this.removed = t.slice(this.pos, this.pos + this.len); this.doc.text = t.slice(0, this.pos) + t.slice(this.pos + this.len); }\n  undo() { const t = this.doc.text; this.doc.text = t.slice(0, this.pos) + this.removed + t.slice(this.pos); }\n}\n\nclass History {\n  private undoStack: Command[] = []; private redoStack: Command[] = [];\n  constructor(private limit = 100) {}\n  run(c: Command) {\n    c.execute(); this.undoStack.push(c); this.redoStack = []; // new action clears redo\n    if (this.undoStack.length > this.limit) this.undoStack.shift();\n  }\n  undo() { const c = this.undoStack.pop(); if (c) { c.undo(); this.redoStack.push(c); } }\n  redo() { const c = this.redoStack.pop(); if (c) { c.execute(); this.undoStack.push(c); } }\n}\n```\nDetails worth raising: **coalescing** consecutive keystrokes into one command (typing a word undoes as one step); **macro/composite commands** for multi-step actions (find-and-replace all); memory limits; the alternative **memento** approach (snapshots) when commands are hard to invert; and that collaborative editors need operational transforms or CRDTs, because a plain undo stack breaks with concurrent edits.",
+      "keyPoints": [
+        "Command interface with execute/undo",
+        "Two stacks; new action clears redo",
+        "Commands capture what they need to revert",
+        "Coalescing and composite commands",
+        "History limit",
+        "Memento as an alternative; collaboration caveat"
+      ],
+      "followUps": [
+        "How does undo work in a collaborative editor where others are typing too?"
+      ],
+      "redFlags": [
+        "Storing a full copy of the document on every keystroke without discussing memory",
+        "Forgetting to clear the redo stack"
+      ],
+      "askedAt": [
+        "product",
+        "faang"
+      ]
+    },
+    {
+      "id": "lld-027",
+      "level": "mid",
+      "topic": "Classic problems",
+      "type": "design",
+      "question": "Design a notification service: multiple channels (email, SMS, push), templates, user preferences, rate limits and retries.",
+      "answer": "**API:**\n```\nPOST /notifications {userId, type: 'ORDER_SHIPPED', data:{orderId, eta}, idempotencyKey}\n→ 202 {notificationId}\nGET  /users/{id}/notification-preferences\nPUT  /users/{id}/notification-preferences {type, channels:['PUSH','EMAIL'], quietHours}\n```\n**Flow:** accept → validate and dedupe on `idempotencyKey` → resolve **which channels** (notification type's defaults ∩ user preferences, minus quiet hours, minus unverified contacts) → render a **template** per channel and locale → enqueue one delivery per channel → channel workers send via providers → record status, retry transient failures with backoff, fall back to a secondary provider.\n\n**Classes:** `NotificationService` (orchestration), `PreferenceResolver`, `TemplateRenderer` (template id + locale + data), `ChannelSender` interface with `EmailSender`, `SmsSender`, `PushSender`; `ProviderRouter` (primary/fallback per channel); `RateLimiter` per user per channel (e.g. max 3 SMS/hour).\n\n**Schema:**\n```sql\nnotification(id, user_id, type, data JSON, idempotency_key UNIQUE, created_at)\ndelivery(id, notification_id, channel, status, provider, attempts, last_error, sent_at)\npreference(user_id, type, channel, enabled, PRIMARY KEY (user_id, type, channel))\ntemplate(id, type, channel, locale, subject, body, version)\n```\nAlso mention: transactional (OTP) vs marketing priority queues so promotions never delay OTPs, unsubscribe handling, and delivery webhooks from providers updating status.",
+      "keyPoints": [
+        "Async accept with idempotency",
+        "Channel resolution from preferences and quiet hours",
+        "Templates per channel and locale",
+        "Pluggable channel senders with provider fallback",
+        "Per-user rate limits and retries",
+        "Priority separation for transactional messages",
+        "Schema tracking per-channel delivery"
+      ],
+      "followUps": [
+        "How do you guarantee an OTP is delivered within 10 seconds even during a marketing blast?"
+      ],
+      "redFlags": [
+        "Sending synchronously inside the API call",
+        "One status for a notification sent on three channels"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "lld-028",
+      "level": "mid",
+      "topic": "Classic problems",
+      "type": "design",
+      "question": "Design the delivery system for a quick-commerce app: assign orders to riders at a dark store, track delivery states, and handle reassignment.",
+      "answer": "**Requirements:** orders are packed at a store; riders attached to the store go AVAILABLE/BUSY/OFFLINE; assign a rider when the order is packed (or slightly before); support batching 2 orders going the same way; track states; reassign if a rider rejects or goes offline; ETA shown to the user.\n\n**Model:** `Rider {id, storeId, status, location, currentDeliveries}`, `Delivery {id, orderId, riderId?, status, assignedAt, pickedAt, deliveredAt}`, statuses `UNASSIGNED → ASSIGNED → PICKED_UP → DELIVERED`, plus `FAILED`/`CANCELLED`, with an explicit transition table.\n\n**Assignment:** `AssignmentStrategy` interface, e.g. nearest available rider who's been idle longest (fairness), or batch-aware (if a rider is about to leave with an order whose drop is within 500 m, add this one). Assignment is atomic: `UPDATE rider SET status='BUSY' WHERE id=? AND status='AVAILABLE'` so two orders can't grab the same rider.\n\n**Reassignment:** rider rejects or doesn't accept in 30 s → put the delivery back to UNASSIGNED with the rider excluded; offline detection via missed location pings.\n\n**APIs:**\n```\nPOST /stores/{id}/deliveries/{deliveryId}/assign      (system)\nPOST /deliveries/{id}/accept | /reject | /pickup | /deliver   (rider app)\nPUT  /riders/{id}/location {lat, lng}\nGET  /orders/{id}/tracking → {status, rider, eta}\n```\n**Schema:** `rider`, `delivery`, `delivery_event(delivery_id, status, at, meta)` for an audit trail and analytics.\n\nTest: concurrent assignment, reject → reassign, invalid transitions.",
+      "keyPoints": [
+        "Rider and delivery state machines",
+        "Pluggable assignment strategy incl. batching",
+        "Atomic rider claim",
+        "Timeout/reject reassignment",
+        "Rider-facing and customer-facing APIs",
+        "Event history table"
+      ],
+      "followUps": [
+        "How would you compute and update the ETA shown to the customer?"
+      ],
+      "redFlags": [
+        "Assigning without guarding against two orders taking one rider",
+        "Status as free text with no transition rules"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ],
+      "market": [
+        "india"
+      ],
+      "reported": [
+        {
+          "company": "Nykaa",
+          "year": 2026,
+          "round": "LLD",
+          "level": "SDE-2",
+          "source": "https://leetcode.com/discuss/post/7773726/"
+        }
+      ]
+    },
+    {
+      "id": "lld-029",
+      "level": "mid",
+      "topic": "Patterns",
+      "type": "concept",
+      "question": "Adapter, Decorator, Proxy and Facade: what problem does each solve? Give a backend example of each.",
+      "answer": "All four wrap something; they differ in **intent**.\n\n- **Adapter:** makes an existing interface fit the one your code expects. Example: your code uses `PaymentGateway.charge(amount, token)`; a `RazorpayAdapter` translates that into Razorpay's SDK calls and maps its errors to your error types. Lets you swap providers.\n- **Decorator:** adds behaviour while keeping the **same** interface, and can be stacked. Example: `RetryingHttpClient(LoggingHttpClient(BaseHttpClient))`, or a `CachingProductRepository` wrapping the DB repository. Middleware chains are the same idea.\n- **Proxy:** same interface, but **controls access** to the real object: lazy loading, access checks, remote calls, rate limiting. Example: a `RateLimitedLlmClient`, an ORM's lazy-loaded relation, a gRPC client stub.\n- **Facade:** a **simpler interface over a subsystem**. Example: `CheckoutFacade.placeOrder(cart)` coordinates inventory, pricing, payment and notifications so controllers don't touch five services.\n\n```ts\ninterface Repo { get(id: string): Promise<Product | null> }\nclass CachedRepo implements Repo {           // Decorator\n  constructor(private inner: Repo, private cache: Map<string, Product>) {}\n  async get(id: string) {\n    if (this.cache.has(id)) return this.cache.get(id)!;\n    const p = await this.inner.get(id);\n    if (p) this.cache.set(id, p);\n    return p;\n  }\n}\n```\nDecorator vs proxy is a fine line: decorator *adds* features and is often composed by the client; proxy *stands in* for the object and controls access.",
+      "keyPoints": [
+        "Intent of each pattern",
+        "Adapter converts interfaces",
+        "Decorator keeps interface, stacks behaviour",
+        "Proxy controls access",
+        "Facade simplifies a subsystem",
+        "Realistic backend examples"
+      ],
+      "followUps": [
+        "Is Express/Koa middleware a decorator, a chain of responsibility, or both?"
+      ],
+      "redFlags": [
+        "Mixing up adapter and facade",
+        "Only textbook shapes with no real use"
+      ],
+      "askedAt": [
+        "product",
+        "faang"
+      ]
+    },
+    {
+      "id": "lld-030",
+      "level": "senior",
+      "topic": "Classic problems",
+      "type": "design",
+      "question": "Design the order and allocation core of a stock brokerage: client orders, aggregation to the exchange, partial fills, and allocating executed shares back to clients.",
+      "answer": "**Requirements:** clients place market/limit, buy/sell orders; the broker may **aggregate** client orders per symbol and side into one exchange order; the exchange returns partial fills; executed quantity must be allocated back to client orders fairly; cancellations; holdings and cash update correctly; full audit trail.\n\n**Model:**\n- `ClientOrder {id, clientId, symbol, side, type, qty, limitPrice?, filledQty, status}`, statuses `NEW → ACCEPTED → PARTIALLY_FILLED → FILLED`, or `CANCELLED`/`REJECTED`.\n- `ExchangeOrder {id, symbol, side, qty, limitPrice?, filledQty, childOrderIds}`.\n- `Fill {exchangeOrderId, qty, price, at}`, `Allocation {fillId, clientOrderId, qty, price}`.\n- `Account {cash, blockedCash}`, `Holding {clientId, symbol, qty, blockedQty}`.\n\n**Flow:** validate and **block funds/shares** on order placement (buy blocks `qty × limit price + charges`; sell blocks shares) → aggregator batches compatible orders → send to the exchange → on each fill, the `AllocationStrategy` distributes it (pro-rata by remaining qty, or FIFO by time; handle rounding with whole shares, e.g. largest remainder) → update client orders, release or settle blocked amounts → emit events.\n\n**Correctness:** every state change in one DB transaction with an append-only ledger (`order_event`, `allocation`, `cash_ledger`); idempotent fill processing keyed by exchange fill id (exchanges can resend); no negative cash or holdings (constraints).\n\n**APIs:** `POST /orders`, `DELETE /orders/{id}`, `GET /orders/{id}` (with fills and allocations), `GET /portfolio`. Internal: exchange-gateway callbacks `onFill`, `onReject`.\n\nTest pro-rata rounding, partial-fill sequences, cancel during partial fill, duplicate fill messages.",
+      "keyPoints": [
+        "Client vs exchange order separation",
+        "Blocking funds/shares at placement",
+        "Allocation strategy with whole-share rounding",
+        "Idempotent fill handling",
+        "Ledger and constraints for correctness",
+        "State machine incl. partial fills and cancels"
+      ],
+      "followUps": [
+        "A cancel arrives while a fill for the same order is in flight. What happens?",
+        "How do you reconcile with the exchange at end of day?"
+      ],
+      "redFlags": [
+        "Updating balances without blocking at order time",
+        "Allocating fractional shares or losing remainders"
+      ],
+      "askedAt": [
+        "fintech",
+        "product"
+      ],
+      "market": [
+        "india"
+      ],
+      "reported": [
+        {
+          "company": "Syfe",
+          "year": 2026,
+          "round": "LLD",
+          "level": "SDE-2 (backend)",
+          "source": "https://leetcode.com/discuss/post/8511389/syfe-sde-2-backend-engineer-india-aug-20-i24k/"
+        }
+      ]
+    },
+    {
+      "id": "lld-031",
+      "level": "senior",
+      "topic": "Classic problems",
+      "type": "design",
+      "question": "Design an inventory management system for an e-commerce company with multiple warehouses: stock levels, reservations at checkout, transfers and audits.",
+      "answer": "**Requirements:** SKU stock per warehouse; reserve at checkout and commit on payment (release on timeout); inbound (purchase orders), outbound (shipments), inter-warehouse transfers; low-stock alerts; every change auditable; no overselling.\n\n**Model:** stock is not one number. Track **on hand**, **reserved** and **available = on hand − reserved** per (warehouse, SKU). Every change is a **movement** (`RECEIVE`, `RESERVE`, `RELEASE`, `COMMIT`, `TRANSFER_OUT`, `TRANSFER_IN`, `ADJUST`) recorded in a ledger; balances are a projection updated in the same transaction.\n\n```sql\nstock(warehouse_id, sku, on_hand, reserved,\n      CHECK (reserved >= 0 AND reserved <= on_hand),\n      PRIMARY KEY (warehouse_id, sku))\nreservation(id, order_id, warehouse_id, sku, qty, status, expires_at)\nstock_movement(id, warehouse_id, sku, type, qty, ref_type, ref_id, at, actor)\n```\n**Services:** `ReservationService.reserve(orderId, lines)` picks a warehouse via a `SourcingStrategy` (nearest to the customer with full availability, else split shipment) and does an atomic conditional update per line; all-or-nothing across lines. `ReservationSweeper` releases expired holds. `TransferService` uses a two-step movement (out, then in on receipt) with in-transit stock visible separately.\n\n**APIs:** `POST /reservations`, `POST /reservations/{id}/commit`, `POST /reservations/{id}/release`, `GET /stock?sku=&warehouse=`, `POST /adjustments` (with reason, for cycle counts).\n\nHot SKUs: contention on one row → shard stock into buckets or pre-allocate per region; idempotency keys on all commands.",
+      "keyPoints": [
+        "On hand vs reserved vs available",
+        "Movement ledger with projected balances",
+        "Atomic reservations with expiry and commit",
+        "Sourcing strategy across warehouses",
+        "Transfers with in-transit state",
+        "Constraints, idempotency and hot-row mitigation"
+      ],
+      "followUps": [
+        "A cycle count finds 7 units where the system says 10. How does the system handle the adjustment and open reservations?"
+      ],
+      "redFlags": [
+        "A single quantity column decremented on order",
+        "No audit trail of stock changes"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ],
+      "reported": [
+        {
+          "company": "Amazon",
+          "year": 2026,
+          "round": "LLD + DSA (turned into design)",
+          "level": "SDE-2",
+          "source": "https://leetcode.com/discuss/post/8512004/amazon-sde2-interview-experience-oa-phon-jhvj/"
+        }
+      ]
+    },
+    {
+      "id": "lld-032",
+      "level": "senior",
+      "topic": "Concurrency",
+      "type": "design",
+      "question": "Design ordering for a multi-outlet restaurant chain: shared menu with per-outlet availability, outlet-level ingredient stock, and correct stock under concurrent orders.",
+      "answer": "**Requirements:** a central menu with outlet overrides (price, availability); each menu item maps to a **recipe** of ingredients; an order at an outlet must atomically consume ingredient stock; items become unavailable automatically when an ingredient runs out; many concurrent orders per outlet at peak.\n\n**Model:** `MenuItem`, `OutletMenuItem {outletId, itemId, price, enabled}`, `Recipe {itemId, ingredientId, qty}`, `IngredientStock {outletId, ingredientId, qty}`, `Order`, `OrderLine`.\n\n**Consistency options for consuming stock:**\n1. **Single transaction with conditional updates** per ingredient (`UPDATE … SET qty = qty - :need WHERE outlet_id=? AND ingredient_id=? AND qty >= :need`); if any row fails, roll back. Lock rows in a fixed order (by ingredient id) to avoid deadlocks.\n2. **Per-outlet serialisation:** route all orders for an outlet to one partition/actor (queue keyed by outlet id); in-memory stock with write-ahead persistence. Very fast, no lock contention, and a natural fit since outlets are independent.\n3. Optimistic versions with retry for low contention.\n\nState the choice: (1) for a simple deployment, (2) at high peak load.\n\n**Availability:** derive `available` for each item from ingredient stock (`min over ingredients of floor(stock / need)`), cached and refreshed on stock change events so the menu API stays fast.\n\n**APIs:** `GET /outlets/{id}/menu`, `POST /outlets/{id}/orders` (idempotency key), `POST /outlets/{id}/stock/adjust`.\n\nTest: 100 concurrent orders for the last 10 portions → exactly 10 succeed.",
+      "keyPoints": [
+        "Menu vs outlet override vs recipe modelling",
+        "Atomic multi-ingredient consumption",
+        "Deadlock avoidance via lock ordering",
+        "Per-outlet serialisation alternative",
+        "Derived availability with caching",
+        "Concurrency test proving no oversell"
+      ],
+      "followUps": [
+        "How do you handle an ingredient that's shared between two items in the same order?"
+      ],
+      "redFlags": [
+        "Read stock, check in code, then write (race)",
+        "Locking the whole outlet table for every order"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ],
+      "market": [
+        "india"
+      ],
+      "reported": [
+        {
+          "company": "Nykaa",
+          "year": 2026,
+          "round": "LLD",
+          "level": "SDE-2",
+          "source": "https://leetcode.com/discuss/post/7773726/"
+        }
+      ]
+    },
+    {
+      "id": "lld-033",
+      "level": "senior",
+      "topic": "Classic problems",
+      "type": "design",
+      "question": "Design an extensible return-resolution system for e-commerce: decide refund, replacement, repair or rejection based on product, reason, seller and customer history.",
+      "answer": "**Requirements:** customers open a return with a reason (damaged, wrong item, not as described, changed mind) and evidence; the system proposes a resolution; some cases need inspection or an agent; rules differ by category (electronics need inspection), seller policy, value and customer trust; new rules ship often.\n\n**Design:**\n- `ReturnRequest {id, orderLineId, reason, evidence[], status}` with a lifecycle: `REQUESTED → APPROVED | NEEDS_INSPECTION | REJECTED → PICKED_UP → INSPECTED → RESOLVED`.\n- `ResolutionContext` built once: product (category, value, return window), seller policy, customer history (return rate, fraud flags), order details.\n- **Rule engine:** ordered `ResolutionRule { matches(ctx): boolean; decide(ctx): Decision }`, e.g. `OutsideReturnWindow → REJECT`, `HighValueElectronics → NEEDS_INSPECTION`, `TrustedCustomerLowValue → INSTANT_REFUND`, `WrongItem → REPLACEMENT if in stock else REFUND`. Rules come from configuration with priorities; each decision records which rule fired.\n- **Resolution handlers** (strategy per outcome): `RefundHandler` (to original method or wallet), `ReplacementHandler` (creates a new order, reserves stock), `RepairHandler` (service ticket). Adding an outcome = adding a handler.\n- Events (`ReturnApproved`, `RefundIssued`) for notifications and seller accounting.\n\n**APIs:** `POST /returns`, `GET /returns/{id}`, `POST /returns/{id}/inspection {result}`, admin `PUT /return-rules`.\n\nTesting: table-driven tests per rule plus simulation of the rule set on last month's returns before enabling a change (shadow mode).",
+      "keyPoints": [
+        "Explicit return lifecycle",
+        "Context assembled once",
+        "Configurable, prioritised rule chain with audit of which rule fired",
+        "Outcome handlers as strategies",
+        "Events for downstream systems",
+        "Safe rule rollout (shadow mode)"
+      ],
+      "followUps": [
+        "How do you stop rule changes from causing a spike in refunds the business didn't expect?"
+      ],
+      "redFlags": [
+        "Hard-coded if/else on category and reason",
+        "No record of why a decision was made"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ],
+      "reported": [
+        {
+          "company": "Amazon",
+          "round": "LLD",
+          "level": "SDE-2 (L5)",
+          "source": "https://leetcode.com/discuss/post/8624935/"
+        }
+      ]
+    },
+    {
+      "id": "lld-034",
+      "level": "senior",
+      "topic": "Classic problems",
+      "type": "design",
+      "question": "Design a coupon and discount engine: cart-level and item-level offers, eligibility rules, stacking and exclusivity, usage limits.",
+      "answer": "**Requirements:** offer types (percent, flat, BOGO, free shipping, bank offers), conditions (min cart value, categories, first order, user segment, payment method), **stacking rules** (one coupon + one bank offer, exclusive offers), per-user and global usage limits, validity windows, and a clear breakdown for the user.\n\n**Model:**\n- `Offer {id, type, scope: CART | ITEM | SHIPPING, conditions[], benefit, priority, stackGroup, exclusive, limits}`.\n- `Condition` interface (`MinCartValue`, `CategoryIn`, `FirstOrder`, `PaymentMethodIs`, `UserSegment`) evaluated against a `PricingContext`.\n- `Benefit` strategies compute the discount for a scope.\n\n**Engine:**\n1. Collect candidate offers (auto-applied + entered coupon).\n2. Filter by conditions and limits.\n3. Apply in a **fixed order**: item-level → cart-level → payment/bank → shipping, recomputing the base each step (percentage on the already-discounted amount, as policy says).\n4. Resolve conflicts: within a `stackGroup` keep the best; exclusive offers win alone. For a small number of candidates, evaluate combinations and choose the maximum saving.\n5. Return a line-by-line breakdown.\n\n**Usage limits:** redemption is recorded at order placement, atomically: `UPDATE coupon SET used = used + 1 WHERE code=? AND used < max_uses`, plus `coupon_redemption(user_id, coupon_id)` unique for once-per-user; release on cancellation.\n\n**APIs:** `POST /carts/{id}/price` (returns breakdown), `POST /carts/{id}/coupon {code}` → 200 or 422 with the failed condition.",
+      "keyPoints": [
+        "Offer = conditions + benefit + stacking metadata",
+        "Pluggable conditions and benefits",
+        "Deterministic application order",
+        "Stacking/exclusivity resolution",
+        "Atomic usage limits",
+        "Transparent breakdown and clear rejection reasons"
+      ],
+      "followUps": [
+        "How would you prevent coupon abuse via multiple accounts?"
+      ],
+      "redFlags": [
+        "Applying offers in arbitrary order so totals change between requests",
+        "Checking usage limits only at cart time, not at order time"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ],
+      "market": [
+        "india"
+      ]
+    },
+    {
+      "id": "lld-035",
+      "level": "senior",
+      "topic": "Concurrency",
+      "type": "coding",
+      "question": "Implement a database connection pool: max size, blocking acquire with timeout, health checks and safe release.",
+      "answer": "```ts\ninterface Conn { query(sql: string): Promise<unknown>; close(): Promise<void>; isAlive(): Promise<boolean> }\n\nclass Pool {\n  private idle: Conn[] = [];\n  private size = 0;                                   // created connections\n  private waiters: { resolve: (c: Conn) => void; reject: (e: Error) => void; timer: NodeJS.Timeout }[] = [];\n  private closed = false;\n  constructor(private factory: () => Promise<Conn>, private max = 10) {}\n\n  async acquire(timeoutMs = 2000): Promise<Conn> {\n    if (this.closed) throw new Error(\"Pool closed\");\n    while (this.idle.length) {\n      const c = this.idle.pop()!;\n      if (await c.isAlive()) return c;\n      this.size--; c.close().catch(() => {});           // drop broken connection\n    }\n    if (this.size < this.max) {\n      this.size++;\n      try { return await this.factory(); } catch (e) { this.size--; throw e; }\n    }\n    return new Promise((resolve, reject) => {\n      const timer = setTimeout(() => {\n        this.waiters = this.waiters.filter((w) => w.timer !== timer);\n        reject(new Error(`Timed out after ${timeoutMs} ms waiting for a connection`));\n      }, timeoutMs);\n      this.waiters.push({ resolve, reject, timer });\n    });\n  }\n\n  release(c: Conn) {\n    const w = this.waiters.shift();\n    if (w) { clearTimeout(w.timer); w.resolve(c); return; }   // hand off directly, FIFO\n    this.idle.push(c);\n  }\n\n  async withConnection<T>(fn: (c: Conn) => Promise<T>): Promise<T> {\n    const c = await this.acquire();\n    try { return await fn(c); } finally { this.release(c); }   // never leak\n  }\n}\n```\nDiscuss: FIFO waiters for fairness; `withConnection` so callers can't forget to release; discard connections that error mid-query instead of returning them; idle timeout and min-idle warm-up; closing drains waiters with errors; metrics (in use, waiting, wait time). In threaded languages the same design needs a mutex and condition variable (or a semaphore of size `max`). Size the pool from DB limits: replicas × pool size must stay below `max_connections`.",
+      "keyPoints": [
+        "Bounded creation with accurate size accounting",
+        "Waiter queue with timeout and FIFO hand-off",
+        "Health check and discarding broken connections",
+        "Scoped helper guaranteeing release",
+        "Shutdown behaviour and metrics",
+        "Pool sizing against DB limits"
+      ],
+      "followUps": [
+        "Why can a bigger pool make the database slower?"
+      ],
+      "redFlags": [
+        "Busy-wait loop polling for a free connection",
+        "Size counter not decremented when creation fails"
+      ],
+      "askedAt": [
+        "product",
+        "faang"
+      ],
+      "codePython": "import asyncio\n\nclass Pool:\n    def __init__(self, factory, max_size=10):\n        self._factory = factory\n        self._sem = asyncio.Semaphore(max_size)   # bounds connections in use\n        self._idle: list = []\n\n    async def acquire(self, timeout=2.0):\n        await asyncio.wait_for(self._sem.acquire(), timeout)\n        try:\n            while self._idle:\n                conn = self._idle.pop()\n                if await conn.is_alive():\n                    return conn\n                await conn.close()\n            return await self._factory()\n        except BaseException:\n            self._sem.release()\n            raise\n\n    def release(self, conn):\n        self._idle.append(conn)\n        self._sem.release()\n\n    async def run(self, fn):\n        conn = await self.acquire()\n        try:\n            return await fn(conn)\n        finally:\n            self.release(conn)"
+    },
+    {
+      "id": "lld-036",
+      "level": "senior",
+      "topic": "Classic problems",
+      "type": "design",
+      "question": "Design the core of a ride-hailing app (LLD): riders request trips, drivers are matched, trip lifecycle, fare calculation and cancellations.",
+      "answer": "**Entities:** `Rider`, `Driver {status: OFFLINE | AVAILABLE | ON_TRIP, location, vehicleType}`, `TripRequest`, `Trip {status, riderId, driverId, pickup, drop, fare}`, `Vehicle`, `Payment`.\n\n**Trip state machine:** `REQUESTED → DRIVER_ASSIGNED → DRIVER_ARRIVED → IN_PROGRESS → COMPLETED`, plus `CANCELLED_BY_RIDER`, `CANCELLED_BY_DRIVER`, `NO_DRIVER_FOUND`, with a transition table enforced in one place.\n\n**Matching:** `MatchingStrategy` (nearest available of the right vehicle type; later ETA-based or batched). Offer to one driver at a time with a 15 s timeout, then the next; claiming a driver is atomic (`AVAILABLE → ON_TRIP` with a conditional update). Spatial lookup via a `LocationIndex` interface (grid cells or geohash) so it can scale later.\n\n**Fare:** `FareCalculator` composed of strategies: base + per km + per minute, `SurgeMultiplier`, `PromoDiscount`, cancellation fee rules. Show an **upfront estimate** at request time and compute the final fare from the actual route.\n\n**APIs:**\n```\nPOST /trips {pickup, drop, vehicleType} → 201 {tripId, estimate}\nPOST /trips/{id}/cancel\nPOST /drivers/{id}/availability {status}\nPUT  /drivers/{id}/location {lat, lng}\nPOST /trips/{id}/accept | /arrived | /start | /complete   (driver)\nGET  /trips/{id}\n```\n**Schema:** `driver`, `trip`, `trip_event(trip_id, status, at)`, `fare_breakdown(trip_id, component, amount)`.\n\nTest the transition table, matching timeouts, simultaneous accepts, and fare edge cases (cancel after driver arrived).",
+      "keyPoints": [
+        "Clear entities and trip state machine",
+        "Pluggable matching with sequential offers and timeouts",
+        "Atomic driver claim",
+        "Composable fare strategies with estimate vs final",
+        "Location index abstraction",
+        "APIs for rider and driver apps"
+      ],
+      "followUps": [
+        "How does matching change when you batch requests every 2 seconds instead of matching one by one?"
+      ],
+      "redFlags": [
+        "Driver status updated without guarding concurrent matches",
+        "Fare logic in one method with surge and promos hard-coded"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "lld-037",
+      "level": "senior",
+      "topic": "Patterns",
+      "type": "coding",
+      "question": "Design an in-memory file system with mkdir, ls, addContentToFile, readContentFromFile and delete, using the Composite pattern.",
+      "answer": "Files and directories share a common `Node` type (Composite): directories hold children; files hold content.\n\n```ts\nabstract class Node {\n  constructor(public name: string, public parent: Dir | null) {}\n  abstract size(): number;\n}\nclass File extends Node {\n  content = \"\";\n  size() { return this.content.length; }\n}\nclass Dir extends Node {\n  children = new Map<string, Node>();\n  size() { let s = 0; for (const c of this.children.values()) s += c.size(); return s; }\n}\n\nclass FileSystem {\n  private root = new Dir(\"\", null);\n\n  private parts(path: string) { return path.split(\"/\").filter(Boolean); }\n\n  private walk(path: string, create = false): Node {\n    let cur: Node = this.root;\n    for (const p of this.parts(path)) {\n      if (!(cur instanceof Dir)) throw new Error(`${cur.name} is not a directory`);\n      let next = cur.children.get(p);\n      if (!next) {\n        if (!create) throw new Error(`No such file or directory: ${path}`);\n        next = new Dir(p, cur); cur.children.set(p, next);\n      }\n      cur = next;\n    }\n    return cur;\n  }\n\n  mkdir(path: string) { this.walk(path, true); }\n\n  ls(path: string): string[] {\n    const n = this.walk(path);\n    return n instanceof File ? [n.name] : [...(n as Dir).children.keys()].sort();\n  }\n\n  addContentToFile(path: string, text: string) {\n    const parts = this.parts(path); const name = parts.pop()!;\n    const dir = this.walk(parts.join(\"/\"), true) as Dir;\n    let f = dir.children.get(name);\n    if (!f) { f = new File(name, dir); dir.children.set(name, f); }\n    if (!(f instanceof File)) throw new Error(`${path} is a directory`);\n    f.content += text;\n  }\n\n  readContentFromFile(path: string) {\n    const f = this.walk(path);\n    if (!(f instanceof File)) throw new Error(`${path} is a directory`);\n    return f.content;\n  }\n\n  delete(path: string) {\n    const n = this.walk(path);\n    if (!n.parent) throw new Error(\"Cannot delete root\");\n    n.parent.children.delete(n.name);\n  }\n}\n```\nExtensions to discuss: permissions and owners on `Node`, `mv` (re-parenting with cycle checks), path normalisation (`.`, `..`), find by name (Visitor pattern over the tree), and thread safety (a read-write lock per directory or a single lock for the interview).",
+      "keyPoints": [
+        "Composite: shared Node with File and Dir",
+        "Path walking with clear errors",
+        "Create-on-write semantics",
+        "Recursive size via composite",
+        "Extension ideas: permissions, mv, visitor, locking"
+      ],
+      "followUps": [
+        "How would you add `mv` and prevent moving a folder into its own subfolder?"
+      ],
+      "redFlags": [
+        "Storing full paths in one flat map and string-matching prefixes for ls",
+        "No distinction between file and directory errors"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "lld-038",
+      "level": "staff",
+      "topic": "Architecture",
+      "type": "design",
+      "question": "Product teams keep asking engineers to change business rules (pricing, eligibility, routing). Design a rules engine they can configure safely without code changes.",
+      "answer": "**First, decide if you need one.** A rules engine pays off when rules change weekly, are owned by non-engineers, and differ by segment. Otherwise config flags plus code is simpler and safer.\n\n**Design:**\n- **Rule model:** `{id, version, scope, priority, condition, action, effectiveFrom/To, owner}`. Conditions are a typed expression tree (AND/OR/NOT, comparisons over a **declared fact schema**, e.g. `cart.total`, `user.segment`), not arbitrary code. Actions come from a fixed catalogue (`setPrice`, `deny(reason)`, `route(queue)`).\n- **Evaluation:** facts assembled once per request; rules indexed by scope; first-match or collect-all semantics declared per rule set; deterministic ordering; a decision record listing which rules fired.\n- **Safety:** schema validation on save; conflict detection (two rules with overlapping conditions and different actions); **test cases attached to rule sets** that must pass before publishing; **shadow mode** (evaluate new version on live traffic, compare decisions) and percentage rollout; instant rollback to the previous version; approvals for high-impact scopes.\n- **Performance:** compile rule sets into in-memory evaluators, distribute as versioned snapshots to services (pull with ETag or push), evaluate locally; no network call per decision.\n- **Observability:** per-rule hit counts, decision logs, alerting on sudden shifts in decision distribution.\n- **Governance:** owners, review, audit log, deprecation of stale rules.\n\nBuy vs build: evaluate existing engines (Drools, OPA/Cedar for authorization, JSON-logic libraries) and build only the authoring, testing and rollout layer around one.",
+      "keyPoints": [
+        "Questions whether an engine is needed",
+        "Typed condition language over a declared fact schema",
+        "Fixed action catalogue",
+        "Deterministic evaluation with decision records",
+        "Testing, shadow mode, rollout and rollback",
+        "Local evaluation from versioned snapshots",
+        "Governance and buy-vs-build"
+      ],
+      "followUps": [
+        "A misconfigured rule gave 90% discounts for 20 minutes. What in your design should have stopped it?"
+      ],
+      "redFlags": [
+        "Letting business users write arbitrary scripts",
+        "No testing or rollback story"
+      ],
+      "askedAt": [
+        "faang",
+        "product",
+        "fintech"
+      ]
+    },
+    {
+      "id": "lld-039",
+      "level": "staff",
+      "topic": "Architecture",
+      "type": "scenario",
+      "question": "A core domain model (orders) has grown into a 4,000-line class touched by every team. How do you restructure it without stopping feature work?",
+      "answer": "**Diagnose:** which teams change which parts, and why? Map change frequency and co-change (git history), bug hotspots, and the concepts tangled together (pricing, fulfilment, payments, returns all living on `Order`).\n\n**Target design (domain-driven):**\n- Identify **bounded contexts** (Ordering, Pricing, Fulfilment, Payments, Returns). Each owns its model; 'order' means slightly different things in each.\n- Within a context, define **aggregates** with clear invariants and a single entry point (`Order` aggregate enforces 'can't add items after payment'); keep aggregates small; reference others by id.\n- Contexts communicate through explicit interfaces or domain events (`OrderPlaced`, `PaymentCaptured`), with **anti-corruption layers** where models differ.\n\n**Migration (incremental, strangler-style):**\n1. Characterisation tests around current behaviour.\n2. Extract one context at a time behind an interface inside the monolith (a module with its own package and data access); route calls through it.\n3. Move data ownership: the new module owns its tables; others read via its API or events.\n4. Enforce boundaries with tooling (lint rules or architecture tests that fail on forbidden imports), CODEOWNERS per module.\n5. Repeat; measure lead time and incident rate per area to show progress.\n\n**People side:** align team ownership with contexts (Conway's law), agree the target map in an RFC, and budget ~20% capacity per sprint rather than a big-bang rewrite.",
+      "keyPoints": [
+        "Evidence-based diagnosis (co-change, hotspots)",
+        "Bounded contexts and small aggregates with invariants",
+        "Events and anti-corruption layers between contexts",
+        "Incremental strangler migration with characterisation tests",
+        "Enforced module boundaries and ownership",
+        "Team alignment and measurable progress"
+      ],
+      "followUps": [
+        "Which context would you extract first, and why?"
+      ],
+      "redFlags": [
+        "Proposing a full rewrite into microservices",
+        "Splitting by technical layer (controllers/services/repos) instead of domain"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "lld-040",
+      "level": "staff",
+      "topic": "Architecture",
+      "type": "design",
+      "question": "Design a plugin system so internal and partner teams can add payment providers (or shipping carriers) to your platform without changing core code.",
+      "answer": "**Contract first:** a versioned provider interface with capabilities.\n```ts\ninterface PaymentProvider {\n  readonly id: string;\n  readonly apiVersion: \"2026-01\";\n  capabilities(): { methods: string[]; currencies: string[]; refunds: boolean; recurring: boolean };\n  authorize(req: AuthorizeRequest, ctx: ProviderContext): Promise<AuthorizeResult>;\n  capture(req: CaptureRequest, ctx: ProviderContext): Promise<CaptureResult>;\n  refund?(req: RefundRequest, ctx: ProviderContext): Promise<RefundResult>;\n  parseWebhook(raw: RawWebhook, ctx: ProviderContext): Promise<ProviderEvent>;\n}\n```\n**Core responsibilities stay in the platform:** idempotency, retries, ledger entries, state machine of a payment, routing between providers, secrets, observability. Plugins only translate between the platform's canonical model and the provider's API, and map errors into a **canonical error taxonomy** (declined, insufficient funds, provider down, retryable).\n\n**Registration and lifecycle:** plugins declare a manifest (id, version, capabilities, config schema, required secrets); a registry loads them; per-merchant configuration enables them; feature flags roll them out gradually.\n\n**Isolation:** internal plugins run in-process behind timeouts and circuit breakers; partner plugins run **out of process** (a separate service speaking a defined RPC/HTTP contract) so a bug can't crash or read memory of the core; least-privilege secrets per plugin.\n\n**Quality gates:** a **conformance test suite** every plugin must pass (happy paths, declines, timeouts, duplicate webhooks, signature verification) run in CI against a sandbox; contract versioning with deprecation windows; a certification checklist for partners.\n\n**Operations:** per-plugin dashboards (success rate, latency, error classes) and automatic traffic shifting away from an unhealthy provider.",
+      "keyPoints": [
+        "Versioned interface with capabilities",
+        "Core owns cross-cutting concerns; plugins translate",
+        "Canonical error taxonomy",
+        "Manifest, registry and per-tenant config",
+        "Isolation for untrusted plugins",
+        "Conformance test suite and versioning policy",
+        "Per-plugin observability and failover"
+      ],
+      "followUps": [
+        "How do you change the interface without breaking 30 existing plugins?"
+      ],
+      "redFlags": [
+        "Each plugin implementing its own retries and ledger writes",
+        "Loading partner code into the core process without isolation"
+      ],
+      "askedAt": [
+        "faang",
+        "fintech",
+        "product"
       ]
     }
   ]

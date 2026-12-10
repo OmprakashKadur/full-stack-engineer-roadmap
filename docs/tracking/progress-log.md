@@ -2,6 +2,14 @@
 
 Newest first. One entry per working session: what changed, why, and what's next.
 
+## 2026-12-10: Sprint 2 done: lld 15 → 40
+
+- 25 new questions (lld-016..lld-040): 6 junior, 8 mid, 8 senior, 3 staff. Bank now 9/16/11/4, on target.
+- Classic problems now give APIs and DB schema alongside classes, matching what 2026 SDE-2 interviewers asked for.
+- 11 questions tagged as reported, all but two from 2026 LeetCode Discuss posts: Syfe brokerage allocation, Fox payment options, Amazon inventory, rate limiter, return resolution and bus booking, Nykaa quick-commerce delivery and multi-outlet stock, Flipkart airline tickets, PayPay ticket booking, LinkedIn vending machine.
+- Note: LeetCode blocks automated page reads, so report details come from search-result summaries; each tag links to the post for checking.
+- **Next:** Sprint 3, system-design 23 → 40 (T-122).
+
 ## 2026-12-10: Sprint 1 done: machine-coding 9 → 25
 
 - New optional `reported` field (company, year, round, level, source URL) for questions seen in real interviews; shown on the site as "Asked at …" with links, plus a reported-only filter in bank pages and the drill.
