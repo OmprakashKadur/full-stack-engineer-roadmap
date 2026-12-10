@@ -3,7 +3,12 @@ import Link from "next/link";
 import { getDsaList } from "@/lib/content";
 import { ProblemList } from "@/components/ProblemList";
 
-export const metadata: Metadata = { title: "DSA problem list" };
+export const metadata: Metadata = {
+  title: "DSA problem list",
+  description:
+    "150 free LeetCode problems grouped into 20 patterns, with a hint for each and solved tracking.",
+  alternates: { canonical: "./" },
+};
 
 export default function ProblemsPage() {
   const list = getDsaList();

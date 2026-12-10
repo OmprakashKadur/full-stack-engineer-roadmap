@@ -3,7 +3,12 @@ import { Suspense } from "react";
 import { getAllBanks, getBankMetas, getTracks } from "@/lib/content";
 import { Mock } from "@/components/Mock";
 
-export const metadata: Metadata = { title: "Mock interview" };
+export const metadata: Metadata = {
+  title: "Mock interview",
+  description:
+    "A timed mock interview with follow-up questions, self-scoring against the rubric and a report of your weakest topics.",
+  alternates: { canonical: "./" },
+};
 
 export default function MockPage() {
   const banks = getBankMetas();

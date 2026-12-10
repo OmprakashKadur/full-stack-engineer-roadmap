@@ -3,7 +3,12 @@ import Link from "next/link";
 import { CASE_STUDIES, getDsaList, getProjects, getWeeklyPlan } from "@/lib/content";
 import { WeekCheck, WeekDone } from "@/components/ProgressWidgets";
 
-export const metadata: Metadata = { title: "24-week plan" };
+export const metadata: Metadata = {
+  title: "24-week plan",
+  description:
+    "A 24-week, 18-hours-a-week plan with weekly deliverables, labs, DSA patterns, case studies and mock interviews.",
+  alternates: { canonical: "./" },
+};
 
 export default function PlanPage() {
   const plan = getWeeklyPlan();

@@ -1,7 +1,12 @@
 import type { Metadata } from "next";
 import { getResources, getTracks } from "@/lib/content";
 
-export const metadata: Metadata = { title: "Resources" };
+export const metadata: Metadata = {
+  title: "Resources",
+  description:
+    "Reviewed courses, books, docs and practice sites for each topic, with what each one is good for.",
+  alternates: { canonical: "./" },
+};
 
 export default function ResourcesPage() {
   const { resources, lastReviewed } = getResources();

@@ -3,7 +3,12 @@ import { Suspense } from "react";
 import { getAllBanks, getBankMetas } from "@/lib/content";
 import { Drill } from "@/components/Drill";
 
-export const metadata: Metadata = { title: "Drill" };
+export const metadata: Metadata = {
+  title: "Drill",
+  description:
+    "Spaced-repetition drill across 556 interview questions. Rate each answer and the drill decides when it comes back.",
+  alternates: { canonical: "./" },
+};
 
 export default function DrillPage() {
   const banks = getBankMetas();
