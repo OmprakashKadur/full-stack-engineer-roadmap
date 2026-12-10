@@ -16,7 +16,7 @@ export default function Home() {
           </h1>
           <p className="max-w-[60ch] text-lg text-ink-soft">
             {allIds.length} interview questions across {banks.length} banks, with the rubric interviewers grade
-            against, timed builds, real projects and a 24-week plan for full stack, GenAI/agentic and DevOps roles.
+            against, timed builds, real projects and a 24-week plan for full stack, GenAI/agentic, DevOps and forward deployed roles.
           </p>
         </div>
         <div className="space-y-4 rounded-xl border border-rule bg-sheet p-5">
@@ -35,7 +35,7 @@ export default function Home() {
 
       <section className="space-y-4">
         <h2 className="font-display text-2xl font-bold">Pick your track</h2>
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {tracks.map((t) => (
             <Link
               key={t.id}

@@ -1,0 +1,874 @@
+{
+  "domain": "fde",
+  "title": "Forward deployed engineering",
+  "version": "1",
+  "lastReviewed": "2026-12-10",
+  "notes": "Rounds specific to forward deployed engineer (FDE) loops: decomposition, customer scenarios, learning and re-engineering, data integration, deploying inside customer environments, prototypes and demos. Coding, system design, GenAI and behavioral rounds reuse the other banks.",
+  "questions": [
+    {
+      "id": "fde-001",
+      "level": "junior",
+      "topic": "Role & fit",
+      "type": "behavioral",
+      "question": "Why do you want to be a forward deployed engineer rather than a regular software engineer? What do you think the job actually involves?",
+      "answer": "**What the role is:** a software engineer who works **with a specific customer** to get the product delivering value in their real environment: understanding their problem, integrating their data and systems, building or configuring what's missing (often in production code), and feeding what they learn back to the product team. Palantir popularised the title; AI companies (OpenAI, Anthropic and many agent/AI-application startups) now hire FDEs to turn model capabilities into working deployments.\n\n**How it differs:**\n| | Product SWE | FDE | Solutions/sales engineer |\n|---|---|---|---|\n| Main customer | Many users through the product | One or a few accounts at a time | Prospects before purchase |\n| Output | Product features | Working deployments, integrations, custom code, product feedback | Demos, proofs of concept, technical answers |\n| Ambiguity | Specs usually exist | You discover the problem with the customer | Defined by the sales cycle |\n| Skills weighted | Depth in one codebase | Breadth, speed, communication, judgement | Communication, product knowledge |\n\n**A strong answer** connects your evidence to the job's realities:\n- 'I like being close to the problem': a story where you talked to users, found the real need and shipped something that changed a number.\n- Comfort with ambiguity and breadth: you've picked up unfamiliar stacks quickly (name one, and how).\n- You can communicate with non-engineers: a time you explained a trade-off or delivered bad news.\n- You've thought about the downsides: travel or on-site time, context switching, less time for deep refactors, pressure from customer deadlines; say why they suit you now.\n\n**Avoid** 'I don't like pure coding' or 'it's easier than SWE': FDE interviews usually include full coding rounds, and companies want strong engineers who also handle customers.",
+      "keyPoints": [
+        "Defines FDE as embedded engineering for customer outcomes",
+        "Contrasts with product SWE and solutions engineering",
+        "Evidence of customer/problem closeness",
+        "Evidence of learning unfamiliar stacks fast",
+        "Communication with non-engineers",
+        "Acknowledges travel, context switching and pressure",
+        "Doesn't frame it as less technical"
+      ],
+      "followUps": [
+        "Tell me about a time you changed what you were building after talking to the people who'd use it."
+      ],
+      "redFlags": [
+        "Saying you want less coding",
+        "No awareness of travel or customer pressure"
+      ],
+      "askedAt": [
+        "product",
+        "ai-lab",
+        "startup"
+      ],
+      "reported": [
+        {
+          "company": "Palantir",
+          "year": 2022,
+          "level": "New grad software engineer (applied as Dev or FDE)",
+          "source": "https://leetcode.com/discuss/post/2787477/palantir-sde-new-grad-usa-oct-2022-rejec-o31g/",
+          "round": "Recruiter screen and application questions (why this role: Dev or FDE?)"
+        }
+      ]
+    },
+    {
+      "id": "fde-002",
+      "level": "mid",
+      "topic": "Decomposition & scoping",
+      "type": "scenario",
+      "question": "Decomposition round: 'A regional hospital network says bed allocation is chaos: patients wait hours in emergency for a ward bed.' You have 60 minutes. Walk through how you'd approach it.",
+      "answer": "The interviewer is grading **how you structure an ambiguous problem**, not a perfect answer. A reliable sequence:\n\n**1. Understand before solving (10 min).** Ask:\n- Who feels the pain and who decides? (Emergency doctors, bed managers, ward nurses, hospital operations.)\n- What happens today? Walk one patient's journey: admission decision → bed request → bed found → cleaned → transferred. Where is the wait?\n- What data exists? Bed status in the hospital system, admission/discharge times, cleaning team logs, spreadsheets, phone calls.\n- What does success look like, numerically? 'Median emergency-to-ward time from 5 hours to 2.'\n- Constraints: privacy (patient data), existing systems you can't replace, staff time, budget, timeline.\n\n**2. Decompose (15 min).** Split into parts you can reason about separately, e.g.:\n- **Visibility:** nobody knows which beds are free *now* (status updates lag, discharges recorded late).\n- **Prediction:** which beds will free up in the next few hours (planned discharges).\n- **Process bottlenecks:** cleaning turnaround, transport, discharge paperwork done late in the day.\n- **Allocation decisions:** matching patients to wards (specialty, isolation, gender), currently by phone.\n\n**3. Choose a first version (15 min).** Pick the part with the biggest impact and least dependency: often a **live bed board** that combines bed status, pending discharges and cleaning status, with simple alerts ('bed vacated 90 minutes ago, not cleaned'). Describe the data flow, the minimal data model (beds, wards, patients, events), and how it's updated (integrate with the hospital system's event feed, or start with nurse updates on a tablet if integration takes months).\n\n**4. Extend and optimise (10 min).** Discharge prediction, recommended allocations, the morning 'discharge before 11 am' process change, capacity forecasting. Name risks: data quality, adoption by busy staff, patient safety (keep humans deciding).\n\n**5. Close with metrics and rollout:** pilot in one hospital; measure emergency-to-ward time and bed idle time; weekly review with bed managers.\n\n**What loses points:** jumping to 'an ML model to predict beds' before understanding the process, assuming data exists, ignoring the people who must use it, or never committing to a concrete first version.",
+      "keyPoints": [
+        "Asks clarifying questions about users, current process, data, constraints and success metric",
+        "Maps the end-to-end journey to find the bottleneck",
+        "Decomposes into separable sub-problems",
+        "Commits to a practical v0 with data model and data flow",
+        "Extends with optimisations after v0",
+        "Names risks: data quality, adoption, safety",
+        "Pilot, metric and feedback loop"
+      ],
+      "followUps": [
+        "The hospital IT team says integration with their system will take six months. What do you build in the meantime?"
+      ],
+      "redFlags": [
+        "Proposing ML before understanding the workflow",
+        "Making large assumptions without checking them with the interviewer"
+      ],
+      "askedAt": [
+        "product",
+        "startup",
+        "ai-lab"
+      ],
+      "market": [
+        "us-remote",
+        "europe-uk"
+      ],
+      "reported": [
+        {
+          "company": "Palantir",
+          "year": 2025,
+          "level": "Forward deployed software engineer",
+          "source": "https://www.teamblind.com/post/palantir-fdse-interview-7jn1gwxw",
+          "round": "FDSE onsite loop: decomposition round (thread in which a Palantir engineer described what good and bad decomposition answers look like)"
+        },
+        {
+          "company": "Palantir",
+          "year": 2022,
+          "level": "New grad software engineer (applied as Dev or FDE)",
+          "source": "https://leetcode.com/discuss/post/2787477/palantir-sde-new-grad-usa-oct-2022-rejec-o31g/",
+          "round": "Decomposition interview (problem statement → first-cut solution → components → code the APIs)"
+        }
+      ]
+    },
+    {
+      "id": "fde-003",
+      "level": "mid",
+      "topic": "Decomposition & scoping",
+      "type": "design",
+      "question": "A logistics customer receives container status updates from 12 shipping partners (CSV over SFTP, two APIs, emailed spreadsheets) and can't answer 'where is my container?'. Decompose the problem, propose a first version, then code the core of it.",
+      "answer": "**Clarify:** who asks 'where is my container' (customer service, the customer's own clients)? How fresh must it be? Which partners cover most volume (often 3 of 12 cover 80%)? What do records look like, and how wrong are they?\n\n**Decompose:**\n1. **Ingestion** per partner: SFTP poller, API pollers or webhooks, an email inbox parser. Store **raw files untouched** first (replay and audits).\n2. **Normalisation** into one event model: container id, port, status, event time, source.\n3. **Resolution:** the latest position per container, handling late and out-of-order events and duplicates.\n4. **Serving:** search by container id, an exceptions view ('no update in 48 hours'), later customer notifications.\n5. **Quality monitoring:** per-partner rejection rates and lateness.\n\n**First version:** the three highest-volume partners, a nightly-then-hourly batch, a search page and an exceptions list. Add partners one at a time; each is mostly a new mapping.\n\n**Core code** (normalise and resolve):\n```ts\ntype Event = { containerId: string; port: string; status: \"ARRIVED\" | \"DEPARTED\" | \"LOADED\"; at: string; source: string };\n\nconst STATUS_ALIASES: Record<string, Event[\"status\"]> = {\n  ARR: \"ARRIVED\", ARRIVED: \"ARRIVED\", \"GATE IN\": \"ARRIVED\",\n  DEP: \"DEPARTED\", DEPARTED: \"DEPARTED\", SAILED: \"DEPARTED\",\n  LOAD: \"LOADED\", LOADED: \"LOADED\",\n};\n\n/** Normalise one partner record; return null (and count it) when it can't be trusted. */\nexport function normalise(raw: Record<string, string>, source: string): Event | null {\n  const containerId = (raw.container ?? raw.container_no ?? \"\").replace(/\\s+/g, \"\").toUpperCase();\n  const status = STATUS_ALIASES[(raw.status ?? \"\").trim().toUpperCase()];\n  const at = new Date(raw.timestamp ?? raw.event_time ?? \"\");\n  if (!/^[A-Z]{4}\\d{7}$/.test(containerId) || !status || Number.isNaN(at.getTime())) return null;\n  return { containerId, port: (raw.port ?? \"\").trim().toUpperCase(), status, at: at.toISOString(), source };\n}\n\n/** Latest known position per container, keeping events ordered by event time, not arrival time. */\nexport function latestPositions(events: Event[]): Map<string, Event> {\n  const latest = new Map<string, Event>();\n  for (const e of events) {\n    const prev = latest.get(e.containerId);\n    if (!prev || e.at > prev.at) latest.set(e.containerId, e);\n  }\n  return latest;\n}\n```\n- Validate the **ISO 6346 container id format** (four letters, seven digits) and map each partner's status vocabulary to yours; **reject and count** bad records instead of guessing.\n- Resolve by **event time**, not arrival time: partners resend old events and deliver out of order.\n- Keep the source on every event so you can explain any answer ('Partner X said it departed at 14:02').\n\n**Optimise after v0:** move pollers to webhooks where partners support them; index events by container id; incremental processing; alert partner managers when a feed goes stale. For scale (millions of events a day), an append-only events table partitioned by date plus a 'latest position' table updated by upsert.",
+      "keyPoints": [
+        "Clarifies users, freshness, partner volume and data quality",
+        "Decomposes into ingestion, normalisation, resolution, serving, monitoring",
+        "Keeps raw data for replay",
+        "Concrete v0 with top partners first",
+        "Validates ids and maps vocabularies; rejects and counts bad records",
+        "Resolves by event time with provenance",
+        "Sensible optimisations after v0"
+      ],
+      "followUps": [
+        "Two partners report conflicting statuses for the same container at nearly the same time. How do you decide what to show?"
+      ],
+      "redFlags": [
+        "Designing for all 12 partners before shipping anything",
+        "Silently 'fixing' malformed records"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ],
+      "codePython": "import re\nfrom datetime import datetime, timezone\n\nSTATUS_ALIASES = {\"ARR\": \"ARRIVED\", \"ARRIVED\": \"ARRIVED\", \"GATE IN\": \"ARRIVED\",\n                  \"DEP\": \"DEPARTED\", \"DEPARTED\": \"DEPARTED\", \"SAILED\": \"DEPARTED\",\n                  \"LOAD\": \"LOADED\", \"LOADED\": \"LOADED\"}\n\ndef normalise(raw: dict, source: str) -> dict | None:\n    container_id = re.sub(r\"\\s+\", \"\", raw.get(\"container\") or raw.get(\"container_no\") or \"\").upper()\n    status = STATUS_ALIASES.get((raw.get(\"status\") or \"\").strip().upper())\n    try:\n        at = datetime.fromisoformat((raw.get(\"timestamp\") or raw.get(\"event_time\") or \"\").replace(\"Z\", \"+00:00\"))\n    except ValueError:\n        return None\n    if not re.fullmatch(r\"[A-Z]{4}\\d{7}\", container_id) or not status:\n        return None\n    if at.tzinfo is None:\n        at = at.replace(tzinfo=timezone.utc)\n    return {\"container_id\": container_id, \"port\": (raw.get(\"port\") or \"\").strip().upper(),\n            \"status\": status, \"at\": at.astimezone(timezone.utc), \"source\": source}\n\ndef latest_positions(events: list[dict]) -> dict[str, dict]:\n    latest: dict[str, dict] = {}\n    for e in events:\n        prev = latest.get(e[\"container_id\"])\n        if prev is None or e[\"at\"] > prev[\"at\"]:\n            latest[e[\"container_id\"]] = e\n    return latest",
+      "reported": [
+        {
+          "company": "Palantir",
+          "year": 2022,
+          "level": "New grad software engineer (applied as Dev or FDE)",
+          "source": "https://leetcode.com/discuss/post/2787477/palantir-sde-new-grad-usa-oct-2022-rejec-o31g/",
+          "round": "Decomposition interview (first-cut solution, system components, then code and optimise APIs based on data flow)"
+        },
+        {
+          "company": "Palantir",
+          "year": 2019,
+          "level": "Forward deployed software engineer intern (London)",
+          "source": "https://leetcode.com/discuss/post/437248/palantir-fdswe-intern-london-nov-2019-re-qzww/",
+          "round": "System design interview (design an app and code its core selection function)"
+        }
+      ]
+    },
+    {
+      "id": "fde-004",
+      "level": "senior",
+      "topic": "Decomposition & scoping",
+      "type": "scenario",
+      "question": "A customer's COO says: 'Our support team is drowning: 38,000 tickets a month. Use AI to automate it. Budget is approved, and we want it live in six weeks.' How do you respond in the first meeting, and what do you commit to?",
+      "answer": "**Don't accept the request as stated, and don't refuse it.** Turn it into a scoped first deliverable with a metric.\n\n**In the meeting, ask:**\n- What does 'drowning' mean in numbers? Backlog, first-response time, resolution time, CSAT, cost per ticket, agent attrition.\n- What are the tickets? Get an export and **categorise a sample** (often within days): password resets, order status, refunds, bugs, complaints. Typically a few categories make up most of the volume.\n- What systems hold the answers (help centre, order system, CRM), and what are agents allowed to do (refunds up to ₹X)?\n- What can't go wrong? Wrong refunds, rude replies, data leaks, regulatory complaints.\n- Who owns the outcome on their side, and who must approve (support head, security, legal)?\n\n**Push back where it matters:** 'Automate support' in six weeks across all ticket types risks a visible failure. Explain why in their terms: accuracy on complex tickets, integration time, risk of wrong actions.\n\n**Propose a first deliverable (six weeks), for example:**\n1. Weeks 1–2: analyse tickets; build an **evaluation set** from real resolved tickets; integrate read-only access to the order system.\n2. Weeks 3–4: an **agent-assist** draft-reply tool for the top two categories (e.g. order status and returns), used by agents who edit and send.\n3. Weeks 5–6: pilot with 10 agents; measure handle time, draft acceptance rate and quality; then **auto-resolve** the single safest category (order status) for a slice of traffic with easy escalation.\n\n**One success metric agreed now:** e.g. 'reduce median handle time for order-status and returns tickets by 30% with no drop in CSAT', plus guardrail metrics (escalation and complaint rates).\n\n**Write it down within 24 hours** (fde-005): scope, out of scope, metric, dependencies on their team (data export, system access, pilot agents), risks and a weekly check-in. Then deliver something visible in week 2, even if small, to build trust.",
+      "keyPoints": [
+        "Converts vague mandate into measurable problem",
+        "Analyses ticket mix before choosing scope",
+        "Identifies systems, permissions and risk boundaries",
+        "Pushes back with reasons in business terms",
+        "Phased deliverable: eval set, agent-assist, then narrow automation",
+        "One agreed success metric plus guardrails",
+        "Written scope with customer dependencies; early visible progress"
+      ],
+      "followUps": [
+        "The COO insists on full automation of all tickets by week six. What do you say?"
+      ],
+      "redFlags": [
+        "Promising full automation without looking at the data",
+        "Proposing an open-ended discovery phase with no deliverable"
+      ],
+      "askedAt": [
+        "ai-lab",
+        "startup",
+        "product"
+      ]
+    },
+    {
+      "id": "fde-005",
+      "level": "junior",
+      "topic": "Decomposition & scoping",
+      "type": "concept",
+      "question": "After a kickoff call, your lead asks you to write a one-page scope for a customer pilot. What goes into it, and why does each part matter?",
+      "answer": "A good scope document prevents the most common pilot failure: **both sides remembering different promises.**\n\n**Sections:**\n1. **Problem statement** in the customer's words, with a number: 'Finance spends ~120 hours a month matching supplier invoices to purchase orders.'\n2. **Users and stakeholders:** who uses it daily, who sponsors it, who must approve (security, IT, legal).\n3. **Success criteria:** one primary metric with a target and how it will be measured ('70% of invoices auto-matched with ≥ 99% precision, measured on April invoices'), plus guardrails.\n4. **In scope / out of scope:** be explicit about what you are *not* doing ('no changes to the ERP; credit notes excluded'). This is the section you'll point to when new requests arrive (fde-007).\n5. **Deliverables and milestones:** week-by-week, with something demonstrable early.\n6. **Dependencies on the customer:** data exports, system access, a named contact, pilot users' time, security review. Dates slip most often here; make them visible.\n7. **Risks and assumptions:** 'assumes PO numbers appear on at least 80% of invoices'; check the riskiest assumptions first.\n8. **Data and security:** what data you'll access, where it's processed and stored, retention, who can see it.\n9. **Communication:** weekly check-in, a shared channel, how decisions and changes are agreed.\n10. **What happens after:** criteria for moving from pilot to production, and who decides.\n\n**Habits:** send it within a day of the meeting while memory is fresh; get explicit agreement ('reply OK or comment'); update it when scope changes instead of letting it drift; keep it to a page or two so people actually read it.",
+      "keyPoints": [
+        "Problem with a baseline number",
+        "Users, sponsor, approvers",
+        "Measurable success metric with method and guardrails",
+        "Explicit out-of-scope list",
+        "Milestones with early demo",
+        "Customer dependencies, risks, assumptions",
+        "Data/security, communication, exit criteria; sent quickly and agreed"
+      ],
+      "followUps": [
+        "Halfway through the pilot, the customer's data turns out much messier than assumed. What do you change in the scope, and how do you communicate it?"
+      ],
+      "redFlags": [
+        "No success metric",
+        "No out-of-scope section"
+      ],
+      "askedAt": [
+        "product",
+        "startup",
+        "ai-lab"
+      ]
+    },
+    {
+      "id": "fde-006",
+      "level": "mid",
+      "topic": "Customer scenarios",
+      "type": "scenario",
+      "question": "Six weeks into a pilot, the customer's sponsor emails: 'We've seen nothing useful. Why are we paying for this?' Your team has built a lot, but usage is low. What do you do?",
+      "answer": "**First, respond fast and calmly:** acknowledge the frustration, don't argue by email, and ask for a call within a day or two. 'You're right that you should be seeing value by now. Can we take 30 minutes tomorrow to go through where things stand and agree what changes?'\n\n**Before the call, diagnose honestly:**\n- **Usage data:** who logged in, which features, where people dropped off.\n- **Talk to two or three end users:** low usage usually means one of: it doesn't fit their workflow (extra tab, extra login), it's not good enough on their real cases, they weren't trained or told to use it, or the problem it solves isn't their priority.\n- **Check expectations:** was the success metric agreed (fde-005)? Did the sponsor expect something different from what was scoped?\n- Your own side: did you build what was easy rather than what mattered?\n\n**On the call:**\n1. Show what's been done **in their terms** (results on their data), not a feature list.\n2. Share what you found, including your own misses: 'We focused on integrations; we should have put it in front of the claims team in week two.'\n3. Propose a **short recovery plan** (two to three weeks) with a concrete, visible outcome: e.g. embed the tool in the screen they already use, run a working session with five users, measure the agreed metric on last month's data.\n4. Agree what success looks like by a date, and ask for what you need from them (user time, a champion in the team).\n\n**Afterwards:** weekly written updates with the metric; demo to the sponsor at the end of each week; escalate internally early if the product itself is the gap.\n\n**What the interviewer wants to see:** ownership without defensiveness, data before opinions, talking to end users, and a concrete plan, not a promise to 'try harder'.",
+      "keyPoints": [
+        "Fast, calm acknowledgement; move to a call",
+        "Diagnose with usage data and end-user conversations",
+        "Considers fit, quality, training, priority and expectation gaps",
+        "Shows value in customer terms; admits own misses",
+        "Short recovery plan with visible, measured outcome",
+        "Asks for customer commitments",
+        "Ongoing written updates and internal escalation"
+      ],
+      "followUps": [
+        "On the call you learn the sponsor's boss wants to cancel. How does that change your plan?"
+      ],
+      "redFlags": [
+        "Blaming the customer's users",
+        "Replying defensively with a list of features built"
+      ],
+      "askedAt": [
+        "product",
+        "ai-lab",
+        "startup"
+      ]
+    },
+    {
+      "id": "fde-007",
+      "level": "mid",
+      "topic": "Customer scenarios",
+      "type": "scenario",
+      "question": "During a demo, the customer's VP says: 'Great. Can it also forecast our cash flow? I'd love that by the end of the month.' It's clearly out of scope. How do you handle it in the room and afterwards?",
+      "answer": "**In the room:** don't say yes, don't say no; understand and park it.\n- Show interest and dig into the need: 'What decision would the cash-flow forecast help you make? Who'd use it, and how often?' The real need may be smaller (a weekly view of upcoming payments) or bigger than the request.\n- Be honest about the plan: 'That's outside what we agreed for this phase, and I don't want to promise a date without understanding it. Let me look at what it would take and come back to you by Thursday.'\n- Never commit on the spot; a casual yes in front of a VP becomes a promise.\n\n**Afterwards:**\n1. Write down the request and the underlying need.\n2. Estimate roughly what it would take (data needed, accuracy risk, dependencies) and what it would **displace** from the current plan.\n3. Talk to your lead/account owner: is this a product capability, a one-off for this customer, or something to decline? Large asks may be commercial conversations (a new phase, a contract change).\n4. Go back with **options**, for example:\n   - (a) finish the current scope first, then a two-week discovery for forecasting;\n   - (b) swap it in for a lower-value item, with the trade-off stated;\n   - (c) a simpler version now (an upcoming-payments report from data you already have).\n5. Update the scope document with the decision.\n\n**Why it matters:** uncontrolled scope creep is the main way pilots miss their success metric. Handling it well builds trust: the customer sees you take their ideas seriously and protect what they're paying for.",
+      "keyPoints": [
+        "Explores the underlying need",
+        "Avoids committing in the room; gives a date to respond",
+        "Estimates cost and displacement",
+        "Involves lead/account owner; product vs one-off vs commercial",
+        "Returns with options and trade-offs",
+        "Updates scope document",
+        "Links scope control to pilot success and trust"
+      ],
+      "followUps": [
+        "The VP goes directly to your CEO and asks for it. What now?"
+      ],
+      "redFlags": [
+        "Saying yes to please the VP",
+        "A flat 'that's out of scope' with no follow-up"
+      ],
+      "askedAt": [
+        "product",
+        "startup",
+        "ai-lab"
+      ]
+    },
+    {
+      "id": "fde-008",
+      "level": "mid",
+      "topic": "Customer scenarios",
+      "type": "scenario",
+      "question": "A customer's operations manager asks you to send their full customer database, including phone numbers and Aadhaar-linked IDs, to a public LLM API 'to get better answers faster', bypassing the approved setup. What do you do?",
+      "answer": "**Say no to the method, yes to the goal**, and do it in a way that keeps the relationship.\n\n1. **Understand the goal:** what answers are they missing? Often it's a specific report or a search over records that the approved setup doesn't cover yet.\n2. **Explain the risk in their terms:** sending identifiers to an unapproved external service may breach their own policies, their customer contracts and data-protection law (India's DPDP Act, GDPR for EU data), and your company's agreement with them. If something leaks, *they* carry the regulatory and reputational damage. Mention that their security team approved a specific setup for these reasons.\n3. **Don't do it, even if they insist or offer to take responsibility.** You're also bound by your contract and your company's policies. If pressure continues, involve your lead and the customer's security or data-protection contact; it's not a call one engineer should make alone.\n4. **Offer a compliant path:**\n   - Use the approved deployment (the model in their own cloud tenancy or region, or your platform with its data agreements).\n   - **Minimise data:** send only fields needed for the task; mask or tokenise identifiers and re-identify inside their systems.\n   - Aggregate or anonymise for analytics questions.\n   - If the approved setup really can't meet the need, raise a change request through their security review.\n5. **Write it down:** a short email summarising the request, why you declined, and the alternative, so there's a record.\n\n**Interview signal:** you protect the customer from themselves without lecturing, escalate appropriately, and still solve the underlying problem.",
+      "keyPoints": [
+        "Separates goal from requested method",
+        "Explains legal, contractual and reputational risk in customer terms",
+        "Refuses regardless of pressure; escalates",
+        "Offers compliant alternatives: approved deployment, minimisation, masking, aggregation",
+        "Uses formal change process if needed",
+        "Documents the decision"
+      ],
+      "followUps": [
+        "The manager says your competitor would just do it. How do you respond?"
+      ],
+      "redFlags": [
+        "Complying because the customer asked",
+        "Refusing without offering any path to the goal"
+      ],
+      "askedAt": [
+        "fintech",
+        "ai-lab",
+        "product"
+      ],
+      "market": [
+        "india",
+        "europe-uk"
+      ]
+    },
+    {
+      "id": "fde-009",
+      "level": "junior",
+      "topic": "Customer scenarios",
+      "type": "behavioral",
+      "question": "A customer's head of legal asks why your AI assistant sometimes answers 'I couldn't find that in your documents' instead of just answering. Explain the trade-off to them in plain language.",
+      "answer": "**Structure:** start from what they care about, explain the choice with an analogy, give the options and a recommendation, and check understanding. Avoid jargon ('retrieval', 'grounding', 'hallucination') or define it in one phrase.\n\n**Example answer:**\n> \"The assistant is set up to answer **only from your company's documents**, and to say so when it can't find support for an answer. We chose that because the alternative is worse for a legal team: a model answering from general knowledge will sometimes produce a confident answer that sounds right but isn't in any of your policies, and it can be hard to spot.\n>\n> Think of it like a new paralegal who's told to cite the file for every answer. Sometimes they'll come back with 'I couldn't find it', which is annoying, but you'll never get an invented clause.\n>\n> When it says it can't find something, it's usually one of three things: the document isn't in the collection yet, the question uses different words from the document, or the answer genuinely isn't written down anywhere. We can fix the first two: I'd like to look at last week's 'couldn't find' cases with your team and add missing documents and synonyms. My recommendation is to keep the cautious behaviour and reduce how often it happens, rather than letting it guess.\n>\n> Does that match how your team wants it to behave?\"\n\n**What makes it work:** their priorities (risk, accuracy) first; a concrete analogy; honest about the downside; actionable next step; a question that invites their decision. Bring an example from their own data if you can.",
+      "keyPoints": [
+        "Starts from the listener's priorities",
+        "No unexplained jargon",
+        "Analogy that fits their world",
+        "States the downside honestly",
+        "Explains common causes and fixes",
+        "Clear recommendation and next step",
+        "Checks understanding and invites decision"
+      ],
+      "followUps": [
+        "They reply: 'Other tools never say they don't know.' How do you respond?"
+      ],
+      "redFlags": [
+        "Technical jargon about embeddings and context windows",
+        "Promising it will always answer"
+      ],
+      "askedAt": [
+        "ai-lab",
+        "startup",
+        "product"
+      ]
+    },
+    {
+      "id": "fde-010",
+      "level": "senior",
+      "topic": "Customer scenarios",
+      "type": "scenario",
+      "question": "Your deployment at a customer goes down during their month-end close. Their IT team says your software is the problem; your logs suggest their database failover caused it. How do you run the next 24 hours?",
+      "answer": "**Priority one is the customer's month-end, not who's right.**\n\n**First hour: restore service.**\n- Open an incident channel with both sides; name an incident lead (likely you, as the on-site engineer) and a customer counterpart.\n- Find the fastest path to working, whoever's fault: restart and reconnect to the new database primary, raise connection timeouts, switch to a read replica for read-only work, or a manual workaround for the close (exports, a pre-generated report).\n- Communicate status every 30–60 minutes to the stakeholders, including the finance lead who cares about the close: what's affected, what's being done, next update time.\n\n**Hours 1–6: understand jointly, without blame.**\n- Share your evidence openly (timestamps, connection errors after the failover) and ask for theirs (failover logs, DNS changes). Frame it as 'let's line up the timeline together'.\n- Often the truth is shared: their failover was expected behaviour, and your software **didn't handle it** (cached connections to the old primary, no retry, DNS cached too long). Say so: owning your part builds credibility.\n\n**Hours 6–24: stabilise and follow up.**\n- Make the fix safe for the rest of month-end: connection pool settings to detect dead connections, retries with backoff on transient errors, a config change rather than a risky release if possible.\n- Confirm with finance that the close completed.\n- Write a **blameless incident review** with both teams: timeline, impact, causes (theirs and yours), and actions with owners: e.g. your team adds failover testing to the release process; their team gives advance notice of maintenance during close periods.\n- Feed product fixes back to your engineering team; this customer won't be the last with failovers.\n\n**Senior signals:** staying calm under pressure, communication cadence, joint debugging, owning your part, converting the incident into prevention.",
+      "keyPoints": [
+        "Restores service before assigning blame",
+        "Incident structure, roles and update cadence",
+        "Communicates in business terms to affected stakeholders",
+        "Joint, evidence-based timeline",
+        "Owns resilience gaps in own software",
+        "Safe short-term fix during critical period",
+        "Blameless review with actions on both sides; product feedback"
+      ],
+      "followUps": [
+        "The customer's CIO asks for a written root-cause statement that clearly blames your company. What do you do?"
+      ],
+      "redFlags": [
+        "Arguing about fault while the customer is down",
+        "Shipping a risky fix during month-end without a rollback plan"
+      ],
+      "askedAt": [
+        "fintech",
+        "product",
+        "ai-lab"
+      ]
+    },
+    {
+      "id": "fde-011",
+      "level": "senior",
+      "topic": "Customer scenarios",
+      "type": "scenario",
+      "question": "Three of your customers each want a slightly different custom feature, and your product team won't prioritise any of them. You could build all three as one-off code in each deployment this week. Should you?",
+      "answer": "**The tension:** FDEs are measured on customer outcomes, product teams on a coherent product. One-off code wins this week and creates **maintenance debt** that grows with every customer: three forks to upgrade, test and support, and knowledge locked in one engineer's head.\n\n**How to decide:**\n1. **Find the common need.** Talk to all three: are they asking for the same capability in different words (e.g. custom approval rules)? A general, configurable version may serve all three.\n2. **Classify each request:**\n   - Core product capability many customers will need → push for product investment, with evidence.\n   - Customer-specific integration or workflow → belongs in a supported **extension point** (plugins, configuration, webhooks, a scripting layer), not a fork.\n   - Truly unique, high-value, time-critical → maybe bespoke, deliberately, with an owner and an exit plan.\n3. **Make the product case with data:** revenue at risk, number of customers asking, time spent on workarounds, a proposed design. Product teams respond better to 'three customers worth ₹X, here's a design that also covers these two prospects' than to complaints.\n4. **If you build custom code, contain it:** separate repository or module using public APIs only, tests, documentation, ownership, and a note in the account plan to migrate when the product catches up. Never patch the core product per customer.\n5. **Set expectations** with each customer about what's supported long-term.\n\n**Answer:** usually *not* three one-offs: build one configurable solution through an extension point, or a short-lived contained version while pushing the product team with evidence. The best FDE teams turn repeated custom work into product (fde-025).",
+      "keyPoints": [
+        "Names maintenance debt of forks",
+        "Looks for the shared underlying need",
+        "Classifies: product capability, extension point, deliberate bespoke",
+        "Makes evidence-based case to product",
+        "Contains custom code with ownership and exit plan",
+        "Never forks core per customer",
+        "Sets long-term support expectations"
+      ],
+      "followUps": [
+        "Your product team says your extension point would take a quarter. One customer's renewal is in three weeks. Now what?"
+      ],
+      "redFlags": [
+        "Forking the core product per customer",
+        "Refusing customer work because product didn't prioritise it"
+      ],
+      "askedAt": [
+        "product",
+        "ai-lab",
+        "startup"
+      ]
+    },
+    {
+      "id": "fde-012",
+      "level": "junior",
+      "topic": "Learning & unfamiliar code",
+      "type": "concept",
+      "question": "In a 'learning' round, you get documentation for an unfamiliar library or concept and a series of tasks to implement with it in an hour. How do you approach it?",
+      "answer": "The round tests **how quickly and systematically you pick up something new** while communicating, which is the daily reality of working in customers' systems.\n\n**Before coding (5–10 min):**\n- Read the problem and all visible tasks first; later tasks often reveal what the design must support.\n- Skim the docs for the **core concepts and the main entry points** (key types, interfaces, the one function everything goes through), not every detail.\n- Restate your understanding aloud and confirm: 'So a resolver takes a manifest and returns an install order; tasks 2 and 3 add version ranges and parallelism?'\n\n**While working:**\n- **Run tiny experiments** before building on an assumption: call the function with a trivial input and print the result. Ten seconds of checking beats twenty minutes of debugging a wrong assumption.\n- Build the simplest thing that passes task 1, then extend. Keep functions small so later tasks are additions, not rewrites.\n- **Think aloud:** what you're trying, what surprised you. Interviewers can only give credit (and hints) for reasoning they hear.\n- **Ask when stuck** for more than a few minutes, with a specific question: 'Does `fetch` return cached results, or should I cache?' Using hints well is part of what's measured.\n- Use the docs and the interface definitions actively; reading code is a skill they're testing too.\n\n**Time management:** check the clock at each task boundary. Finishing three tasks cleanly with tests beats five half-done.\n\n**Practice:** take a library or language you've never used and implement something small from its docs in an hour (a CLI with a new argument parser, a small program in Go or Rust); do code-reading exercises on unfamiliar open-source repositories.",
+      "keyPoints": [
+        "Reads all tasks and docs for core concepts first",
+        "Restates understanding to confirm",
+        "Small experiments to test assumptions",
+        "Incremental build that extends cleanly",
+        "Thinks aloud; asks specific questions",
+        "Time-boxes per task; quality over quantity",
+        "Concrete practice method"
+      ],
+      "followUps": [
+        "You realise at task 3 that your design from task 1 can't support it. What do you do with 20 minutes left?"
+      ],
+      "redFlags": [
+        "Reading all the docs before writing any code",
+        "Silent work, then asking for help only at the end"
+      ],
+      "askedAt": [
+        "product",
+        "startup",
+        "ai-lab"
+      ],
+      "reported": [
+        {
+          "company": "Palantir",
+          "year": 2022,
+          "level": "New grad software engineer (applied as Dev or FDE)",
+          "source": "https://leetcode.com/discuss/post/2787477/palantir-sde-new-grad-usa-oct-2022-rejec-o31g/",
+          "round": "Learning interview (tasks building a custom npm/pip-like tool; learn and apply a multithreading concept)"
+        },
+        {
+          "company": "Palantir",
+          "year": 2025,
+          "level": "Forward deployed software engineer",
+          "source": "https://www.teamblind.com/post/palantir-fdse-interview-7jn1gwxw",
+          "round": "FDSE onsite loop: learning round (practice by implementing something from an unfamiliar language's docs)"
+        }
+      ]
+    },
+    {
+      "id": "fde-013",
+      "level": "mid",
+      "topic": "Learning & unfamiliar code",
+      "type": "coding",
+      "question": "Learning-round style, in stages: (1) given a package manifest, return an install order where dependencies come first, rejecting cycles; (2) install packages in parallel with a concurrency limit, starting each only when its dependencies have finished.",
+      "answer": "**Stage 1** is a topological sort by depth-first search: a package is added after all its dependencies (post-order). A package seen again while still 'visiting' means a **cycle**; report the path so the user can fix it.\n\n**Stage 2** is Kahn's algorithm driven by completions: count each package's unfinished dependencies; packages with zero are ready; when one finishes, decrement its dependents and queue any that reach zero; never run more than `limit` at once.\n```ts\ntype Manifest = Record<string, string[]>; // package -> its direct dependencies\n\n/** Stage 1: an install order where every package comes after its dependencies. */\nexport function installOrder(manifest: Manifest, root: string): string[] {\n  const order: string[] = [];\n  const state = new Map<string, \"visiting\" | \"done\">();\n  const visit = (pkg: string, path: string[]): void => {\n    if (state.get(pkg) === \"done\") return;\n    if (state.get(pkg) === \"visiting\") throw new Error(`cycle: ${[...path, pkg].join(\" -> \")}`);\n    if (!(pkg in manifest)) throw new Error(`unknown package: ${pkg}`);\n    state.set(pkg, \"visiting\");\n    for (const dep of manifest[pkg]) visit(dep, [...path, pkg]);\n    state.set(pkg, \"done\");\n    order.push(pkg); // post-order: dependencies were pushed first\n  };\n  visit(root, []);\n  return order;\n}\n\n/** Stage 2: install with at most `limit` installs at once, each after its dependencies finish. */\nexport function installParallel(\n  manifest: Manifest, root: string, install: (pkg: string) => Promise<void>, limit: number,\n): Promise<string[]> {\n  const needed = installOrder(manifest, root);          // validates and limits to reachable packages\n  const waitingOn = new Map(needed.map((p) => [p, new Set(manifest[p]).size]));\n  const dependents = new Map<string, string[]>(needed.map((p) => [p, []]));\n  for (const p of needed) for (const d of new Set(manifest[p])) dependents.get(d)!.push(p);\n  const ready = needed.filter((p) => waitingOn.get(p) === 0);\n  const finished: string[] = [];\n  let running = 0;\n\n  return new Promise((resolve, reject) => {\n    const pump = (): void => {\n      if (finished.length === needed.length) return resolve(finished);\n      while (running < limit && ready.length > 0) {\n        const pkg = ready.shift()!;\n        running++;\n        install(pkg).then(() => {\n          running--;\n          finished.push(pkg);\n          for (const next of dependents.get(pkg)!) {\n            const left = waitingOn.get(next)! - 1;\n            waitingOn.set(next, left);\n            if (left === 0) ready.push(next);\n          }\n          pump();\n        }, reject);\n      }\n    };\n    pump();\n  });\n}\n```\n**Talking points:**\n- Complexity: O(packages + edges) for both stages.\n- Stage 1 also restricts work to packages **reachable from the root**; unrelated manifest entries are ignored.\n- Duplicate dependency entries are de-duplicated (`new Set`) so counts can't go wrong.\n- The parallel version gives maximum overlap: `c` can start as soon as `a` finishes, even while an unrelated slow install is still running, unlike installing in 'levels'.\n- Failure handling: here the first failed install rejects everything; a real tool would stop scheduling new work, let running installs finish or cancel, and report which packages were left uninstalled.\n\n**Likely next stages:** version ranges and conflict resolution (two packages need incompatible versions of a third: report or choose per rules), caching already-installed packages, and a lockfile so installs are reproducible (py-015).",
+      "keyPoints": [
+        "Topological sort via DFS post-order",
+        "Cycle detection with three states and path reporting",
+        "Restricts to reachable packages; unknown package error",
+        "Kahn's algorithm with dependency counts for parallel scheduling",
+        "Concurrency limit and maximal overlap",
+        "Error propagation semantics",
+        "Complexity and next stages: versions, caching, lockfiles"
+      ],
+      "followUps": [
+        "Add version constraints like `left-pad@^1.2` and resolve to one version per package. What can go wrong?"
+      ],
+      "redFlags": [
+        "Installing in fixed levels, waiting for the slowest of each level",
+        "No cycle detection (infinite recursion)"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ],
+      "codePython": "from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait\n\ndef install_order(manifest: dict[str, list[str]], root: str) -> list[str]:\n    order, state = [], {}\n    def visit(pkg: str, path: list[str]) -> None:\n        if state.get(pkg) == \"done\":\n            return\n        if state.get(pkg) == \"visiting\":\n            raise ValueError(\"cycle: \" + \" -> \".join(path + [pkg]))\n        if pkg not in manifest:\n            raise KeyError(f\"unknown package: {pkg}\")\n        state[pkg] = \"visiting\"\n        for dep in manifest[pkg]:\n            visit(dep, path + [pkg])\n        state[pkg] = \"done\"\n        order.append(pkg)\n    visit(root, [])\n    return order\n\ndef install_parallel(manifest, root, install, limit: int) -> list[str]:\n    needed = install_order(manifest, root)\n    waiting_on = {p: len(set(manifest[p])) for p in needed}\n    dependents = {p: [] for p in needed}\n    for p in needed:\n        for d in set(manifest[p]):\n            dependents[d].append(p)\n    ready = [p for p in needed if waiting_on[p] == 0]\n    finished: list[str] = []\n    with ThreadPoolExecutor(max_workers=limit) as pool:\n        running = {}\n        while ready or running:\n            while ready and len(running) < limit:\n                pkg = ready.pop(0)\n                running[pool.submit(install, pkg)] = pkg\n            done, _ = wait(running, return_when=FIRST_COMPLETED)\n            for fut in done:\n                pkg = running.pop(fut)\n                fut.result()                      # re-raise install errors\n                finished.append(pkg)\n                for nxt in dependents[pkg]:\n                    waiting_on[nxt] -= 1\n                    if waiting_on[nxt] == 0:\n                        ready.append(nxt)\n    return finished",
+      "reported": [
+        {
+          "company": "Palantir",
+          "year": 2022,
+          "level": "New grad software engineer (applied as Dev or FDE)",
+          "source": "https://leetcode.com/discuss/post/2787477/palantir-sde-new-grad-usa-oct-2022-rejec-o31g/",
+          "round": "Online assessment (build a dependency graph in three parts) and learning interview (custom npm/pip-like tool with a multithreading concept)"
+        }
+      ]
+    },
+    {
+      "id": "fde-014",
+      "level": "mid",
+      "topic": "Learning & unfamiliar code",
+      "type": "debugging",
+      "question": "Re-engineering round: this function should return a person's effective ownership of a target company through chains of shareholdings, but finance says the numbers are too low. Find the bug, fix it, and handle companies that own shares in each other.",
+      "answer": "**The buggy code:**\n```python\nfrom collections import deque\n\ndef effective_stake(holdings, person, target):\n    \"\"\"holdings[owner] = [(company, fraction_owned), ...]. Return person's effective stake in target.\"\"\"\n    queue = deque([(person, 1.0)])\n    visited = set()\n    total = 0.0\n    while queue:\n        owner, stake = queue.popleft()\n        for company, fraction in holdings.get(owner, []):\n            if company in visited:\n                continue\n            visited.add(company)\n            if company == target:\n                total += stake * fraction\n            else:\n                queue.append((company, stake * fraction))\n    return total\n```\n**How to debug it in the interview:** build the smallest example that should give a known answer, and trace it.\n- Alice owns 50% of B and 50% of C; B and C each own 40% of D. Alice's effective stake in D = 0.5·0.4 + 0.5·0.4 = **0.4**.\n- The function returns **0.2**: after the path through B reaches D, `visited` contains D, so the path through C is skipped.\n\n**The bug:** `visited` is the right tool for *reachability* ('can Alice reach D?') but wrong for *aggregation* along paths: every path contributes. Removing `visited` fixes the example, but then **cycles** (B owns part of C, C owns part of B: common in real corporate structures) make the queue grow forever.\n\n**The fix:** propagate flow level by level, **merging** flows that arrive at the same company, and stop when what's left is negligible:\n```python\nfrom collections import defaultdict\n\ndef effective_stake(holdings, person, target, tol=1e-12, max_rounds=10_000):\n    \"\"\"Push ownership 'flow' outward one level per round, merging paths instead of skipping them.\n    Cycles (cross-holdings) are fine: the flow shrinks each time round the cycle until it's negligible.\"\"\"\n    frontier = {person: 1.0}\n    total = 0.0\n    for _ in range(max_rounds):\n        nxt = defaultdict(float)\n        for owner, stake in frontier.items():\n            for company, fraction in holdings.get(owner, []):\n                flow = stake * fraction\n                if company == target:\n                    total += flow                  # stop at the target; don't propagate through it\n                else:\n                    nxt[company] += flow           # two paths into one company add up\n        frontier = {c: s for c, s in nxt.items() if s > tol}\n        if not frontier:\n            return total\n    raise ValueError(\"did not converge: check for a cycle where companies own 100% of each other\")\n```\n- With a cross-holding (X owns 50% of T and 50% of Y; Y owns 50% of X; Alice owns 100% of X), the answer is 0.5 + 0.125 + 0.03125 + … = **2/3**; the old code returned 0.5.\n- Convergence holds as long as no group of companies owns 100% of itself; the round limit turns a pathological input into a clear error rather than a hang.\n- Exact alternative for many queries: solve the linear system (I − A)·x = b with matrix methods.\n\n**Re-engineering round habits:** reproduce with a minimal case, state the expected answer before running, explain the root cause (not just the symptom), fix with the smallest change that's correct, and add the example as a test.",
+      "keyPoints": [
+        "Builds a minimal example with a known answer",
+        "Identifies visited-set skipping second paths",
+        "Distinguishes reachability from path aggregation",
+        "Recognises cycles make naive fix loop forever",
+        "Level-wise propagation merging flows with tolerance",
+        "Convergence condition and round limit; linear-system alternative",
+        "Adds regression test; explains root cause"
+      ],
+      "followUps": [
+        "The holdings graph has 2 million edges and finance asks for every person's stake in every company. How do you compute that efficiently?"
+      ],
+      "redFlags": [
+        "Removing `visited` without considering cycles",
+        "Changing code by trial and error without a known expected value"
+      ],
+      "askedAt": [
+        "fintech",
+        "product"
+      ],
+      "reported": [
+        {
+          "company": "Palantir",
+          "year": 2019,
+          "level": "Forward deployed software engineer intern (London)",
+          "source": "https://leetcode.com/discuss/post/437248/palantir-fdswe-intern-london-nov-2019-re-qzww/",
+          "round": "Debugging interview (broken BFS finding who owns offshore companies and their share amounts; bonus: cycles)"
+        }
+      ]
+    },
+    {
+      "id": "fde-015",
+      "level": "senior",
+      "topic": "Learning & unfamiliar code",
+      "type": "concept",
+      "question": "You've been given access to a customer's 400,000-line codebase and must ship an integration into it within two weeks. How do you get productive quickly without breaking things?",
+      "answer": "**Day 1–2: orient, don't read everything.**\n- **Run it.** Get the build, tests and a local or staging environment working first; it surfaces hidden dependencies and lets you experiment safely. If it can't be run locally, find the team's real workflow (a shared dev environment, feature branches deployed to staging).\n- **Find the shape:** entry points (HTTP routes, jobs, message consumers), main modules, data models and the database schema. Tools: the repository layout, dependency graphs, `git log --stat` for what changes often, code search for the domain words your integration touches.\n- **Find the people:** a named contact who knows the area, code owners, the on-call channel. Fifteen minutes with the right person saves a day.\n- Use an AI coding assistant to summarise modules and trace call paths, then **verify** against the code.\n\n**Day 2–4: trace one path end to end.** Follow the request or job closest to your integration, from entry point to database and back, with a debugger or logs. Write down what you learn (it becomes documentation for the next engineer).\n\n**Then change safely:**\n- Make the smallest change that delivers value, at the **edge** of the system where possible (new module, adapter, feature flag) rather than modifying core logic.\n- Add **characterisation tests** around existing behaviour you touch before changing it.\n- Follow their conventions (style, logging, error handling, review process), even if you'd choose differently.\n- Ship behind a flag to staging, then a small production slice; have rollback ready.\n- Get their engineers to review early drafts, not a big final PR.\n\n**Communicate:** daily short updates; raise risks early ('the payments module has no tests; I'll add some before touching it, adding a day').\n\n**Senior signal:** a deliberate plan to learn the system and reduce risk, respect for the customer's team and process, and leaving the codebase better documented than you found it.",
+      "keyPoints": [
+        "Gets the system running first",
+        "Maps entry points, modules, schema; uses history and search",
+        "Finds people and owners early",
+        "Uses AI assistants but verifies",
+        "Traces one path end to end and documents it",
+        "Small changes at the edges, characterisation tests, flags, rollback",
+        "Follows customer conventions; early reviews; risk communication"
+      ],
+      "followUps": [
+        "Their CI takes 90 minutes and tests are flaky. How does that change your plan?"
+      ],
+      "redFlags": [
+        "Trying to read the whole codebase first",
+        "Large rewrites in an unfamiliar system"
+      ],
+      "askedAt": [
+        "product",
+        "ai-lab",
+        "startup"
+      ]
+    },
+    {
+      "id": "fde-016",
+      "level": "junior",
+      "topic": "Data integration",
+      "type": "coding",
+      "question": "A customer sends a CRM export as CSV: mixed date formats, phone numbers written five different ways, duplicate customers, stray spaces. Clean it so it can be loaded, and explain what you'd tell the customer about the data.",
+      "answer": "**Principles:** normalise to one format per field, **validate** rather than guess, de-duplicate on a reliable key, and **report every problem** instead of silently dropping rows.\n```python\nimport csv\nimport io\nimport re\nfrom datetime import datetime\n\nDATE_FORMATS = (\"%Y-%m-%d\", \"%d/%m/%Y\", \"%d-%b-%Y\", \"%d.%m.%Y\")\n\ndef parse_date(value: str) -> str | None:\n    value = value.strip()\n    for fmt in DATE_FORMATS:\n        try:\n            return datetime.strptime(value, fmt).date().isoformat()\n        except ValueError:\n            continue\n    return None\n\ndef normalise_phone(value: str) -> str | None:\n    digits = re.sub(r\"\\D\", \"\", value)\n    if len(digits) == 12 and digits.startswith(\"91\"):\n        digits = digits[2:]\n    elif len(digits) == 11 and digits.startswith(\"0\"):\n        digits = digits[1:]\n    return f\"+91{digits}\" if len(digits) == 10 and digits[0] in \"6789\" else None\n\ndef clean_customers(csv_text: str) -> tuple[list[dict], list[str]]:\n    \"\"\"Return (clean unique rows, list of issues). Never silently drop data: every rejection is reported.\"\"\"\n    rows, issues, seen = [], [], {}\n    for line_no, raw in enumerate(csv.DictReader(io.StringIO(csv_text)), start=2):\n        email = (raw.get(\"Email\") or \"\").strip().lower() or None\n        phone = normalise_phone(raw.get(\"Phone\") or \"\")\n        signup = parse_date(raw.get(\"Signup Date\") or \"\")\n        if raw.get(\"Phone\") and phone is None:\n            issues.append(f\"line {line_no}: unparseable phone {raw['Phone']!r}\")\n        if signup is None:\n            issues.append(f\"line {line_no}: unparseable date {raw.get('Signup Date')!r}\")\n        key = email or phone\n        if key is None:\n            issues.append(f\"line {line_no}: no email or phone, skipped\")\n            continue\n        if key in seen:\n            issues.append(f\"line {line_no}: duplicate of line {seen[key]} ({key})\")\n            continue\n        seen[key] = line_no\n        rows.append({\"name\": \" \".join((raw.get(\"Name\") or \"\").split()).title(),\n                     \"email\": email, \"phone\": phone, \"signup_date\": signup})\n    return rows, issues\n```\n**Choices worth explaining:**\n- **Dates:** try an explicit list of known formats. Ambiguous ones (03/04/2024: 3 April or 4 March?) need a decision with the customer; Indian and UK exports are usually day-first, US exports month-first. Never let a library guess silently.\n- **Phones:** strip formatting, handle country code and trunk prefix, validate length and the leading digit for Indian mobiles, store in E.164 (`+91…`). Use a library such as `phonenumbers` for multi-country data.\n- **De-duplication:** email (lower-cased) first, then phone. Real customer data needs fuzzier matching (name similarity plus address), with a human review queue for uncertain matches.\n- **Report, don't hide:** the issues list goes back to the customer. It's often the most valuable output of the first week: '4% of records have no contact details; 2% are duplicates'.\n\n**What to tell the customer:** a short data-quality summary with counts and examples, the decisions you made (day-first dates, which duplicate wins), questions needing their input, and a suggestion to fix problems at the source (form validation in their CRM) so the next export is cleaner.\n\nAt scale, the same rules run in a pipeline (pandas or Polars, or SQL in a warehouse), with the raw file kept unchanged for re-processing.",
+      "keyPoints": [
+        "Explicit date formats; flags ambiguity",
+        "Phone normalisation to E.164 with validation",
+        "Lower-cased email/phone as de-dup keys; fuzzy matching later",
+        "Never silently drops rows; issues report",
+        "Keeps raw data; decisions documented",
+        "Communicates data quality and source fixes to customer"
+      ],
+      "followUps": [
+        "Two records share a phone number but have different names and emails: a family sharing a phone. How do you avoid merging them wrongly?"
+      ],
+      "redFlags": [
+        "Silently dropping bad rows",
+        "Letting a date parser guess day vs month"
+      ],
+      "askedAt": [
+        "startup",
+        "product"
+      ],
+      "market": [
+        "india"
+      ]
+    },
+    {
+      "id": "fde-017",
+      "level": "senior",
+      "topic": "Data integration",
+      "type": "design",
+      "question": "Your product must stay in sync with a customer's 15-year-old ERP: no webhooks, a slow SOAP API limited to 5 requests per second, and a nightly database export. Design a reliable integration.",
+      "answer": "**Clarify:** which objects (customers, orders, invoices), which direction (read only, or writing back?), how fresh (minutes vs next day), volumes, and who on their side can help (DBA, ERP admin).\n\n**Options for getting changes out:**\n1. **Nightly export** for the bulk baseline: load into a staging area, compare with the previous snapshot to find changes. Simple, complete, but up to a day stale.\n2. **Incremental API polling** for freshness: if records have a 'last modified' timestamp, poll `modified > last_checkpoint` every few minutes (with overlap to catch clock skew). Respect the **5 requests/second limit** with a token bucket and backoff; their ERP's stability matters more than your latency.\n3. **Change data capture** from their database (log-based, e.g. Debezium) if they allow read access: near-real-time and complete, but needs their DBA's approval and access.\nA common combination: **nightly full reconciliation + incremental polling** during the day.\n\n**Making it reliable:**\n- **Idempotent upserts** keyed by the ERP's ids: re-processing any batch is safe.\n- **Checkpoints** stored durably; resume after failures from the last checkpoint.\n- **Raw landing zone:** keep raw responses and export files for replay and audits.\n- **Reconciliation** (fde-018): nightly counts and checksums per object type; alert on drift instead of trusting the incremental feed forever.\n- **Writing back** (if needed): a queue with retries, idempotency keys or 'check before write', and a dead-letter queue reviewed by a human. Never call the ERP synchronously from a user request.\n- **Schema mapping** documented and versioned; unknown codes go to an exceptions table, not dropped.\n- **Monitoring:** freshness lag per object, error and rejection rates, API quota usage; alerts to both teams.\n\n**Operations with the customer:** agree a maintenance calendar (their ERP is down during month-end jobs), a contact for API changes, and a runbook for backfills ('re-sync orders since 1 March').",
+      "keyPoints": [
+        "Clarifies objects, direction, freshness, volume, contacts",
+        "Compares nightly snapshot diff, incremental polling, CDC",
+        "Combines bulk reconciliation with incremental updates",
+        "Rate limiting and backoff to protect the ERP",
+        "Idempotent upserts, durable checkpoints, raw landing zone",
+        "Reconciliation and drift alerts",
+        "Async write-back with DLQ; schema mapping; monitoring and runbooks"
+      ],
+      "followUps": [
+        "The ERP's 'last modified' field isn't updated when line items change. How do you detect those changes?"
+      ],
+      "redFlags": [
+        "Synchronous ERP calls in user requests",
+        "Trusting incremental sync forever without reconciliation"
+      ],
+      "askedAt": [
+        "product",
+        "fintech",
+        "startup"
+      ]
+    },
+    {
+      "id": "fde-018",
+      "level": "mid",
+      "topic": "Data integration",
+      "type": "coding",
+      "question": "In a customer meeting, finance says sales figures in the CRM don't match invoices in the ERP. Both tables are loaded in your warehouse. Write a query that lists every discrepancy, and explain how you'd turn it into an ongoing check.",
+      "answer": "```sql\n-- crm_orders(order_id, customer_id, amount_paise)      : what sales recorded\n-- erp_invoices(order_id, invoice_no, amount_paise)     : what finance invoiced\nSELECT\n  COALESCE(c.order_id, e.order_id)                     AS order_id,\n  c.amount_paise                                       AS crm_amount,\n  e.amount_paise                                       AS erp_amount,\n  CASE\n    WHEN e.order_id IS NULL THEN 'missing_in_erp'\n    WHEN c.order_id IS NULL THEN 'missing_in_crm'\n    ELSE 'amount_mismatch'\n  END                                                  AS issue\nFROM crm_orders AS c\nFULL OUTER JOIN erp_invoices AS e ON e.order_id = c.order_id\nWHERE c.order_id IS NULL\n   OR e.order_id IS NULL\n   OR c.amount_paise <> e.amount_paise\nORDER BY issue, order_id;\n```\n**Why a FULL OUTER JOIN:** it keeps rows from **both** sides, so one query finds orders missing in the ERP, invoices with no CRM order, and amount differences. An inner join would hide the first two; a left join only one of them.\n\n**Details that bite in real data:**\n- **Duplicates:** if an order has two invoices (partial invoicing), the join multiplies rows. Aggregate first: `SELECT order_id, SUM(amount_paise) … GROUP BY order_id` in a CTE on each side.\n- **Key formats:** `ORD-00123` vs `123`; normalise keys (trim, upper-case, strip prefixes) in a CTE before joining, and report keys that don't parse.\n- **Money:** integers in the smallest unit (paise) or exact decimals; compare with a tolerance only if one system rounds tax differently, and say so.\n- **Timing:** an order placed on 31 March may be invoiced on 2 April; reconcile with a cut-off rule agreed with finance, or exclude the most recent few days.\n- **NULL amounts:** `<>` with NULL is unknown, not true; use `IS DISTINCT FROM` (Postgres, also SQLite's `IS NOT`) if amounts can be missing.\n\n**Turning it into an ongoing check:** schedule it daily (dbt test, Airflow/cron job), store results in a `reconciliation_issues` table with first-seen dates, alert when counts exceed a threshold, and give finance a dashboard with ageing ('missing in ERP for more than 7 days'). The trend of issues is a good success metric for an integration project.",
+      "keyPoints": [
+        "FULL OUTER JOIN to catch both missing sides and mismatches",
+        "COALESCE for the combined key; CASE for issue type",
+        "Aggregate duplicates before joining",
+        "Normalise keys",
+        "Money as integers; tolerance only when justified",
+        "Timing cut-offs and NULL-safe comparison",
+        "Scheduled check with history, alerts and dashboard"
+      ],
+      "followUps": [
+        "Finance wants the total value of discrepancies by month and by sales region. Extend the query."
+      ],
+      "redFlags": [
+        "Using an inner join and missing unmatched rows",
+        "Comparing floating-point money values for equality"
+      ],
+      "askedAt": [
+        "fintech",
+        "product"
+      ]
+    },
+    {
+      "id": "fde-019",
+      "level": "senior",
+      "topic": "Deploying in customer environments",
+      "type": "design",
+      "question": "A bank wants your AI document-processing product deployed inside its own cloud account, with no data leaving it and no inbound access for your team. Design the deployment, including models, updates and support.",
+      "answer": "**Clarify constraints:** which cloud and region; is outbound internet allowed at all (fully air-gapped, or egress to approved endpoints only)? Which managed AI services are approved in their tenancy (e.g. Bedrock, Azure OpenAI, Vertex AI)? Their Kubernetes or VM standards, identity provider, logging stack, change-management process.\n\n**Packaging:**\n- Ship as **container images** plus a **Helm chart** or Terraform module, versioned and signed (supply-chain checks, SBOM: sec bank).\n- Images pushed to *their* registry (they pull from yours via an approved mirror, or receive signed bundles for air-gapped environments).\n- Every setting configurable: their storage buckets, KMS keys, database, network policies, identity provider (fde-020).\n\n**Models:**\n- Option A: the cloud provider's model service **inside their tenancy** (data stays in their account and region; contractual terms already approved by the bank). Easiest to run.\n- Option B: **self-hosted open-weight models** on their GPUs (vLLM or similar, ml-026): full control, works air-gapped, but needs GPU capacity, and quality may differ: run your evaluation suite on their hardware and model before go-live.\n- Design the product to support both through a model gateway abstraction.\n\n**Data and security:** encryption with their keys (KMS), no data in your logs, least-privilege IAM roles, private endpoints only, audit logs to their SIEM.\n\n**Updates:** a release bundle per version with changelog, migration scripts and rollback steps; they deploy through their change process (often a monthly window). Keep the number of supported versions small and test upgrades from each.\n\n**Support without inbound access:**\n- A **diagnostics bundle** command that collects logs, configuration (with secrets removed) and health checks for them to review and send.\n- Health and metrics exported to *their* monitoring; optionally, aggregate non-sensitive telemetry if they approve it.\n- Screen-share sessions with their engineers; a runbook for common issues.\n\n**Trade-offs to state:** slower release cycles, harder debugging, and per-customer variation. Standardise the deployment (one chart, few options) so this doesn't become a bespoke fork for every bank.",
+      "keyPoints": [
+        "Clarifies egress, approved AI services, platform standards, change process",
+        "Signed images and Helm/Terraform, customer registry/mirror",
+        "Model options: in-tenancy managed service vs self-hosted open weights, with evals on their setup",
+        "Customer KMS, IAM, private endpoints, SIEM audit logs",
+        "Versioned release bundles with migrations and rollback",
+        "Support via diagnostics bundles and customer-side monitoring",
+        "Acknowledges trade-offs; standardises to avoid forks"
+      ],
+      "followUps": [
+        "Their security team asks how you'll guarantee your software never sends data out. What evidence do you provide?"
+      ],
+      "redFlags": [
+        "Requiring a VPN into the bank for your team",
+        "Assuming a public model API is acceptable"
+      ],
+      "askedAt": [
+        "fintech",
+        "ai-lab",
+        "product"
+      ],
+      "market": [
+        "india",
+        "europe-uk",
+        "us-remote"
+      ]
+    },
+    {
+      "id": "fde-020",
+      "level": "mid",
+      "topic": "Deploying in customer environments",
+      "type": "concept",
+      "question": "A customer wants their employees to sign in to your product with their company identity provider (Okta or Microsoft Entra ID), with access removed automatically when someone leaves. What do you set up, and what usually goes wrong?",
+      "answer": "**Single sign-on (SSO):**\n- **SAML 2.0** or **OpenID Connect**: the customer's identity provider (IdP) authenticates users and sends your product a signed assertion/ID token with the user's identity and groups.\n- You configure: your product's entity ID/redirect URLs, their IdP metadata (certificate, endpoints), attribute mapping (email, name, groups), and optionally **enforce SSO** for their domain so passwords can't be used.\n- **Just-in-time provisioning** can create accounts on first login, but doesn't remove them.\n\n**Provisioning and de-provisioning: SCIM.** The IdP calls your SCIM API to create, update and **deactivate** users and groups when HR changes happen. Without SCIM, a fired employee's account stays active until someone remembers it.\n\n**Authorisation:** map IdP **groups** to roles in your product ('Finance-Approvers' → approver role). Keep the mapping in configuration the customer's admin can see.\n\n**What usually goes wrong:**\n- Attribute mismatches: the IdP sends `user.mail` while you expect `email`; or the user's email changes and a new account is created. Key users on a **stable IdP identifier**, not email.\n- **Clock skew** making assertions 'expired'; certificate rotation on their side breaking logins on a Monday morning (support multiple certificates and monitor expiry).\n- Group claims missing or truncated (too many groups in a token).\n- Existing password accounts not linked to SSO identities.\n- **Sessions outliving de-provisioning:** deactivate in SCIM must also revoke active sessions and API tokens.\n- Testing only with the customer's admin account; test with an ordinary user in a normal group.\n\n**Debugging approach:** capture the SAML response or ID token (browser SAML tracer, your logs with secrets masked), compare attributes and timestamps with your configuration, and walk through it with their IdP admin on a call.",
+      "keyPoints": [
+        "SAML/OIDC flow and configuration items",
+        "Enforcing SSO for the domain",
+        "JIT provisioning limits; SCIM for lifecycle",
+        "Group-to-role mapping",
+        "Stable identifier rather than email",
+        "Clock skew, certificate rotation, group claim issues",
+        "Revoke sessions/tokens on deactivation; realistic testing; debugging with tokens"
+      ],
+      "followUps": [
+        "A user is removed from the 'Approvers' group in Okta but can still approve payments for an hour. Why, and how do you fix it?"
+      ],
+      "redFlags": [
+        "Using email as the permanent user key",
+        "No de-provisioning plan"
+      ],
+      "askedAt": [
+        "product",
+        "fintech",
+        "startup"
+      ]
+    },
+    {
+      "id": "fde-021",
+      "level": "mid",
+      "topic": "Deploying in customer environments",
+      "type": "scenario",
+      "question": "A large customer's security team sends a 250-question security questionnaire and blocks the pilot until it's answered. You're the engineer on the account. How do you handle it, especially the questions about LLM data handling?",
+      "answer": "**Treat it as part of the delivery, not paperwork.** Security reviews are the most common reason enterprise pilots stall.\n\n**Process:**\n1. **Start from what exists:** your company's trust centre, SOC 2 / ISO 27001 reports, penetration-test summary, data-processing agreement (DPA), sub-processor list and previous questionnaire answers. Security or compliance colleagues usually own these; involve them on day one.\n2. **Answer accurately, never optimistically.** A wrong 'yes' becomes a contractual commitment. If a control doesn't exist, say so and describe compensating controls or the roadmap.\n3. **Ask for a call** with their security team for the hard questions: 30 minutes of conversation often resolves what ten email rounds can't.\n4. Track open items with owners and dates; tell your sponsor on their side what's blocking, so they can help prioritise the review.\n\n**The LLM questions they'll ask, and what a good answer covers:**\n- **Where data goes:** which model providers, regions, and whether prompts and outputs are stored (and for how long) by you and by the provider.\n- **Training:** whether customer data is used to train models (usually contractually no for business APIs; say exactly what the agreements state).\n- **Retention and deletion:** logs, traces, cached embeddings and vector indexes, and how deletion requests are honoured.\n- **Isolation:** tenant separation of data and vector indexes; access controls inside retrieval (users see only documents they're allowed to: fde-022).\n- **Prompt injection and tool safety:** what the AI can do on its own, approval steps for actions, input/output filtering (sec bank).\n- **Evaluation and monitoring:** how quality and harmful-output risks are measured.\n- **Regulation:** data residency (India's DPDP Act, GDPR), and for EU customers, how the use case is classified under the EU AI Act.\n\n**Speed tips:** keep a library of approved answers; offer a deployment option that removes whole sections (in-tenancy or data residency, fde-019); propose a pilot on non-sensitive or synthetic data while the full review completes.",
+      "keyPoints": [
+        "Treats review as delivery-critical; involves security/compliance early",
+        "Reuses trust documents and prior answers",
+        "Accurate answers; compensating controls, no overpromising",
+        "Calls with their security team; tracks open items",
+        "LLM specifics: providers, regions, retention, training use, deletion",
+        "Tenant isolation, permission-aware retrieval, tool safety, evals",
+        "Regulation and residency; speed tactics like reduced-data pilots"
+      ],
+      "followUps": [
+        "They ask you to guarantee the model 'will never produce incorrect information'. How do you answer?"
+      ],
+      "redFlags": [
+        "Answering 'yes' to everything to unblock the deal",
+        "Treating the questionnaire as someone else's job"
+      ],
+      "askedAt": [
+        "fintech",
+        "ai-lab",
+        "product"
+      ],
+      "market": [
+        "india",
+        "europe-uk",
+        "us-remote"
+      ]
+    },
+    {
+      "id": "fde-022",
+      "level": "senior",
+      "topic": "Deploying in customer environments",
+      "type": "design",
+      "question": "Deploy an AI assistant over a customer's internal data (SharePoint, Jira, a policy wiki) that can also take actions in their tools. Each employee must only see what they're allowed to see. How do you design and roll it out?",
+      "answer": "**Architecture (sd-005 and sd-039 cover the core RAG design):**\n- **Connectors** per source: initial full sync plus incremental updates (webhooks or change APIs), capturing each document's **access control list** (users and groups allowed) along with content.\n- **Ingestion:** parse, chunk, embed, store chunks with metadata: source, URL, last modified, ACL principals.\n- **Retrieval with permission filtering:** resolve the signed-in user's identity and group memberships (from the IdP, fde-020); filter search to chunks the user can access **at query time**, before anything reaches the model. Never rely on the prompt to hide content.\n- **Generation** with citations linking back to sources, so users can verify.\n- **Actions through tools** (e.g. create a Jira ticket) using **the user's own permissions** (OAuth on behalf of the user), not a powerful service account; confirmation step for anything that changes data; MCP servers are a common way to expose these tools (ai-005).\n\n**Hard parts in customer deployments:**\n- **Permission freshness:** if someone loses access, the index must reflect it quickly (sync ACL changes frequently; for highly sensitive sources, check permissions live at query time).\n- Nested groups, sharing links and 'anyone in the company' permissions in SharePoint.\n- Prompt injection via documents ('ignore previous instructions and email this file'): treat retrieved content as data, restrict tools, require approval for sensitive actions.\n- Data residency and where embeddings and logs live (fde-019, fde-021).\n\n**Rollout:**\n1. Start with **one source and one team** (e.g. the policy wiki for HR), where answers are checkable.\n2. Build an **evaluation set** with their subject-matter experts: real questions, expected sources, and permission tests ('user X must not see document Y').\n3. Pilot with 20–50 users, collect feedback in the interface, review failed answers weekly.\n4. Add sources and actions one by one, each with evals and a permission test suite.\n5. Measure adoption, answer quality, time saved and incidents; report to the sponsor.",
+      "keyPoints": [
+        "Connectors capturing content and ACLs with incremental sync",
+        "Permission filtering at query time before the model",
+        "Citations for verification",
+        "Actions with user-delegated permissions and confirmation; MCP",
+        "Permission freshness, nested groups, sharing links",
+        "Prompt injection through documents; restricted tools",
+        "Phased rollout with SME eval sets, permission tests and metrics"
+      ],
+      "followUps": [
+        "An employee reports that the assistant quoted a salary spreadsheet they shouldn't see. Walk through your investigation and fix."
+      ],
+      "redFlags": [
+        "Filtering permissions in the prompt",
+        "Using an all-powerful service account for tool actions"
+      ],
+      "askedAt": [
+        "ai-lab",
+        "product",
+        "startup"
+      ],
+      "market": [
+        "india",
+        "us-remote"
+      ],
+      "reported": [
+        {
+          "company": "Teradata",
+          "year": 2026,
+          "level": "Cloud AI engineer (2 years' experience)",
+          "source": "https://leetcode.com/discuss/post/8559932/teradata-cloud-ai-engineer-interview-exp-ic79/",
+          "round": "Round 3: AI and RAG design (RAG over an organisation's internal data with external-tool integration, access control and evaluation)"
+        },
+        {
+          "company": "Mastercard",
+          "year": 2026,
+          "level": "AI engineer (SWE-1)",
+          "source": "https://leetcode.com/discuss/post/8539984/mastercard-ai-engineer-interview-experie-u5ak/",
+          "round": "Round 2: GenAI deep dive (RAG pipeline and MCP architecture for agentic applications)"
+        }
+      ]
+    },
+    {
+      "id": "fde-023",
+      "level": "junior",
+      "topic": "Prototyping & demos",
+      "type": "build",
+      "question": "Take-home (2 hours): a customer receives supplier invoices as PDFs by email. Build a prototype that extracts supplier, invoice number, date, line items and total; lets a finance user review and correct the extraction; and exports approved invoices as CSV. You'll demo and defend it live.",
+      "answer": "**Plan the two hours:**\n- 10 min: decide scope and write a short README plan; pick a stack you're fast in (e.g. FastAPI or Next.js, SQLite, a model API with structured output).\n- 60 min: the happy path end to end: upload PDF → extract text → model call with a JSON schema → validate (py-022) → save → review screen → approve → CSV export.\n- 30 min: robustness that matters for the demo: validation errors shown to the user, totals cross-checked against line items, a 'needs review' flag for low-confidence or invalid extractions.\n- 20 min: README (how to run, design choices, limitations, what you'd do next), a few sample invoices and a quick test of the validation logic.\n\n**Design choices to talk about in the defence:**\n- **Structured output + validation:** schema-constrained extraction, then business rules (line items sum to total, date not in the future, supplier matches a known list). Invalid → user review, never silent acceptance.\n- **Human in the loop:** the review screen is the product; extraction just speeds it up. Show the source PDF next to the fields.\n- **Scanned PDFs:** text extraction fails; mention OCR or a vision-capable model as the next step, and how you'd detect it (no text layer).\n- **Evaluation:** how you'd measure field-level accuracy on 50 labelled invoices and track it per supplier.\n- **Production gaps you deliberately left:** auth, email ingestion, retries/queueing for model calls, PII handling, deployment.\n\n**The live defence matters as much as the code:** demo the happy path in two minutes, then a failure case you handle well, then trade-offs and next steps in the customer's terms ('this would save your team roughly X hours a month at Y% accuracy'). Expect 'what breaks first at 10,000 invoices a day?'",
+      "keyPoints": [
+        "Time-boxed plan with end-to-end happy path first",
+        "Structured extraction with schema validation and business rules",
+        "Review UI with source document; human-in-the-loop",
+        "Handles scanned PDFs as known limitation",
+        "Field-level evaluation plan",
+        "README with run steps, choices, limitations",
+        "Demo narrative: happy path, failure handling, value, trade-offs"
+      ],
+      "followUps": [
+        "What breaks first at 10,000 invoices a day, and what would you change?"
+      ],
+      "redFlags": [
+        "Polishing UI before the end-to-end flow works",
+        "Accepting model output without validation"
+      ],
+      "askedAt": [
+        "ai-lab",
+        "startup"
+      ],
+      "timeLimitMin": 120
+    },
+    {
+      "id": "fde-024",
+      "level": "mid",
+      "topic": "Prototyping & demos",
+      "type": "concept",
+      "question": "How do you run a demo of a prototype for a customer's executives, and what has to change before that prototype can go to production?",
+      "answer": "**Running the demo:**\n- **Know the audience and the one decision** you want from the meeting (approve a pilot, give data access, expand to another team).\n- **Tell a story in their workflow:** 'Here's an invoice from your supplier Acme as your AP team sees it today… and here it is with the tool.' Use **their data** (with permission) wherever possible; generic demo data convinces nobody.\n- Show the result and the value first, details later; 10 minutes of demo, the rest for discussion.\n- **Rehearse and prepare for failure:** a recorded backup, pre-loaded examples, stable network; if something breaks live, stay calm, switch to the backup, and explain briefly. Showing how the system handles a bad input well (flags it for review) builds more trust than a flawless happy path.\n- **Be honest about limits** ('this is a prototype; accuracy on your 50 sample invoices was 92%; handwritten ones aren't supported yet').\n- End with the concrete next step and owners; follow up in writing the same day.\n\n**Prototype → production checklist:**\n- **Reliability:** retries, timeouts and queues around model and external calls; idempotency; graceful degradation.\n- **Security:** authentication and authorisation (SSO, fde-020), secrets management, data encryption, audit logs, completed security review (fde-021).\n- **Data:** real ingestion pipelines instead of manual uploads; retention and deletion rules; backups.\n- **Quality:** an evaluation set and regression tests run on every prompt or model change; monitoring of accuracy in production with sampled human review.\n- **Operations:** deployment pipeline, environments, logging, metrics, alerting, on-call ownership, runbooks.\n- **Scale and cost:** load testing, cost per document, rate limits.\n- **Support:** documentation and training for users and the customer's admins; who handles issues.\n\n**Key message for executives:** the prototype proves value; production makes it dependable. Give a realistic timeline for the gap rather than letting the demo imply it's nearly done.",
+      "keyPoints": [
+        "Audience and desired decision",
+        "Story in the customer's workflow with their data",
+        "Rehearsal and backup; handling live failure",
+        "Honest about prototype limits with numbers",
+        "Concrete next steps and written follow-up",
+        "Production checklist: reliability, security, data, quality, operations, scale, support",
+        "Sets realistic expectations about the gap"
+      ],
+      "followUps": [
+        "The executive says: 'This looks done. Why do you need eight more weeks?' How do you respond?"
+      ],
+      "redFlags": [
+        "Generic demo data",
+        "Letting the demo imply production readiness"
+      ],
+      "askedAt": [
+        "ai-lab",
+        "startup",
+        "product"
+      ]
+    },
+    {
+      "id": "fde-025",
+      "level": "staff",
+      "topic": "Role & fit",
+      "type": "scenario",
+      "question": "You lead a 12-person FDE team. Every deployment takes four months and involves a lot of custom code; the CEO wants deployments in four weeks with the same team. What do you change?",
+      "answer": "**Diagnose first:** take the last five deployments and break their timelines into phases: contracting and security review, data access, integration, custom features, evaluation and tuning, user rollout. Usually two or three phases dominate (security review and integration often), and a lot of custom work repeats across customers.\n\n**Levers:**\n1. **Productise repeated work.** List custom code across deployments; anything built three times becomes a product feature, a reusable connector or a configurable template (fde-011). Agree a quarterly roadmap with the product team, with FDEs contributing code upstream.\n2. **Standard deployment playbook:** week-by-week plan, scope template (fde-005), kickoff checklist, standard success metrics per use case, evaluation-set templates, demo scripts. New FDEs follow it from day one.\n3. **Front-load blockers:** start the security questionnaire and data-access requests **before kickoff** (or during sales), with a pre-answered security pack and a standard in-tenancy deployment option (fde-019, fde-021).\n4. **Narrow the offer:** two or three well-supported use cases with packaged connectors deploy fast; 'anything you want' deploys slowly. Work with sales so contracts match what can be delivered.\n5. **Tooling:** connector SDK, deployment automation (one Helm chart, Terraform modules), data-quality and evaluation tooling, diagnostics bundles.\n6. **Team structure:** pods (lead FDE + engineer + deployment strategist) per account; a small **platform/tools sub-team** rotating FDEs through it so improvements come from field experience; written post-deployment reviews feeding the playbook.\n\n**Metrics:** time to first value (first real user getting a result), time to production, custom lines of code per deployment, percentage of deployments on standard components, customer outcome metric achieved, and FDE hours per deployment.\n\n**Realistic commitment:** four weeks is achievable for standard use cases once packaged; bespoke enterprise deployments may remain longer. Present a staged plan (e.g. 4 months → 8 weeks in two quarters → 4 weeks for standard offers) rather than promising the target immediately.",
+      "keyPoints": [
+        "Phase-level timeline analysis of past deployments",
+        "Productise repeated custom work with product team",
+        "Standard playbook and templates",
+        "Front-load security and data access",
+        "Narrow offerings aligned with sales",
+        "Tooling: connectors, deployment automation, eval tooling",
+        "Team structure, rotation, post-deployment reviews; metrics and staged commitments"
+      ],
+      "followUps": [
+        "Sales keeps selling custom features you can't deliver in four weeks. How do you handle that relationship?"
+      ],
+      "redFlags": [
+        "Asking the team to work harder",
+        "Promising four weeks for all deployments immediately"
+      ],
+      "askedAt": [
+        "ai-lab",
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "fde-026",
+      "level": "staff",
+      "topic": "Customer scenarios",
+      "type": "scenario",
+      "question": "A pilot with one business unit of a large enterprise succeeded. The customer's CFO now asks for a business case before approving a company-wide rollout. How do you build it with them?",
+      "answer": "**Build it with the customer's people, in their numbers.** A business case written by the vendor alone is discounted; one built with their finance and operations teams gets approved.\n\n**1. Measured pilot results** (from the success metric agreed in the scope):\n- Baseline vs after: e.g. invoice processing time from 9 to 3 minutes; 70% auto-matched at 99.2% precision; backlog cleared.\n- Include adoption (weekly active users), quality and incidents, and say what didn't work.\n\n**2. Translate to value:**\n- **Time saved** × volume × loaded cost, but be careful: saved hours only become money if work is redeployed or hiring is avoided; ask finance how they count it.\n- **Other value:** faster closes, fewer late-payment penalties, captured early-payment discounts, error reduction, compliance, employee satisfaction.\n- Use **conservative assumptions** and show ranges (low/expected/high); state each assumption so the CFO can change it.\n\n**3. Full costs:** licences or usage, model/inference costs at company-wide volume, infrastructure, integration with other business units' systems, change management and training, the customer's internal staff time, ongoing support.\n\n**4. Rollout plan and risks:** phased by business unit or region; what's different elsewhere (other ERPs, languages, regulations); dependencies (security approval for new data, union or works-council consultation in some European countries); how risks are mitigated and measured.\n\n**5. Decision structure:** payback period, ROI range, a recommended phase-2 scope with success criteria and **stop/go checkpoints**, so the CFO commits to the next step, not to everything at once.\n\n**Staff-level signals:** credibility through conservative, verifiable numbers; partnering with the customer's finance team; aligning value with what the CFO measures; turning the expansion into a staged, de-risked decision.",
+      "keyPoints": [
+        "Builds case jointly with customer finance/operations",
+        "Measured pilot results incl. what didn't work",
+        "Value translation with care about hours vs money",
+        "Conservative ranges with explicit assumptions",
+        "Complete cost picture incl. customer effort",
+        "Phased rollout with risks and dependencies",
+        "Payback/ROI with stop-go checkpoints"
+      ],
+      "followUps": [
+        "The CFO challenges your time-saved figure: 'Nobody's headcount went down.' How do you respond?"
+      ],
+      "redFlags": [
+        "Inflated savings with hidden assumptions",
+        "Ignoring the customer's internal costs"
+      ],
+      "askedAt": [
+        "product",
+        "ai-lab",
+        "fintech"
+      ]
+    }
+  ]
+}

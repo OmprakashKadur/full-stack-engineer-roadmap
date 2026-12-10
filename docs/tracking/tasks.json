@@ -468,6 +468,15 @@
       "priority": "P1",
       "status": "done",
       "notes": "All 14 Sprint 15–16 tags verified against full posts (Chrome). sql 1 → 6 tagged, devops 2 → 11, plus extra cs/ml tags from verified posts."
+    },
+    {
+      "id": "T-304",
+      "phase": 1,
+      "stream": "content",
+      "title": "Add Forward Deployed Engineer track and fde bank (26)",
+      "priority": "P1",
+      "status": "done",
+      "notes": "New fde track (5 phases, guide, fde-pilot project), fde bank 26 (6/11/7/2), 7 tagged (Palantir 2019/2022/2025, Teradata 2026, Mastercard 2026): below the one-third rule; few first-hand FDE reports exist. Code tested: TS, Python, SQLite."
     }
   ]
 }

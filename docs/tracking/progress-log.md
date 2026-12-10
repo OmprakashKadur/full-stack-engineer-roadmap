@@ -2,6 +2,15 @@
 
 Newest first. One entry per working session: what changed, why, and what's next.
 
+## 2026-12-10: Forward Deployed Engineer track added
+
+- New track `fde` (5 phases, guide `content/roadmap/fde.md`, project `fde-pilot`), and the dsa, python, sql, machine-coding, system-design, genai, security, project-deep-dive and behavioral banks now also list it.
+- New bank `fde`, 26 questions (6/11/7/2): decomposition and scoping, customer scenarios, learning and re-engineering rounds, data integration, deploying inside customer environments (in-tenancy, SSO/SCIM, security questionnaires), prototypes and demos, and running an FDE function.
+- **Code tested:** container-event normalisation (TS + Python), a dependency resolver with parallel installs (TS + Python), the effective-ownership debugging exercise (buggy 0.2 vs correct 0.4; cycle case 2/3), CRM data cleaning, and a reconciliation query on SQLite.
+- 7 of 26 tagged (Palantir FDSE intern 2019, new grad 2022, FDSE thread 2025; Teradata and Mastercard 2026). **Below the one-third rule:** first-hand FDE reports are scarce; most material online is prep guides. Look for more when new posts appear.
+- Site: home page track grid now 2/4 columns; copy mentions FDE roles; process and company-targeting guides have FDE sections.
+- Total: 556 questions in 17 banks.
+
 ## 2026-12-10: Interview-report tags verified and strengthened
 
 - **Verified:** every Sprint 15 and 16 tag was checked against the full LeetCode post (read in Chrome, since LeetCode returns 403 to WebFetch). All 14 tags were supported by the posts. Each now has the interview year, round and level the post shows, and links to the post's canonical URL. Two fixes: the Amazon role is 'Applied data scientist' (not 'Applied scientist'), and the Google role is 'SWE III (ML)'.

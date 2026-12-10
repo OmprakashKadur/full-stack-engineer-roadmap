@@ -53,6 +53,7 @@ export const GUIDES: { slug: string; file: string; title: string; group: "Roadma
   { slug: "full-stack", file: "roadmap/full-stack.md", title: "Full stack roadmap", group: "Roadmap" },
   { slug: "gen-ai-agentic", file: "roadmap/gen-ai-agentic.md", title: "GenAI & agentic roadmap", group: "Roadmap" },
   { slug: "devops", file: "roadmap/devops.md", title: "DevOps roadmap", group: "Roadmap" },
+  { slug: "fde", file: "roadmap/fde.md", title: "Forward deployed engineer roadmap", group: "Roadmap" },
   { slug: "process", file: "interview/process.md", title: "Interview rounds", group: "Interview" },
   { slug: "behavioral", file: "interview/behavioral.md", title: "Behavioural answers", group: "Interview" },
   { slug: "resume", file: "interview/resume.md", title: "Resume", group: "Interview" },
