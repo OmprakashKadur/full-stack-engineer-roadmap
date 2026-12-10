@@ -1,6 +1,6 @@
 "use client";
 
-import { useDeferredValue, useMemo, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import type { Question } from "@/lib/types";
 import { LEVELS } from "@/lib/types";
@@ -19,6 +19,19 @@ export function BankBrowser({ bankId, questions, topics }: { bankId: string; que
   const [reportedOnly, setReportedOnly] = useState(false);
   const [open, setOpen] = useState<Set<string>>(new Set());
   const q = useDeferredValue(query.trim().toLowerCase());
+
+  // Opening /questions/<bank>#<id> (e.g. from site search) expands that question and scrolls to it.
+  useEffect(() => {
+    const show = () => {
+      const id = decodeURIComponent(window.location.hash.slice(1));
+      if (!id || !questions.some((x) => x.id === id)) return;
+      setOpen((s) => new Set(s).add(id));
+      requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: "start" }));
+    };
+    show();
+    window.addEventListener("hashchange", show);
+    return () => window.removeEventListener("hashchange", show);
+  }, [questions]);
 
   const visible = useMemo(
     () =>
@@ -105,7 +118,7 @@ export function BankBrowser({ bankId, questions, topics }: { bankId: string; que
           const st = cardStatus(progress.cards[x.id]);
           const isOpen = open.has(x.id);
           return (
-            <li key={x.id} id={x.id} className="rounded-lg border border-rule bg-sheet">
+            <li key={x.id} id={x.id} className="scroll-mt-24 rounded-lg border border-rule bg-sheet">
               <button
                 type="button"
                 onClick={() => toggle(x.id)}

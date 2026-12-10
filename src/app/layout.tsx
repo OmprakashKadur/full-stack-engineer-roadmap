@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Atkinson_Hyperlegible, Bricolage_Grotesque, JetBrains_Mono } from "next/font/google";
 import { SiteNav } from "@/components/SiteNav";
+import { SiteSearch } from "@/components/SiteSearch";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
@@ -34,7 +35,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <Link href="/" className="font-display text-xl font-bold tracking-tight">
               Prep notebook
             </Link>
-            <SiteNav />
+            <div className="order-last w-full lg:order-none lg:w-auto">
+              <SiteNav />
+            </div>
+            <SiteSearch />
           </div>
         </header>
         <main id="main" className="mx-auto max-w-6xl px-4 py-8 sm:py-10">
