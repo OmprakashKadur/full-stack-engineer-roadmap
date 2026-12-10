@@ -11,13 +11,15 @@
       "id": "frontend", "prefix": "fe", "order": 10, "title": "Frontend & JavaScript",
       "description": "JS/TS internals, React and Next.js, browser, performance, accessibility, frontend architecture.",
       "tracks": ["full-stack"],
-      "topics": ["JavaScript", "TypeScript", "React", "Next.js", "CSS", "Web platform", "Performance", "Accessibility", "Testing", "Security", "Frontend system design", "Architecture", "Platform"]
+      "topics": ["JavaScript", "TypeScript", "React", "Next.js", "CSS", "Web platform", "Performance", "Accessibility", "Testing", "Security", "Frontend system design", "Architecture", "Platform"],
+      "target": { "total": 44, "junior": 8, "mid": 15, "senior": 10, "staff": 4 }
     },
     {
       "id": "backend", "prefix": "be", "order": 20, "title": "Backend, APIs & Databases",
       "description": "Node.js, API design, databases, caching, messaging, reliability and backend architecture.",
       "tracks": ["full-stack"],
-      "topics": ["Node.js", "Web", "API design", "Auth", "Databases", "Caching", "Messaging", "Distributed systems", "Reliability", "Performance", "Security", "Architecture"]
+      "topics": ["Node.js", "Web", "API design", "Auth", "Databases", "Caching", "Messaging", "Distributed systems", "Reliability", "Performance", "Security", "Architecture"],
+      "target": { "total": 44, "junior": 8, "mid": 15, "senior": 10, "staff": 4 }
     },
     {
       "id": "sql", "prefix": "sql", "order": 25, "title": "SQL (hands-on queries)",

@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { getBankMetas } from "@/lib/content";
+import { getBankMetas, questionStats } from "@/lib/content";
 import { Drill } from "@/components/Drill";
 
 export const metadata: Metadata = {
   title: "Drill",
   description:
-    "Spaced-repetition drill across 556 interview questions. Rate each answer and the drill decides when it comes back.",
+    `Spaced-repetition drill across ${questionStats().questions} interview questions. Rate each answer and the drill decides when it comes back.`,
   alternates: { canonical: "./" },
 };
 

@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { questionStats } from "@/lib/content";
 
 export const metadata: Metadata = { title: "Page not found" };
 
 const PLACES = [
   { href: "/", label: "Home", body: "Tracks, question banks and today’s drill." },
   { href: "/plan", label: "24-week plan", body: "What to study, build and practise each week." },
-  { href: "/questions", label: "Question banks", body: "556 questions with the answers interviewers listen for." },
+  { href: "/questions", label: "Question banks", body: `${questionStats().questions} questions with the answers interviewers listen for.` },
   { href: "/problems", label: "DSA problem list", body: "150 problems grouped by pattern." },
   { href: "/guides/strategy", label: "Strategy guide", body: "Where to start for your situation." },
 ];

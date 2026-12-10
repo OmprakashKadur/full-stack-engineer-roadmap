@@ -31,6 +31,12 @@ export function getAllBanks(): Bank[] {
   return getBankMetas().map((m) => getBank(m.id)!);
 }
 
+/** Total questions and banks, for copy that quotes them. */
+export function questionStats(): { questions: number; banks: number } {
+  const banks = getAllBanks();
+  return { questions: banks.reduce((n, b) => n + b.questions.length, 0), banks: banks.length };
+}
+
 export function getTracks(): Track[] {
   return readJson<{ tracks: Track[] }>("roadmap/tracks.json").tracks;
 }

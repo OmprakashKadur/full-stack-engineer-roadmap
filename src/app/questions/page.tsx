@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getAllBanks } from "@/lib/content";
+import { getAllBanks, questionStats } from "@/lib/content";
 import { LEVELS } from "@/lib/types";
 import { BankMeter } from "@/components/ProgressWidgets";
 
 export const metadata: Metadata = {
   title: "Question banks",
   description:
-    "556 interview questions in 17 banks, each with the key points interviewers listen for, red flags and follow-ups.",
+    `${questionStats().questions} interview questions in ${questionStats().banks} banks, each with the key points interviewers listen for, red flags and follow-ups.`,
   alternates: { canonical: "./" },
 };
 
