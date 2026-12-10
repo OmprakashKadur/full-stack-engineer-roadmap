@@ -30,12 +30,16 @@ export function Drill({ banks, questions }: { banks: BankMeta[]; questions: Dril
   );
   const [levels, setLevels] = useState<Set<string>>(() => new Set(LEVELS));
   const [size, setSize] = useState(20);
+  const [reportedOnly, setReportedOnly] = useState(false);
   const [session, setSession] = useState<Session | null>(null);
 
   const byId = useMemo(() => new Map(questions.map((q) => [q.id, q])), [questions]);
   const pool = useMemo(
-    () => questions.filter((q) => selected.has(q.bank) && levels.has(q.level)),
-    [questions, selected, levels],
+    () =>
+      questions.filter(
+        (q) => selected.has(q.bank) && levels.has(q.level) && (!reportedOnly || !!q.reported?.length),
+      ),
+    [questions, selected, levels, reportedOnly],
   );
   const stats = useMemo(() => {
     let due = 0,
@@ -204,6 +208,15 @@ export function Drill({ banks, questions }: { banks: BankMeta[]; questions: Dril
             ))}
           </div>
         </fieldset>
+        <label className="flex items-center gap-2">
+          <input
+            type="checkbox"
+            checked={reportedOnly}
+            onChange={(e) => setReportedOnly(e.target.checked)}
+            className="h-4 w-4"
+          />
+          Only questions reported in real interviews ({questions.filter((q) => q.reported?.length).length} so far)
+        </label>
         <fieldset>
           <legend className="mb-2 font-display text-lg font-semibold">Cards per session</legend>
           <div className="flex gap-2">

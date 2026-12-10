@@ -1,6 +1,14 @@
 export type Level = "junior" | "mid" | "senior" | "staff";
 export const LEVELS: Level[] = ["junior", "mid", "senior", "staff"];
 
+export type Report = {
+  company: string;
+  year?: number;
+  round?: string;
+  level?: string;
+  source: string;
+};
+
 export type Question = {
   id: string;
   question: string;
@@ -15,6 +23,7 @@ export type Question = {
   codePython?: string;
   market?: string[];
   timeLimitMin?: number;
+  reported?: Report[];
 };
 
 export type BankMeta = {

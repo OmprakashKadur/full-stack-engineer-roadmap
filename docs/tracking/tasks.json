@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "updated": "2026-12-09",
+  "updated": "2026-12-10",
   "statuses": [
     "todo",
     "doing",
@@ -130,7 +130,7 @@
       "stream": "content",
       "title": "Machine-coding prompt bank with rubrics (UI, API, agent)",
       "priority": "P1",
-      "status": "doing",
+      "status": "done",
       "notes": "machine-coding.json started: 9 timed build prompts with rubrics (target 25)."
     },
     {
@@ -297,7 +297,7 @@
       "title": "Grow 8 new banks to registry targets (cs-fundamentals, sql, machine-coding, python, ml-fundamentals, security, concurrency, project-deep-dive)",
       "priority": "P1",
       "status": "doing",
-      "notes": "Seeded with 9–12 questions each (84 total). Run npm run validate -- --stats for gaps."
+      "notes": "Superseded by the sprint order in docs/04-coverage-plan.md (T-119..T-121 and later)."
     },
     {
       "id": "T-118",
@@ -306,6 +306,40 @@
       "title": "Web UI v1: home, tracks, question banks with practice mode, projects, resources, weekly plan, localStorage progress",
       "priority": "P0",
       "status": "doing"
+    },
+    {
+      "id": "T-119",
+      "phase": 1,
+      "stream": "content",
+      "title": "Add optional `reported` field (company, year, round, source) to question schema and show it in the UI",
+      "priority": "P0",
+      "status": "done",
+      "notes": "Schema field, validator check (no future years), --stats rep column, \"Asked at\" tag, report links, reported-only filter in bank pages and drill."
+    },
+    {
+      "id": "T-120",
+      "phase": 1,
+      "stream": "content",
+      "title": "Sprint 1: machine-coding 9 → 25 (see docs/04-coverage-plan.md)",
+      "priority": "P0",
+      "status": "done",
+      "notes": "machine-coding 25/25 (4/13/8/0), 6 reported (Flipkart x2, PhonePe, Setu, Meesho, LinkedIn)."
+    },
+    {
+      "id": "T-121",
+      "phase": 1,
+      "stream": "content",
+      "title": "Sprint 2: lld 15 → 40, with API + schema emphasis",
+      "priority": "P0",
+      "status": "doing"
+    },
+    {
+      "id": "T-122",
+      "phase": 1,
+      "stream": "content",
+      "title": "Sprint 3: system-design 23 → 40",
+      "priority": "P1",
+      "status": "todo"
     }
   ]
 }
