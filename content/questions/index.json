@@ -24,7 +24,7 @@
       "description": "Live SQL round practice: joins, aggregation, window functions, CTEs, query performance, modelling.",
       "tracks": ["full-stack", "fde"],
       "topics": ["Joins", "Aggregation", "Window functions", "Subqueries & CTEs", "Query performance", "Data modeling"],
-      "target": { "total": 30, "junior": 8, "mid": 14, "senior": 6, "staff": 0 }
+      "target": { "total": 32, "junior": 8, "mid": 14, "senior": 6, "staff": 2 }
     },
     {
       "id": "lld", "prefix": "lld", "order": 30, "title": "Low-Level Design",
@@ -50,7 +50,7 @@
       "description": "Operating systems, networking and DBMS theory, common in early rounds of Indian SDE loops.",
       "tracks": ["full-stack", "devops"],
       "topics": ["Operating systems", "Networking", "DBMS", "Runtimes & compilers"],
-      "target": { "total": 30, "junior": 10, "mid": 14, "senior": 6, "staff": 0 }
+      "target": { "total": 32, "junior": 10, "mid": 14, "senior": 6, "staff": 2 }
     },
     {
       "id": "concurrency", "prefix": "conc", "order": 47, "title": "Concurrency",
@@ -122,7 +122,7 @@
       "description": "STAR stories mapped to the 8-story bank.",
       "tracks": ["full-stack", "genai", "devops", "fde"],
       "topics": ["Intro", "Motivation", "Self-awareness", "Failure", "Conflict", "Collaboration", "Feedback", "Learning", "Ambiguity", "Ownership", "Prioritization", "Leadership", "Influence", "Judgment", "Quality"],
-      "target": { "total": 30, "junior": 8, "mid": 12, "senior": 10, "staff": 0 }
+      "target": { "total": 34, "junior": 8, "mid": 12, "senior": 10, "staff": 4 }
     }
   ]
 }

@@ -1,8 +1,8 @@
 {
   "domain": "behavioral",
   "title": "Behavioral & hiring manager",
-  "version": "3",
-  "lastReviewed": "2026-12-10",
+  "version": "4",
+  "lastReviewed": "2026-12-11",
   "notes": "Map each question to a story number from interview/behavioral.md. Answers are frameworks + an example shape — replace with YOUR real story.",
   "questions": [
     {
@@ -834,6 +834,116 @@
       "market": [
         "us-remote",
         "europe-uk"
+      ]
+    },
+    {
+      "id": "beh-031",
+      "level": "staff",
+      "topic": "Influence",
+      "type": "behavioral",
+      "question": "Tell me about a technical change you drove across several teams that didn't report to you.",
+      "answer": "Staff loops use this to check you can move an organisation, not just a codebase. They listen for how you built agreement and made adoption easy, not for a heroic rewrite.\n\n**Shape:**\n- *Problem with org-wide cost:* 'Six teams each ran their own deploy scripts; we had 3 incidents a quarter from bad config and no one owned the fix.' Put a number on the pain.\n- *Building the case:* data you gathered (incident reviews, survey of teams, time lost), a short written proposal (RFC) with options and trade-offs, and who you asked for early feedback, including sceptics.\n- *Getting buy-in:* found sponsors (a director, a respected tech lead), ran a pilot with one willing team, adjusted the design from their feedback.\n- *Making adoption cheap:* migration guide, tooling or codemods, office hours, you or your team did the first migrations; a deprecation date agreed with leadership.\n- *Result:* adoption numbers over time, incident rate after, what's now standard.\n- *What you'd do differently:* for example, involving one stubborn team earlier.\n\n**Tip:** say 'I' for your actions and 'we' for the group's. Staff signal is the written proposal, the pilot and the migration path.",
+      "keyPoints": [
+        "Org-level problem quantified",
+        "Written proposal with options and trade-offs",
+        "Early feedback including sceptics",
+        "Sponsors and a pilot team",
+        "Adoption made cheap: tooling, guides, doing first migrations",
+        "Measured outcome and lessons"
+      ],
+      "followUps": [
+        "One team refused to adopt it. What did you do?",
+        "How did you decide this was worth your time over other work?"
+      ],
+      "redFlags": [
+        "Mandating the change through a manager with no persuasion",
+        "A design no one else contributed to",
+        "No measure of adoption or impact"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "beh-032",
+      "level": "staff",
+      "topic": "Leadership",
+      "type": "behavioral",
+      "question": "How have you raised the engineering bar beyond your own team, for example through hiring, standards, reviews or mentoring senior engineers?",
+      "answer": "Interviewers want evidence that your impact multiplies through other people and lasts after you move on.\n\n**Pick one or two concrete mechanisms, not a list of everything:**\n- *Hiring:* redesigned an interview loop (rubrics, calibrated questions, interviewer training) and how you measured it (offer-acceptance, new-hire performance, interviewer agreement).\n- *Standards:* introduced design reviews or an RFC process, production-readiness checklists, or an on-call handbook; how many teams use it and what changed (fewer incidents, faster reviews).\n- *Mentoring seniors:* helped a senior engineer grow into a tech lead: what you delegated, how you gave feedback, their outcome (promotion, led a project you'd have led).\n\n**Shape:** situation (what was missing and its cost) → what you built and how you got people to use it → evidence it worked → how it runs without you now.\n\n**Good details:** you stepped back from being the bottleneck; you gave others visible ownership; you changed your approach when feedback showed something wasn't working.",
+      "keyPoints": [
+        "Specific mechanism, not a list",
+        "Cost of the gap before",
+        "Adoption beyond own team",
+        "Evidence of impact",
+        "Runs without you; others own it",
+        "Grew other people's scope"
+      ],
+      "followUps": [
+        "Tell me about someone you mentored who didn't improve. What did you learn?"
+      ],
+      "redFlags": [
+        "Mentoring described only as answering questions",
+        "Process that only works while you enforce it"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "beh-033",
+      "level": "staff",
+      "topic": "Judgment",
+      "type": "behavioral",
+      "question": "Tell me about a time you recommended stopping a project, possibly one you had championed.",
+      "answer": "This tests whether you follow evidence over ego and handle the people side of a hard call.\n\n**Shape:**\n- *Context:* the project, why it started, your role in it, and how much had been invested.\n- *Signals:* what told you it wasn't working: adoption flat after a fair trial, costs rising, a cheaper alternative appeared, the business goal changed. Show you checked the data rather than reacting to one bad week.\n- *Options you weighed:* continue, shrink to a smaller version, pivot, or stop. Include sunk cost explicitly: 'the four months already spent didn't count; only the next six did.'\n- *How you made the case:* a short written recommendation with evidence, what would be lost, and what the team would do next; who you talked to first (the team, then leadership).\n- *Landing it:* how you handled the team's morale, salvaged reusable parts, wrote up lessons, and communicated to users or stakeholders.\n- *Result:* where the time went instead and what it achieved.\n\n**Staff signal:** you set kill criteria up front on later projects because of this.",
+      "keyPoints": [
+        "Evidence-based signals, fair trial",
+        "Options considered, sunk cost ignored",
+        "Written recommendation and stakeholder order",
+        "Care for the team and salvage",
+        "Outcome of redirected effort",
+        "Kill criteria on future projects"
+      ],
+      "followUps": [
+        "What if leadership had disagreed and kept the project going?"
+      ],
+      "redFlags": [
+        "Blaming others for the project failing",
+        "Only stopping things that weren't yours"
+      ],
+      "askedAt": [
+        "faang",
+        "startup"
+      ]
+    },
+    {
+      "id": "beh-034",
+      "level": "staff",
+      "topic": "Ownership",
+      "type": "behavioral",
+      "question": "Tell me about a long-term technical risk you spotted before others did. How did you get it prioritised?",
+      "answer": "Staff engineers are expected to see problems a year out and turn them into funded work.\n\n**Shape:**\n- *The risk:* what you noticed (database approaching storage or write limits, an end-of-life dependency, a security gap, a cost curve growing faster than revenue) and how you spotted it: a trend in metrics, a capacity model, reading vendor roadmaps.\n- *Making it concrete:* projected when it would hurt and how badly ('at current growth we hit the write ceiling in about 9 months; failover then takes 40 minutes'), with the assumptions stated.\n- *Turning it into a plan:* options with cost and effort, a recommended path with milestones, and a cheap first step to buy time.\n- *Getting it prioritised:* tied it to goals leadership already cared about (uptime, cost, a launch), found the right forum (planning cycle, architecture review), and agreed on trigger points for escalating.\n- *Result:* the work happened before the risk hit; numbers to show it.\n\n**Tip:** mention what you deliberately did *not* escalate. Judgment about which risks matter is part of the signal.",
+      "keyPoints": [
+        "Specific risk found through data or a model",
+        "Timeline and impact projected with assumptions",
+        "Options with a recommended path and first step",
+        "Linked to existing business goals",
+        "Right forum and escalation triggers",
+        "Prevented outcome with evidence"
+      ],
+      "followUps": [
+        "What risk did you flag that turned out not to matter?"
+      ],
+      "redFlags": [
+        "Raising alarms without a plan or numbers",
+        "Waiting for the incident to prove the point"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
       ]
     }
   ]

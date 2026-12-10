@@ -1,8 +1,8 @@
 {
   "domain": "cs-fundamentals",
   "title": "CS Fundamentals (OS, networks, DBMS)",
-  "version": "2",
-  "lastReviewed": "2026-12-10",
+  "version": "3",
+  "lastReviewed": "2026-12-11",
   "questions": [
     {
       "id": "cs-001",
@@ -956,6 +956,65 @@
       "redFlags": [
         "Saying LSM trees are strictly better for writes with no downsides",
         "Not knowing what compaction does"
+      ],
+      "askedAt": [
+        "faang",
+        "product"
+      ]
+    },
+    {
+      "id": "cs-031",
+      "level": "staff",
+      "topic": "DBMS",
+      "type": "concept",
+      "question": "Explain consistency models (linearizable, sequential, causal, read-your-writes, eventual) and how replication choices produce them. How do you choose for a product?",
+      "answer": "**Consistency models, strongest to weakest**\n| Model | Guarantee | Example of what's ruled out |\n|---|---|---|\n| **Linearizable** | Every operation appears to happen at a single instant between its start and end; everyone sees the same order, matching real time | Reading an old value after someone else's write has completed |\n| **Sequential** | All clients see one agreed order that respects each client's own order, but not necessarily real time | Two clients seeing writes in different orders |\n| **Causal** | Writes that depend on each other are seen in that order by everyone; unrelated writes may appear in any order | Seeing a reply before the message it answers |\n| **Read-your-writes** (session guarantee) | A client always sees its own earlier writes | Saving a profile and then seeing the old version |\n| **Eventual** | If writes stop, replicas converge | Nothing in the short term |\n\n**How replication gives you these**\n- **Single leader, synchronous replication or consensus (Raft/Paxos)**: linearizable reads and writes through the leader (or with lease/read-index reads). Costs latency (a quorum round trip per write) and availability during partitions: the CAP trade-off.\n- **Single leader, asynchronous replicas**: reads from replicas can be stale. Recover read-your-writes by routing a user's reads to the leader for a short time after they write, or by waiting until the replica has applied the write's log position.\n- **Leaderless with quorums** (N replicas, W write acks, R read replies, W + R > N): usually returns the latest value, but sloppy quorums, concurrent writes and clock-based conflict resolution mean it is not linearizable by itself.\n- **Multi-leader / multi-region writes**: conflicts are inevitable; you need resolution (last-writer-wins loses data; CRDTs or app-level merges keep it). Causal consistency needs tracking dependencies (version vectors).\n\n**Choosing for a product**\n- Money movement, inventory reservation, uniqueness (usernames), locks and leader election: **linearizable**, accept the latency.\n- User-visible edits: at least **read-your-writes**, so the product doesn't look broken.\n- Comments, chat, collaborative apps: **causal** ordering matters.\n- Feeds, counters, analytics, caches: **eventual** is fine and much cheaper.\n- Mix them per feature in one system, and write the guarantee down in the API contract.",
+      "keyPoints": [
+        "Accurate definitions and the anomaly each prevents",
+        "Linearizable vs sequential (real time)",
+        "Consensus/synchronous leader gives linearizability at a latency cost",
+        "Async replicas: stale reads; fixes for read-your-writes",
+        "Quorums W+R>N are not automatically linearizable",
+        "Multi-leader conflicts: LWW vs CRDTs",
+        "Choose per feature by business impact"
+      ],
+      "followUps": [
+        "A user changes their password and is still logged in on another device for 30 seconds. Which guarantee is missing, and how do you fix it?",
+        "Why can't you get linearizability and full availability during a network partition?"
+      ],
+      "redFlags": [
+        "Calling quorum reads 'strongly consistent' without caveats",
+        "Picking one consistency level for the whole product"
+      ],
+      "askedAt": [
+        "faang",
+        "fintech"
+      ]
+    },
+    {
+      "id": "cs-032",
+      "level": "staff",
+      "topic": "Operating systems",
+      "type": "debugging",
+      "question": "A service's p99 latency spikes every few minutes, but average CPU is only 30%. Walk through finding the cause from the runtime down to the kernel and network.",
+      "answer": "**Periodic spikes with spare CPU usually mean something is pausing or throttling the process, not that it's busy.** Correlate spike timestamps with metrics at each layer.\n\n**1. Is it the service or a dependency?** Compare server-side latency with downstream call latency (traces). If a database or cache call spikes at the same time, follow that instead.\n\n**2. Runtime pauses**\n- **Garbage collection:** GC logs or runtime metrics (JVM GC pauses, Go GC, Node `--trace-gc` or perf hooks). Pauses lining up with spikes point to heap size or allocation rate.\n- Periodic in-process jobs: cache rebuilds, log rotation, metrics flushes, cron-like timers holding a lock.\n\n**3. CPU throttling in containers.** Average CPU can be 30% while the container hits its **CFS quota** in short bursts. Check `nr_throttled` / `throttled_time` in the cgroup's `cpu.stat`. Fix by raising or removing CPU limits, or by reducing thread pools sized for the host's cores instead of the quota.\n\n**4. Memory and disk**\n- Swapping or major page faults (`vmstat`, `sar -B`); memory pressure and page-cache eviction; transparent huge page compaction stalls.\n- Disk I/O stalls from periodic flushes, backups or noisy neighbours on shared storage (`iostat` await).\n\n**5. Scheduling and noisy neighbours.** Other workloads on the same node bursting; CPU steal time on VMs (`%st` in `top`/`mpstat`).\n\n**6. Network.** TCP retransmits and timeouts (`ss -ti`, `netstat -s`), connection pool exhaustion, DNS lookups timing out periodically, conntrack table full, NIC interrupts pinned to one CPU.\n\n**Method:** pick one spike, gather everything at that timestamp, form one hypothesis, test it by changing one thing (remove CPU limit on one pod, tune GC on a canary). Use continuous profiling or `perf`/eBPF tools (e.g. `offcputime`, `runqlat`) to see where threads wait, not just where they run.",
+      "keyPoints": [
+        "Spikes with spare CPU suggest pauses or throttling",
+        "Separate service time from dependency time",
+        "GC pauses and periodic in-process work",
+        "Container CFS quota throttling (cpu.stat)",
+        "Swap, page faults, THP, disk stalls",
+        "Noisy neighbours and steal time",
+        "Retransmits, DNS, pool exhaustion, conntrack",
+        "Correlate, one hypothesis at a time, off-CPU profiling"
+      ],
+      "followUps": [
+        "Throttling is confirmed but removing limits isn't allowed. What else can you do?",
+        "How would you build alerting that catches this before users do?"
+      ],
+      "redFlags": [
+        "Scaling out without knowing the cause",
+        "Looking only at average CPU"
       ],
       "askedAt": [
         "faang",

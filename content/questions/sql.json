@@ -1,8 +1,8 @@
 {
   "domain": "sql",
   "title": "SQL (hands-on queries)",
-  "version": "2",
-  "lastReviewed": "2026-12-10",
+  "version": "3",
+  "lastReviewed": "2026-12-11",
   "notes": "Queries use PostgreSQL syntax. Practise by running them on a local Postgres with seeded data.",
   "questions": [
     {
@@ -854,6 +854,66 @@
           "level": "SDE 2",
           "source": "https://leetcode.com/discuss/post/7603671/paypay-sde-2-interview-experience-feb-20-uelh/"
         }
+      ]
+    },
+    {
+      "id": "sql-031",
+      "level": "staff",
+      "topic": "Data modeling",
+      "type": "design",
+      "question": "Design a double-entry ledger in Postgres. Enforce that every journal entry balances, and write queries for an account's balance and a trial balance.",
+      "answer": "**Model:** a journal entry groups postings; each posting moves an amount on one account. Positive = debit, negative = credit; every entry's postings must sum to zero.\n\n```sql\nCREATE TABLE accounts (\n  id       bigint PRIMARY KEY,\n  name     text NOT NULL,\n  type     text NOT NULL CHECK (type IN ('asset','liability','equity','income','expense')),\n  currency char(3) NOT NULL\n);\n\nCREATE TABLE journal_entries (\n  id              bigint PRIMARY KEY,\n  occurred_at     timestamptz NOT NULL,\n  description     text NOT NULL,\n  idempotency_key text NOT NULL UNIQUE\n);\n\nCREATE TABLE postings (\n  id         bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n  entry_id   bigint NOT NULL REFERENCES journal_entries(id),\n  account_id bigint NOT NULL REFERENCES accounts(id),\n  amount     numeric(20,4) NOT NULL CHECK (amount <> 0)\n);\nCREATE INDEX ON postings (account_id, entry_id);\n```\n\n**Balanced entries, checked at commit** (so you can insert the postings one by one inside a transaction):\n```sql\nCREATE FUNCTION check_entry_balanced() RETURNS trigger AS $$\nBEGIN\n  IF (SELECT COALESCE(SUM(amount), 0) FROM postings WHERE entry_id = NEW.entry_id) <> 0 THEN\n    RAISE EXCEPTION 'journal entry % is not balanced', NEW.entry_id;\n  END IF;\n  RETURN NULL;\nEND $$ LANGUAGE plpgsql;\n\nCREATE CONSTRAINT TRIGGER postings_balanced\n  AFTER INSERT OR UPDATE ON postings\n  DEFERRABLE INITIALLY DEFERRED\n  FOR EACH ROW EXECUTE FUNCTION check_entry_balanced();\n```\n\n**Balance of one account as of a time:**\n```sql\nSELECT COALESCE(SUM(p.amount), 0) AS balance\nFROM postings p\nJOIN journal_entries e ON e.id = p.entry_id\nWHERE p.account_id = $1 AND e.occurred_at <= $2;\n```\n\n**Trial balance** (per currency it must be zero):\n```sql\nSELECT a.currency, SUM(p.amount) AS total\nFROM postings p JOIN accounts a ON a.id = p.account_id\nGROUP BY a.currency;\n```\n\n**Staff-level points**\n- **Append-only:** no UPDATE or DELETE on postings (revoke them); fix mistakes with a reversing entry so history stays auditable.\n- **Money as `numeric`**, never float; one currency per entry, with FX through explicit conversion accounts.\n- **Idempotency key** on entries so a retried payment doesn't post twice.\n- **Scale:** summing all postings gets slow; keep a balances table updated in the same transaction (lock the row with `SELECT … FOR UPDATE` to check overdrafts) or periodic balance snapshots plus postings since the snapshot.\n- Reconcile the balances table against postings regularly (see sql-027).",
+      "keyPoints": [
+        "Entries and postings, signed amounts summing to zero",
+        "Deferred constraint trigger checks balance at commit",
+        "Balance as-of query; trial balance per currency is zero",
+        "Append-only with reversing entries",
+        "numeric for money; one currency per entry",
+        "Idempotency key",
+        "Balance snapshots or locked balance rows at scale"
+      ],
+      "followUps": [
+        "Two transfers debit the same account at the same moment. How do you prevent an overdraft?",
+        "How would you support balances in many currencies?"
+      ],
+      "redFlags": [
+        "A single balance column updated without a ledger",
+        "Floating-point amounts",
+        "Editing or deleting postings to fix mistakes"
+      ],
+      "askedAt": [
+        "fintech",
+        "faang"
+      ]
+    },
+    {
+      "id": "sql-032",
+      "level": "staff",
+      "topic": "Query performance",
+      "type": "design",
+      "question": "Dashboards query a 2-billion-row events table (tenant, time, type, amount) and must respond in under a second. Walk through how you'd get there in Postgres, and when you'd move to another store.",
+      "answer": "**1. Know the queries.** Dashboards are usually 'counts and sums per tenant per day/hour for a date range, filtered by type'. That shape decides everything.\n\n**2. Partition by time** so queries touch only recent data and old data is cheap to drop:\n```sql\nCREATE TABLE events (\n  id          bigint NOT NULL,\n  tenant_id   bigint NOT NULL,\n  occurred_at timestamptz NOT NULL,\n  type        text NOT NULL,\n  amount      numeric\n) PARTITION BY RANGE (occurred_at);\n\nCREATE TABLE events_2026_12 PARTITION OF events\n  FOR VALUES FROM ('2026-12-01') TO ('2027-01-01');\n```\nPartition pruning skips months outside the range; retention becomes `DROP TABLE` instead of a huge `DELETE`.\n\n**3. Index for the access path.** A B-tree on `(tenant_id, occurred_at)` serves per-tenant range scans. For append-only, time-ordered data a **BRIN** index on `occurred_at` is tiny and very effective for range filters across all tenants.\n\n**4. Pre-aggregate: the real answer.** Raw scans of millions of rows won't reliably hit 1 s. Keep a rollup table and have dashboards read it:\n```sql\nCREATE TABLE daily_event_totals (\n  tenant_id bigint NOT NULL,\n  day       date   NOT NULL,\n  type      text   NOT NULL,\n  events    bigint NOT NULL,\n  amount    numeric NOT NULL,\n  PRIMARY KEY (tenant_id, day, type)\n);\n\n-- Recompute whole UTC days, so reruns are safe\nINSERT INTO daily_event_totals (tenant_id, day, type, events, amount)\nSELECT tenant_id, (occurred_at AT TIME ZONE 'UTC')::date, type, count(*), COALESCE(sum(amount), 0)\nFROM events\nWHERE occurred_at >= $1 AND occurred_at < $2\nGROUP BY 1, 2, 3\nON CONFLICT (tenant_id, day, type)\nDO UPDATE SET events = EXCLUDED.events, amount = EXCLUDED.amount;\n```\nRun it every few minutes for today and re-run the last few days to absorb late events. Hourly rollups for recent data, daily for history. (A materialized view works too, but `REFRESH` recomputes everything.)\n\n**5. Operate it:** read replicas for dashboard traffic, `statement_timeout` for ad-hoc queries, and caching of popular dashboard queries.\n\n**When to move:** if users need arbitrary group-bys over raw events, high-cardinality filters, or ingest at hundreds of thousands of rows per second, a **columnar analytics store** (ClickHouse, BigQuery, Snowflake, Druid, or a Postgres columnar extension) is the right tool. Stream events into it (CDC or a queue) and keep Postgres for transactional data.",
+      "keyPoints": [
+        "Start from the dashboard query shapes",
+        "Range partitioning by time; pruning and cheap retention",
+        "B-tree for tenant+time; BRIN for append-only time ranges",
+        "Rollup tables recomputed per whole period, idempotent upserts",
+        "Handle late events by recomputing recent periods",
+        "Replicas, timeouts and caching",
+        "Columnar store for ad-hoc analytics at scale"
+      ],
+      "followUps": [
+        "A tenant with 40% of all events makes their dashboard slow. What do you do?",
+        "How do you backfill rollups after fixing a bug in the aggregation?"
+      ],
+      "redFlags": [
+        "Adding indexes on every column",
+        "Aggregating raw events on every dashboard load",
+        "Incremental `+=` rollups that double count on reruns"
+      ],
+      "askedAt": [
+        "product",
+        "faang"
       ]
     }
   ]
