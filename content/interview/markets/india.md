@@ -10,7 +10,7 @@
 | Product unicorns and growth-stage startups | Flipkart, Swiggy, Zomato, Razorpay, CRED, Zerodha, Meesho, PhonePe | DSA, **machine coding** (90–120 min, working code), LLD, HLD for SDE2+, hiring manager | Machine coding and LLD are often the deciding rounds |
 | Global capability centres (GCCs) | Bank, retail and SaaS tech centres (JPMorgan, Goldman Sachs, Walmart Global Tech, Target, many US SaaS firms) | HackerRank-style assessment, 2–3 technical rounds, managerial, HR | Solid fundamentals, communication with overseas teams |
 | AI startups and AI teams | Funded GenAI startups, AI teams inside product companies | Practical LLM build or take-home, system design with RAG/agents, DSA lighter | A deployed AI project you can defend |
-| IT services and consulting | TCS, Infosys, Wipro, Accenture, Cognizant | Aptitude + coding test, technical, HR | Breadth; useful as a fallback or for a first job |
+| IT services and consulting | TCS, Infosys, Wipro, Accenture, Cognizant | [Aptitude + coding test](../online-assessment.md), technical, HR | Breadth; useful as a fallback or for a first job |
 
 Machine coding is far more common in India than in the US. Practise the [machine-coding bank](../../questions/machine-coding.json) and the [timed machine-coding project](../../projects/projects.json) under real time limits.
 
