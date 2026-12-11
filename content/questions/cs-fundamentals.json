@@ -734,6 +734,22 @@
       "askedAt": [
         "faang",
         "product"
+      ],
+      "reported": [
+        {
+          "company": "Meta",
+          "year": 2020,
+          "round": "Onsite networking round (TCP congestion control)",
+          "level": "Production engineer (London)",
+          "source": "https://leetcode.com/discuss/post/707265/facebook-apple-amazon-production-engineer-ee-sre-sysde-london-may-2020-offer/"
+        },
+        {
+          "company": "Apple",
+          "year": 2020,
+          "round": "Onsite (TCP congestion control, retransmission, segmentation)",
+          "level": "Site reliability engineer (London)",
+          "source": "https://leetcode.com/discuss/post/707265/facebook-apple-amazon-production-engineer-ee-sre-sysde-london-may-2020-offer/"
+        }
       ]
     },
     {

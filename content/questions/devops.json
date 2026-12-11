@@ -43,6 +43,13 @@
           "round": "Round 2, technical (what happens when you enter google.com)",
           "level": "Campus hire",
           "source": "https://leetcode.com/discuss/post/6989249/watchguard-technologies-interview-experi-c2ya/"
+        },
+        {
+          "company": "eBay",
+          "year": 2026,
+          "round": "Bar raiser (what happens when you open google.com)",
+          "level": "Cloud SRE",
+          "source": "https://leetcode.com/discuss/post/8159896/ebay-bangalore-cloud-sre-interview-exper-vnhk/"
         }
       ]
     },
@@ -344,6 +351,15 @@
       "askedAt": [
         "product",
         "faang"
+      ],
+      "reported": [
+        {
+          "company": "Meta",
+          "year": 2020,
+          "round": "Linux phone screen (find the cause of a slow MySQL server)",
+          "level": "Production engineer (London)",
+          "source": "https://leetcode.com/discuss/post/707265/facebook-apple-amazon-production-engineer-ee-sre-sysde-london-may-2020-offer/"
+        }
       ]
     },
     {
@@ -803,6 +819,15 @@
         "startup",
         "product",
         "faang"
+      ],
+      "reported": [
+        {
+          "company": "eBay",
+          "year": 2026,
+          "round": "Bar raiser (TCP vs UDP vs QUIC)",
+          "level": "Cloud SRE",
+          "source": "https://leetcode.com/discuss/post/8159896/ebay-bangalore-cloud-sre-interview-exper-vnhk/"
+        }
       ]
     },
     {
@@ -869,6 +894,13 @@
           "round": "Phone screen (how ls -l works, inodes, file descriptors, system calls)",
           "level": "SRE",
           "source": "https://reliabilitywhisperer.substack.com/p/06-2024apple-sre-interview-experience"
+        },
+        {
+          "company": "Meta",
+          "year": 2020,
+          "round": "Onsite Linux round (process creation, system calls, signals, file descriptors)",
+          "level": "Production engineer (London)",
+          "source": "https://leetcode.com/discuss/post/707265/facebook-apple-amazon-production-engineer-ee-sre-sysde-london-may-2020-offer/"
         }
       ]
     },

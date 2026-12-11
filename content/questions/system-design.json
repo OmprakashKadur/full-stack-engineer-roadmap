@@ -78,6 +78,13 @@
           "round": "System design (rate limiter)",
           "level": "Cloud AI Engineer",
           "source": "https://leetcode.com/discuss/post/8559932/teradata-cloud-ai-engineer-interview-exp-ic79/"
+        },
+        {
+          "company": "Meta",
+          "year": 2020,
+          "round": "Onsite system design (second half: rate limiting and protection from abuse)",
+          "level": "Production engineer (London)",
+          "source": "https://leetcode.com/discuss/post/707265/facebook-apple-amazon-production-engineer-ee-sre-sysde-london-may-2020-offer/"
         }
       ]
     },
@@ -1212,6 +1219,15 @@
       "askedAt": [
         "faang",
         "product"
+      ],
+      "reported": [
+        {
+          "company": "Okta",
+          "year": 2024,
+          "round": "System design (ride sharing like Uber, services only)",
+          "level": "Senior software engineer",
+          "source": "https://leetcode.com/discuss/post/5871983/Okta-Senior-Software-Engineer/"
+        }
       ]
     },
     {

@@ -296,6 +296,15 @@
       "askedAt": [
         "product",
         "faang"
+      ],
+      "reported": [
+        {
+          "company": "C3.ai",
+          "year": 2022,
+          "round": "System design with a forward deployed engineer (design an elevator)",
+          "level": "Forward deployed software engineer, new grad",
+          "source": "https://leetcode.com/discuss/post/1988156/c3ai-forward-deployed-software-engineer-early-professional-redwood-city-april-2022/"
+        }
       ]
     },
     {
