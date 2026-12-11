@@ -12,14 +12,14 @@
       "description": "JS/TS internals, React and Next.js, browser, performance, accessibility, frontend architecture.",
       "tracks": ["full-stack"],
       "topics": ["JavaScript", "TypeScript", "React", "Next.js", "CSS", "Web platform", "Performance", "Accessibility", "Testing", "Security", "Frontend system design", "Architecture", "Platform"],
-      "target": { "total": 44, "junior": 8, "mid": 15, "senior": 10, "staff": 4 }
+      "target": { "total": 48, "junior": 8, "mid": 15, "senior": 10, "staff": 4 }
     },
     {
       "id": "backend", "prefix": "be", "order": 20, "title": "Backend, APIs & Databases",
       "description": "Node.js, API design, databases, caching, messaging, reliability and backend architecture.",
       "tracks": ["full-stack"],
       "topics": ["Node.js", "Web", "API design", "Auth", "Databases", "Caching", "Messaging", "Distributed systems", "Reliability", "Performance", "Security", "Architecture"],
-      "target": { "total": 44, "junior": 8, "mid": 15, "senior": 10, "staff": 4 }
+      "target": { "total": 48, "junior": 8, "mid": 15, "senior": 10, "staff": 4 }
     },
     {
       "id": "sql", "prefix": "sql", "order": 25, "title": "SQL (hands-on queries)",
@@ -89,14 +89,14 @@
       "description": "Linux, networking, containers, CI/CD, Kubernetes, Terraform, cloud, SRE and platform.",
       "tracks": ["devops"],
       "topics": ["Linux", "Networking", "Git", "Containers", "CI/CD", "Deployments", "Kubernetes", "Terraform", "AWS", "Cloud", "Security", "SRE", "Incidents", "Debugging", "Platform", "AI infrastructure"],
-      "target": { "total": 50, "junior": 10, "mid": 20, "senior": 14, "staff": 5 }
+      "target": { "total": 56, "junior": 10, "mid": 20, "senior": 14, "staff": 5 }
     },
     {
       "id": "security", "prefix": "sec", "order": 75, "title": "Security",
       "description": "AuthN/Z, web and API security, cloud security, threat modelling, supply chain and AI security.",
       "tracks": ["full-stack", "devops", "genai", "fde"],
       "topics": ["Authentication", "Authorization", "Web security", "Cloud & infra security", "Cryptography", "Threat modeling", "Supply chain", "AI security"],
-      "target": { "total": 30, "junior": 6, "mid": 12, "senior": 9, "staff": 3 }
+      "target": { "total": 31, "junior": 6, "mid": 12, "senior": 9, "staff": 3 }
     },
     {
       "id": "dsa", "prefix": "dsa", "order": 80, "title": "DSA patterns",

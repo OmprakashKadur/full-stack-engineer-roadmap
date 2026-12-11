@@ -1,8 +1,8 @@
 {
   "domain": "security",
   "title": "Security",
-  "version": "2",
-  "lastReviewed": "2026-12-10",
+  "version": "3",
+  "lastReviewed": "2026-12-11",
   "questions": [
     {
       "id": "sec-001",
@@ -930,6 +930,39 @@
         "india",
         "europe-uk",
         "us-remote"
+      ]
+    },
+    {
+      "id": "sec-031",
+      "level": "mid",
+      "topic": "Authentication",
+      "type": "design",
+      "question": "What are passkeys, why can't they be phished, and how would you add them to a site that uses passwords?",
+      "answer": "**A passkey replaces the password with a key pair.** Your device keeps a private key; the site stores only the public key. You unlock it with a fingerprint, face or PIN. (The browser feature is called **WebAuthn**.)\n\n**Signing in**\n\n1. The server sends a **challenge**: random, used once.\n2. The browser asks the device, and the person unlocks it.\n3. The device **signs** the challenge together with the site's address.\n4. The server checks the signature with the stored public key.\n\n**Why phishing fails:** the *browser* ties the key to the real domain. On `paypa1.com`, the passkey for `paypal.com` simply isn't offered, and the address is part of what's signed. **The person can't make the mistake, because they're never asked to judge.** One-time codes don't have this: people type those into fake sites too.\n\n**Why a leaked database matters less:** it holds only public keys. Nothing to crack.\n\n**What the server must check (use a library, such as SimpleWebAuthn)**\n\n- The challenge is the one we sent, unused and recent\n- The origin and site id are ours\n- The signature is valid\n- The person was verified, if you require it\n\n```sql\nCREATE TABLE passkeys (\n  credential_id bytea PRIMARY KEY,\n  user_id       bigint NOT NULL REFERENCES users,\n  public_key    bytea NOT NULL,\n  name          text,                      -- \"Asha's iPhone\"\n  backed_up     boolean,                   -- synced to iCloud, Google or a password manager\n  created_at    timestamptz DEFAULT now(),\n  last_used_at  timestamptz\n);\n```\n\nSeveral per person: people have several devices.\n\n**Rolling it out**\n\n1. **Offer it after a normal sign-in:** \"Next time, use your fingerprint?\" Don't put it in front of sign-up.\n2. Show passkeys in the username box's autofill, so there's no new button to understand.\n3. Let people list, name and remove them.\n4. Keep passwords while people switch. Later, let accounts with two passkeys remove theirs.\n\n**The hard part is recovery. Your security equals your weakest way in.** If losing a phone means \"click a link in an email\", attackers will simply do that. Good options: synced passkeys (most people lose nothing), a second passkey, printed recovery codes, and for valuable accounts a delay plus an alert to all devices before a reset takes effect.\n\n**Limits:** moving between ecosystems can be awkward; shared and work computers need a plan; and malware on the device can still steal the **session cookie** after sign-in.",
+      "keyPoints": [
+        "Key pair: private on the device, public on the server",
+        "Sign a one-time challenge",
+        "Browser ties the key to the domain, so phishing fails",
+        "A leaked database has nothing to crack",
+        "Check challenge, origin and signature",
+        "Several passkeys per user",
+        "Offer after sign-in",
+        "Recovery is the weakest link"
+      ],
+      "followUps": [
+        "Someone loses their only device. Walk through recovery.",
+        "Does a passkey count as two factors?",
+        "Why must each challenge be used only once?"
+      ],
+      "redFlags": [
+        "'The fingerprint is sent to the server'",
+        "Strong passkeys with weak email recovery",
+        "Writing the verification yourself"
+      ],
+      "askedAt": [
+        "product",
+        "fintech",
+        "faang"
       ]
     }
   ]

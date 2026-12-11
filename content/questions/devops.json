@@ -1,7 +1,7 @@
 {
   "domain": "devops",
   "title": "DevOps, Kubernetes, Cloud & SRE",
-  "version": "4",
+  "version": "5",
   "lastReviewed": "2026-12-11",
   "questions": [
     {
@@ -1504,6 +1504,185 @@
       "askedAt": [
         "faang",
         "product"
+      ]
+    },
+    {
+      "id": "ops-051",
+      "level": "mid",
+      "topic": "Kubernetes",
+      "type": "concept",
+      "question": "What is Helm, how does it differ from Kustomize, and how do you deal with an upgrade that fails half-way?",
+      "answer": "**Helm is a package manager for Kubernetes.** A **chart** is a folder of YAML templates, with **values** filled in per environment. An installed chart is a **release**, with numbered revisions.\n\n```yaml\n# templates/deployment.yaml (part)\nspec:\n  replicas: {{ .Values.replicas }}\n  template:\n    metadata:\n      annotations:\n        # Restarts the pods when the ConfigMap changes. Without this, they keep the old settings.\n        checksum/config: {{ include (print $.Template.BasePath \"/configmap.yaml\") . | sha256sum }}\n    spec:\n      containers:\n        - name: app\n          image: \"{{ .Values.image.repository }}:{{ required \"set image.tag\" .Values.image.tag }}\"\n          resources: {{- toYaml .Values.resources | nindent 12 }}\n```\n\n```bash\nhelm template ./chart -f values-prod.yaml | kubeconform -strict   # check without a cluster\nhelm upgrade --install api ./chart -f values-prod.yaml \\\n  --set image.tag=3f1dc77 --atomic --timeout 5m\n```\n\n| | Helm | Kustomize |\n|---|---|---|\n| Method | Templates with variables | Plain YAML, plus patches per environment |\n| Good for | Software you share or install from others | Your own apps with small differences |\n| Weak at | Templated YAML is hard to read (indentation bugs) | Little logic; no packages |\n| Built into kubectl | No | Yes (`kubectl apply -k`) |\n\nCommon answer: **Helm for other people's software, either for your own.**\n\n**When an upgrade fails**\n\n1. `--atomic` waits until pods are ready, and **rolls back by itself** if they aren't. Without it, Helm reports success as soon as the API accepts the YAML, even if every pod is crashing. (Helm 4 renames this flag to `--rollback-on-failure`.)\n2. Find out why: `helm status`, `kubectl get events`, pod logs.\n3. By hand: `helm history api`, then `helm rollback api 12`.\n4. \"Another operation is in progress\" means an earlier run was killed and left the release **pending**. Roll back to the last good revision.\n\n**What rollback doesn't undo: your database.** If the failed version ran a migration, the old code meets the new schema. That's why migrations must be **backward compatible** (add first, remove in a later release). Also, Helm **never upgrades CRDs** placed in a chart's `crds/` folder; do those separately.\n\n**Don't** put secrets in values files (use External Secrets or SOPS), or let `latest` be the image tag.",
+      "keyPoints": [
+        "Chart, values, release, revisions",
+        "Kustomize patches plain YAML",
+        "--atomic waits and rolls back",
+        "Success otherwise only means accepted",
+        "Rollback doesn't undo migrations",
+        "Checksum annotation restarts pods on config change",
+        "CRDs aren't upgraded",
+        "No secrets in values"
+      ],
+      "followUps": [
+        "With Argo CD, who does the rollback: Helm or Git?",
+        "How would you test a chart in CI?"
+      ],
+      "redFlags": [
+        "Upgrading without waiting for pods",
+        "Thinking rollback restores the database"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "ops-052",
+      "level": "mid",
+      "topic": "SRE",
+      "type": "scenario",
+      "question": "Add OpenTelemetry to ten microservices. What do you instrument, what is the Collector for, and how do you keep the cost under control?",
+      "answer": "**OpenTelemetry (OTel) is the standard way to produce traces, metrics and logs.** Instrument once, send anywhere: changing vendor means changing configuration, not code.\n\n**Words:** a **trace** is one request's journey; a **span** is one step of it, with a start, an end and attributes. The trace id travels between services in the `traceparent` HTTP header.\n\n**What to instrument, in order**\n\n1. **Automatic first.** The OTel agent or SDK covers HTTP, databases and queues without code changes. That's 80% of the value in a day.\n2. **Set `service.name`, version and environment** on everything. Without a name, every service shows as \"unknown\".\n3. **Then a few spans by hand** around business steps (\"charge card\") with useful attributes (`order.id`).\n4. **Put the trace id in every log line,** so you can go from an error to its trace.\n\n**Where traces break:** usually at a **queue**. The header isn't passed on automatically by every library, so put it in the message yourself and read it in the consumer. Other suspects: a proxy that strips headers, and background threads.\n\n**The Collector** is a small service between your apps and the vendor:\n\n```yaml\nreceivers:  { otlp: { protocols: { grpc: {}, http: {} } } }\nprocessors:\n  memory_limiter: { check_interval: 1s, limit_mib: 512 }\n  tail_sampling:\n    decision_wait: 10s\n    policies:\n      - { name: errors, type: status_code, status_code: { status_codes: [ERROR] } }\n      - { name: slow,   type: latency,     latency: { threshold_ms: 1000 } }\n      - { name: rest,   type: probabilistic, probabilistic: { sampling_percentage: 5 } }\n  batch: {}\nexporters:  { otlp: { endpoint: \"tempo:4317\", tls: { insecure: true } } }\nservice:\n  pipelines:\n    traces: { receivers: [otlp], processors: [memory_limiter, tail_sampling, batch], exporters: [otlp] }\n```\n\nWhy have one: apps send once and move on; vendor keys live in one place; and it can filter, remove personal data and retry.\n\n**Controlling cost**\n\n- **Head sampling** decides at the start (keep 10%): cheap, but throws away 90% of errors too.\n- **Tail sampling** (above) decides at the end: **keep all errors and slow requests, and 5% of the rest.** The catch: all spans of a trace must reach the **same** Collector, so put a layer in front that routes by trace id.\n- Drop health checks.\n- **Never put user ids in metric labels.** Each distinct value becomes a separate series. Put them on spans instead.\n\n**Safe rollout:** one service first. Measure the overhead (usually a few percent), and make sure that if the Collector dies, the app carries on and just drops the data.",
+      "keyPoints": [
+        "Vendor-neutral standard",
+        "Trace, span, traceparent",
+        "Automatic instrumentation first",
+        "Set service.name",
+        "Context breaks at queues",
+        "Collector: filter, sample, route",
+        "Tail sampling keeps errors and slow requests",
+        "High-cardinality values go on spans, not metric labels"
+      ],
+      "followUps": [
+        "A trace stops at the message queue. How do you fix it?",
+        "How would you get logs, metrics and traces to link to each other in Grafana?"
+      ],
+      "redFlags": [
+        "Keeping 100% of traces at high volume",
+        "The app failing because telemetry is down",
+        "User ids as metric labels"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "ops-053",
+      "level": "senior",
+      "topic": "Networking",
+      "type": "scenario",
+      "question": "A colleague wants to add a service mesh (Istio or Linkerd) for 30 microservices. What would it give you, what does it cost, and would you do it?",
+      "answer": "**What it is:** proxies that carry all traffic *between* your services, so every service gets the same networking features without code changes. Traditionally each pod gets its own proxy (a **sidecar**). Newer designs share one per node (Istio's **ambient** mode). A control plane configures them all.\n\n**What you get**\n\n| | What | Without a mesh |\n|---|---|---|\n| **Security** | Encryption between services, with proof of who's calling (**mTLS**), and rules such as \"only orders may call payments\" | Certificates in every service |\n| **Reliability** | Timeouts, retries, circuit breaking | A library per language |\n| **Traffic control** | \"Send 5% to v2\" | Only by number of pods |\n| **Visibility** | Request rate, errors and delay for every pair of services | OpenTelemetry |\n\n**What it costs**\n\n- **Every call passes through two proxies** (in sidecar mode): a millisecond or so each way, and around 50–100 MB of memory per pod. With 300 pods that's 15–30 GB.\n- **A hard new thing to debug.** A request fails: was it the app, the proxy, a policy or a certificate?\n- **Upgrades** touch every service at once.\n- Someone must own it. Realistically, part of a person's job.\n\n**Would I? I'd ask what problem we have.**\n\n| Problem | Try first |\n|---|---|\n| \"We need encryption between services\" | Cilium's or your cloud's network encryption |\n| \"Only A may call B\" | NetworkPolicies |\n| \"Canary releases\" | Argo Rollouts with your ingress |\n| \"We can't see what calls what\" | OpenTelemetry |\n| \"Retries in five languages\" | Now a mesh helps |\n| \"An auditor requires mTLS with identity everywhere\" | **Now a mesh is the right answer** |\n\n**One** of these rarely justifies it; **three or more** usually does. For 30 services in one language with no compliance demand: **not yet**. If we do, Linkerd or Istio ambient, as the lightest.\n\n**If yes, how to roll it out**\n\n1. One unimportant namespace. Measure delay and memory.\n2. mTLS in **permissive** mode (accepts both), so nothing breaks. Watch until no plain traffic is left.\n3. Then **strict**, one namespace at a time.\n4. Traffic rules last.\n\n**Traps that cause outages**\n\n- **Retries multiply.** App retries 3 times, the mesh 3 times, across three services: one failure becomes hundreds of calls. Retry in **one** layer only, with a budget.\n- **Start-up order:** the app calls out before its proxy is ready. Use native sidecar containers.\n- **Jobs that never finish,** because the old-style sidecar keeps running.",
+      "keyPoints": [
+        "Proxies between services; control plane configures them",
+        "mTLS, retries, traffic splitting, visibility",
+        "Costs delay, memory and complexity",
+        "Start from the problem; simpler tools may do",
+        "Permissive mTLS first, then strict",
+        "Retry in one layer only",
+        "Ambient mode avoids sidecars"
+      ],
+      "followUps": [
+        "After enabling strict mTLS, a health check starts failing. Why?",
+        "How is this different from an API gateway?"
+      ],
+      "redFlags": [
+        "'Microservices need a mesh'",
+        "No mention of the cost of running it",
+        "Strict mode on day one"
+      ],
+      "askedAt": [
+        "product",
+        "faang"
+      ]
+    },
+    {
+      "id": "ops-054",
+      "level": "mid",
+      "topic": "Cloud",
+      "type": "scenario",
+      "question": "You know AWS and join a team on Azure or Google Cloud. What maps across directly, and which differences will trip you up?",
+      "answer": "**About 80% is the same idea with another name.**\n\n| What | AWS | Azure | Google Cloud |\n|---|---|---|---|\n| Virtual machines | EC2 | Virtual Machines | Compute Engine |\n| Kubernetes | EKS | AKS | GKE |\n| Containers without servers | Fargate | Container Apps | Cloud Run |\n| Functions | Lambda | Functions | Cloud Run functions |\n| Files (objects) | S3 | Blob Storage | Cloud Storage |\n| Managed Postgres | RDS, Aurora | Database for PostgreSQL | Cloud SQL, AlloyDB |\n| Queue | SQS | Service Bus | Pub/Sub |\n| Identity for code | IAM role | Managed identity | Service account |\n| Secrets | Secrets Manager | Key Vault | Secret Manager |\n| Monitoring | CloudWatch | Monitor | Cloud Monitoring |\n| Data warehouse | Redshift | Fabric, Synapse | BigQuery |\n\n**The differences that matter**\n\n1. **What contains your resources.** AWS: an **account** is the wall. Azure: **subscriptions**, and inside them **resource groups**; deleting a group deletes everything in it. Google: **projects**. So \"one account per environment\" becomes one subscription, or one project.\n\n2. **Permissions inherit in Azure and Google.** A role given on a folder or subscription applies to everything below. You must look *up* the tree to know who can do what. In AWS, policies attach to the identity and an explicit deny always wins.\n\n3. **Networks.** An AWS VPC belongs to one **region** and each subnet to one **zone**. **A Google VPC is global** and its subnets regional. Azure's are regional, and subnets span zones.\n\n4. **Firewall rules.** AWS security groups attach to a machine and only *allow*. Google's are network-wide rules with priorities, aimed by tag or service account. Azure's have numbered priorities with allow and deny.\n\n5. **Getting keys out of code** is the same idea: let the platform prove who the code is (**OIDC / workload identity**). Keys in files are wrong on all three.\n\n**What carries over completely:** Linux, Docker, Kubernetes, Terraform (same language, different resources), networking basics, least privilege, SLOs.\n\n**My first two weeks:** read the Terraform; find how accounts, networks and identity are organised; deploy something small; read the last three postmortems; look at the bill by service.\n\n**In an interview,** don't pretend. *\"I've done this on AWS with X. I believe the Azure equivalent is Y, and I'd check how Z behaves\"* earns more trust than a bluff.",
+      "keyPoints": [
+        "Most services map directly",
+        "Account vs subscription vs project",
+        "Permissions inherit down the tree in Azure and Google",
+        "Google VPCs are global",
+        "Firewall models differ",
+        "Workload identity everywhere",
+        "Be honest about what you'd check"
+      ],
+      "followUps": [
+        "Should a company run on two clouds at once? Why, or why not?",
+        "How would you give a GitHub Actions job access to Google Cloud without a key?"
+      ],
+      "redFlags": [
+        "Claiming they're all identical",
+        "Copying an AWS design across without checking",
+        "Bluffing about experience"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "ops-055",
+      "level": "junior",
+      "topic": "Platform",
+      "type": "concept",
+      "question": "What is Ansible, how is it different from Terraform, and what does idempotent mean in practice?",
+      "answer": "**Terraform creates the servers; Ansible sets up what's on them.**\n\n| | Terraform | Ansible |\n|---|---|---|\n| Job | Create cloud resources: networks, machines, databases | Configure machines: packages, files, services |\n| Style | Describe the end result | A list of steps, most of which check first |\n| Remembers what it made | Yes (a state file) | No: it looks at the machine each time |\n| Needs on the server | Nothing | Nothing but SSH and Python |\n\n```yaml\n- name: Set up web servers\n  hosts: web\n  become: true                       # use sudo\n  tasks:\n    - name: Install Nginx\n      ansible.builtin.apt: { name: nginx, state: present, update_cache: true }\n\n    - name: Copy our settings\n      ansible.builtin.template:\n        src: nginx.conf.j2\n        dest: /etc/nginx/nginx.conf\n        validate: nginx -t -c %s     # refuse to install a broken file\n      notify: Reload Nginx\n\n  handlers:\n    - name: Reload Nginx             # runs once at the end, and only if the file changed\n      ansible.builtin.service: { name: nginx, state: reloaded }\n```\n\n**Idempotent: running it twice gives the same result as once.** Ansible's modules check before acting: if Nginx is installed, it reports `ok` and does nothing. So you can safely run it again after a failure.\n\n**What breaks it: `shell` and `command`.** This adds another line every time:\n\n```yaml\n- ansible.builtin.shell: echo \"vm.swappiness=10\" >> /etc/sysctl.conf          # wrong\n- ansible.posix.sysctl: { name: vm.swappiness, value: \"10\", state: present }  # right\n```\n\n**A quick test: run it twice. The second run should report `changed=0`.**\n\n**Safe habits:** `--check --diff` shows what would change; `serial: 1` does one server at a time, so a mistake can't break them all; `ansible-vault` encrypts secrets.\n\n**Is it still useful?** With containers, less: the image holds the setup. It remains common for ordinary servers, on-site machines, network devices and building machine images.",
+      "keyPoints": [
+        "Terraform creates, Ansible configures",
+        "Agentless: SSH and Python",
+        "Idempotent: same result when repeated",
+        "Modules check first; shell doesn't",
+        "Handlers run only on change",
+        "Second run shows changed=0",
+        "--check, serial and vault"
+      ],
+      "followUps": [
+        "How do you roll a change out to 200 servers without breaking all of them?",
+        "Why might you bake a machine image instead?"
+      ],
+      "redFlags": [
+        "Using shell for everything",
+        "Thinking they're the same tool"
+      ],
+      "askedAt": [
+        "product"
+      ]
+    },
+    {
+      "id": "ops-056",
+      "level": "mid",
+      "topic": "Deployments",
+      "type": "debugging",
+      "question": "With Argo CD, an application shows 'OutOfSync' even though nobody changed Git, and another is 'Synced' but users see errors. Explain both.",
+      "answer": "**Argo CD reports two separate things.** Mixing them up is the mistake this question looks for.\n\n| | Asks | Values |\n|---|---|---|\n| **Sync status** | Does the cluster match Git? | Synced, OutOfSync |\n| **Health status** | Is what's running working? | Healthy, Progressing, Degraded |\n\n**1. OutOfSync with no Git change: something changed the cluster.** Look at the diff first (`argocd app diff myapp`). Usual causes:\n\n- **A person ran `kubectl edit`** during an incident. Put the change in Git, or let it be reverted.\n- **An autoscaler changed the replica count.** Git says 3, the HPA says 8, and Argo \"fixes\" it back to 3 *during your peak*. **Remove `replicas` from Git** when there's an HPA.\n- **Something fills in defaults:** Kubernetes itself, or a webhook adding a sidecar.\n- **A Helm chart that generates random values** (a password): different every time it's rendered.\n\nWhere the difference is legitimate, ignore that one field:\n\n```yaml\nspec:\n  ignoreDifferences:\n    - group: apps\n      kind: Deployment\n      jsonPointers: [/spec/replicas]\n  syncPolicy:\n    automated: { prune: true, selfHeal: true }\n    syncOptions: [RespectIgnoreDifferences=true]   # without this, a sync still overwrites the field\n```\n\n**2. Synced, but users see errors.** \"Synced\" only means **the YAML was applied**. It never means the app works. Check:\n\n- **Health.** Degraded or stuck Progressing: the pods are failing. `kubectl describe pod`, then logs.\n- **Healthy but broken:** the readiness probe doesn't test anything real, so bad pods look fine.\n- **Git is right; the content is wrong:** a bad image tag or wrong setting was committed, and Argo faithfully deployed it.\n- **The ConfigMap changed but the pods didn't restart,** so they still use the old one. Use generated names with a hash (Kustomize), or a checksum annotation (Helm).\n- **The cause is elsewhere:** database, DNS, an expired certificate.\n\n**Fixing it: revert in Git.** With self-heal on, `kubectl rollout undo` is **undone within seconds**, as Argo restores what Git says. In an emergency, pause auto-sync first, then make Git match.\n\n**Preventing it:** alert on *health* and on real user errors, not on sync status; use a smoke test as a PostSync hook; and turn on `prune` carefully, since it deletes whatever disappears from Git.",
+      "keyPoints": [
+        "Sync status and health are different",
+        "Look at the diff first",
+        "Don't keep replicas in Git with an HPA",
+        "Synced only means applied",
+        "Readiness probes must test something real",
+        "Revert in Git, or self-heal undoes you",
+        "Alert on health and user errors"
+      ],
+      "followUps": [
+        "Someone deleted a folder from the config repo and Argo removed production. How do you prevent that?",
+        "How do you handle secrets with GitOps?"
+      ],
+      "redFlags": [
+        "'Synced means it's working'",
+        "Running kubectl edit in a GitOps cluster",
+        "Turning off self-heal to hide the problem"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
       ]
     }
   ]
