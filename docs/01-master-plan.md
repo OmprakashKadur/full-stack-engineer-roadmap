@@ -17,7 +17,7 @@ Two streams run in parallel: **Content** (what learners study) and **Platform** 
 
 ## Phase 1 — Content depth (weeks 1–4)
 
-> Status 2026-12-11: done. All 17 banks on target (592 questions), 6 case studies, a 150-problem DSA list, labs for all 14 projects, and market guides. Real-interview tags at 38% (226/592, T-141).
+> Status 2026-12-11: done. All 17 banks on target (617 questions), 12 case studies, tested solutions for all 25 machine-coding questions, a 150-problem DSA list, labs for all 14 projects, and market guides. Real-interview tags at 37% (231/617, T-141 and T-149).
 
 - Grow each question bank to **40+** questions (currently ~12–15 each), balanced junior → staff.
 - Add **machine-coding prompts** bank (UI, API, agent) with rubrics.

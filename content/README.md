@@ -11,13 +11,18 @@ Start here → **[roadmap/strategy.md](roadmap/strategy.md)**
 | `questions/*.json` | Interview Q&A banks: model answer, key points, follow-ups, red flags | json |
 | `projects/projects.json` | Hands-on projects with objective acceptance criteria | json |
 | `resources/resources.json` | Curated resources, each with a one-line "why" | json |
-| `interview/*.md` | Round-by-round playbook, behavioral, resume, negotiation, company targeting | md |
+| `solutions/<question-id>/` | Tested reference build for each machine-coding question, shown at `/solutions/<id>` | code + tests |
+| `case-studies/*.md` | Twelve system design walkthroughs | md |
+| `interview/*.md` | Round-by-round playbook (including AI-assisted, take-home, code review and online assessment rounds), behavioral, resume, negotiation, company targeting | md |
 | `schemas/*.schema.json` | Contracts for the JSON files | json |
 
 **Rule of thumb:** prose → markdown; anything the app filters, counts, or tracks → JSON. See `docs/decisions/ADR-001-content-as-md-json.md`.
+
+**Diagrams:** put a ` ```mermaid ` block (`flowchart TD` or `stateDiagram-v2`) in any guide and it is drawn at build time. The validator fails on arrows it cannot read.
 
 Validate after any change:
 
 ```bash
 node scripts/validate-content.mjs --stats
+npm test    # if you changed anything in solutions/
 ```

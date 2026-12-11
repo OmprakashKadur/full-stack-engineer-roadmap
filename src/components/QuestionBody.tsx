@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Markdown } from "./Markdown";
 import type { Question } from "@/lib/types";
 import { rateCard, type Rating } from "@/lib/progress";
@@ -33,6 +34,14 @@ export function QuestionBody({ q }: { q: Question }) {
   return (
     <div className="space-y-6">
       <Markdown>{q.answer}</Markdown>
+      {q.hasSolution ? (
+        <p>
+          <Link href={`/solutions/${q.id}`} prefetch={false} className="font-semibold text-learn underline underline-offset-2">
+            Full solution with tests
+          </Link>{" "}
+          <span className="text-ink-soft">(try it yourself first)</span>
+        </p>
+      ) : null}
       {q.codePython ? (
         <div>
           <h4 className="mb-2 font-display font-semibold">In Python</h4>

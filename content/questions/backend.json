@@ -1,7 +1,7 @@
 {
   "domain": "backend",
   "title": "Backend, APIs & Databases",
-  "version": "4",
+  "version": "5",
   "lastReviewed": "2026-12-11",
   "questions": [
     {
@@ -1428,6 +1428,134 @@
       "redFlags": [
         "Raising max_connections to 5,000",
         "Opening a new connection per request without pooling"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "be-045",
+      "level": "mid",
+      "topic": "Web",
+      "type": "coding",
+      "question": "Polling, server-sent events or WebSockets: when do you use each? Build a WebSocket chat room, and explain how to run it on several servers.",
+      "answer": "| | How | Use when |\n|---|---|---|\n| **Polling** | Ask every N seconds | Updates are rare and a delay is fine. Simplest |\n| **Server-sent events (SSE)** | One long HTTP response, server → browser only | Notifications, progress, AI replies. Reconnects by itself |\n| **WebSocket** | A lasting two-way connection | Both sides talk often: chat, games, shared editing |\n\n**Start with the simplest that works.** Most \"real-time\" features only need SSE.\n\n```ts\nimport { WebSocketServer, WebSocket } from \"ws\";\n\nconst rooms = new Map<string, Set<WebSocket>>();\nconst alive = new WeakSet<WebSocket>();\n\nexport const wss = new WebSocketServer({ port: 8080, maxPayload: 64 * 1024 });\n\nwss.on(\"connection\", (ws, req) => {\n  // Real code checks the session cookie and the Origin header here, before joining.\n  const room = new URL(req.url ?? \"/\", \"http://x\").searchParams.get(\"room\") ?? \"lobby\";\n  const members = rooms.get(room) ?? new Set();\n  rooms.set(room, members.add(ws));\n  alive.add(ws);\n\n  ws.on(\"pong\", () => alive.add(ws));\n  ws.on(\"error\", () => ws.terminate());\n  ws.on(\"message\", (data) => {\n    const text = data.toString().slice(0, 2000); // never trust the client\n    for (const m of members) {\n      if (m.readyState !== WebSocket.OPEN) continue;\n      if (m.bufferedAmount > 1_000_000) m.terminate(); // can't keep up: drop it, or our memory fills\n      else m.send(text);\n    }\n  });\n  ws.on(\"close\", () => {\n    members.delete(ws);\n    if (members.size === 0) rooms.delete(room); // otherwise empty rooms pile up for ever\n  });\n});\n\n// A phone that loses signal never says goodbye. Ping everyone, and drop those who didn't answer last time.\nsetInterval(() => {\n  for (const ws of wss.clients) {\n    if (!alive.has(ws)) { ws.terminate(); continue; }\n    alive.delete(ws);\n    ws.ping();\n  }\n}, 30_000).unref();\n```\n\n**More than one server.** Two people in a room may be connected to different servers. Each server **publishes** messages to Redis (or NATS) and **subscribes** to the rooms it has members in.\n\n**What else changes**\n- **Missed messages.** Redis pub/sub doesn't keep anything. Save messages in the database first, with increasing ids. On reconnecting, the client says \"I have up to 812\" and gets the rest. **The socket is a doorbell; the database is the truth.**\n- **Deploys** disconnect everybody. Clients reconnect after a *random* delay, or they all come back at once and take the server down.\n- **Signing in.** Browsers can't set headers on a WebSocket. Use the cookie (and check `Origin`, or any website could connect as your user) or a short-lived token.\n- **Load balancer:** raise the idle timeout above the ping interval.",
+      "codePython": "import asyncio\nimport websockets\nfrom urllib.parse import parse_qs, urlparse\n\nrooms: dict[str, set] = {}\n\nasync def handler(ws):\n    # Real code checks the session and the Origin header here, before joining.\n    query = parse_qs(urlparse(ws.request.path).query)\n    room = query.get(\"room\", [\"lobby\"])[0]\n    members = rooms.setdefault(room, set())\n    members.add(ws)\n    try:\n        async for message in ws:\n            # broadcast() skips closed connections and never waits for slow ones\n            websockets.broadcast(members, str(message)[:2000])\n    finally:\n        members.discard(ws)\n        if not members:\n            rooms.pop(room, None)\n\nasync def main():\n    # ping_interval drops clients that vanish without saying goodbye\n    async with websockets.serve(handler, \"\", 8080, max_size=64 * 1024, ping_interval=30):\n        await asyncio.get_running_loop().create_future()  # run for ever\n\nasyncio.run(main())",
+      "keyPoints": [
+        "Polling, SSE, WebSocket: simplest that works",
+        "Heartbeats remove dead connections",
+        "Limit message size and slow receivers",
+        "Redis pub/sub between servers",
+        "Database is the truth; catch up by id on reconnect",
+        "Reconnect with random delay",
+        "Check Origin as well as the cookie"
+      ],
+      "followUps": [
+        "One room has 100,000 people. What breaks?",
+        "How do you show who's online?",
+        "How would you deploy without everyone noticing?"
+      ],
+      "redFlags": [
+        "WebSockets for something that updates once a minute",
+        "Assuming messages are never lost",
+        "No heartbeat"
+      ],
+      "askedAt": [
+        "product",
+        "startup",
+        "faang"
+      ]
+    },
+    {
+      "id": "be-046",
+      "level": "senior",
+      "topic": "Databases",
+      "type": "design",
+      "question": "Product search on Postgres with LIKE is slow and misses typos. Would you add Elasticsearch? How does it work, and how do you keep it in step with the database?",
+      "answer": "**First: do you need it?** Postgres has full-text search and typo matching (`pg_trgm`) built in. Up to a few million rows that's often enough, with nothing to keep in step. I'd move to Elasticsearch or OpenSearch for **good relevance ranking, filters with counts (\"Nike (42)\"), several languages, or heavy search traffic.**\n\n**Why `LIKE '%shoe%'` is slow:** an ordinary index is sorted from the start of the text, so a wildcard at the front reads every row.\n\n**How Elasticsearch works: an inverted index,** like the one at the back of a book:\n\n```\n\"Running Shoes\"  →  run   → [1, 7]\n\"Red Shoe\"       →  shoe  → [1, 2]\n                    red   → [2]\n```\n\nAn **analyser** lowercases, splits and stems each text (\"running\" → \"run\"), both when storing and when searching, so they meet. Results are ranked by **BM25**: rare words count for more, and repeats count less and less. Data is split into **shards** (for size) and **replicas** (for safety and read speed).\n\n**The mapping matters most:**\n\n```json\n{ \"mappings\": { \"properties\": {\n  \"name\":  { \"type\": \"text\", \"fields\": { \"raw\": { \"type\": \"keyword\" } } },\n  \"brand\": { \"type\": \"keyword\" },\n  \"price\": { \"type\": \"scaled_float\", \"scaling_factor\": 100 }\n}}}\n```\n\n`text` is for searching; `keyword` is for exact filters, sorting and counts. Mixing them up is the classic mistake.\n\n**A query:** `must` affects the ranking; `filter` doesn't, and is cached:\n\n```json\n{ \"query\": { \"bool\": {\n  \"must\":   [{ \"multi_match\": { \"query\": \"runing shoes\", \"fields\": [\"name^3\", \"description\"], \"fuzziness\": \"AUTO\" } }],\n  \"filter\": [{ \"term\": { \"brand\": \"nike\" } }, { \"range\": { \"price\": { \"lte\": 5000 } } }]\n}}}\n```\n\n**Keeping it in step: the real question.** Writing to both from your code fails: if the second write fails, they disagree for ever. Instead **Postgres is the truth, and the index is a copy you can always rebuild:**\n\n1. Save the change and an **outbox** row in one transaction (or read the database's change log with Debezium).\n2. A worker sends changes to Elasticsearch in batches.\n3. Include a **version number**, so a late old update can't overwrite a newer one.\n4. A nightly job compares counts and recent rows, and repairs differences.\n\nSearch is therefore **a second or so behind** (new documents also wait for a refresh, one second by default). So show the product page itself from Postgres, and check price and stock there at checkout.\n\n**Changing the mapping without downtime:** the app searches an **alias**. Build `products_v2` in the background, then point the alias at it in one step. Keep v1 in case you need to go back.\n\n**If search goes down,** fall back to a simple Postgres query or category pages. Buying must still work.",
+      "keyPoints": [
+        "Try Postgres full-text first",
+        "Inverted index and analysers",
+        "text for search, keyword for filters and sorting",
+        "must ranks, filter doesn't",
+        "Database is the truth; sync by outbox or change log",
+        "Versions stop stale overwrites",
+        "Eventually consistent",
+        "Alias swap for rebuilding"
+      ],
+      "followUps": [
+        "Someone searches page 5,000. Why is that a problem, and what's the alternative?",
+        "How do you know if search results got better or worse?",
+        "One seller has half of all products. What happens to shards?"
+      ],
+      "redFlags": [
+        "Elasticsearch as the main database",
+        "Writing to both with no recovery plan",
+        "Adding it for 10,000 rows"
+      ],
+      "askedAt": [
+        "product",
+        "faang",
+        "startup"
+      ]
+    },
+    {
+      "id": "be-047",
+      "level": "mid",
+      "topic": "Databases",
+      "type": "design",
+      "question": "In MongoDB, when do you embed documents and when do you reference them? Design an e-commerce order and a chat's messages.",
+      "answer": "**The rule: data that's read together is stored together.** In SQL you design around the data and join later. In MongoDB you design around **the queries**.\n\n| Embed when | Reference when |\n|---|---|\n| It's always read with the parent | It's read on its own |\n| There are few, and a limit | The list can grow without end |\n| It belongs to one parent | Many parents share it |\n| It should be a snapshot | Everyone must see changes |\n\n**Order: embed**\n\n```js\n{\n  _id: ObjectId(\"…\"),\n  customerId: ObjectId(\"…\"),          // reference: customers live on their own\n  status: \"paid\",\n  items: [                            // embed: an order has a few items, always shown together\n    { productId: ObjectId(\"…\"), name: \"Red shoe\", priceMinor: 249900, qty: 2 }\n  ],\n  address: { line1: \"12 MG Road\", city: \"Pune\", pin: \"411001\" },\n  createdAt: ISODate(\"2026-05-03\")\n}\n```\n\nName, price and address are **copied on purpose**. An old order must show what was paid then, not today's price. That isn't duplication; it's history.\n\n**Chat messages: reference.** Embedding them in the conversation fails twice: a document can't exceed **16 MB**, and adding a message rewrites an ever larger document. So one document per message:\n\n```js\n{ _id, conversationId, senderId, text, createdAt }\ndb.messages.createIndex({ conversationId: 1, createdAt: -1 })\n```\n\nA useful middle way: keep `lastMessage` inside the conversation, so the chat list needs one query.\n\n**Indexes** work as in SQL. For compound ones follow **ESR: Equality, Sort, Range** fields in that order. Check with `.explain(\"executionStats\")`: `COLLSCAN` means it reads everything, and documents examined should be close to documents returned.\n\n**Common questions**\n- **Transactions?** Yes, across documents, but slower. A change to a *single* document is always atomic, so a good design rarely needs them.\n- **Schema?** \"Schemaless\" means the schema is in your code. Add validation rules (`$jsonSchema`), or you'll find three spellings of one field.\n- **Durability:** write with `w: \"majority\"`, or a failover may lose an acknowledged write.\n- **Joins:** `$lookup` exists. If you need it everywhere, you wanted SQL.\n\n**When I wouldn't use it:** many relationships, reports across everything, or money ledgers. Postgres with `jsonb` covers flexible fields too, and it's my default unless there's a reason.",
+      "keyPoints": [
+        "Design around queries",
+        "Embed what's read together and limited",
+        "Reference what grows or is shared",
+        "Copy prices into orders: it's history",
+        "16 MB document limit",
+        "ESR order for compound indexes",
+        "Single-document writes are atomic",
+        "Write concern majority"
+      ],
+      "followUps": [
+        "A product's name changes. Which copies do you update?",
+        "How do you choose a shard key for messages, and what happens if you choose createdAt?"
+      ],
+      "redFlags": [
+        "An ever-growing array in one document",
+        "'MongoDB has no transactions'",
+        "Treating it as SQL with joins"
+      ],
+      "askedAt": [
+        "startup",
+        "product"
+      ]
+    },
+    {
+      "id": "be-048",
+      "level": "mid",
+      "topic": "Architecture",
+      "type": "scenario",
+      "question": "When is serverless (such as AWS Lambda) a good choice, when is it a bad one, and what breaks when you move an Express and Postgres app onto it?",
+      "answer": "**What it is:** you upload a function; the cloud runs a copy per request (or reuses an idle one), and you pay only while it runs. No servers to patch, and it scales to zero.\n\n| Good | Bad |\n|---|---|\n| Traffic that comes in bursts, or rarely | Steady heavy traffic (a container is cheaper) |\n| Reacting to events: a file uploaded, a queue message, a webhook | Long jobs (Lambda stops at 15 minutes) |\n| Scheduled jobs | Holding connections open (WebSockets) |\n| Small teams without operations staff | Very strict, steady response times |\n\n**What breaks when you move**\n\n1. **Database connections, the big one.** Each running copy handles one request and opens its own connection. A burst of 1,000 requests becomes 1,000 connections; Postgres allows about 100 by default. **Put a pooler in between** (RDS Proxy, PgBouncer), give each copy a pool of 1, and cap concurrency.\n2. **Cold starts.** The first request to a new copy loads your code: from about 100 ms to a few seconds. Keep the bundle small, connect outside the handler, and keep some copies warm if it matters.\n3. **Memory isn't shared.** In-memory caches, rate limits and sessions stop working, as the next request may reach a different copy. Use Redis.\n4. **Background work stops.** After you send the response, the copy is frozen, so `sendEmail()` without `await` may never run. Put it on a queue.\n5. **Local files vanish.** Use S3.\n6. **Retries.** Event triggers deliver **at least once**, so make handlers idempotent.\n\n```ts\nconst pool = new Pool({ max: 1 }); // outside: kept while this copy stays warm\n\nexport async function handler(event: SQSEvent) {\n  for (const r of event.Records)\n    await pool.query(\"INSERT INTO processed (id) VALUES ($1) ON CONFLICT DO NOTHING\", [r.messageId]);\n}\n```\n\n**Cost: estimate it.** 5 million requests a month, 100 ms each at 512 MB = 250,000 GB-seconds. At AWS's list price (about $0.0000167 per GB-second and $0.20 per million requests) that's roughly **$5 a month**. At 500 million it's about **$500**, and a few containers would be cheaper. Serverless gets expensive at steady volume, not at low volume.\n\n**\"Serverless\" now varies.** Some platforms let one copy serve many requests at once, which eases points 1 and 2. Containers without servers (Cloud Run, Fargate) are a good middle ground for an existing Express app: usually *the least work*.",
+      "keyPoints": [
+        "Pay per use, scales to zero",
+        "Good for bursts and events; poor for steady load and long jobs",
+        "Connection storms: use a pooler",
+        "Cold starts",
+        "No shared memory or local files",
+        "No work after the response",
+        "At-least-once: be idempotent",
+        "Estimate the cost"
+      ],
+      "followUps": [
+        "A traffic burst takes down the database behind your functions. What do you do now, and later?",
+        "How do you run and debug this locally?"
+      ],
+      "redFlags": [
+        "'Serverless is always cheaper'",
+        "Ignoring database connections",
+        "Relying on memory between requests"
       ],
       "askedAt": [
         "product",

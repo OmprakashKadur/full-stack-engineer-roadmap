@@ -9,6 +9,7 @@ import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import Ajv2020 from "ajv/dist/2020.js";
+import { parseMermaid } from "beautiful-mermaid";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const content = join(root, "content");
@@ -80,6 +81,29 @@ for (const f of files) {
 }
 for (const id of regBanks.keys())
   if (!files.includes(`${id}.json`)) err("questions/index.json", `bank "${id}" listed but content/questions/${id}.json is missing`);
+
+// ---------- Machine-coding solutions ----------
+// Every machine-coding question has a tested solution, and every solution belongs to a question.
+const solutionsDir = join(content, "solutions");
+const solutionIds = readdirSync(solutionsDir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
+for (const id of solutionIds) {
+  if (!allIds.has(id)) err("solutions", `${id}: no question with this id`);
+  if (!readdirSync(join(solutionsDir, id)).some((f) => f.includes(".test."))) err("solutions", `${id}: no test file`);
+}
+for (const q of banks["machine-coding"]?.questions ?? [])
+  if (!solutionIds.includes(q.id)) err("solutions", `${q.id}: machine-coding question has no solution`);
+
+// ---------- Diagrams ----------
+// Every arrow in a mermaid block must be understood. The parser skips lines it can't read, so count them.
+for (const f of readdirSync(content, { recursive: true }).filter((f) => f.endsWith(".md")))
+  for (const [, source] of readFileSync(join(content, f), "utf8").matchAll(/^```mermaid\n([\s\S]*?)^```$/gm))
+    try {
+      const arrows = source.split("\n").filter((l) => /--|-\./.test(l)).length;
+      const { edges } = parseMermaid(source);
+      if (!arrows || edges.length !== arrows) err(f, `diagram: ${arrows} arrows written, ${edges.length} understood`);
+    } catch (e) {
+      err(f, `diagram doesn't draw: ${e.message}`);
+    }
 
 // ---------- Projects, tracks, resources, plan ----------
 const projects = load("projects/projects.json", "project");

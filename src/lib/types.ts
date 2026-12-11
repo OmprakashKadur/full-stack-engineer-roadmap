@@ -24,6 +24,8 @@ export type Question = {
   market?: string[];
   timeLimitMin?: number;
   reported?: Report[];
+  /** Set when content/solutions/<id> exists: there is a page with the full code and tests. */
+  hasSolution?: boolean;
 };
 
 export type BankMeta = {

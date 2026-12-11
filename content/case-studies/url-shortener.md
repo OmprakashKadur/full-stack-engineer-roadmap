@@ -50,11 +50,19 @@ Key-value access by `code` dominates, so any store with a fast primary-key read 
 
 ## 6. High-level design
 
-```
-client ─► CDN / edge ─► redirect service ─► Redis cache ─► links DB
-                              │
-                              └─► click events ─► queue ─► aggregator ─► clicks_daily
-create API ─► ID generator ─► links DB ─► (safe-browsing check, async)
+```mermaid
+flowchart TD
+  Visitor --> CDN[CDN]
+  CDN --> Red[Redirect service]
+  Red --> Cache[(Redis cache)]
+  Cache -- miss --> DB[(Links)]
+  Red -- click events --> Q[[Queue]]
+  Q --> Agg[Aggregator]
+  Agg --> Stats[(Daily clicks)]
+  Creator --> API[Create API]
+  API --> ID[ID generator]
+  ID --> DB
+  API -- later --> Safe[Safe-browsing check]
 ```
 
 ## 7. Deep dives

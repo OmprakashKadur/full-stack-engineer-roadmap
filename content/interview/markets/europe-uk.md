@@ -15,7 +15,7 @@
 
 ## How loops differ from the US
 
-- **More take-homes.** Many mid-size companies use a take-home (a few hours) followed by a review call where you defend it. Treat the review as a design round: explain trade-offs and what you'd do with more time.
+- **More [take-homes](../take-home.md).** Many mid-size companies use a take-home (a few hours) followed by a review call where you defend it. Treat the review as a design round: explain trade-offs and what you'd do with more time.
 - **Fewer pure algorithm rounds** outside Big Tech and trading firms, but expect practical coding, pairing on real code, and system design for mid-level and up.
 - **Culture and values interviews** are common, often with the team you'd join.
 - Big Tech offices in London, Dublin and Zurich run the same loop as in the US.

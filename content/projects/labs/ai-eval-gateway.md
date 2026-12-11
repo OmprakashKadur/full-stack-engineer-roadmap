@@ -2,6 +2,18 @@
 
 > About 25 hours, advanced. A small internal-style gateway in front of two or more model providers, plus an eval suite that blocks prompt or model changes that make answers worse. This is what platform teams build for AI products.
 
+```mermaid
+flowchart TD
+  App[Your apps] -- ask for fast or smart --> GW[Gateway]
+  GW --> Limit[Rate limit and budget]
+  Limit --> Route[Choose a model]
+  Route --> A[Provider A]
+  Route -. if A fails .-> B[Provider B]
+  GW --> Met[(Metrics)]
+  PR[Pull request] --> Eval[Eval suite in CI]
+  Eval -- passes --> GW
+```
+
 ## Setup
 
 - A Node or Python HTTP service, Redis (rate limits and budgets), Prometheus and Grafana (Docker Compose), GitHub Actions.

@@ -2,6 +2,18 @@
 
 > About 30 hours, advanced. An agent that investigates incidents: it reads logs and metrics, searches runbooks, and proposes a fix, which it only performs after a human approves the exact action. The point is safe agent design, not a clever prompt.
 
+```mermaid
+flowchart TD
+  Alert --> Model[Model chooses the next step]
+  Model -- read only --> Tools[MCP server: logs, metrics, runbooks]
+  Tools -- result --> Model
+  Model -- changes something --> Gate[A person approves]
+  Gate -- yes --> Act[Restart the service]
+  Gate -- no --> Model
+  Act --> Model
+  Model -- done or out of budget --> Report
+```
+
 ## Setup
 
 - A small "production" to break: two or three containers (an API, a worker, a database) in Docker Compose, with logs and a metrics endpoint.

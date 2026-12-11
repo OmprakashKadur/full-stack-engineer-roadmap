@@ -24,7 +24,28 @@ export function getBank(id: string): Bank | undefined {
   const meta = getBankMetas().find((b) => b.id === id);
   if (!meta) return undefined;
   const file = readJson<Omit<Bank, keyof BankMeta>>(`questions/${id}.json`);
-  return { ...meta, ...file };
+  const solved = new Set(getSolutionIds());
+  const questions = file.questions.map((q) => (solved.has(q.id) ? { ...q, hasSolution: true } : q));
+  return { ...meta, ...file, questions };
+}
+
+/** Question ids that have a full solution in content/solutions/<id>. */
+export function getSolutionIds(): string[] {
+  return fs
+    .readdirSync(path.join(ROOT, "solutions"), { withFileTypes: true })
+    .filter((d) => d.isDirectory())
+    .map((d) => d.name)
+    .sort();
+}
+
+/** A solution's files, main code first and tests last. */
+export function getSolutionFiles(id: string): { name: string; code: string }[] {
+  const dir = path.join(ROOT, "solutions", id);
+  const rank = (f: string) => (f.includes(".test.") ? 2 : f.startsWith("solution.") ? 0 : 1);
+  return fs
+    .readdirSync(dir)
+    .sort((a, b) => rank(a) - rank(b) || a.localeCompare(b))
+    .map((name) => ({ name, code: fs.readFileSync(path.join(dir, name), "utf8") }));
 }
 
 export function getAllBanks(): Bank[] {
@@ -69,6 +90,12 @@ export const CASE_STUDIES: { id: string; title: string }[] = [
   { id: "rag-platform", title: "RAG platform" },
   { id: "ci-system", title: "CI system" },
   { id: "multi-tenant-saas", title: "Multi-tenant SaaS" },
+  { id: "payments", title: "Payments" },
+  { id: "rate-limiter", title: "Rate limiter" },
+  { id: "flash-sale", title: "Flash sale" },
+  { id: "notifications", title: "Notifications" },
+  { id: "ride-hailing", title: "Ride-hailing" },
+  { id: "support-agent", title: "Customer support agent" },
 ];
 
 /** Markdown guides exposed at /guides/[slug]. Labs follow projects.json, one per project. */
@@ -79,6 +106,10 @@ export const GUIDES: Guide[] = [
   { slug: "devops", file: "roadmap/devops.md", title: "DevOps roadmap", group: "Roadmap" },
   { slug: "fde", file: "roadmap/fde.md", title: "Forward deployed engineer roadmap", group: "Roadmap" },
   { slug: "process", file: "interview/process.md", title: "Interview rounds", group: "Interview" },
+  { slug: "online-assessment", file: "interview/online-assessment.md", title: "Online assessments", group: "Interview" },
+  { slug: "ai-assisted-coding", file: "interview/ai-assisted-coding.md", title: "AI-assisted coding", group: "Interview" },
+  { slug: "take-home", file: "interview/take-home.md", title: "Take-homes", group: "Interview" },
+  { slug: "code-review", file: "interview/code-review.md", title: "Code review rounds", group: "Interview" },
   { slug: "behavioral", file: "interview/behavioral.md", title: "Behavioural answers", group: "Interview" },
   { slug: "resume", file: "interview/resume.md", title: "Resume", group: "Interview" },
   { slug: "company-targeting", file: "interview/company-targeting.md", title: "Company targeting", group: "Interview" },

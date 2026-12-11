@@ -2,6 +2,21 @@
 
 > About 25 hours, intermediate. Question answering over a real documentation set, with citations and a measured improvement loop. The eval report is what makes this project stand out. Read the [RAG platform case study](../../case-studies/rag-platform.md) for the full-scale version.
 
+```mermaid
+flowchart TD
+  Docs[Markdown docs] --> Split[Split by heading]
+  Split --> DB[(Postgres with pgvector)]
+  Q[Question] --> Vec[Vector search]
+  Q --> Text[Full-text search]
+  DB --> Vec
+  DB --> Text
+  Vec --> RRF[Merge rankings]
+  Text --> RRF
+  RRF --> Rank[Rerank, keep best 5]
+  Rank --> Ans[Answer with citations]
+  Gold[(Golden questions)] -. scores every step .-> Ans
+```
+
 ## Setup
 
 - Pick docs you know well and that are openly licensed (a framework's docs repo works well: Markdown files with headings).

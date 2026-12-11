@@ -1,7 +1,7 @@
 {
   "domain": "frontend",
   "title": "Frontend & JavaScript",
-  "version": "4",
+  "version": "5",
   "lastReviewed": "2026-12-11",
   "questions": [
     {
@@ -1361,6 +1361,123 @@
       "askedAt": [
         "product",
         "faang"
+      ]
+    },
+    {
+      "id": "fe-045",
+      "level": "mid",
+      "topic": "React",
+      "type": "coding",
+      "question": "Context, Zustand or Redux Toolkit? Explain why Context can make an app slow, and build a tiny store with selectors to show the fix.",
+      "answer": "**First, most \"global state\" isn't.** Data from an API belongs in a server-state tool (TanStack Query, Server Components); filters belong in the URL. What's left is usually small.\n\n**Why Context gets slow:** when the value changes, **every component that reads the context re-renders**, even if it uses only one field that didn't change. There's no way to subscribe to part of it. So Context is right for things that rarely change (theme, signed-in user) and wrong for things that change often (cart, editor, mouse position).\n\n**A store fixes this** by living outside React. Components subscribe with a **selector** and re-render only when *their* piece changes. Here is all of it:\n\n```tsx\nimport { useSyncExternalStore } from \"react\";\n\nexport function createStore<S>(initial: S) {\n  let state = initial;\n  const listeners = new Set<() => void>();\n  return {\n    get: () => state,\n    set(change: (s: S) => Partial<S>) {\n      state = { ...state, ...change(state) };\n      listeners.forEach((l) => l());\n    },\n    subscribe(l: () => void) {\n      listeners.add(l);\n      return () => void listeners.delete(l);\n    },\n  };\n}\n\nexport function useStore<S, T>(store: ReturnType<typeof createStore<S>>, select: (s: S) => T): T {\n  return useSyncExternalStore(\n    store.subscribe,\n    () => select(store.get()),\n    () => select(store.get()), // on the server\n  );\n}\n\nconst cart = createStore({ items: [] as string[], open: false });\nfunction Badge() {\n  const count = useStore(cart, (s) => s.items.length); // ignores changes to `open`\n  return <span>{count}</span>;\n}\n```\n\nThat's roughly how Zustand works inside.\n\n**The bug to point out:** a selector that returns a **new object or array each time** (`s => s.items.filter(...)`) looks changed on every check, so React loops and throws \"Maximum update depth exceeded\". Select the raw value and derive from it while rendering, or use a shallow comparison.\n\n| | Context | Zustand | Redux Toolkit |\n|---|---|---|---|\n| Subscribe to a part | No | Yes | Yes |\n| Boilerplate | None | Little | Some |\n| Best for | Rarely changing values | Most apps | Large teams; when you need a log of every change |\n\n**Next.js trap:** a store created at module level is **shared by all users on the server**. Create one per request inside a provider, or touch it only in the browser.",
+      "keyPoints": [
+        "Server state and URL state aren't global state",
+        "Every reader of a context re-renders on change",
+        "Stores use selectors to subscribe to a part",
+        "useSyncExternalStore connects a store to React",
+        "Selectors must not return a new object each time",
+        "Module-level stores leak between users on the server"
+      ],
+      "followUps": [
+        "How would you split a context to reduce re-renders without adding a library?",
+        "How would you save part of the store to localStorage without a hydration error?"
+      ],
+      "redFlags": [
+        "Redux for everything, including API data",
+        "'Context is a state manager'",
+        "Not knowing why a selector helps"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "fe-046",
+      "level": "mid",
+      "topic": "Web platform",
+      "type": "design",
+      "question": "Make a web app work offline. What does a service worker do, which caching strategy do you use for what, and what goes wrong?",
+      "answer": "A **service worker** is a script the browser runs separately from the page. It sits between your app and the network: it sees every request and can answer from a cache. It can't touch the DOM, needs HTTPS, and keeps working after the page closes.\n\n**Caching strategies: choose per kind of request**\n\n| Strategy | How | Use for |\n|---|---|---|\n| **Cache first** | Cache; network only if missing | Files whose name contains a hash (`app.3f9a.js`): they never change |\n| **Network first** | Network; cache if it fails | Pages (HTML), so people get the latest version |\n| **Stale while revalidate** | Cache at once, update it in the background | Avatars, article lists: a little old is fine |\n| **Network only** | Never cache | Payments, anything private |\n\n```js\nself.addEventListener(\"fetch\", (event) => {\n  const { request } = event;\n  if (request.method !== \"GET\") return;               // never cache writes\n  const url = new URL(request.url);\n  if (url.pathname.startsWith(\"/assets/\")) event.respondWith(cacheFirst(request));\n  else if (request.mode === \"navigate\") event.respondWith(networkFirst(request));\n});\n\nasync function networkFirst(request) {\n  const cache = await caches.open(\"pages-v1\");\n  try {\n    const res = await fetch(request);\n    if (res.ok) cache.put(request, res.clone());      // clone: a body can be read only once\n    return res;\n  } catch {\n    return (await cache.match(request)) ?? (await cache.match(\"/offline.html\")) ?? Response.error();\n  }\n}\n```\n\n**What goes wrong**\n\n1. **Users stuck on an old version.** Caused by cache-first HTML. Use network first for pages.\n2. **The new worker doesn't start.** It waits until every tab is closed. Show \"Update available\" and reload on click. Calling `skipWaiting()` silently can break open tabs whose old code asks for files that no longer exist.\n3. **A broken worker can't be recalled,** as it's already on people's machines. Keep a \"kill switch\" ready: a worker that clears the caches and unregisters itself. Serve `sw.js` with `Cache-Control: no-cache`.\n4. **Private data left in the cache** after signing out on a shared computer. Clear it on sign-out.\n\n**Reading offline is easy; writing offline is hard.** Save the change in IndexedDB with a unique id, show it as \"waiting to sync\", and send it when back online. The id lets the server ignore repeats. Then decide about conflicts: if two devices edited the same thing, does the last one win, or do you ask? **That's the real design question, so ask it early.**\n\nDon't rely on Background Sync: Safari doesn't support it. Also retry when the app opens and on the `online` event. `navigator.onLine` only says there's a network, not that the internet works.",
+      "keyPoints": [
+        "A script between the app and the network",
+        "Cache first for hashed files; network first for pages",
+        "Never cache writes or private data",
+        "Updates wait for old tabs to close",
+        "Have a kill switch",
+        "Offline writes: queue in IndexedDB with ids",
+        "Conflicts are the hard part"
+      ],
+      "followUps": [
+        "After a release, 2% of users report a blank page. Could the service worker be the cause?",
+        "How would you test offline behaviour in CI?"
+      ],
+      "redFlags": [
+        "Cache first for HTML",
+        "No plan for updating the worker",
+        "Ignoring conflicts"
+      ],
+      "askedAt": [
+        "product",
+        "startup"
+      ]
+    },
+    {
+      "id": "fe-047",
+      "level": "mid",
+      "topic": "Architecture",
+      "type": "design",
+      "question": "Your English-only app must launch in Hindi, German and Arabic. What do you change?",
+      "answer": "Translation is the small part. **The structure must stop assuming English.**\n\n**1. Text.** Move every string into message files by key. **Never build sentences by joining pieces,** because word order differs between languages:\n\n```ts\n// Wrong: \"You have \" + n + \" new message\" + (n === 1 ? \"\" : \"s\")\n// Right: one message with the plural rules inside it\n\"inbox.count\": \"{n, plural, one {You have # new message} other {You have # new messages}}\"\n```\n\nEnglish has two plural forms; Arabic has six. Libraries that support ICU messages (next-intl, FormatJS) handle this.\n\n**2. Numbers, dates and money.** The browser already knows how:\n\n```ts\nnew Intl.NumberFormat(\"en-IN\").format(1234567);   // 12,34,567\nnew Intl.NumberFormat(\"de-DE\", { style: \"currency\", currency: \"EUR\" }).format(1234.5); // 1.234,50 €\nnew Intl.DateTimeFormat(\"de-DE\", { dateStyle: \"medium\", timeZone: \"Europe/Berlin\" }).format(date);\nnew Intl.RelativeTimeFormat(\"hi\").format(-1, \"day\");\n```\n\nStore times in UTC; format them in the **user's** time zone. **Language isn't currency:** someone reading German may live in Switzerland and pay in francs. Keep language, currency and time zone as separate settings.\n\n**3. Layout.**\n- German runs about 30% longer, so no fixed-width buttons.\n- **Arabic reads right to left.** Set `<html lang=\"ar\" dir=\"rtl\">` and use logical CSS: `margin-inline-start` instead of `margin-left`, `text-align: start` instead of `left`. Flexbox and Grid then flip by themselves. Mirror arrows, but not logos, media controls or numbers.\n- Hindi letters are taller: allow more line height, and load a font that has them.\n\n**4. URLs and search engines.** Put the language in the path (`/de/pricing`), and link the versions with `hreflang` tags. Suggest a language from the browser's setting, but **don't redirect by IP address**: it traps travellers and confuses crawlers.\n\n**5. Speed.** Load only the current language's messages.\n\n**6. The team process, which is what actually fails**\n- Developers add keys with a description (\"button that closes a dialog\"). Without it, \"Close\" may come back meaning \"nearby\".\n- CI fails if a key is missing. In production, fall back to English.\n- **Pseudo-localisation:** in testing, turn \"Save\" into \"[!!! Šàvéééé !!!]\". It shows text you forgot and layouts that break, before paying for any translation.\n\n**Easy to forget:** emails, error messages from the API (return codes, translate on the client), images with words in them, and sorting (`Intl.Collator`).",
+      "keyPoints": [
+        "Messages by key; never join sentence pieces",
+        "ICU plurals",
+        "Intl for numbers, dates and money",
+        "Language, currency and time zone are separate",
+        "Logical CSS and dir=rtl",
+        "Language in the URL with hreflang",
+        "Pseudo-localisation and missing-key checks in CI"
+      ],
+      "followUps": [
+        "Users' own names and comments mix Arabic and English. What breaks?",
+        "How do you update a translation without redeploying?"
+      ],
+      "redFlags": [
+        "Joining translated fragments",
+        "'Just use Google Translate at runtime'",
+        "Redirecting by IP address"
+      ],
+      "askedAt": [
+        "product",
+        "faang"
+      ]
+    },
+    {
+      "id": "fe-048",
+      "level": "junior",
+      "topic": "CSS",
+      "type": "concept",
+      "question": "Tailwind, CSS Modules or CSS-in-JS: how do they differ, and which would you choose for a new React app?",
+      "answer": "**The problem they all solve:** plain CSS is global. Your `.title` can break somebody else's `.title`, and nobody dares delete old rules.\n\n| | How it looks | Good | Bad |\n|---|---|---|---|\n| **Tailwind** | `class=\"p-4 text-sm\"` | Fast to write; consistent spacing and colours; the CSS file stops growing | Long class lists; names to learn |\n| **CSS Modules** | `className={styles.card}` | Ordinary CSS; names made unique for you | You invent names and enforce consistency yourself |\n| **CSS-in-JS at runtime** (styled-components) | `` styled.div`padding: ${p}px` `` | Styles can use props freely | Slower; doesn't work in React Server Components |\n\n**I'd choose Tailwind** for a new app: it works with Server Components, gives the team one set of spacing and colours, and deleting a component deletes its styles. **CSS Modules** is equally sound if the team prefers writing CSS. I'd avoid runtime CSS-in-JS for new Next.js work.\n\n**Using Tailwind well**\n- **Repeat components, not class lists.** Make a `<Button>`; don't paste 12 classes into 40 places.\n- Put brand colours in the theme, so nobody writes `text-[#3767c9]`.\n- **Never build class names from pieces.** Tailwind scans your source for complete names, so this produces no CSS:\n\n```tsx\n<p className={`text-${color}-600`} />                                        // broken\n\nconst tone = { ok: \"text-green-600\", bad: \"text-red-600\" } as const;\n<p className={tone[status]} />                                               // works\n```",
+      "keyPoints": [
+        "Plain CSS is global",
+        "Tailwind: utility classes and a shared scale",
+        "CSS Modules: scoped ordinary CSS",
+        "Runtime CSS-in-JS is slower and not for Server Components",
+        "Extract components, not class lists",
+        "Never assemble Tailwind class names"
+      ],
+      "followUps": [
+        "How do you let a caller override one of your Button's classes?",
+        "How does dark mode work in each?"
+      ],
+      "redFlags": [
+        "Not knowing what problem scoping solves",
+        "Building class names dynamically"
+      ],
+      "askedAt": [
+        "startup",
+        "product"
       ]
     }
   ]

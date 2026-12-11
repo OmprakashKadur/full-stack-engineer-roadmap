@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { GUIDE_GROUPS, GUIDES, readMarkdown } from "@/lib/content";
+import { Diagram } from "@/components/Diagram";
 import { Markdown } from "@/components/Markdown";
 import { summarise } from "@/lib/site";
 
@@ -73,7 +74,16 @@ export default async function GuidePage({ params }: PageProps<"/guides/[slug]">)
         ))}
       </nav>
       <article className="min-w-0 rounded-xl border border-rule bg-sheet p-5 sm:p-8">
-        <Markdown className="[&>h1:first-child]:mt-0">{md}</Markdown>
+        {/* Splitting on a group leaves text at even positions and diagram source at odd ones. */}
+        {md.split(/^```mermaid\n([\s\S]*?)^```$/m).map((part, i) =>
+          i % 2 ? (
+            <Diagram key={i} source={part} />
+          ) : (
+            <Markdown key={i} className={i === 0 ? "[&>h1:first-child]:mt-0" : "[&>*:first-child]:mt-0"}>
+              {part}
+            </Markdown>
+          ),
+        )}
       </article>
     </div>
   );

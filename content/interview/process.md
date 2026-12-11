@@ -8,6 +8,8 @@ AI-focused roles often swap one DSA round for an **LLM take-home or live build**
 
 ---
 
+Some rounds have their own guide: [online assessments](online-assessment.md), [AI-assisted coding](ai-assisted-coding.md), [take-homes](take-home.md) and [code review](code-review.md).
+
 ## DSA round — the 45-minute script
 
 | Min | Do |

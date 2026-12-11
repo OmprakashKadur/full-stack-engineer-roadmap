@@ -2,6 +2,21 @@
 
 > About 80 hours on top of the earlier projects. `fs-saas` plus an AI assistant that answers questions over a team's tasks and documents and takes actions with approval, deployed with your pipeline, Terraform and observability. This is the project you'll whiteboard in every interview, so every decision should be written down.
 
+```mermaid
+flowchart TD
+  User[Browser] --> Web[Next.js app]
+  Web --> API[API: sign-in, roles, tenant]
+  API --> DB[(Postgres with row-level security)]
+  API --> Asst[Assistant]
+  Asst --> RAG[Search tasks and documents]
+  RAG --> DB
+  Asst --> LLM[Model provider]
+  Asst -- proposes a change --> Ok[User confirms]
+  Ok -- runs as that user --> API
+  API -. traces .-> Obs[Dashboards and alerts]
+  Asst -. traces .-> Obs
+```
+
 ## Order of work
 
 The capstone mostly assembles earlier labs. Do them in this order and reuse the code:

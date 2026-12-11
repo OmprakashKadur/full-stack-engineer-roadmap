@@ -6,7 +6,7 @@ const PRACTICE = [
   { href: "/drill", title: "Drill", body: "Spaced repetition across every bank. Ten minutes a day keeps answers fresh." },
   { href: "/mock", title: "Mock interview", body: "A timed round with follow-ups, then a scored report and your weakest topics." },
   { href: "/problems", title: "DSA problem list", body: "150 LeetCode problems grouped by pattern, with hints and solved tracking." },
-  { href: "/guides/case-url-shortener", title: "System design case studies", body: "Six full walkthroughs, from a URL shortener to a RAG platform." },
+  { href: "/guides/case-url-shortener", title: "System design case studies", body: "Twelve full walkthroughs, from a URL shortener to a RAG platform." },
   { href: "/projects", title: "Projects and labs", body: "14 portfolio projects with step-by-step labs and tested code." },
   { href: "/guides/market-india", title: "Market guides", body: "Loops, levels, pay structure and notice periods for India, US/remote and Europe/UK." },
 ];

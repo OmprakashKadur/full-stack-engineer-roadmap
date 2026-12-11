@@ -2,6 +2,18 @@
 
 > About 12 hours, intermediate. A GitHub Actions pipeline you'd trust with a real product: fast checks on pull requests, one image built once and promoted through environments, no long-lived cloud keys. Use `fs-saas` (or any app with tests) as the thing being shipped. The [CI system case study](../../case-studies/ci-system.md) explains what runs underneath.
 
+```mermaid
+flowchart TD
+  PR[Pull request] --> Check[Lint, test, build, scan]
+  Check --> Prev[Preview deployment]
+  Check -- merged --> Build[Build one image, tagged by commit]
+  Build --> Reg[(Registry)]
+  Reg --> Stage[Staging]
+  Stage --> Smoke[Smoke tests]
+  Smoke --> Ok[A person approves]
+  Ok -- same image --> Prod[Production]
+```
+
 ## Milestones
 
 1. **Pull request workflow.** Lint, type-check, unit tests, build, container image scan (Trivy or similar), and a preview deployment. Cache dependencies (`actions/setup-node` with `cache: npm`, or `actions/cache` keyed on the lockfile hash) and Docker layers.

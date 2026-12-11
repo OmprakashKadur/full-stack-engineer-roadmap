@@ -2,6 +2,28 @@
 
 > About 20 hours, advanced. Everything the capstone needs in the cloud, as code, reviewable in pull requests and reproducible from scratch. Watch costs: managed databases, NAT gateways and clusters bill by the hour, so destroy environments when you're not using them.
 
+```mermaid
+flowchart TD
+  Net[Internet] --> LB[Load balancer]
+  subgraph VPC
+    subgraph Public subnets
+      LB
+      NAT[NAT gateway]
+    end
+    subgraph Private subnets
+      App[App cluster]
+    end
+    subgraph Data subnets
+      DB[(Postgres)]
+      Redis[(Redis)]
+    end
+  end
+  LB --> App
+  App --> DB
+  App --> Redis
+  App --> NAT
+```
+
 ## Setup
 
 - Terraform or OpenTofu, an AWS account with a budget alert set **before** you start, and the AWS CLI.
