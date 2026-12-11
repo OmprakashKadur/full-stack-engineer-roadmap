@@ -2,7 +2,26 @@
 
 Newest first. One entry per working session: what changed, why, and what's next.
 
-## 2026-12-11 (latest): Real-interview tags at 38% (T-141)
+## 2026-12-11 (latest): Content gaps closed (T-142 to T-149)
+
+| Gap | Now |
+|---|---|
+| Machine-coding questions had no worked solution | 25 tested solutions, a page each, tests run in CI |
+| No guides for newer interview rounds | AI-assisted coding, take-home, code review, online assessment |
+| GenAI topics missing | 50 -> 60 questions |
+| Six case studies | Twelve |
+| Engineering topics missing | 15 questions: frontend 48, backend 48, security 31, devops 56 |
+| Thin career guides | Resume, negotiation, targeting and behavioural rewritten with examples and scripts |
+| No diagrams | 22, in the case studies and labs |
+| Real-interview tags | 226 -> 231 questions (37% of 617) |
+
+- **Diagrams:** `beautiful-mermaid` only parses; its own renderer merged arrows, so layout uses `elkjs` and the SVG is ours.
+- **Tags:** public posts for forward-deployed and DevOps interviews are still scarce. FDE stays at 7/26.
+- **Not run:** Python versions of the new GenAI answers (checked for syntax only).
+
+**Still open:** T-303 AI interviewer (deferred), custom domain.
+
+## 2026-12-11 (earlier): Real-interview tags at 38% (T-141)
 
 - **Result:** 226 of 592 questions now carry a `reported` tag, up from 116 (20% -> 38%, target one third). 110 questions tagged for the first time, 181 entries added, from 52 interview posts. No question or answer text changed.
 - **Method:** every source is a LeetCode Discuss post where the candidate describes their own interview, opened and read (long ones up to the tagged questions). Each tag was then checked again against the saved post text. Where a post didn't clearly ask the question, the tag was dropped.

@@ -636,6 +636,86 @@
       "status": "done",
       "done": "2026-12-11",
       "note": "Tagged 116 -> 226 of 592 (38%), past one third overall. Every tag comes from a LeetCode Discuss interview post opened and read (52 posts). behavioral 26/34 and project-deep-dive 12/20 are past a third; fde stays at 7/26 because almost everything public is prep-guide marketing. Also under a third: devops 11/50, sql 7/32, python 7/30, security 8/30, genai 14/50, cs-fundamentals 9/32. From the new questions only ai-048, ai-049, be-041, be-043, beh-031 and beh-032 had reports; none for ops-041..050, fe-041..044, sql-031/032 or cs-031/032. Glassdoor (bot check) and Reddit (not searchable) were skipped."
+    },
+    {
+      "id": "T-142",
+      "phase": 1,
+      "stream": "content",
+      "title": "Tested reference solutions for all 25 machine-coding questions, with a page each",
+      "priority": "P1",
+      "status": "done",
+      "done": "2026-12-11",
+      "note": "25 solutions with Vitest tests in content/solutions, pages at /solutions/<id>, linked from each question; npm test runs in CI and the validator requires a solution per question."
+    },
+    {
+      "id": "T-143",
+      "phase": 1,
+      "stream": "content",
+      "title": "Guides for AI-assisted coding, take-home, code review and online assessment rounds",
+      "priority": "P1",
+      "status": "done",
+      "done": "2026-12-11",
+      "note": "Four guides in content/interview, linked from the process and market guides."
+    },
+    {
+      "id": "T-144",
+      "phase": 1,
+      "stream": "content",
+      "title": "GenAI bank 50 -> 60: memory, LangGraph, voice, multimodal, computer use, coding assistants",
+      "priority": "P1",
+      "status": "done",
+      "done": "2026-12-11",
+      "note": "ai-051..060. LangGraph code run with the JS package; Python versions parsed but not run."
+    },
+    {
+      "id": "T-145",
+      "phase": 1,
+      "stream": "content",
+      "title": "Case studies 6 -> 12",
+      "priority": "P1",
+      "status": "done",
+      "done": "2026-12-11",
+      "note": "Payments, rate limiter, flash sale, notifications, ride-hailing, support agent. Linked from tracks and the weekly plan."
+    },
+    {
+      "id": "T-146",
+      "phase": 1,
+      "stream": "content",
+      "title": "Fifteen questions on missing engineering topics",
+      "priority": "P1",
+      "status": "done",
+      "done": "2026-12-11",
+      "note": "fe-045..048, be-045..048, sec-031, ops-051..056. Frontend 48, backend 48, security 31, devops 56."
+    },
+    {
+      "id": "T-147",
+      "phase": 1,
+      "stream": "content",
+      "title": "Expand the resume, negotiation, targeting and behavioural guides",
+      "priority": "P1",
+      "status": "done",
+      "done": "2026-12-11",
+      "note": "From about 300 words each to about 1,100: worked examples, scripts and templates. All people and numbers in examples are invented and labelled so."
+    },
+    {
+      "id": "T-148",
+      "phase": 1,
+      "stream": "content",
+      "title": "Architecture diagrams for case studies and labs",
+      "priority": "P2",
+      "status": "done",
+      "done": "2026-12-11",
+      "note": "12 case studies and 10 labs, from mermaid blocks, drawn as SVG at build time (src/components/Diagram.tsx)."
+    },
+    {
+      "id": "T-149",
+      "phase": 1,
+      "stream": "content",
+      "title": "More real-interview tags for FDE and DevOps",
+      "priority": "P3",
+      "status": "done",
+      "done": "2026-12-11",
+      "note": "9 tags from 4 LeetCode posts (eBay, Meta/Apple, Okta, C3.ai): 226 -> 231 questions tagged. DevOps 11 -> 13; FDE stays at 7/26 because no new first-hand report matched an FDE question. Skipped: Medium (blocks automated reading, and the accounts post many companies), prep guides, and a post whose author said GPT wrote it."
     }
   ]
 }

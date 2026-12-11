@@ -11,9 +11,10 @@ npm run dev        # http://localhost:3000
 
 - **Drill:** spaced-repetition sessions across any banks and levels. Rate each card; missed cards return soon, known ones less often.
 - **Mock interview:** a timed round for a role and level with a follow-up per question. Score yourself against the rubric, get a report, and send weak questions to the drill.
-- **Questions:** 17 banks (592 questions) with search and filters by level, topic and status.
+- **Questions:** 17 banks (617 questions) with search and filters by level, topic and status.
 - **Problems:** 150 LeetCode problems grouped by pattern, with solved tracking.
-- **Guides:** roadmaps, interview guides, market guides (India, US/remote, Europe/UK), six system design case studies and a step-by-step lab for every project.
+- **Guides:** roadmaps, interview guides, market guides (India, US/remote, Europe/UK), twelve system design case studies and a step-by-step lab for every project, with architecture diagrams drawn at build time.
+- **Solutions:** a tested reference build for every machine-coding question.
 - **Site:** search (Cmd/Ctrl-K), installable with offline reading, sitemap and Open Graph previews. Set `NEXT_PUBLIC_SITE_URL` once a custom domain is connected.
 - **24-week plan**, **tracks**, **projects** (with build status), **guides** and **resources**.
 - Progress is stored in your browser (`localStorage`, key `progress:v1`). Export or import it on the Drill page.
@@ -46,6 +47,7 @@ npm run validate            # check all content (add -- --stats for counts)
 npm run dev                 # Next.js dev server
 npm run build               # prerender every page (also type-checks)
 npm run lint
+npm test                    # tests for the machine-coding solutions
 ```
 
 Project status and next steps: [docs/01-master-plan.md](docs/01-master-plan.md) · [docs/tracking/tasks.json](docs/tracking/tasks.json)
