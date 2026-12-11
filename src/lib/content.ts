@@ -90,6 +90,12 @@ export const CASE_STUDIES: { id: string; title: string }[] = [
   { id: "rag-platform", title: "RAG platform" },
   { id: "ci-system", title: "CI system" },
   { id: "multi-tenant-saas", title: "Multi-tenant SaaS" },
+  { id: "payments", title: "Payments" },
+  { id: "rate-limiter", title: "Rate limiter" },
+  { id: "flash-sale", title: "Flash sale" },
+  { id: "notifications", title: "Notifications" },
+  { id: "ride-hailing", title: "Ride-hailing" },
+  { id: "support-agent", title: "Customer support agent" },
 ];
 
 /** Markdown guides exposed at /guides/[slug]. Labs follow projects.json, one per project. */

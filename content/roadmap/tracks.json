@@ -5,7 +5,7 @@
       "id": "full-stack",
       "title": "Full Stack Engineer",
       "summary": "TypeScript, React/Next.js, Node.js, PostgreSQL, Redis, API design, and system design — down to the layer below the framework.",
-      "guide": "roadmap/full-stack.md", "caseStudies": ["url-shortener", "chat", "news-feed", "multi-tenant-saas"],
+      "guide": "roadmap/full-stack.md", "caseStudies": ["url-shortener", "rate-limiter", "chat", "news-feed", "notifications", "payments", "flash-sale", "ride-hailing", "multi-tenant-saas"],
       "phases": [
         {
           "id": "fs-1",
@@ -118,7 +118,7 @@
       "id": "genai",
       "title": "Agentic / GenAI Engineer",
       "summary": "LLM fundamentals, production RAG, tool-calling agents and MCP, evals, guardrails, cost/latency control and AI system design.",
-      "guide": "roadmap/gen-ai-agentic.md", "caseStudies": ["rag-platform", "multi-tenant-saas", "chat"],
+      "guide": "roadmap/gen-ai-agentic.md", "caseStudies": ["rag-platform", "support-agent", "multi-tenant-saas", "chat", "rate-limiter"],
       "phases": [
         {
           "id": "ai-1",
@@ -229,7 +229,7 @@
       "id": "devops",
       "title": "DevOps / Platform / SRE",
       "summary": "Linux, networking, Docker, CI/CD, Kubernetes, Terraform on AWS, observability and SRE practice — including AI workloads.",
-      "guide": "roadmap/devops.md", "caseStudies": ["ci-system", "url-shortener", "multi-tenant-saas"],
+      "guide": "roadmap/devops.md", "caseStudies": ["ci-system", "url-shortener", "rate-limiter", "flash-sale", "multi-tenant-saas"],
       "phases": [
         {
           "id": "ops-1",
@@ -338,7 +338,7 @@
       "id": "fde",
       "title": "Forward Deployed Engineer",
       "summary": "Engineering at the customer: decompose vague problems, integrate messy data and legacy systems, ship AI workflows inside customer environments, and handle stakeholders. Builds on a full-stack or GenAI base.",
-      "guide": "roadmap/fde.md", "caseStudies": ["rag-platform", "multi-tenant-saas", "ci-system"],
+      "guide": "roadmap/fde.md", "caseStudies": ["rag-platform", "support-agent", "payments", "multi-tenant-saas", "ci-system"],
       "phases": [
         {
           "id": "fde-1",
