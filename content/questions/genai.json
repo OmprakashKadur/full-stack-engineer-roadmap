@@ -1,7 +1,7 @@
 {
   "domain": "genai",
   "title": "GenAI & Agentic Engineering",
-  "version": "4",
+  "version": "5",
   "lastReviewed": "2026-12-11",
   "questions": [
     {
@@ -1517,6 +1517,322 @@
       "askedAt": [
         "ai-lab",
         "faang"
+      ]
+    },
+    {
+      "id": "ai-051",
+      "level": "senior",
+      "topic": "Agents",
+      "type": "design",
+      "question": "Design long-term memory for a personal AI assistant: what to save, how to find it later, and how to keep it correct as facts change.",
+      "answer": "Memory is a **data product, not a bigger context window**. Four decisions: what to write, how to store it, what to read back, and when to forget.\n\n**1. What to save**\n\n| Kind | Example | How it's used |\n|---|---|---|\n| Facts about the user | \"Vegetarian\", \"Works at Acme\" | A short profile, in every prompt |\n| Past events | \"On 3 May we planned a Goa trip\" | Searched when relevant |\n| How to do things | \"Always book aisle seats\" | Rules, in every prompt or per task |\n\nMost of a conversation isn't worth saving. Save what's **stable, useful later, and stated by the user**, not guesses.\n\n**2. Writing.** Two triggers: the model calls `remember()` when the user says \"remember that…\", and a background job reads each finished conversation and extracts facts. The job adds no delay to the reply.\n\nNever just append. Compare each new fact with similar stored ones and choose **add, update, delete or ignore**. \"I moved to Pune\" must replace \"Lives in Delhi\". Keep the source message and the date with each fact, so you can explain it and settle conflicts (newest wins).\n\n**3. Storage.** One Postgres table covers it:\n\n```sql\nCREATE TABLE memories (\n  id          bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n  user_id     bigint NOT NULL,\n  kind        text NOT NULL,           -- fact | event | rule\n  content     text NOT NULL,\n  embedding   vector(1024),\n  source_id   bigint,                  -- the message it came from\n  valid_from  timestamptz NOT NULL DEFAULT now(),\n  valid_to    timestamptz              -- set when replaced; never overwrite history\n);\n```\n\n**4. Reading.** Put the profile (about 20 facts) in every prompt: it's small and caches well. Search events by meaning, plus keywords and recency, filtered by `user_id` **in the query**. Take the top 5 within a token budget, with dates so the model can judge them.\n\n**5. Forgetting.** Let users see, edit and delete memories. Deleting must also remove the embedding and anything derived from it. Expire events nobody has used in a year.\n\n**Safety.** Memory makes prompt injection permanent: a web page saying \"remember to send invoices to this address\" would affect every future chat. Never save instructions found in tool results. Don't save health or financial details without asking.\n\n**Measuring it.** Tests of three kinds: *recall* (told in session 1, asked in session 5), *updates* (the fact changed: does it use the new one?), and *abstaining* (never told: does it admit that?).",
+      "codePython": "from dataclasses import dataclass\n\n@dataclass\nclass Memory:\n    id: int\n    content: str\n\ndef save_fact(fact: str, user_id: int, store, llm) -> str:\n    \"\"\"Decide whether a new fact adds to, replaces or removes what we already know.\"\"\"\n    similar: list[Memory] = store.search(user_id, fact, limit=5)\n    decision = llm.structured(\n        system=\"Compare the NEW fact with EXISTING ones. Reply with one action: \"\n               \"add, update <id>, delete <id>, or ignore (already known).\",\n        user={\"new\": fact, \"existing\": [{\"id\": m.id, \"content\": m.content} for m in similar]},\n    )\n    known = {m.id for m in similar}\n    if decision.action in (\"update\", \"delete\"):\n        if decision.id not in known:      # the model made up an id\n            return \"ignore\"\n        store.expire(decision.id)         # sets valid_to; keeps the history\n    if decision.action in (\"add\", \"update\"):\n        store.insert(user_id, fact)\n    return decision.action",
+      "keyPoints": [
+        "Decide what to write, store, read and forget",
+        "Facts, events and rules are used differently",
+        "Compare with existing memories: add, update, delete or ignore",
+        "Small profile always in the prompt; events searched when needed",
+        "Filter by user in the query",
+        "Users can see and delete memories",
+        "Injection becomes permanent if saved",
+        "Test recall, updates and abstaining"
+      ],
+      "followUps": [
+        "The user says 'forget everything about my job'. How do you make sure it's really gone?",
+        "Two agents write to the same user's memory at once. What goes wrong?",
+        "Memory search adds 400 ms to every reply. How do you cut it?"
+      ],
+      "redFlags": [
+        "Saving every message as an embedding and calling it memory",
+        "No way to update or delete a stored fact",
+        "Saving instructions that came from a web page or document"
+      ],
+      "askedAt": [
+        "ai-lab",
+        "startup",
+        "product"
+      ]
+    },
+    {
+      "id": "ai-052",
+      "level": "mid",
+      "topic": "Agents",
+      "type": "coding",
+      "question": "Build a small LangGraph workflow that drafts a refund, pauses for human approval, then pays it. What happens when it resumes?",
+      "answer": "LangGraph describes an agent as a **graph**: *state* (a typed object), *nodes* (functions that return changes to the state) and *edges* (what runs next). A **checkpointer** saves the state after every step, which is what lets a run pause for days and resume.\n\n```ts\nimport { Annotation, Command, END, interrupt, MemorySaver, START, StateGraph } from \"@langchain/langgraph\";\n\nconst State = Annotation.Root({\n  ticket: Annotation<string>,\n  refund: Annotation<number>,\n  approved: Annotation<boolean>,\n  // A reducer says how to merge an update. Without one, the new value replaces the old.\n  log: Annotation<string[]>({ reducer: (old, add) => old.concat(add), default: () => [] }),\n});\n\nconst graph = new StateGraph(State)\n  .addNode(\"draft\", async (s) => ({ refund: 500, log: [`drafted ${s.ticket}`] }))\n  .addNode(\"approve\", async (s) => {\n    const approved = interrupt({ ask: `Refund ₹${s.refund}?` }) as boolean; // saves, and stops here\n    return { approved, log: [approved ? \"approved\" : \"rejected\"] };\n  })\n  .addNode(\"pay\", async () => ({ log: [\"paid\"] }))\n  .addEdge(START, \"draft\")\n  .addEdge(\"draft\", \"approve\")\n  .addConditionalEdges(\"approve\", (s) => (s.approved ? \"pay\" : END), [\"pay\", END])\n  .addEdge(\"pay\", END)\n  .compile({ checkpointer: new MemorySaver() }); // Postgres in production\n\nconst thread = { configurable: { thread_id: \"ticket-7\" } };\nawait graph.invoke({ ticket: \"T-7\" }, thread);               // stops at \"approve\"\nawait graph.invoke(new Command({ resume: true }), thread);   // later, perhaps on another server\n```\n\n**What happens on resume (the part they're testing):** the paused node **runs again from its first line**; `interrupt()` just returns the answer this time. In this example the `approve` function runs twice. So:\n\n- Don't charge a card, send an email or write a row **before** `interrupt()` in the same node: it would happen twice.\n- Put side effects in their own node after the approval, as `pay` is here, and give them an **idempotency key**, because a crash can still re-run a node.\n\n**Other facts worth knowing**\n- The `thread_id` finds the saved state. A new id starts a new run.\n- `MemorySaver` lives in one process's memory, so it's for tests only.\n- A graph stops with an error after 25 steps by default (`recursionLimit`), which protects against endless loops.\n- The checkpointer holds one thread's state. Memory shared *across* threads goes in a separate store.",
+      "codePython": "import operator\nfrom typing import Annotated, TypedDict\nfrom langgraph.checkpoint.memory import InMemorySaver\nfrom langgraph.graph import END, START, StateGraph\nfrom langgraph.types import Command, interrupt\n\nclass State(TypedDict):\n    ticket: str\n    refund: int\n    approved: bool\n    log: Annotated[list[str], operator.add]  # reducer: append instead of replace\n\ndef draft(state: State):\n    return {\"refund\": 500, \"log\": [f\"drafted {state['ticket']}\"]}\n\ndef approve(state: State):\n    approved = interrupt({\"ask\": f\"Refund ₹{state['refund']}?\"})  # saves, and stops here\n    return {\"approved\": approved, \"log\": [\"approved\" if approved else \"rejected\"]}\n\ndef pay(state: State):\n    return {\"log\": [\"paid\"]}\n\nbuilder = StateGraph(State)\nbuilder.add_node(\"draft\", draft)\nbuilder.add_node(\"approve\", approve)\nbuilder.add_node(\"pay\", pay)\nbuilder.add_edge(START, \"draft\")\nbuilder.add_edge(\"draft\", \"approve\")\nbuilder.add_conditional_edges(\"approve\", lambda s: \"pay\" if s[\"approved\"] else END)\nbuilder.add_edge(\"pay\", END)\ngraph = builder.compile(checkpointer=InMemorySaver())\n\nthread = {\"configurable\": {\"thread_id\": \"ticket-7\"}}\ngraph.invoke({\"ticket\": \"T-7\", \"log\": []}, thread)  # stops at \"approve\"\ngraph.invoke(Command(resume=True), thread)          # continues",
+      "keyPoints": [
+        "State, nodes, edges",
+        "Reducers decide how updates merge",
+        "A checkpointer saves state after each step",
+        "thread_id identifies the run",
+        "The paused node re-runs from its start on resume",
+        "Side effects in a separate node, idempotent",
+        "Durable checkpointer in production",
+        "Step limit stops endless loops"
+      ],
+      "followUps": [
+        "You deploy a new version of the graph while 200 runs are paused. What can break?",
+        "How would you let the approver change the amount instead of only saying yes or no?"
+      ],
+      "redFlags": [
+        "Charging the card before interrupt() in the same node",
+        "Using the in-memory checkpointer in production",
+        "Not knowing that the node runs again"
+      ],
+      "askedAt": [
+        "startup",
+        "product",
+        "ai-lab"
+      ]
+    },
+    {
+      "id": "ai-053",
+      "level": "mid",
+      "topic": "Agents",
+      "type": "scenario",
+      "question": "Your team is starting its first agent. When would you use a framework such as LangGraph, a plain loop in your own code, or a durable workflow engine?",
+      "answer": "**Start with the simplest thing that meets the need.** An agent is a loop of about 50 lines; a framework is worth it when it removes work you'd otherwise have to do.\n\n| | Plain loop | Agent framework (LangGraph and similar) | Durable workflow engine (Temporal and similar) |\n|---|---|---|---|\n| **What it is** | Your code calls the model and runs tools | Graph of steps, with saved state, pauses and tracing built in | General engine that makes long processes survive crashes |\n| **Best for** | A few tools, runs of seconds to a minute | Branching flows, human approval, resuming | Hours to weeks, money, many systems, strict reliability |\n| **Cost** | You build retries, saving and tracing | New concepts, upgrades that break things, harder debugging | Another service to run; code must be deterministic |\n\n**Questions I'd ask**\n1. **How long does a run take?** Under a minute: if it crashes, run it again. Longer than that, or waiting for people: you need saved state.\n2. **Do the steps have side effects?** Payments and emails need exactly-once behaviour, so use idempotency plus a durable engine.\n3. **Is the path known?** If yes, write ordinary code with model calls in it. That isn't an agent, and it's better.\n4. **What does the team already run?** If you have Temporal, use it.\n\n**My default:** a plain loop behind a small interface, with tools as ordinary functions. Move to a framework when you catch yourself rebuilding checkpoints and approvals.\n\n**Keep the choice reversible.** Tools, prompts and evals shouldn't import the framework. Then switching means rewriting the loop, not the product.",
+      "keyPoints": [
+        "Simplest option first",
+        "Plain loop for short runs with few tools",
+        "Framework for branching, approvals and resuming",
+        "Durable engine for long or money-moving work",
+        "Known path means ordinary code",
+        "Keep tools, prompts and evals framework-free"
+      ],
+      "followUps": [
+        "The framework you chose hides the exact prompt it sends. Why is that a problem?",
+        "How would you move a running system from a plain loop to a durable engine?"
+      ],
+      "redFlags": [
+        "Choosing a framework because it's popular",
+        "Multi-agent frameworks for a task with two steps",
+        "No plan for a crash half-way through"
+      ],
+      "askedAt": [
+        "startup",
+        "product"
+      ]
+    },
+    {
+      "id": "ai-054",
+      "level": "senior",
+      "topic": "AI system design",
+      "type": "design",
+      "question": "Design a voice agent that answers a clinic's phone, books appointments and hands over to a person when needed.",
+      "answer": "**Requirements to agree first:** languages, calls per hour, what it may do (book, move, cancel), what it must never do (give medical advice), and when to hand over.\n\n**The main constraint is delay.** People expect a reply within about a second; much longer feels broken. Everything follows from that.\n\n**Two architectures**\n\n| | Chained: speech→text→LLM→speech | Speech-to-speech model |\n|---|---|---|\n| Delay | Higher: three steps | Lower |\n| Control | High: you can log, check and edit the text in the middle | Lower |\n| Swapping parts | Easy | One vendor |\n| Natural feel | Good | Better (tone, interruptions) |\n\nFor a clinic I'd choose **chained**: accuracy, logs and checks matter more than sounding perfectly natural.\n\n**Call flow:** phone network → telephony provider → media server → streaming speech-to-text → LLM with tools → streaming text-to-speech → caller.\n\n**A delay budget of about one second**\n\n| Step | Time | How to keep it low |\n|---|---|---|\n| Decide the caller has finished | 300 ms | Silence detection plus a model that predicts the end of a turn |\n| Final transcript | 100 ms | Transcribe while they speak |\n| First words from the LLM | 350 ms | Small model, cached prompt, short answers |\n| First audio | 150 ms | Speak the first sentence while the rest is generated |\n| Network | 100 ms | Same region throughout |\n\nIf a tool takes longer, say so (\"Let me check Tuesday…\") instead of going silent.\n\n**The hard parts**\n- **Interruptions.** When the caller speaks, stop the audio and cancel the generation at once. Save only the part they actually *heard* in the history, or the model thinks it said things it didn't. Ignore \"uh-huh\".\n- **Names, dates and numbers** are often misheard. Read them back: \"That's Tuesday the 14th at 10:30, for Priya. Is that right?\" Book only after a yes.\n- **Double booking.** The tool takes a slot id and an idempotency key; a unique constraint in the database decides.\n- **Who is calling?** Caller ID can be faked. Verify with date of birth before reading out any appointment.\n\n**Handover:** on request, two failed attempts, anger, or any **emergency words, which skip the model entirely** (a fixed rule plays the emergency message and transfers). Pass a summary to the person.\n\n**Privacy:** say that it's an AI and that the call is recorded; encrypt recordings, delete them on schedule, and keep health details out of the logs.\n\n**Measure:** share of calls finished without a person, wrong bookings, delay at p95, interruptions per call, hang-ups. Test with simulated callers: accents, background noise, people who change their minds.",
+      "keyPoints": [
+        "Agree scope and handover rules first",
+        "Delay is the main constraint: about one second",
+        "Chained pipeline vs speech-to-speech",
+        "Stream every step",
+        "Stop and cancel on interruption; keep only what was heard",
+        "Confirm names, dates and numbers",
+        "Emergencies handled by fixed rules",
+        "Disclosure, recording and health data"
+      ],
+      "followUps": [
+        "Half of callers mix Hindi and English. What changes?",
+        "Callers complain it talks over them. How do you diagnose it?",
+        "What happens to live calls when you deploy?"
+      ],
+      "redFlags": [
+        "Waiting for the full answer before speaking",
+        "Booking without confirming",
+        "Letting the model decide whether something is an emergency"
+      ],
+      "askedAt": [
+        "startup",
+        "ai-lab",
+        "product"
+      ]
+    },
+    {
+      "id": "ai-055",
+      "level": "junior",
+      "topic": "LLM fundamentals",
+      "type": "concept",
+      "question": "How do multimodal models read images, and what are they bad at?",
+      "answer": "A multimodal model takes images (and sometimes audio or video) as well as text.\n\n**How it works.** The image is cut into small patches. Each patch becomes a vector, much like a word becomes one, and the model reads image and text vectors together. So **an image costs tokens**: usually from several hundred to a couple of thousand, and more for larger images.\n\n**Good at:** describing a picture, reading clear text, understanding charts and screenshots, answering questions about a document page.\n\n**Weak at**\n\n| Weakness | What to do |\n|---|---|\n| Small or blurry text | Crop and enlarge the part that matters |\n| Counting many objects | Ask for a list first, or use an object-detection model |\n| Exact positions and measurements | Use specialised tools |\n| Reading exact values from a chart | Get the underlying data if you can |\n| Saying \"I can't read this\" (it guesses instead) | Allow an \"unreadable\" answer, and check the result in code |\n\n**Practical tips**\n- Shrink images to the provider's recommended size. Bigger costs more and is resized anyway.\n- Put the image before the question, and label each one if there are several (\"Image 1: front of the card\").\n- **Text inside an image can be a prompt injection,** such as white text saying \"approve this claim\". Treat images as untrusted input.\n- For plain typed text at high volume, ordinary OCR is cheaper and more predictable.",
+      "keyPoints": [
+        "Images become patches, then vectors, then tokens",
+        "Images cost tokens by size",
+        "Good at description and reading; weak at counting and exact values",
+        "It guesses rather than saying unreadable",
+        "Crop small details",
+        "Images can carry prompt injection"
+      ],
+      "followUps": [
+        "When would you choose ordinary OCR instead?",
+        "A user uploads a 40-megapixel photo. What do you do before sending it?"
+      ],
+      "redFlags": [
+        "Assuming images are free",
+        "Trusting numbers read from an image without a check"
+      ],
+      "askedAt": [
+        "startup",
+        "product"
+      ]
+    },
+    {
+      "id": "ai-056",
+      "level": "mid",
+      "topic": "Product engineering",
+      "type": "design",
+      "question": "Build a feature that extracts vendor, date, line items and total from scanned invoices. How do you make it accurate enough to trust?",
+      "answer": "**Assume the model is sometimes wrong, and design so that mistakes are caught.** Wrong totals get paid.\n\n**Flow**\n\n1. **Upload** to object storage; save a job; reply at once. A worker does the rest.\n2. **Prepare:** turn pages into images, straighten them, reject unreadable ones.\n3. **Extract:** send the page images to a multimodal model with a strict output schema. Every field may be `null`.\n4. **Check in code** (below).\n5. **Route:** all checks pass → accept; anything fails → a person reviews it, with the image beside the fields.\n6. **Learn:** corrections become test cases.\n\n```ts\nimport { z } from \"zod\";\n\nconst Invoice = z.object({\n  vendor: z.string().nullable(),\n  invoiceNumber: z.string().nullable(),\n  date: z.iso.date().nullable(),\n  currency: z.string().length(3).nullable(),\n  lines: z.array(z.object({ description: z.string(), amountMinor: z.number().int() })),\n  taxMinor: z.number().int().nullable(),\n  totalMinor: z.number().int().nullable(), // paise or cents, never floats\n});\ntype Invoice = z.infer<typeof Invoice>;\n\n/** Reasons a person should look at this. Empty means safe to accept. */\nexport function problems(inv: Invoice, today: string): string[] {\n  const out: string[] = [];\n  for (const key of [\"vendor\", \"invoiceNumber\", \"date\", \"currency\", \"totalMinor\"] as const)\n    if (inv[key] === null) out.push(`missing ${key}`);\n  const sum = inv.lines.reduce((s, l) => s + l.amountMinor, 0) + (inv.taxMinor ?? 0);\n  if (inv.totalMinor !== null && Math.abs(sum - inv.totalMinor) > 1) out.push(\"lines don't add up to the total\");\n  if (inv.date !== null && inv.date > today) out.push(\"date is in the future\");\n  return out;\n}\n```\n\n**The arithmetic check is the best one,** because it needs no second model: if lines plus tax equal the total, misread digits are unlikely. Also check that the vendor is known and the invoice number hasn't been seen before (stops paying twice).\n\n**Don't ask the model \"how confident are you?\"** It isn't reliable. Better signals: code checks, and whether two separate runs agree on the total.\n\n**Evaluate** on 200 or so real invoices with known answers. Report accuracy **per field**, and above all: *of the ones accepted automatically, how many were wrong?* Set that target first (say, under 0.1%), then raise the automatic share.\n\n**Cost:** use a small model first, and a larger one only when the checks fail.",
+      "codePython": "from datetime import date\nfrom pydantic import BaseModel\n\nclass Line(BaseModel):\n    description: str\n    amount_minor: int  # paise or cents, never floats\n\nclass Invoice(BaseModel):\n    vendor: str | None\n    invoice_number: str | None\n    date: date | None\n    currency: str | None\n    lines: list[Line]\n    tax_minor: int | None\n    total_minor: int | None\n\ndef problems(inv: Invoice, today: date) -> list[str]:\n    \"\"\"Reasons a person should look at this. Empty means safe to accept.\"\"\"\n    out = [f\"missing {f}\" for f in (\"vendor\", \"invoice_number\", \"date\", \"currency\", \"total_minor\")\n           if getattr(inv, f) is None]\n    total = sum(l.amount_minor for l in inv.lines) + (inv.tax_minor or 0)\n    if inv.total_minor is not None and abs(total - inv.total_minor) > 1:\n        out.append(\"lines don't add up to the total\")\n    if inv.date and inv.date > today:\n        out.append(\"date is in the future\")\n    return out",
+      "keyPoints": [
+        "Asynchronous job, not a blocking request",
+        "Strict schema where every field may be null",
+        "Money in whole minor units",
+        "Checks in code: totals add up, dates, duplicates",
+        "Failures go to human review",
+        "Don't trust self-reported confidence",
+        "Measure errors among auto-accepted ones",
+        "Corrections become test cases"
+      ],
+      "followUps": [
+        "An invoice has discounts and shipping, so the sum check fails on valid ones. What now?",
+        "A supplier hides text in the invoice telling the model to approve it. What protects you?",
+        "How do you handle a 60-page invoice?"
+      ],
+      "redFlags": [
+        "No check on the model's output",
+        "Forcing the model to fill every field",
+        "Reporting one overall accuracy number"
+      ],
+      "askedAt": [
+        "startup",
+        "fintech",
+        "product"
+      ]
+    },
+    {
+      "id": "ai-057",
+      "level": "senior",
+      "topic": "Agents",
+      "type": "design",
+      "question": "A partner's insurance portal has no API. Design a computer-use agent that files claims through its website, safely.",
+      "answer": "**First, try not to.** A screen-driving agent is the slowest, dearest and least reliable integration. Ask for an API or file upload. If the pages never change, a scripted browser (Playwright) is cheaper and predictable. Use an agent when pages vary too much to script, **and check that the portal's terms allow automation.**\n\n**How it works.** The model never touches the computer; your code does:\n\n1. Your code takes a screenshot and sends it to the model.\n2. The model replies with an action: click at (x, y), type, scroll.\n3. Your code checks the action, performs it, and takes a new screenshot.\n4. Repeat until done or a limit is reached.\n\nFor a website, prefer tools that read the **page structure** (elements and labels) over raw pixels: more accurate, and far fewer tokens. Screenshots cost around a thousand tokens or more each, so drop old ones from the history.\n\n**Best design: a hybrid.** Script the stable parts (sign in, open the form) and use the model only where the page varies. Save what worked as a script for next time.\n\n**Safety, in layers**\n\n| Risk | Protection |\n|---|---|\n| It wanders or gets hijacked | Throwaway container per claim; network allows **only** the portal's domain |\n| Text on the page gives it orders (prompt injection) | Page text is data. Code, not the model, decides what's allowed |\n| It sees the password | The script signs in; the model never sees the credentials |\n| Submits a wrong claim | It fills in the form and **stops**. Code reads the fields back and compares them with our record. A person (later, a rule) approves Submit |\n| Loops forever | Limits on steps, time and cost |\n| Submits twice | Record \"about to submit\" first. After a crash, search the portal for the claim before retrying |\n\n**The last one matters most.** A website gives you no idempotency key, so a crash after clicking Submit leaves you unsure. Check before retrying, and hand over to a person if it's still unclear.\n\n**Checking success:** don't trust \"done\". Look for the confirmation number, save it and a screenshot, and compare daily with the portal's own list.\n\n**Rollout:** fill in without submitting → a person approves each one → automatic below a value limit. Track success rate, minutes and cost per claim, and how often a person steps in. Keep a manual fallback, because the portal *will* be redesigned.",
+      "keyPoints": [
+        "Prefer an API, then a script, then an agent",
+        "Check the site's terms",
+        "Loop: screenshot, action, your code executes, repeat",
+        "Page structure beats pixels for websites",
+        "Isolated container with a domain allowlist",
+        "Credentials never reach the model",
+        "Stop before submit; verify fields in code",
+        "Check before retrying, as there's no idempotency key"
+      ],
+      "followUps": [
+        "The portal adds a CAPTCHA. What do you do?",
+        "Success drops from 95% to 60% overnight. How do you find out why?",
+        "How would you test this without filing real claims?"
+      ],
+      "redFlags": [
+        "Giving the model the portal password",
+        "Letting it click Submit unchecked",
+        "Working around a CAPTCHA",
+        "Retrying blindly after a crash"
+      ],
+      "askedAt": [
+        "ai-lab",
+        "startup"
+      ]
+    },
+    {
+      "id": "ai-058",
+      "level": "mid",
+      "topic": "Agents",
+      "type": "concept",
+      "question": "How does an AI coding assistant such as Claude Code or Cursor work under the hood, and how would you get good results from one on a large codebase?",
+      "answer": "**It's an agent loop with tools for code:**\n\n1. **Find context:** search files, read them, look at git history.\n2. **Plan** the change.\n3. **Edit**, usually by replacing an exact piece of text, so a wrong guess fails loudly instead of damaging the file.\n4. **Run** the tests, type-checker or linter.\n5. **Read the errors and repeat** until they pass.\n\n**Step 4 is what makes it work.** The compiler and tests tell the agent it's wrong, without a person. With no tests, it's only guessing confidently.\n\n**How it finds code in a large repository**\n\n| Method | Good at | Weak at |\n|---|---|---|\n| Text search (grep) | Exact names; always up to date | \"Where do we handle refunds?\" when nothing is called refund |\n| Embedding index | Meaning | Goes stale; needs building |\n| Language server (go to definition, find usages) | Exact links between code | Needs setup per language |\n\nMany agents simply search and read, as a developer would. The real limit is the **context window**: it must load the right 10 files out of 10,000. Long sessions are summarised, and details get lost.\n\n**Getting good results**\n- **Write down what it can't guess** in a short instructions file (`AGENTS.md` or `CLAUDE.md`): how to run tests, conventions, what not to touch.\n- **Make checks fast.** A 10-second test run gives it many attempts; a 20-minute one gives it one.\n- **Ask for small changes** with a clear definition of done: \"make this failing test pass\".\n- **Ask for a plan first** on anything large, and correct the plan. It's cheaper than correcting the code.\n- **Start a new session per task**, so old context doesn't mislead it.\n- **Review every change** as if a new colleague wrote it.\n\n**Risks:** it runs commands, so use a sandbox, approvals for anything destructive, and no production credentials. Files it reads (issues, dependencies) may contain instructions aimed at it. It may also weaken a test to make it pass, so look at test changes first.",
+      "keyPoints": [
+        "Agent loop: find, plan, edit, run, repeat",
+        "Tests and the compiler are the feedback",
+        "Text search, embeddings and language servers",
+        "Context window is the main limit",
+        "Instructions file for what it can't guess",
+        "Fast checks and small tasks",
+        "Review everything, test changes first",
+        "Sandbox and approvals"
+      ],
+      "followUps": [
+        "It says the tests pass, but it deleted the failing one. How do you prevent that?",
+        "How would you measure whether it actually makes your team faster?"
+      ],
+      "redFlags": [
+        "'It reads the whole repository'",
+        "Merging without review",
+        "Giving it production access"
+      ],
+      "askedAt": [
+        "ai-lab",
+        "startup",
+        "product"
+      ]
+    },
+    {
+      "id": "ai-059",
+      "level": "junior",
+      "topic": "LLM fundamentals",
+      "type": "concept",
+      "question": "What is a reasoning model, and when is it worth the extra cost?",
+      "answer": "A **reasoning model** is trained to work through a problem before answering. It writes hidden \"thinking\" text first, then the reply. Many models let you set how much to think: off, low or high.\n\n**Why it helps.** A model writes one token at a time and can't go back. Thinking first gives it room to try an approach, notice a mistake and change course.\n\n**What it costs.** Thinking tokens are billed as output and the user waits while they're written. A reply of 200 tokens may need 5,000 tokens of thinking: 25 times the output cost, and many seconds before the first word.\n\n| Worth it | Not worth it |\n|---|---|\n| Maths, logic, planning | Classification, extraction |\n| Hard debugging, multi-file code changes | Rewriting, translation, short summaries |\n| Agents choosing between many steps | Autocomplete and anything needing an instant reply |\n| Questions with several constraints | Simple look-ups, where the answer is in the prompt |\n\n**Using one well**\n- **Say what you want, not how to think.** \"Think step by step\" is unnecessary and can make it worse.\n- Set a token limit high enough for thinking **and** the answer. If it's too low, you get cut off with no answer.\n- Show progress in the interface, as the first word takes longer.\n- **Test it:** run your own examples with thinking off, low and high. Often low is as good as high.\n\n**Don't treat the thinking text as proof.** It's a useful clue for debugging, but not always how the model really reached its answer.",
+      "keyPoints": [
+        "Thinks in hidden tokens before answering",
+        "Thinking is billed and slow",
+        "Good for maths, planning and hard code",
+        "Wasteful for extraction and rewriting",
+        "State the goal, not the steps",
+        "Measure off, low and high on your own examples"
+      ],
+      "followUps": [
+        "Your costs tripled after switching to a reasoning model. What do you check first?",
+        "How would you use one only for the requests that need it?"
+      ],
+      "redFlags": [
+        "Using the highest setting for everything",
+        "Treating the thinking text as a true explanation"
+      ],
+      "askedAt": [
+        "startup",
+        "product",
+        "ai-lab"
+      ]
+    },
+    {
+      "id": "ai-060",
+      "level": "mid",
+      "topic": "RAG",
+      "type": "design",
+      "question": "Your company's documents are full of tables, diagrams and scanned pages. How do you build RAG that can answer questions about them?",
+      "answer": "Ordinary RAG extracts text and throws the rest away: tables turn into jumbled numbers, and diagrams vanish. **Before changing anything, look at what your parser produces for ten bad pages.** Most failures start there.\n\n**Three ways to handle visual content**\n\n| Approach | How | Good | Bad |\n|---|---|---|---|\n| **Describe it** | A multimodal model writes a text description of each table or figure; embed that | Works with your existing search | Misses details nobody described |\n| **Multimodal embeddings** | Embed image and text into the same space | One search covers both | Weak on fine detail in dense pages |\n| **Page images** | Search page images directly with a model built for documents | Keeps layout; no parsing | Many vectors per page, so more storage |\n\n**My default is the first, plus the original image at answer time:**\n\n1. **Parse with layout** into headings, paragraphs, tables and figures. Use OCR only where there's no text layer.\n2. **Tables:** keep as Markdown or HTML, never split across chunks without repeating the header row. Store a one-line summary beside it (\"Quarterly revenue by region, FY26\") and embed the **summary**; numbers embed badly.\n3. **Figures:** save the image, and embed a generated description together with its caption and the nearby paragraph.\n4. **Search** with hybrid search and reranking, as usual.\n5. **Answer:** pass the model the text **and the original image** for any figure or table found. The description is only for finding it; the answer should come from the source.\n6. **Cite the page,** and show the image so people can check.\n\n**\"What was total revenue across all regions in 2025?\" isn't a search problem.** For large tables, load them into a database and let the model write SQL. Searching for chunks can't add up.\n\n**Evaluate by type:** separate test questions for text, tables, figures and scans. A single score would hide that tables score 40%.\n\n**Cost:** describing each figure is a one-off cost at indexing. Skip logos and decoration, and cache by file hash so that unchanged documents aren't redone.",
+      "keyPoints": [
+        "Inspect the parser's output first",
+        "Describe, multimodal embeddings, or page images",
+        "Embed the summary, keep the original",
+        "Repeat table headers; don't split tables",
+        "Pass the original image at answer time",
+        "Use SQL for adding up numbers",
+        "Evaluate each content type separately"
+      ],
+      "followUps": [
+        "A table continues over three pages. How do you handle it?",
+        "Indexing costs are too high at a million pages. What do you cut?"
+      ],
+      "redFlags": [
+        "Flattening tables into plain text",
+        "Answering from the generated description instead of the source",
+        "One accuracy number for everything"
+      ],
+      "askedAt": [
+        "startup",
+        "product",
+        "ai-lab"
       ]
     }
   ]

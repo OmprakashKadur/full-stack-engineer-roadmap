@@ -73,7 +73,7 @@
       "description": "LLM fundamentals, RAG, agents, MCP, evals, safety, cost and AI system design.",
       "tracks": ["genai", "fde"],
       "topics": ["LLM fundamentals", "RAG", "Agents", "Tool calling", "MCP", "Evals", "Safety & security", "Cost & latency", "Model adaptation", "Serving", "Product engineering", "AI system design", "Strategy"],
-      "target": { "total": 50, "junior": 10, "mid": 18, "senior": 14, "staff": 5 },
+      "target": { "total": 60, "junior": 10, "mid": 18, "senior": 14, "staff": 5 },
       "reviewEveryDays": 90
     },
     {
