@@ -215,6 +215,15 @@
       "askedAt": [
         "product",
         "startup"
+      ],
+      "reported": [
+        {
+          "company": "Airtel Digital",
+          "year": 2026,
+          "round": "Technical (employee hierarchy: direct and indirect reports)",
+          "level": "SSE",
+          "source": "https://leetcode.com/discuss/post/8329173/airtel-digital-senior-software-engineer-jg4k6/"
+        }
       ]
     },
     {

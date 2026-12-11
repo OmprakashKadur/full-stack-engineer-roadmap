@@ -751,6 +751,13 @@
           "level": "AI engineer (SWE-1)",
           "source": "https://leetcode.com/discuss/post/8539984/mastercard-ai-engineer-interview-experie-u5ak/",
           "round": "Round 2: GenAI deep dive (RAG pipeline and MCP architecture for agentic applications)"
+        },
+        {
+          "company": "Atlassian",
+          "year": 2026,
+          "round": "System design (AI assistant across enterprise tools)",
+          "level": "Forward Deployed Engineer",
+          "source": "https://leetcode.com/discuss/post/8617166/atlassian-fde-forward-deployed-engineer-a5xa6/"
         }
       ]
     },

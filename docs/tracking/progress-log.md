@@ -2,6 +2,25 @@
 
 Newest first. One entry per working session: what changed, why, and what's next.
 
+## 2026-12-11 (latest): Real-interview tags at 38% (T-141)
+
+- **Result:** 226 of 592 questions now carry a `reported` tag, up from 116 (20% -> 38%, target one third). 110 questions tagged for the first time, 181 entries added, from 52 interview posts. No question or answer text changed.
+- **Method:** every source is a LeetCode Discuss post where the candidate describes their own interview, opened and read (long ones up to the tagged questions). Each tag was then checked again against the saved post text. Where a post didn't clearly ask the question, the tag was dropped.
+
+| Bank | Before | After | | Bank | Before | After |
+|---|---|---|---|---|---|---|
+| behavioral | 4 | 26/34 | | genai | 5 | 14/50 |
+| project-deep-dive | 4 | 12/20 | | ml-fundamentals | 9 | 10/30 |
+| fde | 7 | 7/26 | | cs-fundamentals | 8 | 9/32 |
+| lld | 11 | 22/40 | | concurrency | 6 | 9/25 |
+| dsa | 7 | 22/40 | | machine-coding | 6 | 9/25 |
+| backend | 6 | 20/44 | | security | 7 | 8/30 |
+| system-design | 6 | 17/40 | | sql | 6 | 7/32 |
+| frontend | 6 | 16/44 | | python, devops | 7, 11 | unchanged |
+
+- **Where it stopped:** fde, devops, sql, python, security, genai and cs-fundamentals are still under a third. Public posts for forward-deployed and DevOps interviews are mostly prep-guide marketing, or list topics rather than questions. No report was found for ops-041..050, fe-041..044, sql-031/032 or cs-031/032.
+- **Sources not used:** Glassdoor (blocks automated reading), Reddit (not searchable from here), question-list posts, second-hand compilations, and one interview site whose write-ups contained filler text.
+
 ## 2026-12-11 (later): Finish the site and fill coverage gaps
 
 Audit: `docs/audits/2026-12-11-site-and-coverage-audit.md`.

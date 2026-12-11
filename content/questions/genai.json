@@ -59,6 +59,22 @@
         "startup",
         "product",
         "faang"
+      ],
+      "reported": [
+        {
+          "company": "Mastercard",
+          "year": 2026,
+          "round": "Technical (RAG pipeline)",
+          "level": "SWE-1 (AI)",
+          "source": "https://leetcode.com/discuss/post/8539984/mastercard-ai-engineer-interview-experie-u5ak/"
+        },
+        {
+          "company": "Teradata",
+          "year": 2026,
+          "round": "System design (RAG over internal data)",
+          "level": "Cloud AI Engineer",
+          "source": "https://leetcode.com/discuss/post/8559932/teradata-cloud-ai-engineer-interview-exp-ic79/"
+        }
       ]
     },
     {
@@ -140,6 +156,15 @@
       "askedAt": [
         "ai-lab",
         "startup"
+      ],
+      "reported": [
+        {
+          "company": "Mastercard",
+          "year": 2026,
+          "round": "Technical (MCP host, client and server)",
+          "level": "SWE-1 (AI)",
+          "source": "https://leetcode.com/discuss/post/8539984/mastercard-ai-engineer-interview-experie-u5ak/"
+        }
       ]
     },
     {
@@ -278,6 +303,15 @@
         "faang",
         "ai-lab",
         "product"
+      ],
+      "reported": [
+        {
+          "company": "eBay",
+          "year": 2026,
+          "round": "System design (AI platform: rate limits, caching, cost, observability)",
+          "level": "Staff",
+          "source": "https://leetcode.com/discuss/post/8582068/ebay-staff-software-engineer-ai-platform-8upa/"
+        }
       ]
     },
     {
@@ -303,6 +337,15 @@
       "askedAt": [
         "startup",
         "product"
+      ],
+      "reported": [
+        {
+          "company": "Avaamo",
+          "year": 2024,
+          "round": "Technical (decoding, temperature and top-p)",
+          "level": "Senior ML Engineer",
+          "source": "https://leetcode.com/discuss/post/6879712/interview-senior-mle-avaamo-bengaluru-by-l9sy/"
+        }
       ]
     },
     {
@@ -434,6 +477,22 @@
       "askedAt": [
         "startup",
         "product"
+      ],
+      "reported": [
+        {
+          "company": "Avaamo",
+          "year": 2024,
+          "round": "Technical (vector databases and nearest-neighbour search)",
+          "level": "Senior ML Engineer",
+          "source": "https://leetcode.com/discuss/post/6879712/interview-senior-mle-avaamo-bengaluru-by-l9sy/"
+        },
+        {
+          "company": "Qualys",
+          "year": 2026,
+          "round": "Technical (HNSW)",
+          "level": "Software Engineer",
+          "source": "https://leetcode.com/discuss/post/8580370/qualys-interview-experience-software-eng-xyu8/"
+        }
       ]
     },
     {
@@ -515,6 +574,15 @@
         "ai-lab",
         "startup",
         "product"
+      ],
+      "reported": [
+        {
+          "company": "Avaamo",
+          "year": 2024,
+          "round": "Technical (chunking)",
+          "level": "Senior ML Engineer",
+          "source": "https://leetcode.com/discuss/post/6879712/interview-senior-mle-avaamo-bengaluru-by-l9sy/"
+        }
       ]
     },
     {
@@ -645,6 +713,15 @@
       "askedAt": [
         "ai-lab",
         "startup"
+      ],
+      "reported": [
+        {
+          "company": "Qualys",
+          "year": 2026,
+          "round": "Technical (multi-agent systems: supervisor and subagents)",
+          "level": "Software Engineer",
+          "source": "https://leetcode.com/discuss/post/8580370/qualys-interview-experience-software-eng-xyu8/"
+        }
       ]
     },
     {
@@ -1366,6 +1443,15 @@
       "askedAt": [
         "ai-lab",
         "product"
+      ],
+      "reported": [
+        {
+          "company": "eBay",
+          "year": 2026,
+          "round": "System design (model routing on an AI platform)",
+          "level": "Staff",
+          "source": "https://leetcode.com/discuss/post/8582068/ebay-staff-software-engineer-ai-platform-8upa/"
+        }
       ]
     },
     {
@@ -1393,6 +1479,15 @@
       "askedAt": [
         "ai-lab",
         "startup"
+      ],
+      "reported": [
+        {
+          "company": "Avaamo",
+          "year": 2024,
+          "round": "Technical (LoRA and PEFT)",
+          "level": "Senior ML Engineer",
+          "source": "https://leetcode.com/discuss/post/6879712/interview-senior-mle-avaamo-bengaluru-by-l9sy/"
+        }
       ]
     },
     {

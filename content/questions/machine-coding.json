@@ -31,6 +31,22 @@
       "askedAt": [
         "startup",
         "product"
+      ],
+      "reported": [
+        {
+          "company": "JobTwine",
+          "year": 2025,
+          "round": "Machine coding (to-do app with due dates)",
+          "level": "Frontend Developer",
+          "source": "https://leetcode.com/discuss/post/7258044/interview-experience-of-frontend-develop-lcjj/"
+        },
+        {
+          "company": "FanCode",
+          "year": 2026,
+          "round": "Online assessment (to-do list in React)",
+          "level": "SDE-1 Frontend",
+          "source": "https://leetcode.com/discuss/post/7911432/fancode-sde-1-frontend-interview-experie-lbyq/"
+        }
       ]
     },
     {
@@ -61,6 +77,22 @@
         "product",
         "faang",
         "startup"
+      ],
+      "reported": [
+        {
+          "company": "MakeMyTrip",
+          "year": 2026,
+          "round": "Machine coding (debounced search that cancels stale requests)",
+          "level": "SSE-1 Frontend",
+          "source": "https://leetcode.com/discuss/post/8565477/make-my-trip-interview-experience-for-ss-qp5f/"
+        },
+        {
+          "company": "Zeta",
+          "year": 2025,
+          "round": "Machine coding (debounced API search bar in React)",
+          "level": "SDE-1 Frontend",
+          "source": "https://leetcode.com/discuss/post/6992535/zeta-sde-1-frontend-interview-experience-2crh/"
+        }
       ]
     },
     {
@@ -88,6 +120,22 @@
       "askedAt": [
         "product",
         "startup"
+      ],
+      "reported": [
+        {
+          "company": "MakeMyTrip",
+          "year": 2025,
+          "round": "Machine coding (file explorer UI in React)",
+          "level": "SSE-2 Frontend",
+          "source": "https://leetcode.com/discuss/post/7150898/mmt-sse-2frontend-interview-experience-b-vwdg/"
+        },
+        {
+          "company": "JobTwine",
+          "year": 2025,
+          "round": "Machine coding (folder structure view in React)",
+          "level": "Frontend Developer",
+          "source": "https://leetcode.com/discuss/post/7258044/interview-experience-of-frontend-develop-lcjj/"
+        }
       ]
     },
     {

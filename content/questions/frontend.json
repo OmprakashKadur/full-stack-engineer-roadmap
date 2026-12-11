@@ -31,6 +31,15 @@
         "faang",
         "product",
         "startup"
+      ],
+      "reported": [
+        {
+          "company": "Salesforce",
+          "year": 2025,
+          "round": "Technical (event loop)",
+          "level": "SMTS",
+          "source": "https://leetcode.com/discuss/post/7369785/salesforce-smts-frontend-interview-exper-0vdc/"
+        }
       ]
     },
     {
@@ -203,6 +212,15 @@
       "askedAt": [
         "product",
         "faang"
+      ],
+      "reported": [
+        {
+          "company": "JobTwine",
+          "year": 2025,
+          "round": "Founder round (Web Vitals and Lighthouse)",
+          "level": "Frontend Developer",
+          "source": "https://leetcode.com/discuss/post/7258044/interview-experience-of-frontend-develop-lcjj/"
+        }
       ]
     },
     {
@@ -229,6 +247,15 @@
       "askedAt": [
         "product",
         "startup"
+      ],
+      "reported": [
+        {
+          "company": "Razorpay",
+          "year": 2025,
+          "round": "Web fundamentals round (CORS)",
+          "level": "Frontend Engineer",
+          "source": "https://leetcode.com/discuss/post/6399134/razorpay-frontend-engineer-by-anonymous_-axql/"
+        }
       ]
     },
     {
@@ -362,6 +389,15 @@
       "askedAt": [
         "startup",
         "product"
+      ],
+      "reported": [
+        {
+          "company": "Salesforce",
+          "year": 2025,
+          "round": "Technical (flexbox vs grid)",
+          "level": "SMTS",
+          "source": "https://leetcode.com/discuss/post/7369785/salesforce-smts-frontend-interview-exper-0vdc/"
+        }
       ]
     },
     {
@@ -387,6 +423,15 @@
       "askedAt": [
         "startup",
         "product"
+      ],
+      "reported": [
+        {
+          "company": "smallcase",
+          "year": 2024,
+          "round": "Technical (scope of var, let and const)",
+          "level": "Frontend Intern",
+          "source": "https://leetcode.com/discuss/post/5663147/frontend-engineer-intern-at-smallcase-by-wdw7/"
+        }
       ]
     },
     {
@@ -490,6 +535,22 @@
         "faang",
         "product",
         "startup"
+      ],
+      "reported": [
+        {
+          "company": "MakeMyTrip",
+          "year": 2025,
+          "round": "Technical (implement Promise.all without async/await)",
+          "level": "SSE-2 Frontend",
+          "source": "https://leetcode.com/discuss/post/7150898/mmt-sse-2frontend-interview-experience-b-vwdg/"
+        },
+        {
+          "company": "FanCode",
+          "year": 2026,
+          "round": "Online assessment (limit promise concurrency)",
+          "level": "SDE-1 Frontend",
+          "source": "https://leetcode.com/discuss/post/7911432/fancode-sde-1-frontend-interview-experie-lbyq/"
+        }
       ]
     },
     {
@@ -540,6 +601,15 @@
       "askedAt": [
         "product",
         "startup"
+      ],
+      "reported": [
+        {
+          "company": "smallcase",
+          "year": 2024,
+          "round": "Technical (web storage types)",
+          "level": "Frontend Intern",
+          "source": "https://leetcode.com/discuss/post/5663147/frontend-engineer-intern-at-smallcase-by-wdw7/"
+        }
       ]
     },
     {
@@ -617,6 +687,15 @@
       "askedAt": [
         "faang",
         "product"
+      ],
+      "reported": [
+        {
+          "company": "JobTwine",
+          "year": 2025,
+          "round": "Technical (micro-frontends with Module Federation)",
+          "level": "Frontend Developer",
+          "source": "https://leetcode.com/discuss/post/7258044/interview-experience-of-frontend-develop-lcjj/"
+        }
       ]
     },
     {
@@ -788,6 +867,22 @@
         "product",
         "faang",
         "startup"
+      ],
+      "reported": [
+        {
+          "company": "Salesforce",
+          "year": 2025,
+          "round": "Technical (critical rendering path)",
+          "level": "SMTS",
+          "source": "https://leetcode.com/discuss/post/7369785/salesforce-smts-frontend-interview-exper-0vdc/"
+        },
+        {
+          "company": "Razorpay",
+          "year": 2025,
+          "round": "Web fundamentals round (critical rendering path)",
+          "level": "Frontend Engineer",
+          "source": "https://leetcode.com/discuss/post/6399134/razorpay-frontend-engineer-by-anonymous_-axql/"
+        }
       ]
     },
     {
@@ -1082,6 +1177,15 @@
       "askedAt": [
         "product",
         "faang"
+      ],
+      "reported": [
+        {
+          "company": "Salesforce",
+          "year": 2025,
+          "round": "Technical (improving INP)",
+          "level": "SMTS",
+          "source": "https://leetcode.com/discuss/post/7369785/salesforce-smts-frontend-interview-exper-0vdc/"
+        }
       ]
     },
     {

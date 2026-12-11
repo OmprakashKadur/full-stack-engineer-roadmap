@@ -30,6 +30,28 @@
         "product",
         "startup",
         "ai-lab"
+      ],
+      "reported": [
+        {
+          "company": "FreeCharge",
+          "year": 2026,
+          "round": "Round 1 (introduction)",
+          "level": "Lead SDE",
+          "source": "https://leetcode.com/discuss/post/8433657/freecharge-lead-sde-interview-experience-3cj6/"
+        },
+        {
+          "company": "LTIMindtree",
+          "round": "HR round (introduce yourself)",
+          "level": "Software Engineer",
+          "source": "https://leetcode.com/discuss/post/8495039/ltimindtree-interview-experience-2025-ba-bles/"
+        },
+        {
+          "company": "Qualys",
+          "year": 2026,
+          "round": "Interview (introduce yourself)",
+          "level": "Software Engineer",
+          "source": "https://leetcode.com/discuss/post/8580370/qualys-interview-experience-software-eng-xyu8/"
+        }
       ]
     },
     {
@@ -58,6 +80,22 @@
         "faang",
         "product",
         "startup"
+      ],
+      "reported": [
+        {
+          "company": "Meta",
+          "year": 2025,
+          "round": "Behavioral (pushed a bug to production)",
+          "level": "E4",
+          "source": "https://leetcode.com/discuss/post/7352680/meta-e4-interview-experience-by-anonymou-s0pk/"
+        },
+        {
+          "company": "Salesforce",
+          "year": 2025,
+          "round": "Behavioral (pushed a bug to production: root cause and fix)",
+          "level": "SMTS",
+          "source": "https://leetcode.com/discuss/post/7369785/salesforce-smts-frontend-interview-exper-0vdc/"
+        }
       ]
     },
     {
@@ -84,6 +122,36 @@
       "askedAt": [
         "faang",
         "product"
+      ],
+      "reported": [
+        {
+          "company": "Microsoft",
+          "year": 2026,
+          "round": "Behavioral (how conflicts were resolved)",
+          "level": "Senior",
+          "source": "https://leetcode.com/discuss/post/8300781/microsoft-senior-se-l63l64-interview-exp-14r4/"
+        },
+        {
+          "company": "Salesforce",
+          "year": 2026,
+          "round": "Hiring manager (disagreeing with a senior stakeholder)",
+          "level": "SMTS",
+          "source": "https://leetcode.com/discuss/post/8286427/salesforce-interview-experience-smts-bac-1dx4/"
+        },
+        {
+          "company": "PayPay",
+          "year": 2026,
+          "round": "Behavioral (disagreement with teammates)",
+          "level": "SDE-2",
+          "source": "https://leetcode.com/discuss/post/7603671/paypay-sde-2-interview-experience-feb-20-uelh/"
+        },
+        {
+          "company": "Motive",
+          "year": 2025,
+          "round": "Techno-managerial round (conflict with teammates)",
+          "level": "SDE-1",
+          "source": "https://leetcode.com/discuss/post/6867245/motive-interview-experience-by-anonymous-cecy/"
+        }
       ]
     },
     {
@@ -110,6 +178,15 @@
         "faang",
         "product",
         "ai-lab"
+      ],
+      "reported": [
+        {
+          "company": "Zscaler",
+          "year": 2026,
+          "round": "Behavioral (scenario: one-line requirements with many unknowns)",
+          "level": "Senior Staff",
+          "source": "https://leetcode.com/discuss/post/8317923/offer-zscaler-senior-staff-sde-interview-n2fq/"
+        }
       ]
     },
     {
@@ -135,6 +212,22 @@
         "faang",
         "product",
         "startup"
+      ],
+      "reported": [
+        {
+          "company": "Amazon",
+          "year": 2026,
+          "round": "Behavioral (fixed a product issue that wasn't their task)",
+          "level": "SDE-1",
+          "source": "https://leetcode.com/discuss/post/7586255/amazon-sde-1-interview-experience-2024-g-l6i4/"
+        },
+        {
+          "company": "Amazon",
+          "year": 2026,
+          "round": "Behavioral (did something outside own responsibility)",
+          "level": "SDE-1",
+          "source": "https://leetcode.com/discuss/post/7607573/amazon-interview-experience-rejected-202-p5u7/"
+        }
       ]
     },
     {
@@ -159,6 +252,15 @@
       "askedAt": [
         "product",
         "startup"
+      ],
+      "reported": [
+        {
+          "company": "Oracle",
+          "year": 2025,
+          "round": "Behavioral (meeting priority deliverables without compromising quality)",
+          "level": "IC3",
+          "source": "https://leetcode.com/discuss/post/7216373/oracle-oci-smts-ic3-kms-tps-by-debmalyap-911q/"
+        }
       ]
     },
     {
@@ -184,6 +286,36 @@
         "product",
         "startup",
         "ai-lab"
+      ],
+      "reported": [
+        {
+          "company": "FreeCharge",
+          "year": 2026,
+          "round": "Round 1 (why join us)",
+          "level": "Lead SDE",
+          "source": "https://leetcode.com/discuss/post/8433657/freecharge-lead-sde-interview-experience-3cj6/"
+        },
+        {
+          "company": "LinkedIn",
+          "year": 2025,
+          "round": "Hiring manager (why LinkedIn)",
+          "level": "Staff",
+          "source": "https://leetcode.com/discuss/post/6858262/linkedin-staff-software-engineer-intervi-mg5c/"
+        },
+        {
+          "company": "Microsoft",
+          "year": 2026,
+          "round": "Behavioral (why Microsoft)",
+          "level": "Senior",
+          "source": "https://leetcode.com/discuss/post/8300781/microsoft-senior-se-l63l64-interview-exp-14r4/"
+        },
+        {
+          "company": "Mastercard",
+          "year": 2026,
+          "round": "Behavioral (why Mastercard)",
+          "level": "SWE-1 (AI)",
+          "source": "https://leetcode.com/discuss/post/8539984/mastercard-ai-engineer-interview-experie-u5ak/"
+        }
       ]
     },
     {
@@ -208,6 +340,22 @@
       "askedAt": [
         "faang",
         "product"
+      ],
+      "reported": [
+        {
+          "company": "LinkedIn",
+          "year": 2025,
+          "round": "Behavioral (helped other engineers grow; mentorship principles)",
+          "level": "Staff",
+          "source": "https://leetcode.com/discuss/post/6858262/linkedin-staff-software-engineer-intervi-mg5c/"
+        },
+        {
+          "company": "Deliveroo",
+          "year": 2025,
+          "round": "Leadership round (mentoring juniors)",
+          "level": "L6 Staff",
+          "source": "https://leetcode.com/discuss/post/6857757/deliveroo-interview-experience-l6-staff-wmn08/"
+        }
       ]
     },
     {
@@ -234,6 +382,21 @@
         "faang",
         "product",
         "startup"
+      ],
+      "reported": [
+        {
+          "company": "LTIMindtree",
+          "round": "HR round (strengths and weaknesses)",
+          "level": "Software Engineer",
+          "source": "https://leetcode.com/discuss/post/8495039/ltimindtree-interview-experience-2025-ba-bles/"
+        },
+        {
+          "company": "Motive",
+          "year": 2025,
+          "round": "Techno-managerial round (weaknesses and how you work on them)",
+          "level": "SDE-1",
+          "source": "https://leetcode.com/discuss/post/6867245/motive-interview-experience-by-anonymous-cecy/"
+        }
       ]
     },
     {
@@ -260,6 +423,29 @@
         "faang",
         "product",
         "startup"
+      ],
+      "reported": [
+        {
+          "company": "FreeCharge",
+          "year": 2026,
+          "round": "Round 1 (reason for changing jobs)",
+          "level": "Lead SDE",
+          "source": "https://leetcode.com/discuss/post/8433657/freecharge-lead-sde-interview-experience-3cj6/"
+        },
+        {
+          "company": "LinkedIn",
+          "year": 2025,
+          "round": "Hiring manager (why looking for a change)",
+          "level": "Staff",
+          "source": "https://leetcode.com/discuss/post/6858262/linkedin-staff-software-engineer-intervi-mg5c/"
+        },
+        {
+          "company": "Qualys",
+          "year": 2026,
+          "round": "Interview (why looking for a job change)",
+          "level": "Software Engineer",
+          "source": "https://leetcode.com/discuss/post/8580370/qualys-interview-experience-software-eng-xyu8/"
+        }
       ]
     },
     {
@@ -285,6 +471,15 @@
       "askedAt": [
         "product",
         "startup"
+      ],
+      "reported": [
+        {
+          "company": "Teradata",
+          "year": 2026,
+          "round": "Managerial round (where do you see yourself)",
+          "level": "Cloud AI Engineer",
+          "source": "https://leetcode.com/discuss/post/8559932/teradata-cloud-ai-engineer-interview-exp-ic79/"
+        }
       ]
     },
     {
@@ -311,6 +506,22 @@
         "product",
         "startup",
         "ai-lab"
+      ],
+      "reported": [
+        {
+          "company": "Amazon",
+          "year": 2026,
+          "round": "Behavioral (learned a new technology)",
+          "level": "SDE-1",
+          "source": "https://leetcode.com/discuss/post/7607573/amazon-interview-experience-rejected-202-p5u7/"
+        },
+        {
+          "company": "Amazon",
+          "year": 2026,
+          "round": "Behavioral (picking up new skills)",
+          "level": "SDE-2",
+          "source": "https://leetcode.com/discuss/post/7744728/amazon-sde-2-interview-experience-select-kdrq/"
+        }
       ]
     },
     {
@@ -337,6 +548,29 @@
       "askedAt": [
         "faang",
         "product"
+      ],
+      "reported": [
+        {
+          "company": "Amazon",
+          "year": 2026,
+          "round": "Behavioral (acting on negative feedback)",
+          "level": "SDE-2",
+          "source": "https://leetcode.com/discuss/post/7744728/amazon-sde-2-interview-experience-select-kdrq/"
+        },
+        {
+          "company": "Amazon",
+          "year": 2026,
+          "round": "Behavioral (handling negative feedback)",
+          "level": "SDE-1",
+          "source": "https://leetcode.com/discuss/post/8293563/amazon-sde-1-full-interview-loop-experie-n3xm/"
+        },
+        {
+          "company": "PayPay",
+          "year": 2026,
+          "round": "Behavioral (critical feedback)",
+          "level": "SDE-2",
+          "source": "https://leetcode.com/discuss/post/7603671/paypay-sde-2-interview-experience-feb-20-uelh/"
+        }
       ]
     },
     {
@@ -363,6 +597,36 @@
       "askedAt": [
         "product",
         "startup"
+      ],
+      "reported": [
+        {
+          "company": "Oracle",
+          "year": 2025,
+          "round": "Behavioral (juggling and prioritising several deliverables)",
+          "level": "IC3",
+          "source": "https://leetcode.com/discuss/post/7216373/oracle-oci-smts-ic3-kms-tps-by-debmalyap-911q/"
+        },
+        {
+          "company": "Omnissa",
+          "year": 2026,
+          "round": "Project and leadership round (prioritising competing requests)",
+          "level": "MTS-3",
+          "source": "https://leetcode.com/discuss/post/8487131/omnissa-formerly-vmware-interview-experi-urw7/"
+        },
+        {
+          "company": "Zscaler",
+          "year": 2026,
+          "round": "Behavioral (prioritising when there is a lot to do)",
+          "level": "Senior Staff",
+          "source": "https://leetcode.com/discuss/post/8317923/offer-zscaler-senior-staff-sde-interview-n2fq/"
+        },
+        {
+          "company": "Zeta",
+          "year": 2025,
+          "round": "Hiring manager (urgent task overlaps with a production issue)",
+          "level": "SDE-1 Frontend",
+          "source": "https://leetcode.com/discuss/post/6992535/zeta-sde-1-frontend-interview-experience-2crh/"
+        }
       ]
     },
     {
@@ -389,6 +653,29 @@
         "product",
         "startup",
         "faang"
+      ],
+      "reported": [
+        {
+          "company": "Salesforce",
+          "year": 2025,
+          "round": "Behavioral (working with a difficult person; conflict with QA)",
+          "level": "SMTS",
+          "source": "https://leetcode.com/discuss/post/7369785/salesforce-smts-frontend-interview-exper-0vdc/"
+        },
+        {
+          "company": "Airtel Digital",
+          "year": 2026,
+          "round": "HR round (disagreement with QA close to a release)",
+          "level": "SSE",
+          "source": "https://leetcode.com/discuss/post/8329173/airtel-digital-senior-software-engineer-jg4k6/"
+        },
+        {
+          "company": "Meta",
+          "year": 2025,
+          "round": "Behavioral (cross-team conflict)",
+          "level": "L5",
+          "source": "https://leetcode.com/discuss/post/6829748/meta-facebook-infrastructure-engineer-de-rg5w/"
+        }
       ]
     },
     {
@@ -415,6 +702,22 @@
       "askedAt": [
         "faang",
         "product"
+      ],
+      "reported": [
+        {
+          "company": "Salesforce",
+          "year": 2026,
+          "round": "Hiring manager (influenced technical direction without direct authority)",
+          "level": "SMTS",
+          "source": "https://leetcode.com/discuss/post/8286427/salesforce-interview-experience-smts-bac-1dx4/"
+        },
+        {
+          "company": "Meta",
+          "year": 2025,
+          "round": "Behavioral (getting alignment without authority)",
+          "level": "L5",
+          "source": "https://leetcode.com/discuss/post/6829748/meta-facebook-infrastructure-engineer-de-rg5w/"
+        }
       ]
     },
     {
@@ -531,6 +834,29 @@
         "faang",
         "product",
         "startup"
+      ],
+      "reported": [
+        {
+          "company": "Amazon",
+          "year": 2026,
+          "round": "Behavioral (missed a commitment or deadline)",
+          "level": "SDE-1",
+          "source": "https://leetcode.com/discuss/post/7724048/amazon-sde-1-interview-experience-by-ano-t6fz/"
+        },
+        {
+          "company": "Amazon",
+          "year": 2026,
+          "round": "Behavioral (missed a commitment)",
+          "level": "SDE-1",
+          "source": "https://leetcode.com/discuss/post/7586255/amazon-sde-1-interview-experience-2024-g-l6i4/"
+        },
+        {
+          "company": "Motive",
+          "year": 2025,
+          "round": "Techno-managerial round (missed a deadline and how it was communicated)",
+          "level": "SDE-1",
+          "source": "https://leetcode.com/discuss/post/6867245/motive-interview-experience-by-anonymous-cecy/"
+        }
       ]
     },
     {
@@ -587,6 +913,22 @@
         "product",
         "startup",
         "ai-lab"
+      ],
+      "reported": [
+        {
+          "company": "FreeCharge",
+          "year": 2026,
+          "round": "Round 1 (questions for us)",
+          "level": "Lead SDE",
+          "source": "https://leetcode.com/discuss/post/8433657/freecharge-lead-sde-interview-experience-3cj6/"
+        },
+        {
+          "company": "Equinix",
+          "year": 2026,
+          "round": "Interview (questions for the panel)",
+          "level": "AI Platform Engineer",
+          "source": "https://leetcode.com/discuss/post/8369426/equinix-ai-platform-engineer-interview-e-430j/"
+        }
       ]
     },
     {
@@ -658,6 +1000,13 @@
           "round": "Behavioral (identifying and fixing wrong AI-generated code)",
           "level": "SDE-2",
           "source": "https://leetcode.com/discuss/post/8468910/amazon-sde-2-interview-experience-4-roun-i38r/"
+        },
+        {
+          "company": "Amazon",
+          "year": 2026,
+          "round": "Hiring manager (a time an LLM gave wrong output)",
+          "level": "SDE-1",
+          "source": "https://leetcode.com/discuss/post/8430457/amazon-sde-1auta-interview-experience-20-eqxs/"
         }
       ]
     },
@@ -685,6 +1034,22 @@
       "askedAt": [
         "faang",
         "product"
+      ],
+      "reported": [
+        {
+          "company": "Amazon",
+          "year": 2026,
+          "round": "Behavioral (deep dive into a problem)",
+          "level": "SDE-1",
+          "source": "https://leetcode.com/discuss/post/7724048/amazon-sde-1-interview-experience-by-ano-t6fz/"
+        },
+        {
+          "company": "Amazon",
+          "year": 2025,
+          "round": "Behavioral (deep dive to solve a problem)",
+          "level": "SDE-1",
+          "source": "https://leetcode.com/discuss/post/6653463/amazon-software-dev-engineer-1-universit-dtk5/"
+        }
       ]
     },
     {
@@ -719,6 +1084,27 @@
           "round": "Leadership Principles (Have Backbone; Disagree and Commit)",
           "level": "SDE-2",
           "source": "https://leetcode.com/discuss/post/8420230/amazon-sde-2-interview-experience-2026-e-t1g8/"
+        },
+        {
+          "company": "Amazon",
+          "year": 2026,
+          "round": "Bar raiser (disagreement with your manager)",
+          "level": "SDE-1",
+          "source": "https://leetcode.com/discuss/post/8430457/amazon-sde-1auta-interview-experience-20-eqxs/"
+        },
+        {
+          "company": "athenahealth",
+          "year": 2025,
+          "round": "Managerial round (your idea differs from your manager's)",
+          "level": "MTS",
+          "source": "https://leetcode.com/discuss/post/7181706/athenahealth-mts-interview-experience-by-cao0/"
+        },
+        {
+          "company": "Teradata",
+          "year": 2026,
+          "round": "Managerial round (disagreement with your manager)",
+          "level": "Cloud AI Engineer",
+          "source": "https://leetcode.com/discuss/post/8559932/teradata-cloud-ai-engineer-interview-exp-ic79/"
         }
       ]
     },
@@ -775,6 +1161,29 @@
         "faang",
         "product",
         "startup"
+      ],
+      "reported": [
+        {
+          "company": "LinkedIn",
+          "year": 2025,
+          "round": "Hiring manager (most complex project led: timeline, blockers, stakeholders)",
+          "level": "Staff",
+          "source": "https://leetcode.com/discuss/post/6858262/linkedin-staff-software-engineer-intervi-mg5c/"
+        },
+        {
+          "company": "Zscaler",
+          "year": 2026,
+          "round": "Behavioral (scoping and estimating a project you lead)",
+          "level": "Senior Staff",
+          "source": "https://leetcode.com/discuss/post/8317923/offer-zscaler-senior-staff-sde-interview-n2fq/"
+        },
+        {
+          "company": "Meta",
+          "year": 2025,
+          "round": "Behavioral (led a high-impact initiative)",
+          "level": "L5",
+          "source": "https://leetcode.com/discuss/post/6829748/meta-facebook-infrastructure-engineer-de-rg5w/"
+        }
       ]
     },
     {
@@ -863,6 +1272,15 @@
       "askedAt": [
         "faang",
         "product"
+      ],
+      "reported": [
+        {
+          "company": "eBay",
+          "year": 2026,
+          "round": "Staff leadership round (driving architecture decisions across teams)",
+          "level": "Staff",
+          "source": "https://leetcode.com/discuss/post/8582068/ebay-staff-software-engineer-ai-platform-8upa/"
+        }
       ]
     },
     {
@@ -890,6 +1308,22 @@
       "askedAt": [
         "faang",
         "product"
+      ],
+      "reported": [
+        {
+          "company": "LinkedIn",
+          "year": 2025,
+          "round": "Craftsmanship round (code review strategy, quality and mentoring)",
+          "level": "Staff",
+          "source": "https://leetcode.com/discuss/post/6858262/linkedin-staff-software-engineer-intervi-mg5c/"
+        },
+        {
+          "company": "eBay",
+          "year": 2026,
+          "round": "Staff leadership round (mentoring and engineering standards)",
+          "level": "Staff",
+          "source": "https://leetcode.com/discuss/post/8582068/ebay-staff-software-engineer-ai-platform-8upa/"
+        }
       ]
     },
     {

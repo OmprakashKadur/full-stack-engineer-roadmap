@@ -30,6 +30,29 @@
         "product",
         "startup",
         "ai-lab"
+      ],
+      "reported": [
+        {
+          "company": "Salesforce",
+          "year": 2026,
+          "round": "Hiring manager (system you're most proud of and why)",
+          "level": "SMTS",
+          "source": "https://leetcode.com/discuss/post/8286427/salesforce-interview-experience-smts-bac-1dx4/"
+        },
+        {
+          "company": "Amazon",
+          "year": 2026,
+          "round": "Bar raiser (a fascinating project from your resume)",
+          "level": "SDE-2",
+          "source": "https://leetcode.com/discuss/post/8420230/amazon-sde-2-interview-experience-2026-e-t1g8/"
+        },
+        {
+          "company": "Meta",
+          "year": 2025,
+          "round": "Behavioral (walk through a project)",
+          "level": "E4",
+          "source": "https://leetcode.com/discuss/post/7352680/meta-e4-interview-experience-by-anonymou-s0pk/"
+        }
       ]
     },
     {
@@ -57,6 +80,29 @@
         "faang",
         "product",
         "startup"
+      ],
+      "reported": [
+        {
+          "company": "Amazon",
+          "year": 2026,
+          "round": "Bar raiser (your individual contribution)",
+          "level": "SDE-2",
+          "source": "https://leetcode.com/discuss/post/8420230/amazon-sde-2-interview-experience-2026-e-t1g8/"
+        },
+        {
+          "company": "Motive",
+          "year": 2025,
+          "round": "Hiring manager (your contributions)",
+          "level": "SDE-1",
+          "source": "https://leetcode.com/discuss/post/6867245/motive-interview-experience-by-anonymous-cecy/"
+        },
+        {
+          "company": "Omnissa",
+          "year": 2026,
+          "round": "Project and leadership round (your role in the project)",
+          "level": "MTS-3",
+          "source": "https://leetcode.com/discuss/post/8487131/omnissa-formerly-vmware-interview-experi-urw7/"
+        }
       ]
     },
     {
@@ -146,6 +192,15 @@
         "faang",
         "product",
         "ai-lab"
+      ],
+      "reported": [
+        {
+          "company": "Amazon",
+          "year": 2026,
+          "round": "Behavioral (tracking the impact of your work)",
+          "level": "SDE-2",
+          "source": "https://leetcode.com/discuss/post/7744728/amazon-sde-2-interview-experience-select-kdrq/"
+        }
       ]
     },
     {
@@ -199,6 +254,15 @@
         "faang",
         "product",
         "ai-lab"
+      ],
+      "reported": [
+        {
+          "company": "Amazon",
+          "year": 2026,
+          "round": "Project discussion (scalability concerns and failure scenarios)",
+          "level": "SDE-1",
+          "source": "https://leetcode.com/discuss/post/7612711/amazon-sde-1-interview-experience-india-12gqb/"
+        }
       ]
     },
     {
@@ -284,6 +348,22 @@
       "askedAt": [
         "faang",
         "product"
+      ],
+      "reported": [
+        {
+          "company": "Amazon",
+          "year": 2026,
+          "round": "Bar raiser (impact of the project)",
+          "level": "SDE-2",
+          "source": "https://leetcode.com/discuss/post/8420230/amazon-sde-2-interview-experience-2026-e-t1g8/"
+        },
+        {
+          "company": "Paytm",
+          "year": 2026,
+          "round": "Project discussion (impact of your projects)",
+          "level": "SSE",
+          "source": "https://leetcode.com/discuss/post/7649720/paytm-interview-experience-sse-jan-2026-r44h2/"
+        }
       ]
     },
     {
@@ -311,6 +391,36 @@
         "product",
         "startup",
         "faang"
+      ],
+      "reported": [
+        {
+          "company": "New Relic",
+          "year": 2026,
+          "round": "Hiring manager (draw the architecture and data flow of a past project)",
+          "level": "SDE-2",
+          "source": "https://leetcode.com/discuss/post/8546301/new-relic-sde-2-interview-experience-35-irb6a/"
+        },
+        {
+          "company": "MakeMyTrip",
+          "year": 2026,
+          "round": "Technical (draw and explain your current project's architecture)",
+          "level": "SSE-1 Frontend",
+          "source": "https://leetcode.com/discuss/post/8565477/make-my-trip-interview-experience-for-ss-qp5f/"
+        },
+        {
+          "company": "Microsoft",
+          "year": 2026,
+          "round": "Project discussion (high-level design and data flow of your current project)",
+          "level": "Senior",
+          "source": "https://leetcode.com/discuss/post/8300781/microsoft-senior-se-l63l64-interview-exp-14r4/"
+        },
+        {
+          "company": "Oracle",
+          "year": 2025,
+          "round": "Hiring manager (high-level design of your current project)",
+          "level": "IC3",
+          "source": "https://leetcode.com/discuss/post/7216373/oracle-oci-smts-ic3-kms-tps-by-debmalyap-911q/"
+        }
       ]
     },
     {
@@ -407,6 +517,15 @@
         "product",
         "faang",
         "startup"
+      ],
+      "reported": [
+        {
+          "company": "Salesforce",
+          "year": 2025,
+          "round": "Behavioral (production bug: root cause and fixes)",
+          "level": "SMTS",
+          "source": "https://leetcode.com/discuss/post/7369785/salesforce-smts-frontend-interview-exper-0vdc/"
+        }
       ]
     },
     {
@@ -532,6 +651,22 @@
       "market": [
         "us-remote",
         "europe-uk"
+      ],
+      "reported": [
+        {
+          "company": "Mastercard",
+          "year": 2026,
+          "round": "Technical (why this approach, and the alternatives)",
+          "level": "SWE-1 (AI)",
+          "source": "https://leetcode.com/discuss/post/8539984/mastercard-ai-engineer-interview-experie-u5ak/"
+        },
+        {
+          "company": "Amazon",
+          "year": 2026,
+          "round": "Project discussion (why this approach and what alternatives)",
+          "level": "SDE-1",
+          "source": "https://leetcode.com/discuss/post/8542365/amazon-sde-1-interview-experience-tcs-am-8dyr/"
+        }
       ]
     },
     {

@@ -179,6 +179,15 @@
       "askedAt": [
         "ai-lab",
         "startup"
+      ],
+      "reported": [
+        {
+          "company": "Avaamo",
+          "year": 2024,
+          "round": "Technical (LoRA and PEFT)",
+          "level": "Senior ML Engineer",
+          "source": "https://leetcode.com/discuss/post/6879712/interview-senior-mle-avaamo-bengaluru-by-l9sy/"
+        }
       ]
     },
     {

@@ -111,6 +111,15 @@
         "product",
         "startup",
         "faang"
+      ],
+      "reported": [
+        {
+          "company": "Walmart",
+          "year": 2026,
+          "round": "Low-level design (access layer: RBAC, ABAC and ReBAC)",
+          "level": "Staff",
+          "source": "https://leetcode.com/discuss/post/8428653/prep-and-interview-exp-for-seniorstaff-l-ki4x/"
+        }
       ]
     },
     {
