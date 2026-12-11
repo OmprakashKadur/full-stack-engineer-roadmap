@@ -27,5 +27,7 @@ jobs:
         run: npm run validate -- --stats
       - name: Lint
         run: npm run lint
+      - name: Test solutions
+        run: npm test
       - name: Build
         run: npm run build

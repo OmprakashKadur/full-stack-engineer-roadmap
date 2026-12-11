@@ -81,6 +81,17 @@ for (const f of files) {
 for (const id of regBanks.keys())
   if (!files.includes(`${id}.json`)) err("questions/index.json", `bank "${id}" listed but content/questions/${id}.json is missing`);
 
+// ---------- Machine-coding solutions ----------
+// Every machine-coding question has a tested solution, and every solution belongs to a question.
+const solutionsDir = join(content, "solutions");
+const solutionIds = readdirSync(solutionsDir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
+for (const id of solutionIds) {
+  if (!allIds.has(id)) err("solutions", `${id}: no question with this id`);
+  if (!readdirSync(join(solutionsDir, id)).some((f) => f.includes(".test."))) err("solutions", `${id}: no test file`);
+}
+for (const q of banks["machine-coding"]?.questions ?? [])
+  if (!solutionIds.includes(q.id)) err("solutions", `${q.id}: machine-coding question has no solution`);
+
 // ---------- Projects, tracks, resources, plan ----------
 const projects = load("projects/projects.json", "project");
 const projectIds = new Set();

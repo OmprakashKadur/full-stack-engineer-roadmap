@@ -24,7 +24,28 @@ export function getBank(id: string): Bank | undefined {
   const meta = getBankMetas().find((b) => b.id === id);
   if (!meta) return undefined;
   const file = readJson<Omit<Bank, keyof BankMeta>>(`questions/${id}.json`);
-  return { ...meta, ...file };
+  const solved = new Set(getSolutionIds());
+  const questions = file.questions.map((q) => (solved.has(q.id) ? { ...q, hasSolution: true } : q));
+  return { ...meta, ...file, questions };
+}
+
+/** Question ids that have a full solution in content/solutions/<id>. */
+export function getSolutionIds(): string[] {
+  return fs
+    .readdirSync(path.join(ROOT, "solutions"), { withFileTypes: true })
+    .filter((d) => d.isDirectory())
+    .map((d) => d.name)
+    .sort();
+}
+
+/** A solution's files, main code first and tests last. */
+export function getSolutionFiles(id: string): { name: string; code: string }[] {
+  const dir = path.join(ROOT, "solutions", id);
+  const rank = (f: string) => (f.includes(".test.") ? 2 : f.startsWith("solution.") ? 0 : 1);
+  return fs
+    .readdirSync(dir)
+    .sort((a, b) => rank(a) - rank(b) || a.localeCompare(b))
+    .map((name) => ({ name, code: fs.readFileSync(path.join(dir, name), "utf8") }));
 }
 
 export function getAllBanks(): Bank[] {

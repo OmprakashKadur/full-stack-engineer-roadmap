@@ -40,7 +40,9 @@ export function buildSearchIndex(): SearchEntry[] {
   for (const p of dsa.problems)
     out.push({ t: `${p.number}. ${p.title}`, k: `Problem · ${p.difficulty}`, h: `/problems#${p.pattern}`, x: `${pattern.get(p.pattern) ?? ""} ${p.slug}` });
   for (const b of getAllBanks())
-    for (const q of b.questions)
+    for (const q of b.questions) {
       out.push({ t: q.question, k: `${b.title} · ${q.level}`, h: `/questions/${b.id}#${q.id}`, x: clip(`${q.id} ${q.topic} ${q.keyPoints.join(" ")}`, 300) });
+      if (q.hasSolution) out.push({ t: q.question, k: "Solution code", h: `/solutions/${q.id}`, x: `${q.id} ${q.topic} full code tests` });
+    }
   return out;
 }

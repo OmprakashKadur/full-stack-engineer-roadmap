@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { GUIDES, getBankMetas, getTracks } from "@/lib/content";
+import { GUIDES, getBankMetas, getSolutionIds, getTracks } from "@/lib/content";
 import { SITE_URL } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -15,6 +15,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...getTracks().map((t) => `/tracks/${t.id}`),
     ...getBankMetas().map((b) => `/questions/${b.id}`),
     ...GUIDES.map((g) => `/guides/${g.slug}`),
+    ...getSolutionIds().map((id) => `/solutions/${id}`),
   ];
   return paths.map((p) => ({
     url: `${SITE_URL}${p === "/" ? "" : p}`,
