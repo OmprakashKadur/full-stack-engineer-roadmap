@@ -44,11 +44,15 @@ feed_cache: user_id → sorted list of (post_id, score)     -- Redis sorted set,
 
 ## 6. High-level design
 
-```
-author ─► post service ─► posts store
-                 └─► fan-out workers ─► follower list ─► feed caches (normal authors)
-reader ─► feed service ─► own feed cache ─┐
-                       └─► celebrity posts ┴─► merge + rank ─► hydrate posts ─► client
+```mermaid
+flowchart TD
+  Author --> Post[Post service]
+  Post --> Posts[(Posts)]
+  Post -- normal authors --> Fan[Fan-out workers]
+  Fan --> Feeds[(Feed caches)]
+  Reader --> Feed[Feed service: merge and rank]
+  Feeds --> Feed
+  Posts -- celebrity posts --> Feed
 ```
 
 ## 7. Deep dives

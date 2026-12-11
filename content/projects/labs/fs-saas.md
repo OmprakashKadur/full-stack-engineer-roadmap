@@ -2,6 +2,18 @@
 
 > About 45 hours, advanced. A team task-management SaaS with organisations, roles, projects and tasks. It becomes the backbone of the capstone, so build it to last. Read the [multi-tenant SaaS case study](../../case-studies/multi-tenant-saas.md) first.
 
+```mermaid
+flowchart TD
+  Browser --> App[Next.js app and API]
+  App --> Auth[Session, org and role check]
+  Auth --> Data[Data layer: always filters by org]
+  Data --> DB[(Postgres)]
+  Data --> Cache[(Redis)]
+  App --> Q[[Job queue]]
+  Q --> W[Worker: emails and exports]
+  W --> Data
+```
+
 ## Setup
 
 - Next.js (App Router) for the web app, a Node/TypeScript API (inside Next.js route handlers or a separate service), Postgres, Redis, and a queue (BullMQ on Redis, or SQS).

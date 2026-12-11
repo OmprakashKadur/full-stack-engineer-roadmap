@@ -48,7 +48,7 @@ Money is a whole number of paise or cents. **Never a float.**
 ## 6. High-level design
 
 ```mermaid
-flowchart LR
+flowchart TD
   App[Checkout app] --> API[Payment API]
   API --> DB[(Payments and ledger)]
   API --> PSP[Payment provider]

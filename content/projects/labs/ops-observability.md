@@ -2,6 +2,19 @@
 
 > About 15 hours, advanced. Make the capstone debuggable at 3 a.m.: traces across every hop, metrics that match how users feel, logs you can join to traces, SLO alerts that page for real problems only, and a practised incident.
 
+```mermaid
+flowchart TD
+  Web[Web app] --> Col[OpenTelemetry Collector]
+  API --> Col
+  Col -- metrics --> Prom[(Prometheus)]
+  Col -- traces --> Tempo[(Tempo)]
+  Col -- logs --> Loki[(Loki)]
+  Prom --> Graf[Grafana]
+  Tempo --> Graf
+  Loki --> Graf
+  Prom -- SLO burning --> Page[Page whoever is on call]
+```
+
 ## Setup
 
 - OpenTelemetry SDKs in the web app and API, an OpenTelemetry Collector, Prometheus, Grafana, a trace backend (Tempo or Jaeger) and Loki for logs. Run them in Docker Compose or Helm.

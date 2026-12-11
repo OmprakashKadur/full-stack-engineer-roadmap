@@ -2,6 +2,19 @@
 
 > About 25 hours, advanced. Run `fs-saas` on Kubernetes the way a platform team would: a Helm chart, tuned probes, measured resources, network policies and Argo CD. Start locally with kind or k3d; move to a managed cluster for the final run.
 
+```mermaid
+flowchart TD
+  Dev[You] -- change the image tag --> Git[(Config repo)]
+  Git --> Argo[Argo CD]
+  Argo -- keeps in sync --> Dep[Deployment]
+  User[Visitor] --> Ing[Ingress]
+  Ing --> Svc[Service]
+  Svc -- only ready pods --> Pods[App pods]
+  Dep --> Pods
+  HPA[Autoscaler] --> Dep
+  Pods --> DB[(Database)]
+```
+
 ## Setup
 
 ```bash

@@ -45,15 +45,17 @@ artifacts: object storage with metadata rows (job_id, path, size, expires_at)
 
 ## 6. High-level design
 
-```
-code host ─► webhook ─► pipeline service (parse YAML, build DAG) ─► jobs table
-                                                         │
-scheduler (ready jobs, fair-share queues per team/label) ◄┘
-      ▼
-runner pools (Linux / macOS / GPU, autoscaled) ─► ephemeral VM or container per job
-      │                 └─► cache (dependencies, build outputs) ─► object storage
-      └─► logs streamed ─► log service ─► live viewers + object storage
-status ─► code host commit checks
+```mermaid
+flowchart TD
+  Host[Code host] -- webhook --> Pipe[Pipeline service: parse YAML, build DAG]
+  Pipe --> Jobs[(Jobs table)]
+  Jobs --> Sched[Scheduler: fair share per team]
+  Sched --> Pool[Autoscaled runner pools]
+  Pool --> VM[One clean VM per job]
+  VM -- logs --> Logs[Log service]
+  VM -- artifacts and cache --> Obj[(Object storage)]
+  Logs --> Obj
+  VM -- pass or fail --> Status[Commit status on the code host]
 ```
 
 ## 7. Deep dives

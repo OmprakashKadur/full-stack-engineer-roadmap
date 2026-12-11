@@ -44,14 +44,19 @@ answers(id, tenant_id, user_id, question, answer, chunk_ids[], model, latency_ms
 
 ## 6. High-level design
 
-```
-connectors ─► ingestion queue ─► parse ─► clean ─► chunk ─► embed ─► chunks store (vector + full text)
-                                                    ▲
-                                    ACL sync ───────┘
-
-user ─► API (auth, tenant, groups) ─► query rewrite ─► hybrid retrieval (filtered by tenant + ACL)
-      ─► rerank ─► prompt with top chunks ─► LLM (streaming) ─► citation check ─► client
-                                   └─► traces, cost and eval logs
+```mermaid
+flowchart TD
+  Src[Connectors] --> Ing[Parse, clean, chunk, embed]
+  Ing --> Store[(Chunks: vectors and full text)]
+  ACL[Permission sync] --> Store
+  User --> API[API: sign-in, tenant, groups]
+  API --> Ret[Rewrite query, then hybrid search]
+  Store -- filtered by tenant and permission --> Ret
+  Ret --> Rank[Rerank]
+  Rank --> LLM[LLM writes the answer]
+  LLM --> Cite[Check citations]
+  Cite --> Out[Answer streamed to the user]
+  Cite --> Logs[(Traces, cost, evals)]
 ```
 
 ## 7. Deep dives

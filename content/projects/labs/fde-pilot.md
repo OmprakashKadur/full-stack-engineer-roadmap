@@ -2,6 +2,19 @@
 
 > About 30 hours, advanced. Run a realistic forward-deployed pilot for an imaginary customer: scope it, integrate their messy data, ship an AI-assisted workflow with a review step, and present the results. Ask a friend to play the customer; it makes the scoping and demo steps real. See the [FDE roadmap](../../roadmap/fde.md).
 
+```mermaid
+flowchart TD
+  PDF[Invoice PDFs] --> Ext[Extract fields with AI]
+  CSV[Purchase orders CSV] --> Clean[Clean and remove duplicates]
+  Ext --> Match[Match invoices to orders]
+  Clean --> Match
+  Clean -- rejected rows --> Rep[Data-quality report]
+  Match -- agrees --> Done[Ready to pay]
+  Match -- differs --> AI[AI suggests an action]
+  AI --> Rev[Finance team approves or corrects]
+  Rev --> Done
+```
+
 ## The scenario
 
 A regional distributor processes 2,000 supplier invoices a month by hand. Invoices arrive as PDFs by email; purchase orders live in their ERP (you'll get a CSV export); a finance team of four checks each invoice against its order. They want to cut processing time and catch overbilling.

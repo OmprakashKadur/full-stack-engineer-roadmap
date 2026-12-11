@@ -50,7 +50,7 @@ deliveries(notification_id, channel, status, provider, provider_ref, attempts,
 ## 6. High-level design
 
 ```mermaid
-flowchart LR
+flowchart TD
   Teams[Product teams] --> API[Notification API]
   API --> Router[Router: preferences and templates]
   Camp[Campaign service] --> Router

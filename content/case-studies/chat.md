@@ -41,13 +41,15 @@ A wide-column store (Cassandra, ScyllaDB) or DynamoDB fits: writes are append-he
 
 ## 6. High-level design
 
-```
-clients ⇄ WebSocket gateways ─► chat service ─► message store
-                 ▲                    │
-                 │                    ├─► sequence per conversation
-                 │                    └─► fan-out ─► presence / routing table (user → gateway)
-                 └──────── push to online members' gateways
-offline members ─► push notification service (APNs / FCM)
+```mermaid
+flowchart TD
+  C[Clients] <-- WebSocket --> G[WebSocket gateways]
+  G --> Chat[Chat service]
+  Chat --> Store[(Message store)]
+  Chat --> Fan[Fan-out]
+  Fan --> Route[(Who is on which gateway)]
+  Fan -- online members --> G
+  Fan -- offline members --> Push[Push notifications]
 ```
 
 ## 7. Deep dives

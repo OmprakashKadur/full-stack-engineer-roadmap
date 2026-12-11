@@ -48,7 +48,7 @@ Rules live in a config service: `{ plan: "free", limits: [{ rate: 10, per: "seco
 ## 6. High-level design
 
 ```mermaid
-flowchart LR
+flowchart TD
   Client --> GW[API gateway + limiter]
   GW -- allowed --> Svc[Services]
   GW <--> Redis[(Redis shards)]

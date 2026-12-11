@@ -42,15 +42,17 @@ Composite indexes lead with `tenant_id`. Unique constraints include it (e.g. `UN
 
 ## 5. High-level design
 
-```
-client ─► edge (TLS, WAF) ─► API gateway: auth → resolve tenant → per-tenant rate limit
-                                   ▼
-                       app services (stateless, tenant in request context)
-                                   ▼
-                    tenant router ─► pooled Postgres cluster (RLS on)
-                                 └─► silo databases for large tenants
-background jobs ─► per-tenant fair queues ─► workers
-metering ─► usage events ─► billing
+```mermaid
+flowchart TD
+  Client --> Edge[Edge: TLS and firewall]
+  Edge --> GW[API gateway: sign-in, find tenant, rate limit]
+  GW --> App[App services]
+  App --> Router[Tenant router]
+  Router --> Pool[(Shared Postgres with row-level security)]
+  Router --> Silo[(Own database for large tenants)]
+  App --> Q[[Fair queue per tenant]]
+  Q --> Work[Background workers]
+  App -- usage events --> Bill[Billing]
 ```
 
 ## 6. Deep dives

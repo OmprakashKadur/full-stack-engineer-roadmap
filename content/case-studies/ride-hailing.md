@@ -47,7 +47,7 @@ History:    location points → stream → cheap storage, for prices, disputes a
 ## 6. High-level design
 
 ```mermaid
-flowchart LR
+flowchart TD
   Driver[Driver app] --> Gate[WebSocket gateways]
   Rider[Rider app] --> Gate
   Gate --> Loc[Location service by city]
