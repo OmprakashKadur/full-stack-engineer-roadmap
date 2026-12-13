@@ -34,6 +34,14 @@ export function QuestionBody({ q }: { q: Question }) {
   return (
     <div className="space-y-6">
       <Markdown>{q.answer}</Markdown>
+      {q.animation ? (
+        <p>
+          <span className="text-ink-soft">See it step by step: </span>
+          <Link href={`/animations/${q.animation.id}`} prefetch={false} className="font-semibold text-learn underline underline-offset-2">
+            {q.animation.title}
+          </Link>
+        </p>
+      ) : null}
       {q.hasSolution ? (
         <p>
           <Link href={`/solutions/${q.id}`} prefetch={false} className="font-semibold text-learn underline underline-offset-2">

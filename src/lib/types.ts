@@ -29,6 +29,8 @@ export type Question = {
   reported?: Report[];
   /** Set when content/solutions/<id> exists: there is a page with the full code and tests. */
   hasSolution?: boolean;
+  /** Set when a step-by-step animation explains this question (see src/lib/animations). */
+  animation?: { id: string; title: string };
 };
 
 export type BankMeta = {

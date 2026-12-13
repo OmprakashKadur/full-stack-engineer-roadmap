@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { ANIMATIONS } from "@/lib/animations";
 import { GUIDES, getBankMetas, getSolutionIds, getTracks } from "@/lib/content";
 import { SITE_URL } from "@/lib/site";
 
@@ -7,6 +8,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/",
     "/plan",
     "/questions",
+    "/animations",
     "/problems",
     "/projects",
     "/drill",
@@ -15,6 +17,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...getTracks().map((t) => `/tracks/${t.id}`),
     ...getBankMetas().map((b) => `/questions/${b.id}`),
     ...GUIDES.map((g) => `/guides/${g.slug}`),
+    ...ANIMATIONS.map((a) => `/animations/${a.id}`),
     ...getSolutionIds().map((id) => `/solutions/${id}`),
   ];
   return paths.map((p) => ({

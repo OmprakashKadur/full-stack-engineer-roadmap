@@ -1,10 +1,12 @@
 import Link from "next/link";
+import { ANIMATIONS } from "@/lib/animations";
 import { getAllBanks, getTracks } from "@/lib/content";
 import { BankMeter, TodaySummary } from "@/components/ProgressWidgets";
 
 const PRACTICE = [
   { href: "/drill", title: "Drill", body: "Spaced repetition across every bank. Ten minutes a day keeps answers fresh." },
   { href: "/mock", title: "Mock interview", body: "A timed round with follow-ups, then a scored report and your weakest topics." },
+  { href: "/animations", title: "See how it works", body: `${ANIMATIONS.length} ideas as step-by-step animations, from the event loop to Raft, each with a version you can say in an interview.` },
   { href: "/problems", title: "DSA problem list", body: "150 LeetCode problems grouped by pattern, with hints and solved tracking." },
   { href: "/guides/case-url-shortener", title: "System design case studies", body: "Twelve full walkthroughs, from a URL shortener to a RAG platform." },
   { href: "/projects", title: "Projects and labs", body: "14 portfolio projects with step-by-step labs and tested code." },
