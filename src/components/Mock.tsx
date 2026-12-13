@@ -81,7 +81,7 @@ function MockSession({
       run: {
         questions: picked,
         followUps: picked.map((q) =>
-          q.followUps?.length ? q.followUps[Math.floor(Math.random() * q.followUps.length)] : null,
+          q.followUps?.length ? q.followUps[Math.floor(Math.random() * q.followUps.length)].question : null,
         ),
         index: 0,
         step: "answer",
@@ -504,6 +504,16 @@ function SelfScore({
                             </Choice>
                           ))}
                         </div>
+                        <details className="mt-2 rounded-md border border-rule-soft px-3 py-2">
+                          <summary className="cursor-pointer text-sm">A good answer to the follow-up</summary>
+                          <div className="mt-2">
+                            <WithAnswer q={q}>
+                              {(full) => (
+                                <Markdown>{full.followUps?.find((f) => f.question === followUp)?.answer ?? ""}</Markdown>
+                              )}
+                            </WithAnswer>
+                          </div>
+                        </details>
                       </fieldset>
                     ) : null}
                   </div>

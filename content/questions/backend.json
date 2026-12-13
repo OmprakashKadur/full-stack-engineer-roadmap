@@ -19,8 +19,14 @@
         "Event loop lag metric"
       ],
       "followUps": [
-        "Explain event loop phases and process.nextTick vs setImmediate",
-        "How do streams and backpressure work?"
+        {
+          "question": "Explain event loop phases and process.nextTick vs setImmediate",
+          "answer": "Each turn of the loop goes through **phases**: timers (`setTimeout`), system callbacks, **poll** (new network and file results), **check** (`setImmediate`), close events.\n\nBetween any two callbacks, Node first empties two small queues: `process.nextTick`, then promise callbacks.\n\n- `nextTick` runs **before** the loop moves on. Call it again and again and nothing else ever runs.\n- `setImmediate` runs in the next check phase, so waiting requests get a turn. Use this one to split up long work.\n\nInside an I/O callback, `setImmediate` always runs before `setTimeout(0)`. At the top level their order isn't guaranteed."
+        },
+        {
+          "question": "How do streams and backpressure work?",
+          "answer": "**A stream handles data in pieces, so a 5 GB file needs only some kilobytes of memory.** Backpressure is the receiver saying \"wait\".\n\nIf you read faster than you can write, the pieces pile up in memory. `writable.write()` returns `false` when its buffer is full; then you should pause until the `drain` event.\n\nDon't do this by hand:\n\n```js\nimport { pipeline } from \"node:stream/promises\";\nawait pipeline(fs.createReadStream(\"big.csv\"), zlib.createGzip(), res);\n```\n\n`pipeline` handles the pausing, passes on errors and closes everything. The old `.pipe()` doesn't close the others when one fails, and so it leaks."
+        }
       ],
       "redFlags": [
         "'Node is multi-threaded under the hood so CPU work is fine'"
@@ -45,8 +51,14 @@
         "Propagate idempotency downstream"
       ],
       "followUps": [
-        "Why is check-then-insert racy?",
-        "How does the outbox pattern work?"
+        {
+          "question": "Why is check-then-insert racy?",
+          "answer": "**Two requests can both check before either one inserts.**\n\n1. A looks for key `k1`: not there.\n2. B looks for `k1`: not there.\n3. A charges the card. B charges the card.\n\nThe gap may be a millisecond, but a double click hits it. So do it the other way round: **insert first** into a table with a unique key. The database lets only one succeed; the other gets an error and returns the stored result, or 409 \"still working on it\".\n\n```sql\nINSERT INTO idempotency_keys (key, request_hash) VALUES ($1, $2) ON CONFLICT DO NOTHING;\n```\n\nOne row inserted means you go ahead."
+        },
+        {
+          "question": "How does the outbox pattern work?",
+          "answer": "**It turns \"save to the database and send an event\" into one action.** Inside the transaction that creates the payment, also insert a row into an `outbox` table. Both are saved or neither.\n\nA separate worker then reads new rows, publishes them and marks them as sent. If it crashes between those two, it publishes again, so **consumers must ignore repeats** by event ID.\n\nPublishing straight from the request can't be made safe: the process may die after the commit and before the send, and no one would ever know. Debezium can replace the worker by reading the database's own log."
+        }
       ],
       "redFlags": [
         "Deduplicating by amount + timestamp",
@@ -82,8 +94,14 @@
         "EXPLAIN ANALYZE"
       ],
       "followUps": [
-        "Hash vs B-tree vs GIN index?",
-        "Why might Postgres choose a seq scan even with an index?"
+        {
+          "question": "Hash vs B-tree vs GIN index?",
+          "answer": "- **B-tree** (the default): sorted, so it handles `=`, `<`, `BETWEEN`, `ORDER BY` and text that *starts with* something. Right for 95% of cases.\n- **Hash:** only `=`. Smaller for long values, but it can't sort or do ranges, so it's seldom worth it.\n- **GIN:** for columns that contain *many* values: arrays, `jsonb`, full-text search, and `LIKE '%abc%'` with trigrams. Fast to search, slower to update.\n\nTwo more to mention: **GiST** for ranges and locations (\"bookings that overlap\"), and **BRIN** for huge tables stored in time order: tiny, because it only notes the lowest and highest value per group of blocks."
+        },
+        {
+          "question": "Why might Postgres choose a seq scan even with an index?",
+          "answer": "**Because it expects reading the whole table to be cheaper,** and it's often right:\n\n- The query returns a large share of the rows. Jumping between index and table thousands of times costs more than reading straight through.\n- The table is small.\n\nSometimes it's wrong or can't:\n- **Old statistics:** run `ANALYZE`.\n- **The condition doesn't match the index:** `lower(email) = …`, a type conversion, or the second column of a combined index without the first.\n- `random_page_cost` is still set for spinning disks; about 1.1 suits SSDs.\n\nLook at `EXPLAIN ANALYZE` and compare estimated with actual rows. A big gap points to statistics."
+        }
       ],
       "redFlags": [
         "'Index every column'"
@@ -118,8 +136,14 @@
         "Practical fixes: atomic update, FOR UPDATE, version column, retries"
       ],
       "followUps": [
-        "Give a write-skew example (on-call doctors)",
-        "Optimistic vs pessimistic locking trade-offs?"
+        {
+          "question": "Give a write-skew example (on-call doctors)",
+          "answer": "**Two doctors are on call, and the rule is that at least one must stay.**\n\n1. Asha's transaction counts 2 on call: fine, she may leave.\n2. Ben's counts 2 as well: fine, he may leave.\n3. Each updates *their own* row. No conflict, both commit. Nobody is on call.\n\nNeither broke the rule on its own, and they changed different rows, so snapshot isolation (Repeatable Read in Postgres) doesn't notice.\n\nFixes: `SERIALIZABLE`, which cancels one of them (you must retry it); or lock what you read, with `SELECT … FOR UPDATE` on all on-call rows; or keep a counter in one shared row, which makes them collide."
+        },
+        {
+          "question": "Optimistic vs pessimistic locking trade-offs?",
+          "answer": "**Pessimistic** (`SELECT … FOR UPDATE`): take the lock first. Others wait. Good when conflicts are common and the work is short: seats, stock, balances. Risks are waiting and deadlocks; never hold a lock while calling another service.\n\n**Optimistic** (a version number): don't lock; check when saving.\n\n```sql\nUPDATE docs SET body = $1, version = version + 1 WHERE id = $2 AND version = $3;\n```\n\nNo row changed means somebody was faster, so reload and try again. Good when conflicts are rare, or when a person thinks for minutes between reading and saving.\n\nWith many conflicts, optimistic wastes work on retries."
+        }
       ],
       "redFlags": [
         "Assuming default isolation prevents all race conditions"
@@ -161,7 +185,10 @@
         "Avoid over-fetching"
       ],
       "followUps": [
-        "How does DataLoader batch within a tick?"
+        {
+          "question": "How does DataLoader batch within a tick?",
+          "answer": "**It collects IDs until the current code has finished, then asks once.**\n\n`loader.load(1)` doesn't query. It puts 1 in a list, schedules a batch for the end of this tick, and returns a promise. All the other resolvers running now add their IDs. Then the batch function runs with `[1, 2, 3]`, does one `WHERE id IN (…)`, and fulfils each promise.\n\nTwo rules:\n- Return results in the **same order** as the IDs, with `null` for missing ones. The database won't keep the order for you.\n- Create a **new loader for each request**. It remembers results, so a shared one would serve old data, or another user's."
+        }
       ],
       "redFlags": [
         "Fixing with caching alone"
@@ -202,8 +229,14 @@
         "OAuth2 code + PKCE for third-party login"
       ],
       "followUps": [
-        "Explain OAuth2 authorization code flow step by step",
-        "Where should a SPA store tokens?"
+        {
+          "question": "Explain OAuth2 authorization code flow step by step",
+          "answer": "1. The app sends the browser to the login server, with its client ID, the wanted scopes, a return address, a random `state`, and a **code challenge** (the hash of a random secret).\n2. The user logs in *there* and agrees. The app never sees the password.\n3. The browser comes back with a short-lived **code** and the `state`. The app checks that the `state` matches.\n4. The app's server sends the code plus the original secret (the verifier), directly to the login server.\n5. It receives an access token, and perhaps a refresh token and an ID token.\n\nWhy not return the token at step 3? Addresses end up in history and logs. A code is useless without the verifier, and works once."
+        },
+        {
+          "question": "Where should a SPA store tokens?",
+          "answer": "**Best: not at all. Let a small backend keep them.** The browser just gets a cookie with `HttpOnly; Secure; SameSite=Lax`, and the backend adds the real token when calling APIs. This is called a *backend for frontend*.\n\n- **localStorage:** any script on the page can read it, so one XSS bug means stolen tokens that work elsewhere.\n- **In memory:** better, but gone after a reload, and XSS can still use it while the page is open.\n\nWith cookies, think about CSRF: `SameSite`, plus checking the `Origin` header for changes. If you have no backend, keep a short access token in memory and the refresh token in an HttpOnly cookie, replaced on every use."
+        }
       ],
       "redFlags": [
         "Long-lived JWT in localStorage with no revocation story"
@@ -229,8 +262,14 @@
         "Staleness tolerance"
       ],
       "followUps": [
-        "Write-through vs write-back?",
-        "How do you cache per-user data safely?"
+        {
+          "question": "Write-through vs write-back?",
+          "answer": "**Both write to the cache; the difference is when the database hears about it.**\n\n- **Write-through:** cache and database, before replying. The cache is always fresh, but each write waits for both, and you cache things nobody reads.\n- **Write-back:** cache now, database a little later, in batches. Very fast, and many changes to one key become one write. But if the cache node dies first, **those writes are lost.**\n\nSo write-back is for counters, view numbers and such. For orders or money use cache-aside: write to the database, then delete the key. Most web apps never need anything else."
+        },
+        {
+          "question": "How do you cache per-user data safely?",
+          "answer": "**Put everything that changes the answer into the key.** `cart:{tenant}:{user}`, not `cart`. If the language or role changes the result, add those too.\n\n- Take the user ID from the **verified session**, never from a parameter.\n- Send `Cache-Control: private, no-store` so that a CDN doesn't keep it. Most \"I saw somebody else's account\" incidents are a CDN caching a personal page.\n- Short lifetime, and delete the keys when permissions change or the user logs out.\n- Don't put secrets in there without thinking about who can read the cache.\n\nWrite one test: request as A, then as B, and compare."
+        }
       ],
       "redFlags": [
         "No invalidation strategy",
@@ -256,8 +295,14 @@
         "Ordering by partition key"
       ],
       "followUps": [
-        "Saga orchestration vs choreography?",
-        "Can you get exactly-once?"
+        {
+          "question": "Saga orchestration vs choreography?",
+          "answer": "**Choreography:** each service listens and reacts. Order created → payment charges → stock reserves. Nothing in the middle, which is nice with two or three steps. With six, nobody can say what the whole process is or where an order is stuck.\n\n**Orchestration:** one coordinator tells each service what to do and remembers the progress. You can see and test the flow, and undoing is clear. It's another thing to run, and must not collect everyone's business logic.\n\nMy rule: up to three simple steps, choreography; beyond that, or with money, orchestration, usually with a workflow engine such as Temporal so that progress survives crashes."
+        },
+        {
+          "question": "Can you get exactly-once?",
+          "answer": "**Not delivery, but the effect, yes.** Over a network, a sender who gets no answer can't know whether the message arrived. It either sends again (perhaps twice) or doesn't (perhaps never).\n\nSo: deliver **at least once**, and make the receiver **ignore repeats**. Store the event ID in the same transaction as the change; if the ID is already there, skip.\n\nKafka's \"exactly once\" is real but limited: reading from Kafka, processing, and writing to Kafka again. As soon as your handler sends an email or calls a payment API, you need an idempotency key on that call."
+        }
       ],
       "redFlags": [
         "'Wrap the Kafka publish in the DB transaction'"
@@ -283,7 +328,10 @@
         "When to use which"
       ],
       "followUps": [
-        "How would you support sorting by a user-chosen column with cursors?"
+        {
+          "question": "How would you support sorting by a user-chosen column with cursors?",
+          "answer": "**The cursor holds the sort value plus the ID,** and the query uses both:\n\n```sql\nWHERE (price, id) > ($1, $2) ORDER BY price, id LIMIT 20\n```\n\n- Allow just a **fixed list** of columns, each with an index on `(column, id)`. Never put the user's text into the SQL.\n- Put the sorting inside the cursor too, and refuse it if the request now asks for another sorting.\n- **NULLs** break the comparison, so make the column NOT NULL or use `COALESCE` in both query and index.\n- If sort directions differ (price down, name up), the short form doesn't work, so write the conditions out with OR.\n\nEncode it in base64, so that clients don't build their own."
+        }
       ],
       "redFlags": [
         "Cursor on a non-unique column without tie-breaker"
@@ -308,7 +356,10 @@
         "Input schema validation"
       ],
       "followUps": [
-        "How do you implement multi-tenant isolation (row-level security)?"
+        {
+          "question": "How do you implement multi-tenant isolation (row-level security)?",
+          "answer": "**Put the tenant in every row and let the database refuse the wrong ones.**\n\n```sql\nALTER TABLE invoices ENABLE ROW LEVEL SECURITY;\nCREATE POLICY tenant_only ON invoices\nUSING (tenant_id = current_setting('app.tenant_id')::uuid);\n```\n\nAt the start of each transaction the API runs `SET LOCAL app.tenant_id = …`, taken from the verified token. Now a forgotten `WHERE tenant_id` returns nothing instead of everyone's data.\n\nWatch out: the **table's owner and superusers skip the policy**, so the app must use a separate role (or `FORCE ROW LEVEL SECURITY`). Use `SET LOCAL`, not `SET`, with a connection pool. Index `tenant_id`, and test by trying to read another tenant's row."
+        }
       ],
       "redFlags": [
         "Only mentioning SQL injection"
@@ -333,8 +384,14 @@
         "Load shedding & degradation"
       ],
       "followUps": [
-        "Why is jitter necessary?",
-        "How do retries at multiple layers amplify load?"
+        {
+          "question": "Why is jitter necessary?",
+          "answer": "**Without it, everyone who failed together comes back together.** 10,000 clients fail at 12:00:00. With plain exponential waiting they *all* return at 12:00:01, then at :03, then at :07. The service gets hit by waves and can't recover.\n\nRandomness spreads them out:\n\n```js\nconst wait = Math.random() * Math.min(30_000, 1000 * 2 ** attempt);   // \"full jitter\"\n```\n\nThe same applies to other things that happen together: cache entries that expire at the same second, cron jobs at midnight, clients reconnecting after a deploy. Add a random part to all of them."
+        },
+        {
+          "question": "How do retries at multiple layers amplify load?",
+          "answer": "**They multiply.** The app tries 3 times, the gateway 3, the service 3, and the database sees up to **27** calls for one click, just when it's already struggling.\n\n- Retry at **one layer**, usually the one nearest the failure, or the one that knows whether repeating is safe. The others pass the error on.\n- **Retry budget:** at most 10% extra traffic.\n- **Pass on the deadline:** if the user's 2 seconds are over, nobody should still be trying.\n- Say \"don't retry\" clearly: `503` with `Retry-After`, or an error marked as final.\n\nA sign to look for in a trace: the same call appearing many times under one request."
+        }
       ],
       "redFlags": [
         "'Just add more retries'"
@@ -375,8 +432,14 @@
         "Pagination & versioning"
       ],
       "followUps": [
-        "PUT vs PATCH?",
-        "When would you choose GraphQL instead?"
+        {
+          "question": "PUT vs PATCH?",
+          "answer": "**PUT replaces the whole thing; PATCH changes the parts you send.**\n\n`PUT /posts/7` with only a title means the body is now empty. `PATCH /posts/7` with only a title leaves the body alone.\n\nPUT is **idempotent**: sending it twice gives the same result, so it's safe to retry. PATCH may not be (\"add 1 to likes\" isn't; \"set the title to X\" is).\n\nFor PATCH, the difference between *missing* and `null` matters: missing means \"leave it\", `null` means \"clear it\". Make sure that your validation keeps the two apart. Most apps use PATCH for edits, and PUT when the client chooses the ID, for instance uploading to a known path."
+        },
+        {
+          "question": "When would you choose GraphQL instead?",
+          "answer": "**When many different screens need different pieces of connected data.** A phone shows the title and author; the website also shows comments, each with its author. With REST that's several calls, or an endpoint for each screen. GraphQL gets it in one, and each client asks just for what it needs.\n\nI wouldn't choose it for one web app with ten endpoints, for public APIs where simple tools and caching matter, or for file uploads.\n\nYou also take on new work: N+1 queries (DataLoader), limits on depth and cost, permissions per field, and no simple HTTP caching."
+        }
       ],
       "redFlags": [
         "Verbs in URLs like /getPosts",
@@ -410,8 +473,14 @@
         "NOT IN NULL trap"
       ],
       "followUps": [
-        "Find the second-highest salary per department",
-        "What's a self-join used for?"
+        {
+          "question": "Find the second-highest salary per department",
+          "answer": "```sql\nSELECT department_id, MAX(salary) AS second_highest\nFROM (\n  SELECT department_id, salary,\n         DENSE_RANK() OVER (PARTITION BY department_id ORDER BY salary DESC) AS r\n  FROM employees\n) t\nWHERE r = 2\nGROUP BY department_id;\n```\n\n`DENSE_RANK` gives equal salaries the same number without gaps, so 2 really means \"the second *different* salary\". `ROW_NUMBER` would be wrong if two people share the top salary. Departments with only one salary are left out; LEFT JOIN from `departments` if they should appear with NULL."
+        },
+        {
+          "question": "What's a self-join used for?",
+          "answer": "**To compare rows of one table with other rows of the same table.** Use it twice with different names:\n\n```sql\nSELECT e.name, m.name AS manager\nFROM employees e\nLEFT JOIN employees m ON m.id = e.manager_id;\n```\n\nOther uses: pairs of users who follow each other, products bought together, bookings that overlap. Use `a.id < b.id` to avoid pairing a row with itself and listing each pair twice.\n\nFor \"compare with the *previous* row\", a window function (`LAG`) is clearer and faster. For a tree of unknown depth, you need a recursive query."
+        }
       ],
       "redFlags": [
         "Putting the right table's filter in WHERE and turning a LEFT JOIN into an INNER JOIN without noticing"
@@ -435,7 +504,10 @@
         "ACID vs BASE"
       ],
       "followUps": [
-        "How does a WAL make commits durable but fast?"
+        {
+          "question": "How does a WAL make commits durable but fast?",
+          "answer": "**Write a short note of the change before changing the real files.** The write-ahead log is a file to which you only add at the end.\n\nAt commit, the database must get just that log onto disk (`fsync`). The table pages themselves stay in memory and are written later, in a relaxed way. Adding to the end of one file is far quicker than updating pages all over the disk.\n\nAfter a crash, it goes through the log from the last checkpoint and repeats what's missing.\n\n**Group commit** helps further: one `fsync` covers many transactions waiting at that moment. The same log also feeds the replicas and point-in-time recovery."
+        }
       ],
       "redFlags": [
         "Confusing ACID consistency with CAP consistency"
@@ -470,7 +542,10 @@
         "Observability"
       ],
       "followUps": [
-        "Why does middleware order matter for auth and CORS?"
+        {
+          "question": "Why does middleware order matter for auth and CORS?",
+          "answer": "**Because each one only protects what comes after it.**\n\n- **CORS first:** the browser sends an `OPTIONS` request before the real one, *without* the login details. If auth runs first, it answers 401 and the browser blocks everything. CORS headers must also be on error replies, or the front end sees just \"network error\".\n- **Rate limiting** before expensive work, such as checking a password.\n- **Body parsing** before anything that reads the body. A webhook needs the *raw* body for its signature, so it goes before the JSON parser.\n- **Auth** before the routes. A route registered above it is public, which is an easy way to leak data.\n- **Error handler** last."
+        }
       ],
       "redFlags": [
         "Business logic and SQL inside route handlers with no structure"
@@ -495,7 +570,10 @@
         "Polyglot persistence"
       ],
       "followUps": [
-        "How do you model a one-to-many relationship in DynamoDB?"
+        {
+          "question": "How do you model a one-to-many relationship in DynamoDB?",
+          "answer": "**Put the parent and its children under the same partition key,** so one query returns them all:\n\n| PK | SK | data |\n|---|---|---|\n| `CUST#7` | `PROFILE` | name, email |\n| `CUST#7` | `ORDER#2026-05-01#91` | total, status |\n| `CUST#7` | `ORDER#2026-05-09#97` | total, status |\n\n`PK = CUST#7 AND begins_with(SK, 'ORDER#')`, newest first, gives a page of orders. The date in the sort key does the sorting.\n\nTo find an order by its own ID, add a second index (GSI). List your queries **first** and design the keys for them; a new kind of question later may need a new index. If one customer has millions of children, split the key."
+        }
       ],
       "redFlags": [
         "'NoSQL because it scales' with no access-pattern reasoning"
@@ -544,8 +622,14 @@
         "Idempotent consumers"
       ],
       "followUps": [
-        "How does Kafka consumer rebalancing work?",
-        "What's a poison message and how do you handle it?"
+        {
+          "question": "How does Kafka consumer rebalancing work?",
+          "answer": "**Kafka divides the partitions again whenever a member joins, leaves or goes silent.** A consumer counts as dead if its heartbeats stop, *or* if it takes longer than `max.poll.interval.ms` (5 minutes) to ask for more.\n\nIn the old way, everybody stops until the new plan is ready. **Cooperative** rebalancing moves just the partitions that change, and the others carry on. `group.instance.id` avoids it for a quick restart.\n\nA common problem: slow processing → removed → its messages go to others, who are slow too → it never ends. Take fewer messages at a time, or process them outside the polling loop. Since a message may be handled twice around a rebalance, handlers must be safe to repeat."
+        },
+        {
+          "question": "What's a poison message and how do you handle it?",
+          "answer": "**A message that fails every time,** because it's malformed or hits a bug. In a queue it comes back for ever. In Kafka it's worse: it blocks everything behind it in that partition.\n\n1. Separate **temporary** errors (retry with waits) from **permanent** ones (bad format: don't retry).\n2. After about 5 tries, move it to a **dead-letter queue** with the error and the original position.\n3. **Alert** when that queue isn't empty. One that nobody reads is just a slow delete.\n4. Fix the cause, then send them back with a small tool.\n\nIf order matters, moving one aside means later events for the same key may be wrong, so hold those as well."
+        }
       ],
       "redFlags": [
         "Kafka for everything including simple background jobs"
@@ -579,7 +663,10 @@
         "Rename via add-copy-switch-drop"
       ],
       "followUps": [
-        "How would you change a column type on a 2-billion-row table?"
+        {
+          "question": "How would you change a column type on a 2-billion-row table?",
+          "answer": "**Never with a plain `ALTER COLUMN TYPE`: it rewrites the table while locking it.** Use a second column:\n\n1. Add `amount_new bigint` (no default: instant).\n2. Write to both, through the app or a trigger.\n3. Fill in old rows in **small batches** by ID, with pauses, and watch the replicas' delay. 2 billion rows may take days.\n4. Compare the two. Build needed indexes with `CONCURRENTLY`.\n5. Read from the new column, behind a flag.\n6. In one short transaction, rename them, with a `lock_timeout`.\n7. Drop the old one after a few weeks.\n\nIf it's the primary key (`int` running out), start early: every foreign key needs the same treatment."
+        }
       ],
       "redFlags": [
         "Running ALTER TABLE with a full rewrite during peak traffic",
@@ -606,7 +693,10 @@
         "Operational overhead"
       ],
       "followUps": [
-        "How would you extract the first service from a monolith?"
+        {
+          "question": "How would you extract the first service from a monolith?",
+          "answer": "**Choose something at the edge, then move traffic bit by bit** (the *strangler* pattern).\n\n1. Pick one with few links and a real reason, such as image processing or notifications. Not orders.\n2. **Inside the monolith**, give it a clear interface, and make everyone use it. Many projects could stop right here.\n3. Separate its **data**: no other code reads its tables.\n4. Build the service behind the same interface. Send it copies of real requests and compare answers.\n5. Move 1%, 10%, 100%, with a switch to go back.\n6. Delete the old code. If you skip this, you now maintain two.\n\nThe data step takes the longest. A service that shares the old tables isn't separate."
+        }
       ],
       "redFlags": [
         "Microservices for a 3-person team",
@@ -641,8 +731,14 @@
         "Correlate with changes; add alerting"
       ],
       "followUps": [
-        "Why do averages hide this?",
-        "How does CPU throttling show up in metrics?"
+        {
+          "question": "Why do averages hide this?",
+          "answer": "**Because a few very slow requests disappear among thousands of quick ones.** 99 requests at 100 ms and one at 10 seconds average 199 ms. The graph looks fine, while that person has left.\n\nAnd it isn't \"only 1%\": a page that makes 50 calls has about a 40% chance (1 − 0.99⁵⁰) of hitting at least one slow one. Your biggest customers, with the most data, are often the slow 1%.\n\nSo look at p50, p95 and p99 together. If only p99 moves, think of locks, garbage collection, cold caches, or one large tenant. Don't average percentiles across servers; combine the histograms."
+        },
+        {
+          "question": "How does CPU throttling show up in metrics?",
+          "answer": "**Average CPU looks low, yet requests pause.** A container limited to 1 CPU gets 100 ms of CPU time in every 100 ms period. If 8 threads are busy, they use it up in about 12 ms, and then **everything stops for 88 ms**.\n\nLook at `container_cpu_cfs_throttled_periods_total` divided by `container_cpu_cfs_periods_total`. Above a few percent in a service where speed matters is a problem, even at 30% average CPU.\n\nFixes: raise or remove the CPU *limit* and keep the *request*; make the number of threads fit the limit (Go and Java may otherwise count the machine's cores); or do less work at start-up."
+        }
       ],
       "redFlags": [
         "Scaling up instances before diagnosing"
@@ -677,8 +773,14 @@
         "Cross-tenant tests"
       ],
       "followUps": [
-        "How do you handle a 'noisy neighbour' tenant?",
-        "How does RLS interact with connection pooling?"
+        {
+          "question": "How do you handle a 'noisy neighbour' tenant?",
+          "answer": "**Give everyone a fair share, and the biggest one their own place.**\n\n- **Limits per tenant:** requests a second, jobs running at once, query time.\n- **Fair queues:** take jobs from each tenant in turn, so 100,000 jobs from one don't hold up everyone else's.\n- **Separate pools** for heavy work such as exports and reports, best on a read replica.\n- **Measure per tenant.** Without the tenant on your metrics, you'll only see \"the database is slow\".\n- **Move** a very large one to its own shard or database, which you can do easily if a routing table says where each tenant lives.\n\nSell it, too: higher limits belong to a bigger plan."
+        },
+        {
+          "question": "How does RLS interact with connection pooling?",
+          "answer": "**Connections are shared, so the tenant setting could stay behind for the next request.** That would be a data leak.\n\n```sql\nBEGIN;\nSET LOCAL app.tenant_id = '…';   -- gone at COMMIT or ROLLBACK\nSELECT …;\nCOMMIT;\n```\n\n`SET LOCAL` only lasts for the transaction, so it's safe, also with PgBouncer in transaction mode. A plain `SET` is not.\n\nThis means **every** query must run in a transaction, even a simple read. Put it in one helper function that all code has to use. Make the policy fail closed: if the setting is missing, return no rows, not all of them."
+        }
       ],
       "redFlags": [
         "Trusting tenant_id from the request body"
@@ -703,8 +805,14 @@
         "Typical combined architecture"
       ],
       "followUps": [
-        "How do you version a GraphQL schema?",
-        "How do you secure GraphQL against expensive queries?"
+        {
+          "question": "How do you version a GraphQL schema?",
+          "answer": "**You usually don't: you add, and slowly remove.** Clients name the fields they want, so new ones disturb nobody.\n\n1. Add the new field next to the old one.\n2. Mark the old one: `@deprecated(reason: \"Use fullName\")`. Tools show it to developers.\n3. **Measure who still asks for it,** by client name. GraphQL makes this possible for each field.\n4. Remove it when the number reaches zero, or after the agreed date.\n\nBreaking changes include removing or renaming, making an optional argument required, and changing a type. A check in CI can compare schemas with real usage. A new value in an enum can also surprise old apps."
+        },
+        {
+          "question": "How do you secure GraphQL against expensive queries?",
+          "answer": "**A short query can ask for a huge amount:** users → their friends → their friends → posts. So check the cost *before* running it.\n\n- **Depth limit** (about 10).\n- **Cost limit:** each field has a price, lists multiply it by `first`. Refuse it above a limit, and rate-limit by cost, not by the number of requests.\n- **Require `first`** with a maximum of 100.\n- **Timeouts,** and a limit on aliases: the same expensive field can be asked for 1,000 times in one query.\n- **Persisted queries:** if only your own apps use the API, accept just the queries you've registered. This is the strongest one.\n\nTurning off introspection hides the schema a little, but it isn't protection."
+        }
       ],
       "redFlags": [
         "GraphQL as 'faster than REST' with no nuance"
@@ -729,8 +837,14 @@
         "Metrics-driven governance and team buy-in"
       ],
       "followUps": [
-        "How do you convince leadership to fund this instead of features?",
-        "What would make you stop the extraction?"
+        {
+          "question": "How do you convince leadership to fund this instead of features?",
+          "answer": "**Show the price of doing nothing, in their terms.** \"The code is messy\" doesn't work. This does:\n\n- \"A simple change takes 3 weeks; 11 days of that is waiting for other teams' releases.\"\n- \"Last quarter, 4 of 6 outages came from shared code. Each cost about ₹15 lakh in orders.\"\n- \"The next three features on *your* roadmap all touch this part.\"\n\nAsk for a small first step: 10 weeks, 4 people, with one measurable result (\"the catalogue team deploys on its own\"). Spend about 20% of the time continuously rather than asking for a year without features. Report the same numbers every month, so trust grows with results."
+        },
+        {
+          "question": "What would make you stop the extraction?",
+          "answer": "**Decide the stop signs before starting, or pride keeps it going.**\n\n- After two extractions, the numbers haven't moved: lead time, failed deploys, incidents.\n- The new service **can't be deployed on its own**; it always goes out together with the monolith.\n- Problems between services take more time than they save.\n- The modules inside the monolith are now so clear that teams no longer wait for each other. That's success, and the rest isn't needed.\n- The business changes direction.\n\nStopping mustn't leave a mess: finish or undo what's half done, so there's just one place for each piece of data. \"We stopped at three services, because it was enough\" is a fine result."
+        }
       ],
       "redFlags": [
         "Big-bang rewrite into microservices"
@@ -756,8 +870,14 @@
         "Reconciliation for unknown outcomes"
       ],
       "followUps": [
-        "How do you shard a ledger when one account is extremely hot?",
-        "How do you handle multi-currency transfers?"
+        {
+          "question": "How do you shard a ledger when one account is extremely hot?",
+          "answer": "**Keep adding entries, but stop everyone from updating the same balance row.**\n\n- **Split the account** into, say, 32 sub-accounts. Credits go to a random one, and the balance is the sum. This suits accounts that mostly *receive*, such as a company's fee account.\n- **Don't keep a live balance:** add entries only, and total them every few seconds. Fine if nobody checks that balance before each payment.\n- **Batch:** one writer collects the entries for that account and saves 500 in one transaction.\n\nDebits that need \"enough money?\" are harder: give each part its own share of the balance, and refill when it runs low. Both sides of a transfer should sit on one shard; otherwise use a clearing account and two steps."
+        },
+        {
+          "question": "How do you handle multi-currency transfers?",
+          "answer": "**Each currency must balance by itself.** You can't have an entry of −100 USD and +8,300 INR and call it balanced. Go through exchange accounts:\n\n| Account | USD | INR |\n|---|---|---|\n| Customer USD | −100 | |\n| FX pool USD | +100 | |\n| FX pool INR | | −8,300 |\n| Customer INR | | +8,300 |\n\nEach column adds up to zero. Store the **rate**, its source and time with the entry, along with the fee as a separate line. Promise a quote for a short time, such as 30 seconds. The pools now show your exchange risk, which the finance team manages. Round once, at the conversion, by a written rule."
+        }
       ],
       "redFlags": [
         "Updating a balance column without an entry log",
@@ -784,7 +904,10 @@
         "Usage-aware deprecations"
       ],
       "followUps": [
-        "How do you deprecate an API used by 40 teams?"
+        {
+          "question": "How do you deprecate an API used by 40 teams?",
+          "answer": "**Make moving easy, and make staying visible.**\n\n1. **Find out who uses it,** from the gateway's logs by client. The list is always longer than you think.\n2. Offer the new version with a guide and, if possible, an automatic code change or a pull request that you open for them.\n3. Give a date (6 months), and send the `Deprecation` and `Sunset` headers.\n4. Show a public list: 40 teams, 31 done.\n5. **Brown-outs:** switch it off for 5 minutes, then an hour, announced in advance. This finds the forgotten ones better than any email.\n6. Switch it off, but keep the ability to bring it back for a week.\n\nThe team that wants the change should do most of the work."
+        }
       ],
       "redFlags": [
         "No contract testing or breaking-change protection"
@@ -809,7 +932,10 @@
         "Rate limiting, MFA, no secrets in logs"
       ],
       "followUps": [
-        "Where would you put the 'can this user edit this order' check in your code?"
+        {
+          "question": "Where would you put the 'can this user edit this order' check in your code?",
+          "answer": "**In the business code, next to the edit, in one function that everybody uses.**\n\n```ts\nconst order = await orders.findById(id);\nif (!order || !can(user, \"edit\", order)) throw new NotFound();\n```\n\n- **Middleware** can check \"logged in\" and \"has the role\", but it doesn't know *this* order.\n- **The UI** hides the button, which is kindness, not security.\n- **The database** (row-level security) is a good second line for tenant borders.\n\nReturning 404 rather than 403 avoids telling strangers that the order exists. Put the rules in one place (`can(user, action, thing)`), so a new endpoint can't invent its own. Test it with user B trying to edit A's order."
+        }
       ],
       "redFlags": [
         "Hashing passwords with SHA-256 or MD5",
@@ -836,7 +962,10 @@
         "CORS is not API security"
       ],
       "followUps": [
-        "Why does the request succeed in Postman but fail in the browser?"
+        {
+          "question": "Why does the request succeed in Postman but fail in the browser?",
+          "answer": "**CORS is a rule that browsers follow to protect their user.** Postman isn't a browser: it has no page from another site, and no cookies of yours that a page could misuse. So it just sends the request.\n\nThat also tells you what CORS is *not*: it doesn't protect your API. Anybody can call it with curl. You still need authentication.\n\nIn the browser, the request often *did* reach the server; only the answer is hidden from your code. Look in the network tab for a failed `OPTIONS` request. Usually the server doesn't answer it, a login check rejects it, or the error page lacks the header."
+        }
       ],
       "redFlags": [
         "Reflecting any Origin with credentials allowed",
@@ -862,7 +991,10 @@
         "Source of truth and sync strategy"
       ],
       "followUps": [
-        "Should an order store the customer's address or reference the address table?"
+        {
+          "question": "Should an order store the customer's address or reference the address table?",
+          "answer": "**Copy it into the order.** It isn't duplicate data; it's a different fact: \"where we sent *this* order\". If the customer moves next month, last month's invoice must still show the old address.\n\nThe same goes for the product name, the price and the tax rate at the time of buying.\n\nYou may also keep `address_id` to see where it came from, but the order shouldn't depend on it. The address book may change or be deleted.\n\nA good question to ask: if the original changes, should this change too? Yes means reference, no means copy."
+        }
       ],
       "redFlags": [
         "Comma-separated IDs in a column",
@@ -901,7 +1033,10 @@
         "forEach + async pitfall"
       ],
       "followUps": [
-        "How would you call an API for 5,000 users with at most 20 requests in flight?"
+        {
+          "question": "How would you call an API for 5,000 users with at most 20 requests in flight?",
+          "answer": "**Start 20 workers that share one list:**\n\n```js\nasync function mapLimit(items, limit, fn) {\n  const results = new Array(items.length);\n  let next = 0;\n  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, async () => {\n    while (next < items.length) {\n      const i = next++;\n      results[i] = await fn(items[i]);\n    }\n  }));\n  return results;\n}\n```\n\n`next++` is safe, because nothing interrupts it between two `await`s. Splitting into groups of 20 is worse: each group waits for its slowest member.\n\nAs written, the first error stops everything. For 5,000 users, catch errors inside `fn` and return `{ ok: false, error }`, so one bad user doesn't waste the rest. If the API allows 100 calls a *second*, you need a rate limiter as well."
+        }
       ],
       "redFlags": [
         "Sequential awaits for independent calls without noticing",
@@ -932,7 +1067,10 @@
         "Retry/DLQ topics and idempotent consumers"
       ],
       "followUps": [
-        "Your consumer group lag keeps growing. What are your options?"
+        {
+          "question": "Your consumer group lag keeps growing. What are your options?",
+          "answer": "First ask: is it a burst that will pass, or is the consumer simply too slow?\n\n1. **Make each message cheaper.** Usually the time goes into one slow call per message: do database writes in batches of 500, and fix that missing index.\n2. **Add consumers,** but only up to the number of partitions. The extra ones sit idle.\n3. **Add partitions** if you need more. Careful: keys then map to other partitions, so the order per key breaks at that moment.\n4. **Process in parallel inside a consumer,** keeping order per key.\n5. **Skip** what's no longer useful, such as old location updates.\n\nCompare lag in *time* with how long Kafka keeps the data: beyond that, messages are deleted unread."
+        }
       ],
       "redFlags": [
         "Claiming Kafka guarantees global ordering across a topic",
@@ -971,7 +1109,10 @@
         "Deadlock and retry considerations"
       ],
       "followUps": [
-        "How does optimistic locking work across two HTTP requests in a REST API?"
+        {
+          "question": "How does optimistic locking work across two HTTP requests in a REST API?",
+          "answer": "**The version travels with the data, as an ETag.**\n\n1. `GET /docs/7` returns the document and `ETag: \"v5\"`.\n2. The user edits for ten minutes.\n3. `PUT /docs/7` with `If-Match: \"v5\"`.\n4. The server runs `UPDATE … WHERE id = 7 AND version = 5`. If no row changed, it returns **412 Precondition Failed**.\n\nIf the header is missing, answer 428, so nobody overwrites by accident.\n\nNo lock is held during those ten minutes; that's why this fits the web. After a 412, the client should load the new version and show both, or merge if different fields changed, but never just send again without the check."
+        }
       ],
       "redFlags": [
         "Read-modify-write in application code with no locking or version check",
@@ -1009,7 +1150,10 @@
         "Idempotent consumers and outbox for external effects"
       ],
       "followUps": [
-        "Two events for the same order land in different partitions. What breaks and how do you fix it?"
+        {
+          "question": "Two events for the same order land in different partitions. What breaks and how do you fix it?",
+          "answer": "**Order is only guaranteed within one partition,** so \"shipped\" may be handled before \"paid\". A consumer might then set the status back to paid.\n\nHow it happens: messages without a key, different producers using different keys or hash functions (the Java and some other clients differ), or somebody added partitions.\n\n**Fix it at the source:** use the order ID as the key everywhere, and the same partitioner.\n\n**Protect the consumer as well:** put a version in each event, and ignore older ones:\n\n```sql\nUPDATE orders SET status = $1, version = $2 WHERE id = $3 AND version < $2;\n```\n\nIf it must see each step, hold event 7 until 6 has arrived, with a time limit."
+        }
       ],
       "redFlags": [
         "'Kafka is exactly-once so consumers don't need dedupe'",
@@ -1047,7 +1191,10 @@
         "Audience/scope checks on the receiving side"
       ],
       "followUps": [
-        "Why is PKCE needed even when you have a client secret?"
+        {
+          "question": "Why is PKCE needed even when you have a client secret?",
+          "answer": "**They protect against different things.** The secret proves *which app* is exchanging the code. PKCE proves it's *the same browser session that started the login*.\n\nAn attack that the secret doesn't stop: someone obtains a victim's code (from a log, a redirect, a browser extension) and enters it into **their own** session with your app. Your server adds its secret happily, and the attacker is logged in as the victim. This is called code injection.\n\nWith PKCE, the code is tied to a secret created at the beginning and kept in the victim's session. In the attacker's session the verifier doesn't match, and the exchange fails. It's cheap, and OAuth 2.1 requires it for everyone."
+        }
       ],
       "redFlags": [
         "Using OAuth access tokens as proof of identity without OIDC",
@@ -1074,7 +1221,10 @@
         "Worker threads, streaming, scaling across cores, alerting"
       ],
       "followUps": [
-        "How do worker threads differ from the cluster module?"
+        {
+          "question": "How do worker threads differ from the cluster module?",
+          "answer": "**Worker threads share a process; cluster starts several.**\n\n- **Worker threads:** for one heavy calculation, such as resizing an image or parsing a large file. They keep the main loop free, start quicker, and can share memory through `SharedArrayBuffer`. Use a pool (`piscina`), because starting one per request is expensive.\n- **Cluster:** several complete copies of the app sharing one port, so that all cores serve requests. Each has its own memory. If one crashes, the others keep going.\n\nCluster doesn't fix a blocking function: it still freezes one copy and its requests. In containers I'd skip cluster, run one process in each, and let Kubernetes add more."
+        }
       ],
       "redFlags": [
         "Jumping straight to 'add more servers'",
@@ -1103,7 +1253,10 @@
         "Symptom-based paging, runbooks"
       ],
       "followUps": [
-        "How do you connect a log line to the trace and the metrics for the same request?"
+        {
+          "question": "How do you connect a log line to the trace and the metrics for the same request?",
+          "answer": "**They share the trace ID.**\n\n- **Logs:** the logger adds `trace_id` to each line, read from the request's context.\n- **Traces:** each step (span) has the same ID, plus attributes such as `order_id` and `tenant`.\n- **Metrics:** can't have an ID per request, or there would be millions of series. Instead a histogram keeps a few **exemplars**: a sample trace ID attached to a bucket.\n\nSo from an alert, \"p99 is 3 seconds\" → click an example → the trace shows a slow query → its logs show which tenant. OpenTelemetry provides all three with the same names (`service.name`), and that shared naming is what makes the jump work."
+        }
       ],
       "redFlags": [
         "Paging on CPU > 80%",
@@ -1131,7 +1284,10 @@
         "Monitoring lag/DLQ and tracing through headers"
       ],
       "followUps": [
-        "One partition's lag keeps growing while others are at zero. What does that tell you?"
+        {
+          "question": "One partition's lag keeps growing while others are at zero. What does that tell you?",
+          "answer": "**The problem is in that partition, not in the consumer as a whole.**\n\n- **Poison message:** the position doesn't move at all; the same one fails for ever. Look at that offset.\n- **Hot key:** the position moves, but more arrives than it can handle. One customer or a `null`-like default key gets all the traffic. Count messages per key.\n- **One sick consumer:** look at who owns it. If other partitions of the *same* consumer are fine, it isn't that.\n- **Sick broker:** the leader of that partition is slow.\n\nFixes: dead-letter queue, a better key (`customer + order`), or restarting that consumer. More consumers don't help, because a partition has just one reader in a group."
+        }
       ],
       "redFlags": [
         "Restarting services repeatedly without checking group state",
@@ -1170,7 +1326,10 @@
         "Reconciliation as a safety net"
       ],
       "followUps": [
-        "How long do you keep idempotency keys, and what happens after they expire?"
+        {
+          "question": "How long do you keep idempotency keys, and what happens after they expire?",
+          "answer": "**Longer than anyone might still retry: 24 hours is common, and I'd take 7 days for payments.** Phones come back online after a weekend, and queues are replayed.\n\nAfter that, the same key looks new, and the payment would run **again**. So don't let safety depend only on the key:\n\n- Use a second key from the business itself that never expires: a unique constraint on `order_id` in payments (\"an order is paid once\").\n- Or put the creation time in the key, and refuse those older than the limit instead of treating them as new.\n\nDelete old keys in small batches or by dropping daily partitions. Store a hash of the request too, so one key can't be used for another amount."
+        }
       ],
       "redFlags": [
         "Checking for duplicates in Redis and debiting in Postgres separately",
@@ -1217,7 +1376,10 @@
         "Lag monitoring and monotonic reads"
       ],
       "followUps": [
-        "How would you handle this for a cache in front of the database too?"
+        {
+          "question": "How would you handle this for a cache in front of the database too?",
+          "answer": "**The same two ideas: go to the source right after a write, and clear the copy properly.**\n\n1. After saving, **delete** the cache key rather than updating it.\n2. The danger: another request misses the cache, reads the *old* row from a lagging replica, and stores it for an hour. So after a write, fill the cache **from the primary**, or delete the key again a second or two later.\n3. Better: store the row's version with it, and never replace a newer one with an older.\n4. For that user, skip cache and replica for a few seconds (a short-lived cookie).\n5. Keep a lifetime on every key, so any mistake ends by itself.\n\nOther users may see it a second later, which is usually fine."
+        }
       ],
       "redFlags": [
         "Adding retries/sleeps in the client",
@@ -1244,7 +1406,10 @@
         "Visible intermediate states, timeouts, stuck-saga handling"
       ],
       "followUps": [
-        "The refund compensation itself fails. What now?"
+        {
+          "question": "The refund compensation itself fails. What now?",
+          "answer": "**Keep trying, and bring in a person if it takes too long. Never just log it.** The customer's money is at stake.\n\n1. The saga's state is saved as `REFUND_PENDING`, so a restart doesn't forget.\n2. Retry with growing waits for hours or days. The refund has its own idempotency key, so many tries can't refund twice.\n3. After some time, put it in a queue for the finance team, with an alert.\n4. Tell the customer that the refund is on its way.\n\nDesign so it can hardly fail: **authorise** the card first and take the money last, since releasing an authorisation is easy. Do steps that can't be undone at the very end. The daily reconciliation finds anything that got stuck."
+        }
       ],
       "redFlags": [
         "Calling three services synchronously in one HTTP request and hoping",
@@ -1281,7 +1446,10 @@
         "Game days, dependency audit, cost and tiering"
       ],
       "followUps": [
-        "What breaks first in your first real failover drill, in your experience or expectation?"
+        {
+          "question": "What breaks first in your first real failover drill, in your experience or expectation?",
+          "answer": "**Seldom the database. Usually something everybody forgot.** Typical examples (say honestly which you've seen yourself):\n\n- **Hidden dependencies:** logins, secrets, the image registry or the deployment tool only run in the lost region.\n- **Capacity:** the second region was sized at 30%, and starting machines takes ages, or the account limit is too low.\n- **DNS:** old addresses are kept longer than the TTL says.\n- **Cold caches:** the database takes the full load.\n- **People:** nobody is sure who may decide, and the steps are out of date.\n- **Partners** who accept only the old IP addresses.\n\nSo the first drill should be in daylight, announced, with one service. The list it produces is worth more than the plan."
+        }
       ],
       "redFlags": [
         "'Just deploy to two regions' with no data strategy",
@@ -1310,7 +1478,10 @@
         "Purge or version URLs on change"
       ],
       "followUps": [
-        "A user reports seeing another user's account page. What caching mistake could cause it?"
+        {
+          "question": "A user reports seeing another user's account page. What caching mistake could cause it?",
+          "answer": "**A shared cache (CDN or proxy) stored a personal page, and gave it to the next person.** Usually one of these:\n\n- The page was sent with `Cache-Control: public, max-age=…`, often by a default for all pages.\n- A CDN rule such as \"cache everything\" ignores the headers.\n- The cache key has only the URL, though the answer depends on the cookie.\n- Even a `Set-Cookie` header got cached, so the next visitor *is* that user.\n\n**Now:** switch off caching for these paths, purge everything, end affected sessions, and treat it as a data breach.\n\n**Then:** `private, no-store` as the default for anything behind login, and an explicit list of what may be cached. Add a test with two users."
+        }
       ],
       "redFlags": [
         "Caching authenticated responses at the CDN",
@@ -1348,8 +1519,14 @@
         "Measure hit ratio and actual staleness"
       ],
       "followUps": [
-        "How do you prove the 5-second target is met in production?",
-        "A price event is processed out of order. What happens and how do you prevent it?"
+        {
+          "question": "How do you prove the 5-second target is met in production?",
+          "answer": "**Measure from the outside, all the time.**\n\n- **Test product:** change its price every minute, then ask every region's CDN how long until the new one shows. This covers the complete path.\n- **On real changes:** each price carries `updated_at`. When a cache loads it, record the difference as a histogram. Alert if p99 goes above 4 seconds, before the promise is broken.\n- **Event delay** at each step, so you know *where* the time goes.\n\nSample real answers too: compare 1 in 10,000 with the database. The test product alone could miss a problem that affects just some keys. And the 5-second TTL is the safety net if events get lost."
+        },
+        {
+          "question": "A price event is processed out of order. What happens and how do you prevent it?",
+          "answer": "**The old price could replace the new one and stay there.** Price goes 100 → 90 → 80, the events arrive as 80, 90, and the cache says 90 until it expires.\n\nPrevent it:\n- **Version on every price:** only write if the new version is higher. In Redis, use a short Lua script, so that checking and writing are one step.\n- **Or don't send the price at all:** the event says \"product 7 changed\", and the cache deletes the key and reads the truth from the database. Then the order doesn't matter. This is my favourite.\n- Use the product ID as the Kafka key, so events for one product stay in order.\n\nThe TTL limits any remaining error to some seconds."
+        }
       ],
       "redFlags": [
         "One cache key for the whole product including price",
@@ -1378,7 +1555,10 @@
         "Select needed columns; index the join"
       ],
       "followUps": [
-        "Eager loading a one-to-many relation returned duplicate rows and huge payloads. Why?"
+        {
+          "question": "Eager loading a one-to-many relation returned duplicate rows and huge payloads. Why?",
+          "answer": "**A JOIN repeats the parent for each child.** A post with 100 comments becomes 100 rows, each with the full post text. Join tags as well (10), and you get 100 × 10 = **1,000 rows** for one post.\n\nThe ORM puts it together again, but the database has sent it all. `LIMIT 20` also counts rows rather than posts, so you may get one single post.\n\nBetter: **two queries**, one for the posts and one with `WHERE post_id IN (…)`. ORMs offer it: `selectinload` in SQLAlchemy, `prefetch_related` in Django. Joins are fine for \"many to one\" (post → author). And for a list, do you need all the comments, or only their number?"
+        }
       ],
       "redFlags": [
         "Caching each author lookup instead of fixing the query pattern",
@@ -1423,7 +1603,10 @@
         "Monitor pool wait vs database CPU"
       ],
       "followUps": [
-        "After adding PgBouncer in transaction mode, some queries fail with errors about prepared statements. Why?"
+        {
+          "question": "After adding PgBouncer in transaction mode, some queries fail with errors about prepared statements. Why?",
+          "answer": "**A prepared statement lives in one database connection, and in transaction mode you get a different one each time.** Your driver prepares `s1` on connection A; the next transaction runs on B, which has never heard of `s1`.\n\nOptions:\n- **PgBouncer 1.21 or newer** can track them: set `max_prepared_statements` above 0. Best solution.\n- **Turn them off in the driver:** for example `prepare: false` in postgres.js, or `pgbouncer=true` for Prisma with older versions.\n- Use **session mode**, but then you lose most of the benefit.\n\nOther things that stay on a connection break as well: `SET`, `LISTEN/NOTIFY`, advisory locks for a session, temporary tables. Use the transaction versions, such as `SET LOCAL`."
+        }
       ],
       "redFlags": [
         "Raising max_connections to 5,000",
@@ -1452,9 +1635,18 @@
         "Check Origin as well as the cookie"
       ],
       "followUps": [
-        "One room has 100,000 people. What breaks?",
-        "How do you show who's online?",
-        "How would you deploy without everyone noticing?"
+        {
+          "question": "One room has 100,000 people. What breaks?",
+          "answer": "**Each message must be sent 100,000 times.** Ten messages a second means a million sends a second, and no one can read that anyway.\n\n- **Spread the room** over many servers: publish once, each server sends to its own people.\n- **Batch:** collect 200 ms of messages and send them as one. Build the text **once**, not per person.\n- **Show less:** pick a sample when it's too fast, like large live streams do. Slow mode: one message per person every 30 seconds.\n- **Slow readers:** if a connection's buffer grows, skip messages or close it, or the server runs out of memory.\n- Don't send \"X joined\" at this size; send a count every few seconds."
+        },
+        {
+          "question": "How do you show who's online?",
+          "answer": "**A key with an expiry for each connection, renewed by heartbeats.**\n\nEvery 30 seconds the server renews `online:{user}:{connection}` in Redis with a lifetime of 60 to 90. When the last one is gone, the person is offline. One person can have a phone and a laptop, so count connections.\n\n- Wait some seconds before showing \"offline\", or it blinks whenever a train enters a tunnel.\n- Don't tell everyone about each change. Send presence only to people **who have that chat open**, or let the client ask.\n- Closing the browser may send nothing at all, so heartbeats are the truth, not the close event.\n\nLet users hide it: presence tells people when someone sleeps."
+        },
+        {
+          "question": "How would you deploy without everyone noticing?",
+          "answer": "**Drain slowly, and make reconnecting painless.**\n\n1. Start new servers next to the old ones; new connections go there.\n2. The old ones stop accepting, and ask their clients to reconnect in small groups over some minutes (\"please move, wait a random 0 to 60 seconds\").\n3. The client opens the new connection, sends its last message ID, gets what it missed, and *then* closes the old one. Users notice nothing.\n4. After a time limit, close the rest.\n\nSet the shutdown period (`terminationGracePeriodSeconds`) long enough: the default of 30 seconds isn't. Separating the connection servers from the business logic means that you deploy them much less often."
+        }
       ],
       "redFlags": [
         "WebSockets for something that updates once a minute",
@@ -1485,9 +1677,18 @@
         "Alias swap for rebuilding"
       ],
       "followUps": [
-        "Someone searches page 5,000. Why is that a problem, and what's the alternative?",
-        "How do you know if search results got better or worse?",
-        "One seller has half of all products. What happens to shards?"
+        {
+          "question": "Someone searches page 5,000. Why is that a problem, and what's the alternative?",
+          "answer": "**To show page 5,000, each shard must find and sort all 100,000 results before it,** send them to one node, which throws nearly all away. That's why Elasticsearch stops at 10,000 by default (`index.max_result_window`).\n\nNo one really reads page 5,000. So:\n- Show at most 50 or 100 pages, and offer better **filters** instead.\n- For \"load more\", use `search_after` with the sort values of the last result, plus a unique field to settle ties. Fast at any depth; add a *point in time*, so that results don't shift.\n- For an **export**, go through everything with the same method in the background, or read it from the database.\n\nDon't just raise the limit: it moves the problem into memory."
+        },
+        {
+          "question": "How do you know if search results got better or worse?",
+          "answer": "**Have a fixed test, then confirm with real users.**\n\n- **Test set:** 200 real searches, common and rare, with products rated by people (perfect, okay, wrong). Compare with **NDCG@10**, which gives more credit to good results near the top. Run it at each change, like unit tests.\n- **Online:** share of searches with a click or purchase, searches **without results**, and people who change their words straight away (a sign that the first try failed).\n- **A/B test** for large changes.\n\nClicks alone mislead: people click what's on top. Read the searches without results each week; they give the cheapest improvements, such as missing synonyms."
+        },
+        {
+          "question": "One seller has half of all products. What happens to shards?",
+          "answer": "**If you route by seller, that seller's shard becomes far larger and busier than the others,** and the whole cluster is as slow as that one.\n\n- **Default routing** (by product ID) spreads them evenly. A search asks every shard, which is normally fine.\n- If you route by seller to make \"search in my shop\" quick, use `index.routing_partition_size`, so a seller covers several shards.\n- Or give this seller **their own index**, and let an alias hide the difference.\n\nThere's also a *ranking* problem: one seller could fill the first page. Limit results per seller with field collapsing."
+        }
       ],
       "redFlags": [
         "Elasticsearch as the main database",
@@ -1518,8 +1719,14 @@
         "Write concern majority"
       ],
       "followUps": [
-        "A product's name changes. Which copies do you update?",
-        "How do you choose a shard key for messages, and what happens if you choose createdAt?"
+        {
+          "question": "A product's name changes. Which copies do you update?",
+          "answer": "**It depends on what the copy is for.**\n\n- **Orders: none.** The order records what was bought at that time. Changing it would be falsifying a document.\n- **Carts and wishlists:** yes, or just show the current name by loading the product.\n- **Search index and product lists:** yes.\n\nHow: publish `product.renamed`, and a worker runs `updateMany({ productId }, { $set: { productName } })`, with an index on `productId`. For some seconds there will be both names, so check that's acceptable.\n\nIf names changed every minute and thousands of documents held a copy, that would be a sign to reference instead."
+        },
+        {
+          "question": "How do you choose a shard key for messages, and what happens if you choose createdAt?",
+          "answer": "**Choose so that writes spread out, and the usual query asks one shard.** The usual query is \"latest messages of this conversation\", so `{ conversationId: 1, createdAt: 1 }` fits: one conversation sits together, already sorted, and a giant one can still be split by time.\n\nWith **`createdAt` alone**, every new message belongs at the end, so all writes go to **one shard** while the others sleep. And loading a conversation must ask all shards.\n\nHashing `conversationId` spreads well too, but a huge conversation can't be split. `senderId` would be poor: a chat's messages would lie everywhere. Newer versions of MongoDB can reshard, but it's heavy, so think first."
+        }
       ],
       "redFlags": [
         "An ever-growing array in one document",
@@ -1549,8 +1756,14 @@
         "Estimate the cost"
       ],
       "followUps": [
-        "A traffic burst takes down the database behind your functions. What do you do now, and later?",
-        "How do you run and debug this locally?"
+        {
+          "question": "A traffic burst takes down the database behind your functions. What do you do now, and later?",
+          "answer": "**Now: limit how many functions may run.** Set *reserved concurrency* to, say, 50, so that at most 50 connections exist. Some requests are refused with 429, but the database recovers and most users are served. Also end idle connections.\n\n**Later:**\n- Put a **pooler** in between (RDS Proxy, PgBouncer), and use one connection per function, created outside the handler.\n- Let a **queue** take writes that can wait, with a fixed number of workers.\n- **Cache** the common reads.\n- Test the burst before the next campaign.\n\nThe cause: each running function handles one request at a time and opens its own connection, so 1,000 requests at once means 1,000 connections."
+        },
+        {
+          "question": "How do you run and debug this locally?",
+          "answer": "**Keep the handler thin, and test most of the code without Lambda.** The handler only translates the event; the logic is ordinary functions with ordinary tests.\n\n- **Locally:** run the Express app as usual, with Postgres in Docker. SAM or similar tools can imitate Lambda, but slowly and not exactly.\n- **Really check in the cloud:** permissions, timeouts and event formats differ only there. Give each developer or pull request its own small copy; when idle, it costs next to nothing.\n- **In production:** structured logs with the request ID, traces (X-Ray or OpenTelemetry), and an alarm on errors, time and throttling. Save failed events to a dead-letter queue, so you can run the same one again on your machine."
+        }
       ],
       "redFlags": [
         "'Serverless is always cheaper'",

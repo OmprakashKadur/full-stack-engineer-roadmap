@@ -20,8 +20,14 @@
         "Abuse prevention"
       ],
       "followUps": [
-        "How do you generate unique IDs across many servers?",
-        "How would you support 1M redirects/s?"
+        {
+          "question": "How do you generate unique IDs across many servers?",
+          "answer": "**Give each server its own block of numbers.** A small table hands out ranges: server A takes 1 to 1,000,000, server B the next million. Each server counts through its block in memory and only goes back when it runs out, so there's no call per link and no collision.\n\nIf a server crashes, the rest of its block is lost. That's fine: we have trillions of keys. Snowflake IDs also work, but they're 64 bits long and give 10 or 11 characters instead of 7.\n\nPlain counters make links guessable, so shuffle the number with a reversible function before encoding it."
+        },
+        {
+          "question": "How would you support 1M redirects/s?",
+          "answer": "**Almost none of them should reach the database.** Links rarely change, so they cache very well:\n\n1. **CDN or edge:** serves the hottest links close to the user. A few popular links get most of the traffic, so this may take 90% or more.\n2. **Redis cluster:** takes the rest, at about 100k reads a second per node, with replicas for hot keys. A small in-process cache in each server absorbs sudden spikes.\n3. **Database:** only sees misses, a few thousand a second.\n\nThe catch is analytics. Edge hits never reach us, so count clicks from the edge logs, or run a small edge function that sends the event."
+        }
       ],
       "redFlags": [
         "Synchronous analytics write on redirect",
@@ -48,7 +54,10 @@
         "Fail-open vs fail-closed decision"
       ],
       "followUps": [
-        "How do you rate-limit LLM usage by tokens rather than requests?"
+        {
+          "question": "How do you rate-limit LLM usage by tokens rather than requests?",
+          "answer": "**You only know the real cost after the reply,** so reserve first and settle later:\n\n1. Before the call, estimate: prompt tokens (counted) plus `max_tokens`. Take that from the user's token bucket; if it doesn't fit, return 429 with `Retry-After`.\n2. After the call, read the real usage and give back the difference.\n3. If the call fails or the user disconnects, settle with what was actually used.\n\nKeep separate limits for tokens per minute (protects the provider quota) and cost per day (protects the budget). Weight output tokens more, because they cost more. Still keep a request limit too: thousands of tiny calls also hurt."
+        }
       ],
       "redFlags": [
         "In-memory counters per instance presented as global"
@@ -104,8 +113,14 @@
         "Group fan-out strategy"
       ],
       "followUps": [
-        "How do you add end-to-end encryption?",
-        "How do you handle a gateway node dying?"
+        {
+          "question": "How do you add end-to-end encryption?",
+          "answer": "**The server stores and forwards messages it can't read.** Each device creates a key pair and uploads only the public keys. The sender encrypts with the receiver's key; in practice you use the **Signal protocol**, which changes keys constantly so that one stolen key doesn't open old messages. Never invent your own.\n\nWhat gets harder:\n- **Groups:** each member shares a \"sender key\" with the others, replaced when somebody leaves.\n- **Several devices:** each one is a separate recipient.\n- **Server features:** search, spam checks and link previews move to the phone.\n- **Backups:** need a key only the user holds.\n\nThe server still sees who talks to whom and when."
+        },
+        {
+          "question": "How do you handle a gateway node dying?",
+          "answer": "**Its clients reconnect, and nothing is lost because messages were saved before they were delivered.**\n\n1. The client notices missing heartbeats and reconnects through the load balancer to another node, after a **random delay** so that 50,000 clients don't arrive together.\n2. The new node records \"user → node\" in the session store. The old entry expires by itself.\n3. The client sends the last message ID it has, and receives everything after it from storage.\n4. Messages sent meanwhile to the dead node fail, and are treated like messages to an offline user.\n\nFor planned deploys, drain: stop new connections and ask clients to move in small groups."
+        }
       ],
       "redFlags": [
         "Polling every second",
@@ -148,7 +163,10 @@
         "Cursor pagination & deletes"
       ],
       "followUps": [
-        "How would you add ML ranking without blowing latency?"
+        {
+          "question": "How would you add ML ranking without blowing latency?",
+          "answer": "**Rank a few hundred posts, not all of them, and set a time limit.**\n\n1. **Candidates:** take about 500 recent posts from the prepared feed (cheap).\n2. **Light ranking:** a small model cuts them to 100.\n3. **Heavy ranking:** the full model scores those 100 in one batch, about 30–50 ms.\n4. **Final rules:** mix authors, remove posts already seen.\n\nFeatures come from an online feature store that is filled in advance, never computed during the request. If ranking goes past, say, 80 ms, **return the feed in time order**: slightly worse, but never an empty screen. You can also rank the next page while the user reads this one."
+        }
       ],
       "redFlags": [
         "Querying all followees' posts with a giant SQL join per request at scale"
@@ -191,8 +209,14 @@
         "Cost plan"
       ],
       "followUps": [
-        "How do you measure 'resolution' without a label?",
-        "What happens during an LLM provider outage?"
+        {
+          "question": "How do you measure 'resolution' without a label?",
+          "answer": "**Use signals from behaviour, then check them against a human sample.**\n\n- **Strong:** the same customer doesn't come back about the same thing within 7 days.\n- **Medium:** no request for a human, no thumbs down, the customer completed the task (the refund exists).\n- **Weak:** the chat simply ended. People also leave because they gave up, so never count this alone.\n\nThen have people label about 200 chats a week, and compare: how often does our \"resolved\" agree with theirs? An LLM judge can label the rest, once it agrees with the humans well enough. Report it as an estimate, split by topic."
+        },
+        {
+          "question": "What happens during an LLM provider outage?",
+          "answer": "**Keep helping, with less intelligence.**\n\n1. A **circuit breaker** notices errors or slow replies and stops sending traffic there.\n2. Requests go to a **second provider**, with a prompt that we've already tested on that model. Prompts don't transfer for free, so it runs through the same evals every week.\n3. If that fails too, show the best **search results** from the help articles: retrieval doesn't need the LLM, provided embeddings for the question are also available (or fall back to keyword search).\n4. Offer a human, or take a message and reply later.\n\nTell the customer honestly. Actions such as refunds stay off until the main path is back."
+        }
       ],
       "redFlags": [
         "Putting all customer data into one shared vector index without filters"
@@ -218,7 +242,10 @@
         "DLQ & metrics"
       ],
       "followUps": [
-        "How do you guarantee OTPs arrive within 10 s?"
+        {
+          "question": "How do you guarantee OTPs arrive within 10 s?",
+          "answer": "**Give OTPs their own fast lane, all the way through.**\n\n- **Separate queue and workers,** so a million marketing messages can't stand in front.\n- **Reserved capacity** with the SMS provider, on a route meant for OTPs.\n- **Two providers.** Watch delivery receipts by operator; if provider A's delivery in the last minute drops, switch to B automatically.\n- **Short life:** an OTP older than its expiry is dropped, not sent late.\n\nYou can't truly *guarantee* it, because the mobile operator is out of your control. So measure the time to the delivery receipt, alert on p95, and offer another way: after 15 seconds show \"Send by WhatsApp\" or \"Call me\"."
+        }
       ],
       "redFlags": [
         "Sending synchronously in the request path"
@@ -258,7 +285,10 @@
         "Tunable consistency/quorums"
       ],
       "followUps": [
-        "What is linearizability vs eventual consistency vs read-your-writes?"
+        {
+          "question": "What is linearizability vs eventual consistency vs read-your-writes?",
+          "answer": "From strictest to loosest:\n\n- **Linearizable:** there seems to be one copy. Once a write finishes, everyone sees it. Needed for locks, unique usernames, the last seat. Costs speed, and it stops working on the smaller side of a network split.\n- **Read-your-writes:** *you* always see your own change; others may see it later. Good for editing a profile. Done by reading from the primary for a few seconds after a write.\n- **Eventual:** if writes stop, all copies agree in the end. Meanwhile you may see old data, even go backwards. Fine for like counts.\n\nIn an interview, choose **per feature**, not for the whole system."
+        }
       ],
       "redFlags": [
         "'Pick any two of three' with no partition framing"
@@ -292,8 +322,14 @@
         "Incremental, metrics-driven"
       ],
       "followUps": [
-        "How would you reshard with zero downtime?",
-        "What is a hot shard and how do you fix it?"
+        {
+          "question": "How would you reshard with zero downtime?",
+          "answer": "**Copy, catch up, compare, switch: one small piece at a time.**\n\n1. Use many **logical shards** from the start (say 1,024) on a few machines. Resharding then means moving whole logical shards, not splitting rows.\n2. Copy one logical shard to the new machine while the old one still serves it.\n3. Stream the changes made since the copy started (logical replication) until it's nearly level.\n4. Compare counts and checksums.\n5. Block writes to that shard for a second or so, let the last changes arrive, then switch its entry in the routing table.\n6. Keep the old copy for a few days, with changes flowing back, so you can return.\n\nStrictly, it's \"no noticeable downtime\": writes to one shard pause briefly and are retried."
+        },
+        {
+          "question": "What is a hot shard and how do you fix it?",
+          "answer": "**One shard gets far more traffic than the others,** usually because of one huge customer or a poor shard key, such as the date (today's shard takes every write).\n\nFixes, cheapest first:\n1. **Cache** if the heat comes from reads, or add read replicas for that shard.\n2. **Move** the other tenants off that shard, or give the giant its own.\n3. **Split the key:** `tenant_id + bucket(0–15)` spreads the writes; reads then have to ask 16 places and combine.\n4. **Change the shard key** if it's wrong for everyone. This is a full migration.\n\nFind it by tracking load per shard and per key, not just averages."
+        }
       ],
       "redFlags": [
         "Sharding first"
@@ -320,8 +356,14 @@
         "Offline benchmark + online acceptance metrics"
       ],
       "followUps": [
-        "How do you decide which tickets the agent should attempt?",
-        "How do you scale to 10k concurrent runs?"
+        {
+          "question": "How do you decide which tickets the agent should attempt?",
+          "answer": "**Begin with those it can check by itself.** Good tickets have a way to reproduce the bug, a repository with tests, a small area of code, and low risk.\n\nScore each ticket: can it be reproduced? Is there a test? How many files did similar fixes touch? Does it touch payments, login or data migrations (if so, no)? A small model can do the first sort, with clear rules on top.\n\nThen **learn from results:** track the merge rate by ticket type and repository, and widen only where it's high. A wrong pull request costs a reviewer's time, so skipping a ticket is cheaper than guessing. Also let people assign tickets to the agent directly."
+        },
+        {
+          "question": "How do you scale to 10k concurrent runs?",
+          "answer": "**The limits are sandboxes, model quota and reviewers, in that order.**\n\n- **Queue, then workers:** each run is a durable workflow that saves its progress, so a crash continues from the last step.\n- **Sandboxes:** one small VM per run. Keep a warm pool with repositories already cloned and dependencies cached. Stop it while waiting for the model or CI, because most of a run is waiting.\n- **Model quota:** one gateway shares tokens fairly between customers, uses prompt caching, and slows down rather than failing.\n- **Limits:** per run (steps, cost, time) and per customer.\n\n10,000 runs also means 10,000 pull requests. Cap the number open per repository, or no one will read them."
+        }
       ],
       "redFlags": [
         "Agent runs with production credentials",
@@ -348,7 +390,10 @@
         "Sharding"
       ],
       "followUps": [
-        "How do you guarantee a job runs at most once?"
+        {
+          "question": "How do you guarantee a job runs at most once?",
+          "answer": "**Save \"I'm starting\" before you start, and never retry after that.**\n\n```sql\nUPDATE runs SET status = 'started'\nWHERE id = $1 AND status = 'pending';   -- 1 row: run it. 0 rows: someone else has it.\n```\n\nIf the worker dies after this, the job may not have run, and nobody tries again. That's the price: **at most once means sometimes zero times.** It suits work where a repeat is worse than a miss, such as a marketing text.\n\nFor payments people want \"exactly once\". You get that with at-least-once **plus an idempotent job**: the run ID goes along as the idempotency key, so a second attempt changes nothing."
+        }
       ],
       "redFlags": [
         "Single cron box as the design"
@@ -382,7 +427,10 @@
         "LB redundancy"
       ],
       "followUps": [
-        "Why are sticky sessions a problem for scaling?"
+        {
+          "question": "Why are sticky sessions a problem for scaling?",
+          "answer": "**They tie a user to one server, so servers stop being interchangeable.**\n\n- **Uneven load:** new servers stay empty while old ones remain full.\n- **Lost sessions:** if a server dies or is replaced in a deploy, its users are logged out.\n- **Slow scale-in:** you can't remove a server until its users leave.\n\nThe fix is to keep session data outside, in Redis or a signed cookie, so that any server can answer.\n\nStickiness is still sensible as an **optimisation**, for example to reuse a warm local cache, as long as nothing breaks when the user lands somewhere else. WebSockets are naturally sticky: the connection lives on one server."
+        }
       ],
       "redFlags": [
         "No mention of health checks"
@@ -422,7 +470,10 @@
         "Data tier is the hard part"
       ],
       "followUps": [
-        "How would you autoscale a stateless service?"
+        {
+          "question": "How would you autoscale a stateless service?",
+          "answer": "**Choose the signal that shows the pressure first.** CPU is fine for compute-heavy APIs. For services that mostly wait on others, use requests in progress per instance; for workers, use queue length or the age of the oldest job.\n\nThen:\n- **Target about 60%,** leaving room for the minutes a new instance needs to start.\n- **Up fast, down slowly** (wait 5 to 10 minutes), or it will swing back and forth.\n- **Minimum** of two or three, in different zones. **Maximum** so a bug can't empty the budget.\n- **Scale ahead of time** for known peaks such as a sale.\n\nCheck what's behind it: 100 instances with 20 connections each will flatten the database."
+        }
       ],
       "redFlags": [
         "Storing sessions in server memory and adding more servers"
@@ -447,7 +498,10 @@
         "Private data safety"
       ],
       "followUps": [
-        "How do you invalidate a CDN cache after a deploy?"
+        {
+          "question": "How do you invalidate a CDN cache after a deploy?",
+          "answer": "**Mostly, don't: give each build's files new names.** `app.3f9a1c.js` can be cached for a year (`immutable`), because a change creates a new name.\n\nOnly the **HTML** refers to those names, so keep it short-lived: `no-cache` (check with the server each time), or cache at the CDN and purge just the HTML after a deploy.\n\nTwo traps:\n- **Keep old files for some days.** Somebody with yesterday's page open will still ask for `app.old.js`.\n- **Order:** upload the new files first, then publish the HTML.\n\nFor content such as product pages, use cache **tags**, and purge by tag when the product changes."
+        }
       ],
       "redFlags": [
         "Caching authenticated responses publicly"
@@ -471,7 +525,10 @@
         "Conclusions that drive design"
       ],
       "followUps": [
-        "Estimate bandwidth for the CDN"
+        {
+          "question": "Estimate bandwidth for the CDN",
+          "answer": "Work from views, not uploads. Say 10M daily users, each looking at 50 photos, at about 200 KB per resized image:\n\n- 10M × 50 × 200 KB = **100 TB a day**\n- ÷ about 100,000 seconds = 1 GB/s, so around **8 Gbit/s on average**\n- Peak at 3×: about **25 Gbit/s**\n\nIf the CDN serves 95%, our own servers send about 1.2 Gbit/s at peak, which is manageable.\n\nThen say what it means: at 3 PB a month, the CDN bill is one of the largest costs. So smaller images (AVIF or WebP, the right size for each screen) matter more than storage tricks."
+        }
       ],
       "redFlags": [
         "Precise arithmetic with no design conclusions"
@@ -496,7 +553,10 @@
         "Real uses"
       ],
       "followUps": [
-        "How do you handle a hot key that one node can't serve?"
+        {
+          "question": "How do you handle a hot key that one node can't serve?",
+          "answer": "Consistent hashing spreads **keys**, not **traffic**, so one celebrity key still lands on one node.\n\n- **Copy it:** store the key on several nodes (`key#1` to `key#10`) and read a random copy. Writes must update them all.\n- **Cache it nearer:** keep it inside each app server for a second or two. 200 servers refreshing once a second is only 200 reads a second, whatever the traffic.\n- **Combine requests:** if 1,000 requests miss at once, let one fetch and the others wait.\n- **Bounded loads:** a variant of consistent hashing that passes requests to the next node when one is too busy.\n\nFor hot *writes*, such as a like counter, split it into parts and add them up when reading."
+        }
       ],
       "redFlags": [
         "Not explaining why modulo fails"
@@ -521,8 +581,14 @@
         "Index refresh and trending path"
       ],
       "followUps": [
-        "How do you support multiple languages?",
-        "How do you prevent offensive suggestions?"
+        {
+          "question": "How do you support multiple languages?",
+          "answer": "**One index per language, and clean-up rules that fit the language.**\n\n- Pick the language from the user's settings and what they're typing. Many people mix, so search two indexes and merge (Hindi and English in India).\n- **Normalise:** lowercase and Unicode-normalise; let people type \"cafe\" for \"café\".\n- **No spaces:** Japanese and Chinese need a proper word splitter, and people type with sounds (pinyin), so index those too.\n- **Typed in Latin letters:** \"kitab\" should find \"किताब\", so store the transliterated form as another key.\n\nPopularity must be counted per language and region, or English results will push out everything else."
+        },
+        {
+          "question": "How do you prevent offensive suggestions?",
+          "answer": "**Filter twice: when building the list, and when showing it.**\n\n1. **When building:** remove phrases from a blocklist and those that a classifier marks as hateful, sexual or about private people. Also require a minimum number of *different* users, so a small group can't push something in.\n2. **When showing:** check a small blocklist in memory, which can be changed **within minutes** without rebuilding the index.\n3. **Report button** on each suggestion, with a human queue.\n\nWatch combinations: a harmless name plus \"is\" can suggest something defamatory. For sensitive prefixes, showing **nothing** is better than guessing. The search itself still works; we only stop *suggesting*."
+        }
       ],
       "redFlags": [
         "SQL LIKE 'prefix%' on the query log per keystroke"
@@ -548,7 +614,10 @@
         "Chunk GC"
       ],
       "followUps": [
-        "How do you sync a 10 GB file that changed by 1 byte?"
+        {
+          "question": "How do you sync a 10 GB file that changed by 1 byte?",
+          "answer": "**Split the file into blocks and send only the changed one.** With 4 MB blocks, a 10 GB file has 2,560; the client hashes each, compares with the server's list, and uploads a single block.\n\nThe catch: if the byte was **inserted** rather than changed, everything after it shifts and every fixed block looks different. So use **content-defined chunking**: a rolling hash picks the cut points from the content itself, so only the blocks around the edit change.\n\nThen save a new version that lists block hashes. Other devices fetch just the new block. Unchanged blocks are shared between versions, which also makes history cheap.\n\nReading 10 GB to hash it takes time, so remember hashes locally and watch for file changes."
+        }
       ],
       "redFlags": [
         "Uploading whole files through the app servers"
@@ -582,7 +651,10 @@
         "Guessability concern"
       ],
       "followUps": [
-        "How would you design ID generation for a URL shortener specifically?"
+        {
+          "question": "How would you design ID generation for a URL shortener specifically?",
+          "answer": "**Short matters more than sortable here.** A Snowflake ID becomes 10 or 11 characters; a counter reaching 3.5 trillion fits in 7.\n\n1. A ticket table gives each server a **range** of a million numbers.\n2. The server counts in memory.\n3. **Scramble** the number with a secret, reversible function (for example a small Feistel cipher over the 62⁷ space), so people can't walk through links one by one.\n4. Encode in base62.\n\nNo collisions, no database check per link. A random 7-character key with a unique index is simpler, and fine at a smaller size: retry on the rare clash. Custom aliases go into the same table, and the unique index settles conflicts."
+        }
       ],
       "redFlags": [
         "Timestamp alone as an ID"
@@ -608,8 +680,14 @@
         "QoE metrics"
       ],
       "followUps": [
-        "How does live streaming change the design?",
-        "How do you reduce CDN cost?"
+        {
+          "question": "How does live streaming change the design?",
+          "answer": "**There's no time to prepare.** For uploaded videos we convert once and cache for ever; live, each piece must be converted and delivered within seconds.\n\n- **Ingest:** the streamer sends RTMP or SRT to a nearby server, with a backup stream.\n- **Convert in real time** into several qualities, in pieces of 1 to 2 seconds.\n- **Delay:** normal HLS is 10 to 30 seconds behind; low-latency HLS about 2 to 5; WebRTC under one, but costly for large audiences.\n- **Everyone wants the same piece at the same moment,** so the CDN must combine requests before they reach us.\n- **Chat and viewer counts** are separate systems.\n\nRecording the same pieces gives you the replay for free."
+        },
+        {
+          "question": "How do you reduce CDN cost?",
+          "answer": "**Send fewer bits, and send them from cheaper places.**\n\n1. **Better codecs** (AV1, HEVC) for popular videos: about 30 to 50% smaller than H.264. Converting costs more, so only do it where the views pay for it.\n2. **Encode per title:** a cartoon needs far fewer bits than football.\n3. **Don't send what isn't watched:** buffer 30 seconds, not 5 minutes; cap quality on small screens.\n4. **Raise the hit rate** with an extra cache layer in front of our storage.\n5. **Commercials:** several CDNs, with volume deals. The very largest put their own boxes inside internet providers, as Netflix does.\n\nTrack **cost per hour watched**, and check that rebuffering doesn't rise."
+        }
       ],
       "redFlags": [
         "Serving video files from app servers"
@@ -635,8 +713,14 @@
         "Pre-scaling and load testing"
       ],
       "followUps": [
-        "What if Redis fails mid-sale?",
-        "How do you guarantee one item per user?"
+        {
+          "question": "What if Redis fails mid-sale?",
+          "answer": "**Stop selling for a moment rather than sell twice.** The database is the truth, Redis just the fast gate.\n\n1. Fail over to the replica (seconds). Copying is asynchronous, so the last few reservations may be missing, which could let us over-reserve by a few.\n2. That's safe, because the **order insert is checked in the database**: a conditional stock update (`WHERE stock > 0`) allows at most 1,000 sales.\n3. If Redis is completely gone, pause the waiting room, rebuild the count (1,000 minus paid and held orders), then open again.\n\nUsers see \"hold on a moment\". With only 1,000 items, a queue into the database is even a workable fallback."
+        },
+        {
+          "question": "How do you guarantee one item per user?",
+          "answer": "**A unique constraint, not an application check:**\n\n```sql\nCREATE UNIQUE INDEX one_per_user ON orders (sale_id, user_id)\nWHERE status <> 'CANCELLED';\n```\n\nTwo requests at the same moment: one wins, the other gets an error we turn into \"you already have one\". Checking first and then inserting leaves a gap between the two.\n\nIn front of it, the Redis script also checks a set of users who hold a reservation, which turns away most repeats cheaply.\n\nThe harder part is one *person* with ten accounts. Use a verified phone number, and limits per payment card and delivery address."
+        }
       ],
       "redFlags": [
         "SELECT stock then UPDATE in app code under load"
@@ -672,7 +756,10 @@
         "Host-based partitioning"
       ],
       "followUps": [
-        "How do you prioritise which pages to crawl first?"
+        {
+          "question": "How do you prioritise which pages to crawl first?",
+          "answer": "**Score every URL, and keep the queue ordered by score.**\n\n- **Importance:** how many good pages link to it (a simple PageRank), and how deep it sits in the site.\n- **Freshness:** how often it changed on earlier visits. News hourly, an old blog monthly.\n- **Expected value:** new sites need some share too, or we never discover them.\n\nThe design has two layers: **front queues** by priority, and **back queues** with one per host, so that politeness (say, one request a second per host) holds even when a host has many important pages. Watch for traps such as endless calendars: cap the pages and depth per host."
+        }
       ],
       "redFlags": [
         "No politeness or robots.txt handling"
@@ -697,8 +784,14 @@
         "Regular failover drills"
       ],
       "followUps": [
-        "How do you handle a user who travels between regions?",
-        "How do you fail back after the outage?"
+        {
+          "question": "How do you handle a user who travels between regions?",
+          "answer": "**Keep one home region per user, and move it rarely.** A trip is short, so serve them from the nearest region but send *writes* to their home. Writes cost one long round trip (about 200 ms between India and the US); reads come from the local copy.\n\n- **Read-your-writes:** after a write, read from home until the local copy has caught up.\n- **Login** must work everywhere, so check signed tokens locally.\n- **Moved for good?** After some weeks, move their home: stop writes for a moment, wait for the copy, change the mapping.\n- **Data rules:** an EU user's home may have to stay in the EU even when they travel."
+        },
+        {
+          "question": "How do you fail back after the outage?",
+          "answer": "**Slowly, and treat it as its own risky change.** The old region missed every write during the outage.\n\n1. Bring it up as a **copy only**, and let it catch up completely.\n2. Look for writes it accepted just before failing that never left. Merge them by rule, or hand them to people.\n3. Warm the caches and check capacity.\n4. Move 1% of users back, then 10%, 50%, watching errors.\n5. Do it in **quiet hours**, not the moment it looks healthy: failing twice is worse than staying put.\n\nTeams that practise this every few months are the ones for whom it works."
+        }
       ],
       "redFlags": [
         "'Just replicate the database to both regions' with no conflict strategy"
@@ -724,8 +817,14 @@
         "Governance as mostly automated checks"
       ],
       "followUps": [
-        "How do you upgrade the default model for all teams safely?",
-        "Which pieces would you buy vs build?"
+        {
+          "question": "How do you upgrade the default model for all teams safely?",
+          "answer": "**Nobody should be moved without seeing their own results first.**\n\n1. Teams ask for a name such as `default-chat`, not a model. Each can pin a version.\n2. When a new model arrives, the platform runs **every team's evals** on it and sends them the comparison: quality, cost, speed.\n3. Teams that pass are moved gradually: shadow, 5%, 50%, 100%, with automatic return if their metrics drop.\n4. Teams that fail get examples, and some weeks to adjust prompts.\n5. The old version has an end date, set by the provider's own retirement date.\n\nTeams without evals can't be upgraded safely, so **evals are the entry ticket** to the platform."
+        },
+        {
+          "question": "Which pieces would you buy vs build?",
+          "answer": "**Build what knows our business; buy what's the same for everybody.**\n\n| Buy or use open source | Build |\n|---|---|\n| Models, vector database | Permissions and links to our data |\n| Gateway (LiteLLM and similar) | Eval sets for our tasks |\n| Tracing | Templates and the paved path for our teams |\n| Content moderation | Cost reports by team |\n\nHide purchases behind our own thin interface, because this market changes every few months. Two questions decide it: would a competitor gain from having the same thing? And will we really keep two engineers on it for years? If not, buy."
+        }
       ],
       "redFlags": [
         "Each team integrating providers directly with no shared evals or cost tracking"
@@ -752,7 +851,10 @@
         "Checks in with the interviewer"
       ],
       "followUps": [
-        "The interviewer interrupts at minute 10 to ask about the database. Do you follow or finish your plan?"
+        {
+          "question": "The interviewer interrupts at minute 10 to ask about the database. Do you follow or finish your plan?",
+          "answer": "**Follow them.** They're telling you what they want to score, and ignoring it looks like poor listening.\n\nAnswer briefly, then return: *\"Good question. I'd choose Postgres, because we need transactions for bookings, and 5,000 writes a second fits with partitioning. Shall I go deeper now, or finish the overall picture first and come back?\"*\n\nLet them choose. Write \"DB: details\" in a corner, so both of you see it isn't forgotten. If they go deep for 15 minutes, that's where their interest is. Just keep an eye on the clock and make sure the main flow gets drawn."
+        }
       ],
       "redFlags": [
         "Drawing boxes before agreeing on requirements",
@@ -788,7 +890,10 @@
         "Versioning, auth, rate limits"
       ],
       "followUps": [
-        "When would you choose gRPC or GraphQL for the same API?"
+        {
+          "question": "When would you choose gRPC or GraphQL for the same API?",
+          "answer": "**REST stays the default for public APIs:** everybody can call it, and HTTP caching works.\n\n- **gRPC** between our own services: fast binary messages, strict contracts, generated clients and streaming. Browsers can't call it directly, and it's harder to debug by hand.\n- **GraphQL** when many different screens need different pieces of the same data: a mobile app fetches precisely what it shows in one trip. You pay with harder caching, N+1 queries on the server, and the need to limit query cost.\n\nA common mix is gRPC inside, with REST or GraphQL at the edge. Don't choose GraphQL for one client and five endpoints."
+        }
       ],
       "redFlags": [
         "APIs described in one vague sentence",
@@ -825,7 +930,10 @@
         "Monitoring lag/depth"
       ],
       "followUps": [
-        "How do you publish to the queue and update your database without losing either? (See be-008.)"
+        {
+          "question": "How do you publish to the queue and update your database without losing either? (See be-008.)",
+          "answer": "**The outbox pattern: write the event into your own database, in the same transaction.**\n\n```sql\nBEGIN;\nINSERT INTO orders (...) VALUES (...);\nINSERT INTO outbox (event_id, type, payload) VALUES (...);\nCOMMIT;\n```\n\nEither both are saved or neither. A separate worker reads the outbox and publishes, marking rows as sent; or Debezium reads the database log and does it for you.\n\nIf the worker crashes after publishing but before marking, the event goes out **twice**, so consumers must ignore an `event_id` they've already seen. Publishing directly after the commit loses events whenever the process dies in between."
+        }
       ],
       "redFlags": [
         "Assuming the queue guarantees exactly-once processing",
@@ -852,7 +960,10 @@
         "Latency rules of thumb"
       ],
       "followUps": [
-        "Your service must be 99.99% but its database is 99.95%. What do you do?"
+        {
+          "question": "Your service must be 99.99% but its database is 99.95%. What do you do?",
+          "answer": "**You can't be more available than something you need on every request, so need it less.**\n\n- **Read without it:** serve from a cache or replica when the primary is down. If 95% of requests are reads, that alone removes most of the downtime.\n- **Accept writes without it:** put them in a durable queue and confirm \"we've got it\", where the business allows that.\n- **Improve the database itself:** several zones with automatic failover. 99.95% is about 22 minutes a month, and much of that may be failovers and maintenance.\n- **Retry** through a failover of a few seconds, so users only see a slow request.\n\nAlso ask whether 99.99% (about 4 minutes a month) is really needed for every endpoint. It probably matters for checkout, not for the settings page."
+        }
       ],
       "redFlags": [
         "Assuming a system is as available as its best component",
@@ -879,7 +990,10 @@
         "Catalogue caching separate from inventory"
       ],
       "followUps": [
-        "Payment succeeded but the hold expired a second earlier. What does the user see?"
+        {
+          "question": "Payment succeeded but the hold expired a second earlier. What does the user see?",
+          "answer": "**They should get the seats if they're still free, and their money back quickly if not.** The webhook decides, inside one transaction:\n\n1. Lock the seats. Still free, or still under this user's expired hold? Confirm the booking. Nobody lost anything by the second's delay.\n2. Already sold to someone else? Mark the booking `REFUND_PENDING`, start the refund automatically, and show: *\"These seats were just taken. ₹800 is on its way back, usually in 5 to 7 days.\"* Offer similar seats.\n\nTo make it rare: hold for longer than the payment page allows (10 minutes against 8), and extend the hold when payment begins. Never leave the user looking at a spinner."
+        }
       ],
       "redFlags": [
         "Locking seats only after payment",
@@ -918,7 +1032,10 @@
         "Analytics events"
       ],
       "followUps": [
-        "An agent's browser crashes mid-chat. What happens to their 4 open conversations?"
+        {
+          "question": "An agent's browser crashes mid-chat. What happens to their 4 open conversations?",
+          "answer": "**The chats live on the server, so a crash loses nothing except time.**\n\n1. Heartbeats stop. After about 15 seconds the agent is marked *away*, and gets no new chats.\n2. The customer sees nothing at first, then \"reconnecting you\" if it takes longer.\n3. The agent has **about a minute** to come back. Reopening the page restores all four chats, with drafts, since the state comes from the server.\n4. If not, chats go back to the **front** of the queue, with the summary and full history, so customers needn't repeat themselves.\n\nOnly one agent may own a chat, so use a version number: if the old browser wakes up, its replies are refused."
+        }
       ],
       "redFlags": [
         "Polling for messages every second at scale",
@@ -954,7 +1071,10 @@
         "Sequence numbers for idempotency; turn timers"
       ],
       "followUps": [
-        "How would this change for a real-time action game at 30 updates per second?"
+        {
+          "question": "How would this change for a real-time action game at 30 updates per second?",
+          "answer": "**The whole approach changes, because waiting for the server would feel slow.**\n\n- **UDP** (or WebRTC in browsers) instead of WebSockets: a late position is useless, so don't resend it.\n- **A game server in memory** runs each match at 30 ticks a second, near the players. It isn't a database write per move.\n- **Prediction:** your own moves show at once and are corrected if the server disagrees.\n- **Smoothing:** other players are shown about 100 ms in the past, between two known positions.\n- **Lag compensation:** the server goes back to what you saw when you fired.\n\nThe server still decides everything, to stop cheating. Only results are saved, when the match ends. If the server dies, the match is usually lost."
+        }
       ],
       "redFlags": [
         "Sending the full board (including opponent ships) to clients",
@@ -990,7 +1110,10 @@
         "Privacy"
       ],
       "followUps": [
-        "How do you scale the WebSocket layer to 1M concurrent connections?"
+        {
+          "question": "How do you scale the WebSocket layer to 1M concurrent connections?",
+          "answer": "**Connections are cheap; sending is what costs.**\n\n- Around 50,000 connections per node means about 20 to 25 nodes, with room for failures. Memory and file limits need tuning.\n- A **pub/sub layer** (Redis or NATS) with one channel per order: the node holding the customer subscribes just to that order.\n- **Send less:** a position every 3 to 5 seconds, only when it has moved, and let the app animate between them. At one update per 4 seconds, 1M connections is 250,000 messages a second.\n- **Deploys:** move clients gradually, with random delays, or a million phones reconnect together.\n\nServer-sent events are enough here, as customers only listen. If live updates fail, the app asks every 15 seconds instead."
+        }
       ],
       "redFlags": [
         "Writing every GPS ping to the relational DB",
@@ -1020,7 +1143,10 @@
         "Decay/normalisation for trending"
       ],
       "followUps": [
-        "How do you prevent bots from pushing items into trending?"
+        {
+          "question": "How do you prevent bots from pushing items into trending?",
+          "answer": "**Make each action count less when it looks suspicious, rather than only blocking.**\n\n- **Count different people, not actions:** one account adds at most one per item per hour.\n- **Weight by trust:** old accounts with normal behaviour count fully, new ones hardly at all.\n- **Look at patterns:** many accounts sharing a device or network, all acting in the same minute, or liking nothing else.\n- **Compare with normal:** a real trend spreads across regions and referrers; a fake one is narrow.\n\nItems jumping into the top 10 get an extra check, possibly by a person, before they're shown. Don't tell attackers they were caught: quietly leave their votes out. Recompute from the stored events when a ring is found later."
+        }
       ],
       "redFlags": [
         "SELECT … ORDER BY score LIMIT 100 on every request at scale",
@@ -1047,7 +1173,10 @@
         "Metrics to verify"
       ],
       "followUps": [
-        "How do you keep the price shown on the page consistent with the price charged at checkout?"
+        {
+          "question": "How do you keep the price shown on the page consistent with the price charged at checkout?",
+          "answer": "**The page may be slightly old; the checkout never is.** The price is read again from the database when the cart is opened and when the order is placed.\n\n- If it changed, **say so before payment**: \"The price is now ₹1,099 (was ₹999)\".\n- Send the price the user saw with the order. The server compares it and returns an error if it differs, rather than charging silently.\n- Keep the gap small: clear the cache on a price change, with a lifetime of about 30 seconds as a safety net.\n\nFor fairness, many shops honour the lower price for a few minutes after a rise: store it with the cart, signed and with an expiry. That's a business decision, so ask."
+        }
       ],
       "redFlags": [
         "Caching personalised data in a shared cache",
@@ -1075,7 +1204,10 @@
         "Failure-injection testing"
       ],
       "followUps": [
-        "Why can retries make an outage worse, and how does a retry budget help?"
+        {
+          "question": "Why can retries make an outage worse, and how does a retry budget help?",
+          "answer": "**A slow service gets three times the traffic at its worst moment.** It's overloaded, calls time out, everyone retries, and it can't recover even after the first cause is gone. Retries at several layers multiply: 3 × 3 × 3 = 27 calls for one click.\n\nA **retry budget** says retries may add, for instance, at most 10% to normal traffic. With a few random failures every retry is allowed; in a real outage the budget is gone at once, and callers fail fast.\n\nAlso: retry at **one layer only**, wait longer each time with randomness, retry just what's safe to repeat, and open a circuit breaker when failures continue."
+        }
       ],
       "redFlags": [
         "Default (infinite or 60 s) timeouts",
@@ -1112,7 +1244,10 @@
         "Safety, privacy and feedback capture"
       ],
       "followUps": [
-        "A provider's latency doubles for an hour. What does your system do automatically?"
+        {
+          "question": "A provider's latency doubles for an hour. What does your system do automatically?",
+          "answer": "**It notices within a minute or two, and moves people before they complain.**\n\n1. Watch **time to first token** and tokens per second, by provider and model. Averages hide this, so use p95.\n2. When p95 stays above the limit, the router sends new chats to the second provider in steps (10%, 50%), checking that *it* isn't overloaded too.\n3. Running conversations stay where they are if possible, because changing models mid-chat changes the tone and loses the prompt cache.\n4. **Background work** such as titles and summaries is paused, to free capacity.\n5. A little traffic keeps testing the first provider. Return only after several good minutes, so it doesn't flip back and forth.\n\nIf both are slow, shorten answers and tell the user."
+        }
       ],
       "redFlags": [
         "Sending the entire history on every turn forever",
@@ -1140,8 +1275,14 @@
         "Event feedback loop and fallbacks"
       ],
       "followUps": [
-        "How do you get a newly uploaded video from a big creator into subscribers' feeds within a minute?",
-        "How would you A/B test a new ranking model safely?"
+        {
+          "question": "How do you get a newly uploaded video from a big creator into subscribers' feeds within a minute?",
+          "answer": "**Use two paths: a slow one for discovery, a fast one for subscribers.**\n\nAs soon as the lowest quality is ready (not all of them), publish `video.published`. Then:\n- **For a creator with 50M subscribers, don't write to 50M feeds.** Keep a short list of \"recent videos by big creators\" and merge it in when a feed is requested. One write, visible to everyone.\n- Cached feeds would hide it, so the merge happens **after** the cache, or the cache lives under a minute.\n- Notifications go out separately, spread over some minutes.\n\nThe ranking model has no history for a new video, so give it a boost from the creator's usual results until real numbers arrive."
+        },
+        {
+          "question": "How would you A/B test a new ranking model safely?",
+          "answer": "**In steps that limit how many people can be hurt.**\n\n1. **Offline:** replay old sessions. It only removes bad models; it doesn't prove good ones.\n2. **Shadow:** score real requests without showing results. Check speed and errors.\n3. **1% of users,** chosen by a hash of the user ID so they stay in one group. Agree in advance on the **main measure** (satisfied watch time), the **guardrails** (complaints, latency, crashes) and how long it runs.\n4. Run at least one or two full weeks: weekends differ, and anything new gets extra clicks at first.\n5. Ramp up, and **keep a small group on the old model** for months to see slow effects.\n\nStop automatically if a guardrail is crossed. Don't stop early just because it looks good."
+        }
       ],
       "redFlags": [
         "'Use ML to rank' with no pipeline or APIs",
@@ -1178,7 +1319,10 @@
         "Refunds and payouts with the same rigour"
       ],
       "followUps": [
-        "The webhook says SUCCEEDED but the order was already cancelled for timeout. What happens?"
+        {
+          "question": "The webhook says SUCCEEDED but the order was already cancelled for timeout. What happens?",
+          "answer": "**The customer has paid, so either give them the order or give back the money, automatically.**\n\n1. Record the payment first, whatever the order says. The ledger must match the bank.\n2. Lock the order. If it's `CANCELLED` by timeout and stock is still available, the business may choose to **revive** it; that's the nicest result.\n3. Otherwise create a refund with its own idempotency key (`refund:{payment_id}`), so a repeated webhook can't refund twice.\n4. Tell the customer: \"Your payment arrived late, we've refunded it.\"\n\nTo make this rarer, ask the gateway for the payment's status **before** cancelling. The daily reconciliation catches any payment without a live order, in case the webhook never came."
+        }
       ],
       "redFlags": [
         "Retrying a charge after a timeout with a new reference",
@@ -1210,7 +1354,10 @@
         "Separation of location data from trip state"
       ],
       "followUps": [
-        "How would you prevent drivers from gaming surge by going offline together?"
+        {
+          "question": "How would you prevent drivers from gaming surge by going offline together?",
+          "answer": "**Take away the reward, then look for the pattern.**\n\n- **Smooth it:** base surge on 5 to 10 minutes of demand and supply in an area, not on this instant.\n- **Count hidden drivers:** someone who went offline a minute ago, in the same place, still counts as supply when we compute the price.\n- **Freeze:** a driver who goes offline and returns within some minutes gets the earlier price, not the surge.\n- **Detect:** many drivers in one area dropping off within a minute and returning together, again and again.\n- **Cap** the multiplier, and have limits for emergencies.\n\nAlso ask why they do it. If normal fares are too low, detection alone will lose. A fixed bonus for busy hours can work better than a multiplier."
+        }
       ],
       "redFlags": [
         "Storing every location ping in a relational DB and querying by lat/lng ranges",
@@ -1246,7 +1393,10 @@
         "Evaluation and security"
       ],
       "followUps": [
-        "A user is removed from a Confluence space. How quickly do they stop seeing its content, and how do you prove it?"
+        {
+          "question": "A user is removed from a Confluence space. How quickly do they stop seeing its content, and how do you prove it?",
+          "answer": "**Within minutes normally, and at once for the sensitive spaces.**\n\n- A webhook or a fast sync puts the change in a **priority queue**, ahead of content updates. The target is, say, p95 under 5 minutes.\n- For sensitive sources, check the **top results with Confluence itself** at query time. That's immediate, and costs 100 ms or so.\n- Cached answers are stored with the user's permission version, so a change makes them unusable.\n\n**Proof:** a test account is added to and removed from a space every few minutes, and we measure how long its content stays visible. Alert if it's over the target. A nightly job also compares our permissions with the source, and every query is logged with the documents it returned."
+        }
       ],
       "redFlags": [
         "Filtering permissions after the LLM has seen the content",
@@ -1284,7 +1434,10 @@
         "Rollback path and organisational plan"
       ],
       "followUps": [
-        "During shadow reads, 0.01% of orders differ. How do you investigate before continuing?"
+        {
+          "question": "During shadow reads, 0.01% of orders differ. How do you investigate before continuing?",
+          "answer": "**Don't go on until each difference has a known cause.** 0.01% of 2 billion is 200,000 orders.\n\n1. **Remove false alarms:** the two reads happen at slightly different moments. Read again after a few seconds; most will disappear.\n2. **Group the rest:** by field, date, shard, and which code wrote it. Causes usually show at once: timestamps rounded to milliseconds, NULL against empty text, number precision, or one old job that writes only to the old database.\n3. **Fix the cause, not the rows.** Then copy the affected rows again.\n4. Run until it's **zero unexplained for a week,** including month-end, when rare jobs run.\n\nMoney fields must be exact. If a difference is accepted (for example, formatting), write down why."
+        }
       ],
       "redFlags": [
         "A big-bang cutover over a maintenance weekend for a critical table",

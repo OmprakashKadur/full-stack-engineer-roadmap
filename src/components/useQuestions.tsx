@@ -63,7 +63,8 @@ export function QuestionsGate({
   return children(questions);
 }
 
-type Answers = Record<string, { answer: string; codePython?: string }>;
+type Answer = Pick<DrillQuestion, "answer" | "codePython" | "followUps">;
+type Answers = Record<string, Answer>;
 const answers = new Map<string, Promise<Answers>>();
 
 function loadAnswers(bank: string): Promise<Answers> {
@@ -82,14 +83,14 @@ function loadAnswers(bank: string): Promise<Answers> {
 
 /** Renders children with the question's full answer filled in, loading its bank's answers on first use. */
 export function WithAnswer({ q, children }: { q: DrillQuestion; children: (full: DrillQuestion) => React.ReactNode }) {
-  const [loaded, setLoaded] = useState<{ id: string; answer: string; codePython?: string } | null>(null);
+  const [loaded, setLoaded] = useState<{ id: string; full: Answer } | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     if (q.answer) return;
     let live = true;
     loadAnswers(q.bank).then(
-      (a) => live && setLoaded({ id: q.id, ...(a[q.id] ?? { answer: "" }) }),
+      (a) => live && setLoaded({ id: q.id, full: a[q.id] ?? { answer: "" } }),
       () => live && setFailed(q.id),
     );
     return () => {
@@ -97,7 +98,7 @@ export function WithAnswer({ q, children }: { q: DrillQuestion; children: (full:
     };
   }, [q.answer, q.bank, q.id, attempt]);
   if (q.answer) return children(q);
-  if (loaded?.id === q.id) return children({ ...q, answer: loaded.answer, codePython: loaded.codePython });
+  if (loaded?.id === q.id) return children({ ...q, ...loaded.full });
   if (failed === q.id)
     return (
       <p role="alert" className="text-ink-soft">

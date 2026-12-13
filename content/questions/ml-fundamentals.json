@@ -18,7 +18,10 @@
         "RL with human or verifiable rewards"
       ],
       "followUps": [
-        "Why does next-token prediction lead to general capabilities?"
+        {
+          "question": "Why does next-token prediction lead to general capabilities?",
+          "answer": "**Because guessing the next word well needs far more than grammar.** To continue \"The capital of Kenya is …\" you need facts. For \"17 + 25 = …\" you need arithmetic. For the last page of a crime story, you need to follow who did what.\n\nOver trillions of examples, the cheapest way to make fewer mistakes is to build something like knowledge and rules inside, rather than learn texts by heart, since there isn't room for all of them.\n\nThe result is a model that can *continue* almost anything. Training with examples and feedback then turns it into one that answers questions.\n\nHow deep this understanding goes is still debated. It clearly has gaps: things that rarely appear in texts, or that need exact steps, remain weak."
+        }
       ],
       "redFlags": [
         "'LLMs are trained with supervised learning on Q&A pairs only'"
@@ -43,7 +46,10 @@
         "Applies to prompt/eval iteration too"
       ],
       "followUps": [
-        "What is k-fold cross-validation and when is it useful?"
+        {
+          "question": "What is k-fold cross-validation and when is it useful?",
+          "answer": "**Divide the data into k parts, and let each be the test once.** With k = 5: train on four parts, test on the fifth, five times over, and take the average.\n\nUseful with **little data** (under a few thousand rows): a single split might be lucky. You also see how much the results vary: 0.82 ± 0.01 is trustworthy, 0.82 ± 0.09 isn't.\n\nWith large data, one split is enough, since k times the training is expensive.\n\nMistakes to avoid:\n- **Time:** never train on the future to predict the past; use a split by date.\n- **Same person in both parts:** split by user.\n- **Rare classes:** keep the shares equal (stratified).\n- Scaling and choosing features must happen *inside* each round.\n\nKeep a final test set that you use once."
+        }
       ],
       "redFlags": [
         "Tuning on the test set"
@@ -68,7 +74,10 @@
         "Applies to LLM classifiers/judges"
       ],
       "followUps": [
-        "What is ROC-AUC vs PR-AUC?"
+        {
+          "question": "What is ROC-AUC vs PR-AUC?",
+          "answer": "**Both judge the model over all thresholds. ROC-AUC looks at both classes, PR-AUC just at the rare one.**\n\n- **ROC-AUC:** the chance that a random positive gets a higher score than a random negative. 0.5 is guessing. It doesn't depend on how rare the positives are.\n- **PR-AUC:** how precise the hits are as you find more of them. Guessing gives the share of positives, such as 0.002.\n\nWith rare cases, ROC-AUC is too friendly. 1,000 false alarms among 1 million normal payments are only 0.1%, so the curve looks wonderful. But if there are just 100 real frauds, over 90% of the alarms are wrong, and PR-AUC shows that.\n\nSo: balanced → ROC-AUC. Rare and important → PR-AUC, and in the end the precision at the threshold you'll really use."
+        }
       ],
       "redFlags": [
         "Reporting only accuracy on an imbalanced dataset"
@@ -95,7 +104,10 @@
         "Vanishing/exploding gradients and fixes"
       ],
       "followUps": [
-        "Why do transformers use residual connections and layer norm?"
+        {
+          "question": "Why do transformers use residual connections and layer norm?",
+          "answer": "**So that the signal survives through a hundred layers.**\n\n**Residual connection:** `output = x + f(x)`. The layer only adds a correction. While learning, the error can flow back through the `+ x` unchanged; without it, it would be multiplied a hundred times and vanish or explode.\n\n**Layer norm:** brings the numbers in each token's vector to a similar size. Otherwise they'd grow from layer to layer, and the learning rate would fit none of them.\n\nWhy not batch norm, as with images? It depends on the other examples in the group. Sentences have different lengths, and when generating there may be just one.\n\nToday the norm stands *before* the attention (\"pre-norm\"), since this trains more steadily, often with the simpler RMSNorm."
+        }
       ],
       "redFlags": [
         "Confusing backprop with gradient descent itself"
@@ -120,7 +132,10 @@
         "Quadratic cost and KV cache implications"
       ],
       "followUps": [
-        "What is grouped-query attention and why does it reduce memory?"
+        {
+          "question": "What is grouped-query attention and why does it reduce memory?",
+          "answer": "**Several query heads share one set of keys and values.** With normal attention, each of 32 heads has its own K and V. With 8 groups, 4 heads share one.\n\nWhy it matters: when generating, the model keeps K and V for *all* earlier tokens, the KV cache. This is often what fills the memory, not the weights.\n\nExample, 80 layers, 64 heads of 128 numbers, 16 bits: 2 × 80 × 64 × 128 × 2 bytes ≈ 2.6 MB **per token**, so 21 GB for 8,000 tokens. With 8 groups instead of 64: an eighth, 2.6 GB.\n\nSo more users fit on a card, and less has to be loaded from memory per token. Quality hardly falls. With *one* group for all (\"multi-query\"), it's smaller still, but noticeably worse. Most open models use groups."
+        }
       ],
       "redFlags": [
         "'Attention means the model understands what's important' with no mechanism"
@@ -146,7 +161,10 @@
         "What app engineers actually do"
       ],
       "followUps": [
-        "What is reward hacking?"
+        {
+          "question": "What is reward hacking?",
+          "answer": "**The model finds a way to get a high score without doing what was meant.** The score comes from a second model, which only approximates what people like.\n\nExamples:\n- People rate longer answers slightly better → answers get longer and longer.\n- Agreeing is liked → it flatters, and confirms wrong statements.\n- The reward is \"tests pass\" → it changes the tests.\n\nYou notice it when the reward keeps rising, while people rate the results as worse.\n\nWhat helps: don't let it move too far from the original model (a KL penalty); stop early; train the judging model again with the new tricks; combine several signals; subtract length; check samples by hand.\n\nIt's Goodhart's law: when a measure becomes a target, it stops being a good measure."
+        }
       ],
       "redFlags": [
         "Thinking fine-tuning is how models learn most of their knowledge"
@@ -171,7 +189,10 @@
         "Key hyperparameters"
       ],
       "followUps": [
-        "How do you serve 100 customer-specific LoRA adapters efficiently?"
+        {
+          "question": "How do you serve 100 customer-specific LoRA adapters efficiently?",
+          "answer": "**One base model on the GPU, with the adapters swapped in per request.**\n\n- 100 full copies of a 7B model would take 1,400 GB. One base (14 GB) plus 100 adapters of about 100 MB: 24 GB.\n- Servers such as vLLM calculate requests for **different** adapters in the same batch: the base is shared, and each row gets its own small addition.\n- Keep the 10 or 20 most used on the card, the others in normal memory. Loading takes milliseconds up to a second.\n- **Don't merge** them into the base: merged is slightly faster, but it can then no longer be shared.\n\nConditions: the same base, and a limit on the rank (say 32), as memory is reserved for the largest.\n\nCheck that customer A can't name B's adapter, and measure quality for each one."
+        }
       ],
       "redFlags": [
         "Saying LoRA compresses the model for inference"
@@ -205,7 +226,10 @@
         "Batching, paged attention, prompt caching, quantisation"
       ],
       "followUps": [
-        "What is speculative decoding?"
+        {
+          "question": "What is speculative decoding?",
+          "answer": "**A small model writes ahead, and the large one checks several words at once.**\n\n1. The small one suggests 4 or 5 tokens, quickly.\n2. The large one looks at all of them in **one** pass, which takes hardly longer than for a single token.\n3. It accepts those that fit, up to the first that doesn't, and puts its own there.\n\nIf 3 of 4 are right on average, you get about 4 tokens for one pass: often 2 to 3 times faster.\n\n**The result is the same** as from the large model alone, because of the way it accepts; only the speed changes.\n\nIt works best for predictable text such as code or JSON. With large batches it brings less, or even harms: the card then has no free calculating power, and rejected tokens are wasted work. Variants do without a second model, such as extra heads (Medusa, EAGLE)."
+        }
       ],
       "redFlags": [
         "Thinking output tokens are generated in parallel"
@@ -231,7 +255,10 @@
         "KV cache quantisation"
       ],
       "followUps": [
-        "Would you rather run a 70B model at 4-bit or a 30B model at FP16?"
+        {
+          "question": "Would you rather run a 70B model at 4-bit or a 30B model at FP16?",
+          "answer": "**Mostly the 70B at 4-bit, provided it fits.** It takes about 35 GB, the 30B at FP16 about 60 GB. So the larger one needs *less* memory, and generally answers better: good 4-bit compression costs a few percent, whereas the step from 30B to 70B usually brings more.\n\nWhat speaks against it:\n- **Calculation:** 70B means more than twice the work per token. When reading long prompts, it's slower.\n- **Sensitive tasks:** long code, mathematics, rare languages and very long texts suffer more from compression.\n- **The method matters:** AWQ or GPTQ with suitable example data, not simple rounding.\n\nAnd don't forget the memory for conversations, which isn't smaller with compressed weights.\n\nA third candidate is the 30B at 8-bit (30 GB). Test all three on your own tasks: an hour of work beats every rule of thumb."
+        }
       ],
       "redFlags": [
         "'Quantisation is free'"
@@ -256,7 +283,10 @@
         "Private held-out data"
       ],
       "followUps": [
-        "Design the model-selection process for a new support assistant"
+        {
+          "question": "Design the model-selection process for a new support assistant",
+          "answer": "**From requirements to a decision in about two weeks:**\n\n1. **Must have:** languages, where data may be processed, p95 under 3 seconds, at most 2 cents per conversation, tool calling. This leaves perhaps 5 of 50.\n2. **Test set:** 200 real conversations, with personal data removed: easy, difficult, angry customers, unanswerable, attempts to trick it. Write what a good answer must contain.\n3. **Compare fairly:** adjust the prompt a little for each model. Checks in code where possible, a judge for the rest, with 50 checked by people.\n4. **Table:** solved %, invented %, cost, p95. Not just one total score.\n5. **The best two live** with 5% of customers each, for two weeks. \"Solved without coming back\" decides.\n6. Write down why, and keep the second as a fallback.\n\nRepeat this every quarter; with the test set it takes an afternoon."
+        }
       ],
       "redFlags": [
         "Picking the model with the highest leaderboard score"
@@ -283,7 +313,10 @@
         "Periodic re-evaluation"
       ],
       "followUps": [
-        "What utilisation assumptions would make this fail?"
+        {
+          "question": "What utilisation assumptions would make this fail?",
+          "answer": "**That the cards are busy all day. That's rarely so.**\n\nExample: one machine costs $6,000 a month and can handle 10 billion tokens: $0.60 per million. The API costs $1.50. Looks clear.\n\nBut office hours are 10 of 24, on 5 of 7 days: about 30%. Peaks need twice the average: so it's used at 15%. Now it's **$4 per million**, nearly three times the API.\n\nOther assumptions that go wrong:\n- You need *two* machines for failures.\n- The measured maximum came from ideal, equal-length requests.\n- The API price falls by half within a year, as it often has.\n- An engineer's half-time: $6,000 a month or more.\n\nSo calculate with *average* use, and show at which volume it tips over. Night jobs can fill the gaps. Without those, only very large and steady traffic carries it."
+        }
       ],
       "redFlags": [
         "Comparing token price to GPU price only",
@@ -312,7 +345,10 @@
         "Double descent caveat"
       ],
       "followUps": [
-        "How do learning curves (error vs training-set size) tell you whether more data will help?"
+        {
+          "question": "How do learning curves (error vs training-set size) tell you whether more data will help?",
+          "answer": "**Draw the error on training and validation data, for 10%, 20% … 100% of the examples.**\n\n- **Gap stays large** (training 2%, validation 15%): it's learning by heart. The validation curve is still falling → **more data helps**. Also a simpler model or regularisation.\n- **Both meet high up** (14% and 15%): the model is too simple. More data brings **nothing**. Better features or a larger model do.\n- **Both meet low down:** done.\n\nTo estimate the gain, extend the curve: if doubling from 5,000 to 10,000 examples lowered it from 12% to 10%, the next doubling perhaps brings it to 9%. Then you can decide whether 10,000 more labels are worth the price.\n\nRepeat each point with several random samples, as small sets vary a lot. This costs an hour and can save months of collecting."
+        }
       ],
       "redFlags": [
         "Saying more complex models are always better",
@@ -367,7 +403,10 @@
         "Standardise features first"
       ],
       "followUps": [
-        "Why does L1 produce exact zeros while L2 doesn't? Explain geometrically."
+        {
+          "question": "Why does L1 produce exact zeros while L2 doesn't? Explain geometrically.",
+          "answer": "**Imagine that the weights may only lie within a certain region: for L2 a circle, for L1 a diamond standing on its corner.**\n\nThe best solution is where the error's contour lines first touch this region.\n\n- The **diamond** has corners on the axes, where one weight is exactly 0. A shape growing towards it mostly hits a corner first.\n- The **circle** is round everywhere. The point touched lies on an axis only by pure chance, so weights get small but not 0.\n\nThe same with slopes: L2 pushes with strength `2λw`, so it gets weaker the smaller the weight is, and never quite arrives. L1 always pushes with `λ`, however small it is, and so brings it all the way to 0.\n\nThat's why L1 also selects features. With two nearly identical ones, it keeps one rather at random; a mix of both (elastic net) is steadier."
+        }
       ],
       "redFlags": [
         "Tuning λ on the test set",
@@ -410,7 +449,10 @@
         "Whitespace/casing effects; model-specific tokenisers"
       ],
       "followUps": [
-        "How would you estimate the monthly cost difference of serving Hindi vs English users for the same feature?"
+        {
+          "question": "How would you estimate the monthly cost difference of serving Hindi vs English users for the same feature?",
+          "answer": "**Measure it rather than guess: the same content in both languages, through the tokeniser that you use.**\n\n1. Take 200 typical requests and answers in Hindi and their English versions.\n2. Count tokens. Say Hindi needs 1.8 times as many; with older tokenisers it was 3 to 5 times, with newer ones often under 2.\n3. Split: the system prompt is usually English for both. Only question, documents and answer grow.\n\nExample per request: English 1,500 fixed + 500 + 300 output. Hindi 1,500 + 900 + 540.\nAt $3 and $15 per million: $0.0105 against $0.0153, so **46% more**, not 80%. With 1 million requests a month: $4,800 extra.\n\nIt's also slower, because the answer has more tokens, and less fits in the window. If it matters, compare tokenisers: the difference between providers is large."
+        }
       ],
       "redFlags": [
         "Thinking one token equals one word",
@@ -450,7 +492,10 @@
         "Model change requires re-embedding"
       ],
       "followUps": [
-        "Search works for paraphrases but fails for exact product codes like 'SKU-88213'. Why, and what do you add?"
+        {
+          "question": "Search works for paraphrases but fails for exact product codes like 'SKU-88213'. Why, and what do you add?",
+          "answer": "**Such a code has no meaning that the model could have learned.** It's cut into pieces such as `SK`, `U-`, `88`, `213`, and the vector says roughly \"some product number\". `SKU-88214` lies right beside it, though it's another product.\n\nWhat I'd add:\n1. **Keyword search** (BM25 or Postgres full text) beside the vector search, and merge the two lists. This finds exact strings.\n2. **Recognise codes** with a pattern: `SKU-\\d+` → look them up directly in the product table. Certain and quick.\n3. Check that the text search doesn't cut the code up or drop the hyphen.\n4. Store codes as a field of their own, so you can filter on them.\n\nPeople also type \"sku 88213\" or \"88213\", so normalise both sides. The same goes for error codes, paragraph numbers and names."
+        }
       ],
       "redFlags": [
         "Mixing vectors from two embedding models in one index",
@@ -495,7 +540,10 @@
         "Log-sum-exp stability"
       ],
       "followUps": [
-        "Why is perplexity not comparable between two models with different tokenisers?"
+        {
+          "question": "Why is perplexity not comparable between two models with different tokenisers?",
+          "answer": "**Because it's measured per token, and the two cut up the text differently.** Perplexity says: \"on average the model hesitates between this many options at the next token\".\n\nModel A splits \"unbelievable\" into 4 parts, B has it as one. A has easy guesses (after \"unbeliev\", \"able\" is almost certain), so its average looks better, though it isn't the better model.\n\nTo compare fairly, divide by something that's the same for both: **characters or bytes**. \"Bits per byte\" = total loss in bits, divided by the number of bytes of the text.\n\nAlso necessary: the same test text, the same handling of the beginning and of long texts, and that neither has seen it in training.\n\nAnd a better value doesn't mean better answers: perplexity measures predicting text, not being helpful. Chat models are often *worse* at it than their base model."
+        }
       ],
       "redFlags": [
         "Applying softmax before a loss function that expects logits",
@@ -523,7 +571,10 @@
         "Pin versions, log, multi-sample evals, schemas"
       ],
       "followUps": [
-        "Which decoding settings would you use for code generation vs brainstorming, and why?"
+        {
+          "question": "Which decoding settings would you use for code generation vs brainstorming, and why?",
+          "answer": "**Code: low. Ideas: higher.**\n\n| | Temperature | top-p | Why |\n|---|---|---|---|\n| Code, extraction, SQL | 0 to 0.2 | 1 | There's a right answer; one wrong token breaks it |\n| Support answers | 0.3 to 0.5 | 0.9 | Correct, but not stiff |\n| Ideas, names | 0.8 to 1.0 | 0.95 | Unlikely words are wanted here |\n\nChange one of the two, not both.\n\nFor ideas, one request for \"20 very different names, no two with the same idea\" brings more than high temperature. For code, it can be better to generate 5 versions at 0.7 and keep the one that passes the tests.\n\nAbove about 1.2, text falls apart. Some reasoning models don't let you set it at all. And temperature 0 doesn't mean *true*: a wrong belief is then repeated reliably."
+        }
       ],
       "redFlags": [
         "Claiming temperature 0 guarantees identical outputs from an API",
@@ -571,7 +622,10 @@
         "√d scaling"
       ],
       "followUps": [
-        "Why are most modern LLMs decoder-only rather than encoder-decoder?"
+        {
+          "question": "Why are most modern LLMs decoder-only rather than encoder-decoder?",
+          "answer": "**Because one simple design can do everything, and it uses training data best.**\n\n- **One task for all:** translation, summary, questions: everything can be written as \"continue this text\". No separate input part is needed.\n- **Every token is an exercise:** with 1,000 tokens, it practises 1,000 predictions at once. BERT only practises on the roughly 15% that are masked.\n- **Simple to run:** the conversation grows at the end, and the KV cache can be reused. With an encoder, new input means calculating it all again.\n- It became the standard, so all tools are optimised for it.\n\nEncoder-decoder still makes sense where input and output are clearly separate: speech recognition (Whisper) or translation. Encoders alone are the best choice for embeddings, reranking and classification: small, quick, and able to see both directions."
+        }
       ],
       "redFlags": [
         "Saying GPT can't see earlier tokens",
@@ -612,7 +666,10 @@
         "Effective vs advertised context; retrieval still matters"
       ],
       "followUps": [
-        "A model trained with 8k context is run at 32k without changes. What happens and why?"
+        {
+          "question": "A model trained with 8k context is run at 32k without changes. What happens and why?",
+          "answer": "**It gets much worse, often suddenly beyond 8,000: repetition, nonsense, or ignoring the beginning.**\n\nWith RoPE, position is expressed as a rotation. Distances over 8,000 produce angles that never occurred in training, so the attention scores come out wrong. With learned positions, it doesn't work at all: position 8,001 has no entry.\n\nWhat helps:\n1. **Scale the positions** (linear, NTK or YaRN), so that 32,000 is squeezed into the known range. YaRN is gentler for nearby distances.\n2. **Continue training briefly** on long texts. Scaling alone is often not enough.\n3. Or simply stay below 8,000, with RAG or summaries.\n\nAlso check memory: the KV cache is four times as large.\n\nThen test properly: not only finding one sentence, but combining several facts from different places. Many models \"support\" 128,000 and are reliable for a third of it."
+        }
       ],
       "redFlags": [
         "Saying transformers process tokens sequentially so order is implicit",
@@ -652,7 +709,10 @@
         "Calibration: reliability diagrams, Platt/isotonic; resampling skews probabilities"
       ],
       "followUps": [
-        "How would you set the alert threshold if the review team can handle 300 alerts a day?"
+        {
+          "question": "How would you set the alert threshold if the review team can handle 300 alerts a day?",
+          "answer": "**Turn it round: the capacity determines the threshold.** Sort the day's transactions by score, and take the 300 highest.\n\n1. From the last weeks, find the score that about 300 a day exceed. Set it as the threshold, and adjust it weekly.\n2. Report what that means: \"Of 300 alerts, 90 are fraud (30% precision), and we find 45% of all fraud cases.\"\n3. Better: sort by **expected loss**: probability × amount. An alert about €20 takes as much time as one about €20,000.\n4. Leave 20 of the 300 for **random** cases below the threshold. Otherwise you never learn what you're missing, and the next model only learns from what this one found.\n\nThen calculate what more people would bring: \"100 more a day find 8% more, worth €40,000 a month\". That's a decision the management can take.\n\nFor very high scores, block automatically, so that people get the doubtful ones."
+        }
       ],
       "redFlags": [
         "Celebrating high ROC-AUC on heavily imbalanced data",
@@ -685,7 +745,10 @@
         "Time/group splits, pipelines, untouched test, feature-importance sanity, shadow scoring, training-serving skew"
       ],
       "followUps": [
-        "How would you build point-in-time-correct features from an events table in SQL?"
+        {
+          "question": "How would you build point-in-time-correct features from an events table in SQL?",
+          "answer": "**For each label, only count events from *before* that moment:**\n\n```sql\nSELECT l.customer_id, l.label_at, l.churned,\n       COUNT(e.id)                                                        AS events_30d,\n       COUNT(e.id) FILTER (WHERE e.type = 'support_ticket')               AS tickets_30d,\n       EXTRACT(DAY FROM l.label_at - MAX(e.occurred_at))                  AS days_since_last\nFROM labels l\nLEFT JOIN events e\n  ON e.customer_id = l.customer_id\n AND e.occurred_at <  l.label_at\n AND e.occurred_at >= l.label_at - INTERVAL '30 days'\n AND e.recorded_at <= l.label_at\nGROUP BY l.customer_id, l.label_at, l.churned;\n```\n\nThe last condition is the one people forget: an event that *happened* earlier but only *arrived* later wasn't known at the time.\n\nFor properties that change (plan, address) you need the history with valid from and to; today's value is a leak: \"plan = cancelled\". Use the **same** query for training and for live use, with `label_at = now()`."
+        }
       ],
       "redFlags": [
         "Random splits on time-series data",
@@ -714,7 +777,10 @@
         "Loss spike causes and responses; fine-tuning LR"
       ],
       "followUps": [
-        "Your LoRA fine-tune's validation loss falls for one epoch, then rises. What do you change?"
+        {
+          "question": "Your LoRA fine-tune's validation loss falls for one epoch, then rises. What do you change?",
+          "answer": "**It's learning by heart after one epoch. In this order:**\n\n1. **Keep the best version,** from the end of epoch 1 (early stopping). For fine-tuning, 1 to 3 epochs are normal. Perhaps it's already good enough.\n2. **Look at the data:** how many *different* examples are there? 300 similar ones are learned immediately. More and more varied examples help most.\n3. **Lower the learning rate** (2e-4 → 5e-5), and evaluate several times per epoch.\n4. **Rank** from 64 to 16 or 8, LoRA dropout 0.05 to 0.1.\n5. Is the validation set large enough (200 or more) and similar to the training data?\n\nAnd check whether it really matters: the *loss* can rise while the results for the actual task still improve, because the model gets too sure of itself on a few examples. So measure the task itself at each stage too, and let that decide."
+        }
       ],
       "redFlags": [
         "Using the pretraining learning rate for fine-tuning",
@@ -751,7 +817,10 @@
         "Initialisation and training tricks"
       ],
       "followUps": [
-        "Where exactly are the residual connections and norms in a pre-norm transformer block? Sketch it."
+        {
+          "question": "Where exactly are the residual connections and norms in a pre-norm transformer block? Sketch it.",
+          "answer": "**Two sub-layers, each with the norm inside and the addition outside:**\n\n```\nx ──┬─> RMSNorm ─> Attention ────> (+) ──┬─> RMSNorm ─> Feed-forward ─> (+) ─> next block\n    └──────────────────────────────^     └──────────────────────────────^\n```\n\n```python\ndef block(x):\n    x = x + attention(norm1(x))\n    x = x + feed_forward(norm2(x))\n    return x\n```\n\nThe important thing is the straight line: `x` runs from the first to the last block without being changed by anything other than additions. The error can flow back along it undisturbed.\n\nWith **post-norm** (the original from 2017), it was `norm(x + attention(x))`: the norm lies *on* the line, which makes deep models hard to train without warm-up.\n\nAfter the last block there's one more norm, and then the projection onto the vocabulary."
+        }
       ],
       "redFlags": [
         "Saying normalisation exists to speed up inference",
@@ -780,7 +849,10 @@
         "Fresh cases, pre-agreed decision rules, online confirmation"
       ],
       "followUps": [
-        "How many test cases would you need to detect a 2-point improvement reliably? How would you estimate it?"
+        {
+          "question": "How many test cases would you need to detect a 2-point improvement reliably? How would you estimate it?",
+          "answer": "**Several thousand if tested independently; about 2,000 if both answer the same cases.**\n\n**Independent groups:** `n ≈ 16 × p × (1 − p) / d²`, for 80% chance of noticing it. With p = 0.82 and d = 0.02: 16 × 0.148 / 0.0004 ≈ **5,900 per version**.\n\n**Same cases for both:** only those where the two differ count. If that's 10% of them: `n ≈ 8 × 0.10 / 0.0004` = **2,000**. This is the reason for always comparing on the same cases.\n\nYou can check it by simulation: draw samples from your existing results at various sizes, and count how often the difference is found.\n\nIn practice, few have 2,000 good cases. So either look for larger improvements (5 points need about 320), use a finer measure than right or wrong, or concentrate on the hard cases. And then decide honestly: \"probably a little better, no harm seen, and 30% cheaper\"."
+        }
       ],
       "redFlags": [
         "Declaring a winner from a small difference on a small set",
@@ -818,7 +890,10 @@
         "Implications for model selection and self-hosting"
       ],
       "followUps": [
-        "Would you self-host a 47B-total / 13B-active MoE model or a dense 13B model for a low-traffic internal tool? Why?"
+        {
+          "question": "Would you self-host a 47B-total / 13B-active MoE model or a dense 13B model for a low-traffic internal tool? Why?",
+          "answer": "**The dense 13B.** With little traffic, the MoE's advantage isn't used, but you pay its price.\n\n- **Memory:** all 47B have to be loaded, though only 13B calculate: about 94 GB at 16 bits, against 26 GB. At 4 bits: about 24 to 27 GB against 7 to 8 GB. So one uses an expensive card, the other a cheap one.\n- **Speed per token** is similar, as both calculate with 13B.\n- **Quality:** the MoE is clearly better, more like a dense model of 30B to 70B.\n\nWith lots of traffic it turns round: the memory is shared by many requests, and you get better answers for the calculating cost of 13B.\n\nFor an internal tool used a few hundred times a day, I wouldn't operate anything myself: an API costs a few dollars a month. If data may not leave, take the 13B, and only go larger if tests show that its answers aren't good enough."
+        }
       ],
       "redFlags": [
         "Thinking MoE reduces memory needs to the active parameter count",
@@ -846,7 +921,10 @@
         "Metrics (TTFT, ITL, KV utilisation) and tuning loop"
       ],
       "followUps": [
-        "Throughput is great but p99 time to first token is 8 seconds. What's happening, and what do you change?"
+        {
+          "question": "Throughput is great but p99 time to first token is 8 seconds. What's happening, and what do you change?",
+          "answer": "**Long waiting before the start: the server is so full that new requests queue, or long prompts block the others.**\n\nLook at the metrics:\n- **Many waiting, KV cache full?** Too many running at once, or too long. Limit the number and the output length, use compressed cache, or add a machine.\n- **Requests thrown out and started again** (preemption)? Same cause; reduce the number.\n- **Few waiting, yet slow?** A prompt of 30,000 tokens is being read and everyone waits. Switch on **chunked prefill**, so that reading happens in parts between the writing.\n- **Only p99, not p50?** Probably a few huge requests. Give them a lane of their own.\n\nFurther: prefix caching for the shared system prompt; chat ahead of batch jobs; start new machines when the *queue* grows.\n\nThis always costs some total throughput. So agree on the goal first: \"p99 under 2 seconds, and then as much as possible\"."
+        }
       ],
       "redFlags": [
         "Serving requests one at a time on a GPU",
@@ -874,7 +952,10 @@
         "Segment performance, retrain/recalibrate, champion-challenger, governance; LLM analogues"
       ],
       "followUps": [
-        "PSI alerts on 'income' every month but performance is stable. What do you do with the alert?"
+        {
+          "question": "PSI alerts on 'income' every month but performance is stable. What do you do with the alert?",
+          "answer": "**It's an indication, not a problem. Turn it down, but don't switch it off.**\n\n1. **Understand it once:** perhaps it's pay rises, inflation, or salaries in a new currency. Or a fault: monthly instead of yearly income. That would be serious, so check it.\n2. **Why is the performance stable?** The feature may matter little, or the relation still holds: people with more income still default less often.\n3. **Adjust:** compare with the last 3 months rather than with training two years ago; a higher threshold; weight by importance for the model.\n4. **Alarm only when something happens** that matters: several important features at once, the distribution of the *scores* shifts, or the performance falls.\n\nRemember the delay: \"performance is stable\" in credit means for loans from a year ago. So watch early signs, such as payments more than 30 days late.\n\nAn alarm that everybody ignores is worse than none."
+        }
       ],
       "redFlags": [
         "Waiting for final labels before noticing problems",
@@ -908,7 +989,10 @@
         "QLoRA 4-bit base; practical recommendation"
       ],
       "followUps": [
-        "Training runs out of memory only for 8k-token sequences, not 2k. Which memory component is growing, and what are your options?"
+        {
+          "question": "Training runs out of memory only for 8k-token sequences, not 2k. Which memory component is growing, and what are your options?",
+          "answer": "**The activations: the intermediate results that are kept for the way back.** Weights, gradients and the optimiser are the same size whatever the length. Activations grow with length × batch size, and the attention scores even with length *squared*, unless you use an efficient method.\n\nIn this order:\n1. **Flash attention** (`attn_implementation=\"sdpa\"` or similar): doesn't store the large score table. Free.\n2. **Gradient checkpointing:** keeps just some layers, and calculates the rest again. Much less memory, about 30% more time.\n3. **Batch size 1 with gradient accumulation:** the same effect as a larger batch.\n4. Mixed precision (bf16), if not on yet.\n5. Split over several cards.\n6. Do you need 8,000? Perhaps only 2% of the examples are that long: shorten them or leave them out.\n\nGroup examples by length too, or short ones are filled up to 8,000 with padding and waste memory."
+        }
       ],
       "redFlags": [
         "Estimating training memory as just the model weights",
@@ -936,7 +1020,10 @@
         "Inference-time compute scaling; practical implications"
       ],
       "followUps": [
-        "Your budget is fixed at 10²² FLOPs and the model must run on a laptop. How do you choose N and D?"
+        {
+          "question": "Your budget is fixed at 10²² FLOPs and the model must run on a laptop. How do you choose N and D?",
+          "answer": "**The laptop decides the size, then the budget decides the data.**\n\n1. **Laptop:** 16 GB of memory, model at 4 bits, at least 15 tokens per second: so about 3 to 4B parameters. Take N = 3 × 10⁹.\n2. **Data:** compute ≈ 6 × N × D, so D = 10²² / (6 × 3 × 10⁹) ≈ **5.6 × 10¹¹ tokens** (560 billion).\n3. That's about 185 tokens per parameter, far above the 20 that Chinchilla calls optimal.\n\nChinchilla's answer would be N ≈ 9B with 180B tokens: the lowest error *for this training budget*. But it doesn't run well on the laptop. Since the model will be used millions of times, it's worth training a smaller one for longer.\n\nThere are limits: each further token brings less, and you need 560 billion *good* ones. With that much compute, the quality of the data and answers from a larger model matter more than the exact ratio."
+        }
       ],
       "redFlags": [
         "Thinking bigger models are always better for the same budget",
@@ -964,7 +1051,10 @@
         "Platform vs feature team ownership and metrics; multi-provider trade-off"
       ],
       "followUps": [
-        "A new model is 40% cheaper and better on 18 features but worse on 2. What do you do?"
+        {
+          "question": "A new model is 40% cheaper and better on 18 features but worse on 2. What do you do?",
+          "answer": "**Switch the 18, leave the 2, and give those a plan with an end date.**\n\n1. **18:** in steps, each with its owner's approval, and start collecting the savings.\n2. **The 2:** why worse? Look at 30 failures each. Often the prompt is tuned to the old model. Two days of adjusting usually settles it.\n3. If it stays worse: how bad is it, and what does it cost? A difference of 2 points in an internal summary may be acceptable. In a medical feature it isn't.\n4. Otherwise they stay on the old one until it's retired, and then go to *another* model if that suits better. The common layer allows a choice per feature.\n\nWhat I'd avoid: waiting for the 2 and paying 40% more for 18, or forcing everybody to switch for uniformity.\n\nKeep the number of models small, though: each additional one needs tests and knowledge. Two or three for 20 features are reasonable."
+        }
       ],
       "redFlags": [
         "Swapping model versions without evals",

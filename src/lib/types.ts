@@ -9,6 +9,9 @@ export type Report = {
   source: string;
 };
 
+/** A question interviewers ask next, with a short model answer. */
+export type FollowUp = { question: string; answer: string };
+
 export type Question = {
   id: string;
   question: string;
@@ -17,7 +20,7 @@ export type Question = {
   type: string;
   answer: string;
   keyPoints: string[];
-  followUps?: string[];
+  followUps?: FollowUp[];
   redFlags?: string[];
   askedAt?: string[];
   codePython?: string;

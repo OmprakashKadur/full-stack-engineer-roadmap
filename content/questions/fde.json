@@ -22,7 +22,10 @@
         "Doesn't frame it as less technical"
       ],
       "followUps": [
-        "Tell me about a time you changed what you were building after talking to the people who'd use it."
+        {
+          "question": "Tell me about a time you changed what you were building after talking to the people who'd use it.",
+          "answer": "**Choose a story in which the users proved you wrong, and you were glad of it.** An example to adapt, with your own facts:\n\n> \"I was building an export screen with 14 filters, because the ticket asked for it. Before finishing, I sat beside two of the accountants for an hour. They always exported *everything* and then deleted columns in Excel, the same six each time. So I dropped the filters and built one button: 'Monthly report'. It took two days rather than three weeks. It was used 40 times in the first month; the old export had been used 5 times.\"\n\nWhat makes it strong: what you *saw* (not only what they said), what you gave up, and a number at the end.\n\nClose with what you do differently since: \"Now I watch somebody do the work before I write code.\" Avoid stories in which the user simply \"didn't understand\"."
+        }
       ],
       "redFlags": [
         "Saying you want less coding",
@@ -60,7 +63,10 @@
         "Pilot, metric and feedback loop"
       ],
       "followUps": [
-        "The hospital IT team says integration with their system will take six months. What do you build in the meantime?"
+        {
+          "question": "The hospital IT team says integration with their system will take six months. What do you build in the meantime?",
+          "answer": "**Something that works without their system, and that shows its value within two weeks.**\n\n1. **Use what exists:** most systems can already export a bed list, as a file every hour or a report by email. Reading it needs no integration.\n2. **A simple board:** each ward confirms twice a day, and at each discharge, \"free / being cleaned / occupied\" on a tablet. One tap. This is already better than phone calls.\n3. **Start with 2 wards and emergency,** not all 30.\n4. Measure from day 1: time from \"needs a bed\" to \"in bed\". That's the proof which makes IT move faster.\n\nBuild it so that the source can be replaced: today the file, later the interface.\n\nAt the same time, find out *why* six months. Often it's an approval or a supplier, and one narrow read-only access takes three weeks.\n\nSay clearly that entering data by hand is only for the transition, or people will stop doing it."
+        }
       ],
       "redFlags": [
         "Proposing ML before understanding the workflow",
@@ -109,7 +115,10 @@
         "Sensible optimisations after v0"
       ],
       "followUps": [
-        "Two partners report conflicting statuses for the same container at nearly the same time. How do you decide what to show?"
+        {
+          "question": "Two partners report conflicting statuses for the same container at nearly the same time. How do you decide what to show?",
+          "answer": "**Don't decide by who came last, but by rules the customer agrees to. And show the doubt.**\n\n1. **When did it *happen*,** not when did we receive it? A file from last night can describe an older event.\n2. **Does it fit the order?** \"Arrived at port\" can't come after \"delivered\".\n3. **Who's closer?** For \"loaded on ship\", the shipping line counts more than the trucker. A table: type of event → trust in each source.\n4. Still unclear: show the more careful one, marked: \"Two sources disagree: Partner A says delivered, B says in customs (14:05)\".\n\nKeep both messages for ever; the status shown is *calculated* from them. So rules can be changed later and applied again.\n\nMake a list of these conflicts per partner each week. If one is wrong in 8% of cases, that's a conversation with them, not a programming problem. And ask the customer which mistake is worse: \"delivered\" too early or too late?"
+        }
       ],
       "redFlags": [
         "Designing for all 12 partners before shipping anything",
@@ -154,7 +163,10 @@
         "Written scope with customer dependencies; early visible progress"
       ],
       "followUps": [
-        "The COO insists on full automation of all tickets by week six. What do you say?"
+        {
+          "question": "The COO insists on full automation of all tickets by week six. What do you say?",
+          "answer": "**Agree with the goal, show the risk in their own numbers, and offer something that's live in week six.**\n\n> \"We'll be live in six weeks, with a part that really works. I looked at 500 of your tickets. About 40% are 'where's my order', address changes and invoices. We can do those automatically and well. Another 30% are complaints and special cases. If the AI gets just 5% of *those* wrong, that's about 570 angry customers a month.\n>\n> So: week 3, suggestions for your staff on everything. Week 6, those three topics run automatically. Then we add one topic at a time, as soon as its numbers are good.\"\n\nThen ask: \"What has to be true in six weeks for you to call it a success?\" Often there's a board meeting, or costs to be cut, and for that a good 40% is enough.\n\nIf they still insist on everything: I'd say no to that in writing, with the reason, and involve my lead. Agreeing and failing in public would hurt them too."
+        }
       ],
       "redFlags": [
         "Promising full automation without looking at the data",
@@ -183,7 +195,10 @@
         "Data/security, communication, exit criteria; sent quickly and agreed"
       ],
       "followUps": [
-        "Halfway through the pilot, the customer's data turns out much messier than assumed. What do you change in the scope, and how do you communicate it?"
+        {
+          "question": "Halfway through the pilot, the customer's data turns out much messier than assumed. What do you change in the scope, and how do you communicate it?",
+          "answer": "**Change the content rather than the date, tell them early, and with a suggestion.**\n\n1. **Make it measurable:** \"32% of the customer records have no email; we assumed 5%.\" Show 10 examples.\n2. **What does it mean?** Matching works for 68%, not 95%.\n3. **Options:**\n   - A: pilot with just the two regions whose data is clean. Same date. *(my suggestion)*\n   - B: everything, three weeks later, and somebody on your side cleans up 10 hours a week.\n   - C: same date, lower target.\n4. Call the sponsor on the same day, then send one page: what we found, what we suggest, what we need by when.\n5. Change the scope document: new version, both agree.\n\nDon't blame: \"every company's data looks like this\". And don't work secretly at weekends to rescue the plan. Then nobody learns about the real problem, and it returns in the rollout.\n\nNext time: a look at the real data belongs *before* the scope is signed."
+        }
       ],
       "redFlags": [
         "No success metric",
@@ -212,7 +227,10 @@
         "Ongoing written updates and internal escalation"
       ],
       "followUps": [
-        "On the call you learn the sponsor's boss wants to cancel. How does that change your plan?"
+        {
+          "question": "On the call you learn the sponsor's boss wants to cancel. How does that change your plan?",
+          "answer": "**The decision now lies with somebody I haven't spoken to. So help the sponsor, and quickly.**\n\n1. Ask: \"What does your boss want to see? What do they think this is costing? When will they decide?\"\n2. **A small, true proof within days:** one team, one use, before and after. \"Invoices took 12 minutes, now 4, for the 3 people using it.\" Not a list of functions.\n3. One page the sponsor can present themselves, in the boss's language: cost, benefit, risk, next step with a date.\n4. Offer a clear end: \"Two more weeks with this goal: 10 people use it each day. If not, we stop, and you don't pay for the rest.\" This takes the risk from them, and shows we mean it.\n5. Tell my lead today, as the contract may be at stake.\n\nI'd offer to be at the meeting, but wouldn't go over the sponsor's head; they'd lose face.\n\nAnd be honest: if it really brings nothing, stopping in a decent way is better. They may come back with another problem."
+        }
       ],
       "redFlags": [
         "Blaming the customer's users",
@@ -241,7 +259,10 @@
         "Links scope control to pilot success and trust"
       ],
       "followUps": [
-        "The VP goes directly to your CEO and asks for it. What now?"
+        {
+          "question": "The VP goes directly to your CEO and asks for it. What now?",
+          "answer": "**Tell our CEO before the VP does, and give them an answer they can use.**\n\nRight after the demo I'd have written a short note: \"VP asked for cash-flow forecasting by the end of the month. Not in scope. I said I'd come back by Thursday.\"\n\nNow the CEO needs a page:\n- What they want, and the *why*: the bank wants a forecast each quarter.\n- **Cost:** 6 weeks for 2 people; the current project would be 5 weeks late.\n- **Options:** (a) after the pilot, as a paid extension; (b) a simple export for their spreadsheet, 3 days, covers most of it; (c) swap it for something in the scope.\n- My suggestion: b now, a later.\n\nThe CEO decides, perhaps for reasons I don't know (a big contract). If yes: then in writing, with what gets postponed.\n\nAnd then talk with the VP directly, friendly: \"I hear it's urgent. What's the date behind it?\" They went to the CEO because they felt I wasn't taking it seriously, so that's what I should repair."
+        }
       ],
       "redFlags": [
         "Saying yes to please the VP",
@@ -269,7 +290,10 @@
         "Documents the decision"
       ],
       "followUps": [
-        "The manager says your competitor would just do it. How do you respond?"
+        {
+          "question": "The manager says your competitor would just do it. How do you respond?",
+          "answer": "**Calmly: it isn't about being careful, but about a risk that they'd carry personally.**\n\n> \"Perhaps they would. But then your customers' ID numbers would be lying with a third party, without a contract for it. If something happens, the law asks *your* company, not theirs. I don't want to bring you into that position.\n>\n> And we don't need it. For better answers, the model has to know 'customer since 2019, 3 open orders', not the name, phone number or ID. I can show you tomorrow, on 100 cases with these removed, how good it is.\"\n\nSo: the reason in one sentence, then at once a way to reach the goal.\n\nIf they insist: \"Then I need a written approval from your data protection officer; I'll gladly prepare the questions.\" Usually that ends it.\n\nI'd inform my lead the same day. I wouldn't do it even if they said yes verbally, and I wouldn't speak badly of the competitor: I don't know what they really do."
+        }
       ],
       "redFlags": [
         "Complying because the customer asked",
@@ -302,7 +326,10 @@
         "Checks understanding and invites decision"
       ],
       "followUps": [
-        "They reply: 'Other tools never say they don't know.' How do you respond?"
+        {
+          "question": "They reply: 'Other tools never say they don't know.' How do you respond?",
+          "answer": "**Say that this is exactly the danger, and let them try it.**\n\n> \"That's true, and it sounds better. Let's test it: here are five questions whose answer *isn't* in your contracts. Ask the other tool. If it answers, ask where it's written.\"\n\nUsually it invents a clause. A lawyer immediately sees what that means: one wrong deadline in a letter costs more than a hundred times \"not found\".\n\nThen the comparison: \"A junior who says 'I couldn't find it, shall I look elsewhere?' is worth more than one who guesses with confidence.\"\n\nBut also take them seriously, as there may be a real complaint behind it: **it says so too often**, even when the answer *is* there. So: \"Send me the cases that annoyed you.\" If 8 out of 10 were in the documents, our search is at fault and I'll fix it.\n\nAnd make \"not found\" more helpful: \"Not in the contracts. The closest is clause 14.2. Searched: 212 documents, up to May.\""
+        }
       ],
       "redFlags": [
         "Technical jargon about embeddings and context windows",
@@ -331,7 +358,10 @@
         "Blameless review with actions on both sides; product feedback"
       ],
       "followUps": [
-        "The customer's CIO asks for a written root-cause statement that clearly blames your company. What do you do?"
+        {
+          "question": "The customer's CIO asks for a written root-cause statement that clearly blames your company. What do you do?",
+          "answer": "**Write down what's proven, with times, and don't sign anything that isn't true.**\n\nA neutral chain: \"09:14 the database switched to the second server. 09:14 to 09:31 our application held on to the old connections and didn't reconnect. 09:31 restarted by hand, back to normal.\"\n\nThis contains *both* parts: their failover started it; our software should have survived it, and that's our mistake. Say this openly: it builds more trust than any defence.\n\nThen what each side does: we reconnect automatically (by Friday), they tell us about planned switches, and we test a failover *together* on the 20th.\n\nTo the CIO, best by phone: \"I understand you need something for your board. I can clearly write what we got wrong. I can't write that it was the only cause, because the logs show otherwise and it would happen again.\"\n\nBefore sending, my lead and legal read it: such a document may have consequences in the contract (penalties, liability)."
+        }
       ],
       "redFlags": [
         "Arguing about fault while the customer is down",
@@ -360,7 +390,10 @@
         "Sets long-term support expectations"
       ],
       "followUps": [
-        "Your product team says your extension point would take a quarter. One customer's renewal is in three weeks. Now what?"
+        {
+          "question": "Your product team says your extension point would take a quarter. One customer's renewal is in three weeks. Now what?",
+          "answer": "**Rescue this customer with something small, but build it so that it fits the later solution.**\n\n1. **What do they really need** for the renewal? Often one of the five requests decides. Ask the person who signs.\n2. **A temporary solution in 2 weeks,** outside the core: a script or small service that uses our public interface. Behind a switch, with tests, with my name on it.\n3. Write down openly: \"temporary, to be replaced by the extension point in Q3\", agreed with product. If nobody sets a date, it stays for ever.\n4. Give the *shape* to the product team: \"here's what it looks like for a real customer\". So the quarter's work starts with a real example.\n5. Tell the customer the truth: \"this works from the 15th; the final version comes in autumn and the data will be taken along.\"\n\nWhat I wouldn't do: copy the code for this customer. The second copy already costs more than it earned.\n\nAnd calculate: is the renewal worth these 2 weeks and the upkeep?"
+        }
       ],
       "redFlags": [
         "Forking the core product per customer",
@@ -389,7 +422,10 @@
         "Concrete practice method"
       ],
       "followUps": [
-        "You realise at task 3 that your design from task 1 can't support it. What do you do with 20 minutes left?"
+        {
+          "question": "You realise at task 3 that your design from task 1 can't support it. What do you do with 20 minutes left?",
+          "answer": "**Say it out loud, and save what counts: working parts that I understand.**\n\n1. **1 minute:** say \"my data model from task 1 only allows one value per key. Task 3 needs a history. I see two ways.\"\n2. **Small adaptation rather than a rewrite:** a layer between old and new, or change just the one function that everything goes through. Is it ugly? Say so: \"With more time, I'd do it like this…\"\n3. Only start again if the core is under 30 lines and I'm sure of the new shape. Keep the old version (commit first!).\n4. Tests for tasks 1 and 2 must stay green.\n5. **At minute 5 before the end: stop**, get it running, and explain what's missing.\n\nThe interviewers want to see how you deal with it, not whether the first design was perfect. Nobody can foresee task 3.\n\nBad: staying silent for 15 minutes and rewriting everything, then nothing runs.\n\nTo prevent it: read all the tasks at the start, and keep the data structure behind functions."
+        }
       ],
       "redFlags": [
         "Reading all the docs before writing any code",
@@ -434,7 +470,10 @@
         "Complexity and next stages: versions, caching, lockfiles"
       ],
       "followUps": [
-        "Add version constraints like `left-pad@^1.2` and resolve to one version per package. What can go wrong?"
+        {
+          "question": "Add version constraints like `left-pad@^1.2` and resolve to one version per package. What can go wrong?",
+          "answer": "**The choice is no longer sorting but searching, and there may be no solution.**\n\n- **Conflict:** A wants `left-pad@^1.2`, B wants `^2.0`. One version for everyone is impossible. Report it clearly: *who* asked for what.\n- **Backtracking:** you pick the newest version of A, and only later notice that its dependencies don't fit. Then go back and try an older one. In the worst case this takes exponential time; real tools use clever solvers (PubGrub).\n- **Dependencies change with the version:** A 1.3 needs X, A 1.2 doesn't. So the graph isn't known beforehand.\n- **`^0.2.3` means something different** from `^1.2.3`: with 0.x, only the last number may rise. Pre-releases such as `1.0.0-beta` come *before* 1.0.0 and are normally skipped.\n- Same input, other day, other result → write a **lock file**.\n\nFor an interview: go through the packages, keep a list of permitted versions per package, take the highest, and backtrack if the list becomes empty. And ask: must it be one version? npm allows several side by side, and so avoids most of it."
+        }
       ],
       "redFlags": [
         "Installing in fixed levels, waiting for the slowest of each level",
@@ -472,7 +511,10 @@
         "Adds regression test; explains root cause"
       ],
       "followUps": [
-        "The holdings graph has 2 million edges and finance asks for every person's stake in every company. How do you compute that efficiently?"
+        {
+          "question": "The holdings graph has 2 million edges and finance asks for every person's stake in every company. How do you compute that efficiently?",
+          "answer": "**Not person by person, but as one calculation with matrices, using the fact that nearly all entries are empty.**\n\nLet `A` be the table \"company i owns share a of company j\". Then the stake over all paths is `S = A + A² + A³ + …`. Because of the cycles the series goes on, but it gets small quickly.\n\nPractically:\n1. Remove everything under, for instance, 0.01%: this cuts most paths. Agree on it with finance.\n2. Find the groups of companies that own each other (strongly connected components). Outside of those there are no cycles, so go through once in topological order: each company passes its owners on to those it owns. Only solve a small system of equations *inside* a group.\n3. The result isn't 2 million rows but perhaps 100 million. So store only stakes above the limit.\n4. People are independent: calculate in blocks of 1,000, in parallel (scipy sparse).\n\nWhen one holding changes, only recalculate what lies below it.\n\nFirst ask: do they need *all* combinations, or only \"who owns more than 25%\"? That's the legal question in most cases, and far smaller."
+        }
       ],
       "redFlags": [
         "Removing `visited` without considering cycles",
@@ -509,7 +551,10 @@
         "Follows customer conventions; early reviews; risk communication"
       ],
       "followUps": [
-        "Their CI takes 90 minutes and tests are flaky. How does that change your plan?"
+        {
+          "question": "Their CI takes 90 minutes and tests are flaky. How does that change your plan?",
+          "answer": "**I can't rely on CI as quick feedback, so I make my own, and deliver less at once.**\n\n1. **A quick check of my own:** find the tests that cover my place, and run just those locally: 2 minutes rather than 90.\n2. **Which ones are flaky?** Run the main branch three times without a change. What fails then isn't mine. Write the list down, so I don't search for hours.\n3. **Keep the change outside:** new files, behind a switch, few contact points with the old code. This lowers the risk that a test can't show.\n4. **Few, well-prepared runs:** with 90 minutes there are 4 or 5 a day. Start one before lunch and one in the evening.\n5. Ask early who approves, and how long that takes. In two weeks, that's often the bigger risk.\n\nDon't fix their CI without being asked. But offer what's cheap: \"these 6 tests cause 80% of the failures, here's the list.\"\n\nAnd adjust the plan openly: the first small piece should be merged by day 4, not all on day 10."
+        }
       ],
       "redFlags": [
         "Trying to read the whole codebase first",
@@ -537,7 +582,10 @@
         "Communicates data quality and source fixes to customer"
       ],
       "followUps": [
-        "Two records share a phone number but have different names and emails: a family sharing a phone. How do you avoid merging them wrongly?"
+        {
+          "question": "Two records share a phone number but have different names and emails: a family sharing a phone. How do you avoid merging them wrongly?",
+          "answer": "**A shared phone number isn't proof, just a hint. Merge automatically only if several things fit.**\n\n| Match | Action |\n|---|---|\n| Same email | same person → merge |\n| Same phone **and** similar name | merge |\n| Same phone, different first name, same surname | probably family → **link, don't merge** |\n| Same phone only | leave separate |\n\nWrong merging is worse than a duplicate: mother and son then have one order history, and one of them gets the other's letters. And it's hard to undo.\n\nSo:\n- Keep the originals, and save which were merged and by which rule. Then it can be undone.\n- Unclear cases go into a list for someone who knows the customers. 200 cases take an hour.\n- A field `household_id` keeps the useful information: \"these belong together\".\n\nBefore running it over everything: show the customer 50 proposed merges, and ask how many are right. Only under 1% wrong may run automatically.\n\nCompany numbers (a reception) also have many people. Any number with more than 5 names is ignored."
+        }
       ],
       "redFlags": [
         "Silently dropping bad rows",
@@ -568,7 +616,10 @@
         "Async write-back with DLQ; schema mapping; monitoring and runbooks"
       ],
       "followUps": [
-        "The ERP's 'last modified' field isn't updated when line items change. How do you detect those changes?"
+        {
+          "question": "The ERP's 'last modified' field isn't updated when line items change. How do you detect those changes?",
+          "answer": "**Compare the content, since the timestamp lies. The nightly export is the way to do it.**\n\n1. **Every night:** for each order, calculate a hash over the header **and all its lines, sorted by line number**. Compare with yesterday's. Other hash: changed. ID missing: deleted.\n\n```sql\nSELECT order_id, md5(string_agg(concat_ws('|', line_no, sku, qty, price), ',' ORDER BY line_no)) AS h\nFROM erp_lines GROUP BY order_id;\n```\n\n2. **By day, where it matters:** open orders of the last 14 days through the API. With 5 requests a second, that's 18,000 an hour, so 3,000 open ones take 10 minutes. Old, finished ones are only checked at night.\n3. Look for other traces: a change log, a stock movement, a version number on the line. Their ERP person knows this in five minutes.\n\nSay honestly what this means: \"Changes to open orders appear within 15 minutes, all others by the next morning.\"\n\nAlso check the export itself: if it's half empty one night, don't delete 40,000 orders. Stop if more than, say, 5% would disappear."
+        }
       ],
       "redFlags": [
         "Synchronous ERP calls in user requests",
@@ -597,7 +648,10 @@
         "Scheduled check with history, alerts and dashboard"
       ],
       "followUps": [
-        "Finance wants the total value of discrepancies by month and by sales region. Extend the query."
+        {
+          "question": "Finance wants the total value of discrepancies by month and by sales region. Extend the query.",
+          "answer": "**Join the region, take the month from one agreed date, and show net and absolute values:**\n\n```sql\nWITH c AS (\n  SELECT order_id, MIN(order_date) AS order_date, MIN(customer_id) AS customer_id,\n         SUM(amount_paise) AS amount FROM crm_orders GROUP BY order_id\n), e AS (\n  SELECT order_id, MIN(invoice_date) AS invoice_date,\n         SUM(amount_paise) AS amount FROM erp_invoices GROUP BY order_id\n)\nSELECT date_trunc('month', COALESCE(c.order_date, e.invoice_date))::date AS month,\n       COALESCE(cu.region, 'unknown')                                    AS region,\n       COUNT(*)                                                          AS issues,\n       SUM(COALESCE(c.amount, 0) - COALESCE(e.amount, 0)) / 100.0        AS net_diff,\n       SUM(ABS(COALESCE(c.amount, 0) - COALESCE(e.amount, 0))) / 100.0   AS abs_diff\nFROM c FULL OUTER JOIN e USING (order_id)\nLEFT JOIN customers cu ON cu.id = c.customer_id\nWHERE c.amount IS DISTINCT FROM e.amount\nGROUP BY 1, 2 ORDER BY 1, abs_diff DESC;\n```\n\n**Both sums matter:** +₹1 crore and −₹1 crore give a net of 0, though two things are badly wrong.\n\nInvoices without an order in the CRM have no customer here, so they're \"unknown\". Don't hide them: their total is often the most interesting. If the ERP has a customer number, use that.\n\nAgree with finance which date counts. If the order is in March and the invoice in April, the same case would otherwise appear in two reports."
+        }
       ],
       "redFlags": [
         "Using an inner join and missing unmatched rows",
@@ -625,7 +679,10 @@
         "Acknowledges trade-offs; standardises to avoid forks"
       ],
       "followUps": [
-        "Their security team asks how you'll guarantee your software never sends data out. What evidence do you provide?"
+        {
+          "question": "Their security team asks how you'll guarantee your software never sends data out. What evidence do you provide?",
+          "answer": "**Best of all: they needn't believe us, they can see and enforce it themselves.**\n\n1. **Their network blocks it:** the subnet has no way to the internet. The few addresses needed (their model in the same cloud, logs) go through private endpoints. A firewall with a list, *run by them*. Then even a malicious update couldn't send anything.\n2. **Proof:** a list of every outgoing connection: from, to, port, why. Plus their own flow logs from two test weeks: nothing else.\n3. **A test together:** inside the container, `curl https://example.com` → fails. Takes 2 minutes and convinces more than 20 pages.\n4. **Updates:** signed images, which *they* fetch into their own registry and scan. With a list of contents (SBOM).\n5. No telemetry. If we need error reports, they export them and look through them first.\n6. Reports: external penetration test, SOC 2, and the clause in the contract.\n\nSay openly what's left: people with access on *their* side, and diagnostic files that they send us. There we suggest removing personal data first.\n\nNever say \"we guarantee\" for something that only rests on our good intentions."
+        }
       ],
       "redFlags": [
         "Requiring a VPN into the bank for your team",
@@ -659,7 +716,10 @@
         "Revoke sessions/tokens on deactivation; realistic testing; debugging with tokens"
       ],
       "followUps": [
-        "A user is removed from the 'Approvers' group in Okta but can still approve payments for an hour. Why, and how do you fix it?"
+        {
+          "question": "A user is removed from the 'Approvers' group in Okta but can still approve payments for an hour. Why, and how do you fix it?",
+          "answer": "**Because the app only learns about the groups at login. Until the session ends, it uses the old list.**\n\nCheck which way it comes: is the group written into the token (valid for 1 hour)? Is it copied into our database only at login? Or does the change come through SCIM, which Entra, for instance, sends about every 40 minutes?\n\nFix, from quick to thorough:\n1. **Read rights when needed, not from the token:** before *approving a payment*, look in our database, not in the session.\n2. **Bring the change quickly:** SCIM updates our table within seconds (Okta) or minutes.\n3. On removal, end the sessions: raise a version number for the user, which every request compares.\n4. Shorter tokens (5 to 10 minutes) as a safety net.\n5. For large sums, ask for a new login immediately before.\n\nThen tell the customer a number: \"revoked rights take effect within 2 minutes\", and test it automatically.\n\nAnd look back: did somebody approve a payment during such an hour? They'll ask that, so check the log before the call."
+        }
       ],
       "redFlags": [
         "Using email as the permanent user key",
@@ -688,7 +748,10 @@
         "Regulation and residency; speed tactics like reduced-data pilots"
       ],
       "followUps": [
-        "They ask you to guarantee the model 'will never produce incorrect information'. How do you answer?"
+        {
+          "question": "They ask you to guarantee the model 'will never produce incorrect information'. How do you answer?",
+          "answer": "**No, nobody can guarantee that. Offer what can be promised, and show how mistakes are caught.**\n\n> \"We can't guarantee that, and I'd be careful with anyone who does. Language models sometimes make mistakes. What we can commit to:\n>\n> - Every answer shows its source, so that it can be checked.\n> - If nothing is found, it says so instead of guessing.\n> - It only suggests. A person approves anything that has consequences.\n> - On your 200 test questions, at least 95% right, measured before launch and each month. Below that, we switch it off until it's repaired.\n> - A button to report mistakes, with an answer within one working day.\"\n\nIn the questionnaire I'd write \"No\", followed by this text. A wrong \"Yes\" would become part of the contract.\n\nOften there's a concrete worry behind it. Ask: \"Which wrong answer would be the worst for you?\" Then build a safeguard for precisely that one, for example never to state interest rates. Our legal team checks the wording."
+        }
       ],
       "redFlags": [
         "Answering 'yes' to everything to unblock the deal",
@@ -722,7 +785,10 @@
         "Phased rollout with SME eval sets, permission tests and metrics"
       ],
       "followUps": [
-        "An employee reports that the assistant quoted a salary spreadsheet they shouldn't see. Walk through your investigation and fix."
+        {
+          "question": "An employee reports that the assistant quoted a salary spreadsheet they shouldn't see. Walk through your investigation and fix.",
+          "answer": "**First stop it, then find out why, then look for who else was affected.**\n\n1. **Within the hour:** remove the file from the index, or switch off the source if it might be more than one. Save the logs. Inform security and the customer's contact: this may have to be reported.\n2. **Trace that one answer:** which chunk, which document, which rights were stored, and which groups does the person have?\n3. Usual causes:\n   - **SharePoint really allowed it:** \"everyone in the company\" was set. Then the assistant only made it visible. Still our job to help.\n   - **Old rights** in the index: changed yesterday, synchronised weekly.\n   - Filter *after* the search, or forgotten on one path (cache, summary, reranker).\n   - An answer from a shared cache, created for someone from HR.\n4. **How many more?** Run all logged answers against the correct rights: who saw what?\n5. **Fix:** rights as a condition *in* the search; check the top results live against SharePoint before showing them; caches per person. Plus a nightly test: \"user A must not find document X\".\n\nThen a report in plain words: what happened, who was affected, what's different now."
+        }
       ],
       "redFlags": [
         "Filtering permissions in the prompt",
@@ -778,7 +844,10 @@
         "Demo narrative: happy path, failure handling, value, trade-offs"
       ],
       "followUps": [
-        "What breaks first at 10,000 invoices a day, and what would you change?"
+        {
+          "question": "What breaks first at 10,000 invoices a day, and what would you change?",
+          "answer": "**People, not machines. If 20% need checking at 2 minutes each, that's 2,000 a day, or 67 hours of work.**\n\nSo first raise the share that goes through without anybody:\n- Show only the uncertain *field*, not the whole invoice.\n- Learn per supplier: the 50 largest send perhaps 70% of them, always with the same layout.\n- Suppliers who can send e-invoices (XML) need no reading at all.\n\nThen the technology:\n- **Work through a queue,** not in the request. 10,000 a day is one every 9 seconds on average, but half of them come between 9 and 11. Workers by queue length.\n- **Model limits** (tokens per minute) and cost: at 3 cents, $300 a day. Small model first.\n- **Duplicates:** the same email twice → hash of the file, plus a unique rule on supplier and invoice number.\n- Files in object storage, not in the database.\n- Email as an entrance is fragile: size limits, spam filters. Add an upload and an API.\n\nAnd watch each step: how many wait, how old is the oldest, how many errors per supplier?"
+        }
       ],
       "redFlags": [
         "Polishing UI before the end-to-end flow works",
@@ -807,7 +876,10 @@
         "Sets realistic expectations about the gap"
       ],
       "followUps": [
-        "The executive says: 'This looks done. Why do you need eight more weeks?' How do you respond?"
+        {
+          "question": "The executive says: 'This looks done. Why do you need eight more weeks?' How do you respond?",
+          "answer": "**Agree that it looks finished, and show what they *didn't* see, in terms of their risk.**\n\n> \"Thank you, that was the aim. What you saw is the front of the shop. You saw 20 documents that I'd chosen. From Monday it'll be 5,000, including the crooked scans. Three things are missing:\n>\n> 1. **The right person sees the right things.** Today everyone sees everything. (3 weeks)\n> 2. **It works on bad days too:** when the system is down, nothing is lost. (3 weeks)\n> 3. **We know that it's right:** tested with 500 of your own cases. (2 weeks)\n>\n> But you needn't wait eight weeks. In **two weeks**, 10 people in Pune can work with it, with someone checking each result. And you see every Friday how far we are.\"\n\nA picture of a house helps: the model home is beautiful, but has no water pipes.\n\nTo prevent this in future: say *before* the demo \"this is a prototype with sample data\", leave that visible on the screen, and don't make unfinished parts look prettier than they are."
+        }
       ],
       "redFlags": [
         "Generic demo data",
@@ -836,7 +908,10 @@
         "Team structure, rotation, post-deployment reviews; metrics and staged commitments"
       ],
       "followUps": [
-        "Sales keeps selling custom features you can't deliver in four weeks. How do you handle that relationship?"
+        {
+          "question": "Sales keeps selling custom features you can't deliver in four weeks. How do you handle that relationship?",
+          "answer": "**Sales isn't the opponent: they sell what customers ask for, without seeing the price. So make it visible.**\n\n1. **Sit together,** and go through the last 10 deals: what was promised, what did it cost? \"Feature X brought €40,000 and took 11 person-weeks.\"\n2. **A one-page list:** green = included, yellow = possible, +2 weeks, +€15,000, red = not now. Sales can say it directly, without asking.\n3. **An engineer joins before signing** for anything yellow or red: 30 minutes, answer within a day. If we're slow here, they'll go round us, and rightly so.\n4. Change the **incentive** with the CEO: part of the commission when the customer is live, not at signing.\n5. Yellow requests that come three times go to the product team: sales is our best source there.\n\nAnd exceptions? Yes, for a really large contract. But then the CEO decides, knowing which other customer waits.\n\nOffer something in return: four weeks instead of four months is a strong argument in *their* sales talks. Give them two customers who'll confirm it."
+        }
       ],
       "redFlags": [
         "Asking the team to work harder",
@@ -865,7 +940,10 @@
         "Payback/ROI with stop-go checkpoints"
       ],
       "followUps": [
-        "The CFO challenges your time-saved figure: 'Nobody's headcount went down.' How do you respond?"
+        {
+          "question": "The CFO challenges your time-saved figure: 'Nobody's headcount went down.' How do you respond?",
+          "answer": "**The CFO is right to ask. Saved time is only money if something happens with it.**\n\n> \"That's true, and I wouldn't count it as a cost saving. Here's what did happen with the time:\n>\n> - Overtime fell from 310 to 120 hours a month. That's **paid money: ₹1.9 lakh**.\n> - Two vacancies weren't filled, and the work gets done all the same. **₹14 lakh a year.**\n> - Month-end takes 4 days instead of 7.\n>\n> The other 400 hours are capacity, not money. I've left them out of the calculation. Even without them, it pays back in 11 months.\"\n\n(Example figures: use only those that their own finance team has confirmed.)\n\nSo split into three: **money really saved**, **costs avoided** (no new hires, though volume is up 20%), and **better but not in money** (fewer mistakes, quicker answers). Only the first two go into the calculation.\n\nSuggest that *their* finance team checks the numbers; then they're their numbers. And ask: \"Which effect would you count?\" Build the plan for the rollout on that, with a check after the first two sites."
+        }
       ],
       "redFlags": [
         "Inflated savings with hidden assumptions",

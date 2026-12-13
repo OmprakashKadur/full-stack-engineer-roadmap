@@ -19,7 +19,10 @@
         "DENSE_RANK vs ROW_NUMBER"
       ],
       "followUps": [
-        "Second-highest salary per department"
+        {
+          "question": "Second-highest salary per department",
+          "answer": "Restart the ranking for each department with `PARTITION BY`:\n\n```sql\nSELECT DISTINCT department_id, salary\nFROM (\n  SELECT department_id, salary,\n         DENSE_RANK() OVER (PARTITION BY department_id ORDER BY salary DESC) AS r\n  FROM employees\n) t\nWHERE r = 2;\n```\n\n`DENSE_RANK`, not `ROW_NUMBER`: if two people share the top salary, the next *different* one must still be number 2. `DISTINCT` avoids a repeat when several people earn it.\n\nDepartments with a single salary don't appear. If they should, with NULL, start from `departments` and LEFT JOIN this result."
+        }
       ],
       "redFlags": [
         "ORDER BY … LIMIT 1 OFFSET 1 without DISTINCT (wrong with ties)"
@@ -52,7 +55,10 @@
         "Filter early for performance"
       ],
       "followUps": [
-        "Why can't you reference a SELECT alias in WHERE?"
+        {
+          "question": "Why can't you reference a SELECT alias in WHERE?",
+          "answer": "**Because WHERE runs before SELECT, so the alias doesn't exist yet.** The logical order is:\n\n`FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT`\n\nThat's also why `ORDER BY` *can* use it. Postgres and MySQL allow it in `GROUP BY` too, as a convenience; standard SQL doesn't.\n\nTo filter by a calculated value, repeat the expression or wrap the query:\n\n```sql\nSELECT * FROM (SELECT id, price * quantity AS total FROM order_items) t\nWHERE total > 1000;\n```\n\nThe same order explains why window functions can't be used in WHERE: they're calculated with SELECT."
+        }
       ],
       "redFlags": [
         "Putting salary > 50000 in HAVING"
@@ -85,7 +91,10 @@
         "Production safety"
       ],
       "followUps": [
-        "How would you merge the duplicate accounts' orders instead of deleting?"
+        {
+          "question": "How would you merge the duplicate accounts' orders instead of deleting?",
+          "answer": "**Move everything to the account you keep, then delete the others, in one transaction:**\n\n```sql\nWITH keepers AS (\n  SELECT id, MIN(id) OVER (PARTITION BY lower(email)) AS keep_id FROM users\n)\nUPDATE orders o SET user_id = k.keep_id\nFROM keepers k\nWHERE o.user_id = k.id AND k.id <> k.keep_id;\n```\n\nDo the same for every table that points to `users`: addresses, carts, reviews. Some will clash (two default addresses), so decide a rule. Then delete the extra users, and add a **unique index on `lower(email)`**, or they'll come back.\n\nKeep a table of `old_id → new_id`: old links, logs and other systems still use the old number. And ask which account is the real one. The lowest ID may be one that was abandoned years ago; the last used is often better."
+        }
       ],
       "redFlags": [
         "Deleting without a uniqueness constraint afterwards"
@@ -109,7 +118,10 @@
         "LATERAL alternative with index"
       ],
       "followUps": [
-        "Find employees earning more than their department's average"
+        {
+          "question": "Find employees earning more than their department's average",
+          "answer": "```sql\nSELECT name, department_id, salary\nFROM (\n  SELECT e.*, AVG(salary) OVER (PARTITION BY department_id) AS dept_avg\n  FROM employees e\n) t\nWHERE salary > dept_avg;\n```\n\nA window function puts the average beside each row without grouping the rows together, and reads the table once.\n\nThe alternative, with a subquery for each employee, is easy to read, but may be slow unless the database rewrites it:\n\n```sql\nWHERE e.salary > (SELECT AVG(salary) FROM employees x WHERE x.department_id = e.department_id)\n```\n\nNote that someone alone in a department never earns more than its average, and employees without a department form their own group in the first version."
+        }
       ],
       "redFlags": [
         "Using a window function directly in WHERE"
@@ -135,7 +147,10 @@
         "Time zone awareness"
       ],
       "followUps": [
-        "ROWS vs RANGE frames: what's the difference?"
+        {
+          "question": "ROWS vs RANGE frames: what's the difference?",
+          "answer": "**ROWS counts rows; RANGE looks at values.**\n\n- `ROWS BETWEEN 6 PRECEDING AND CURRENT ROW`: exactly the 7 last *rows*. If a day is missing, this reaches back 8 days or more, and your \"7-day\" average is wrong.\n- `RANGE BETWEEN INTERVAL '6 days' PRECEDING AND CURRENT ROW`: all rows whose date lies within those 7 *days*, however many there are.\n\nRows with the **same value** matter too. The default frame with ORDER BY is `RANGE … CURRENT ROW`, which includes all rows equal to the current one. So in a running total, two orders at the same time show the same sum. Use `ROWS`, or add the ID to the ordering.\n\nFor a true average per day, fill the missing days with zero first."
+        }
       ],
       "redFlags": [
         "Ignoring days with zero orders"
@@ -159,7 +174,10 @@
         "First-row NULL behaviour"
       ],
       "followUps": [
-        "Year-over-year growth for the same month"
+        {
+          "question": "Year-over-year growth for the same month",
+          "answer": "**Join each month with the same month a year earlier:**\n\n```sql\nWITH monthly AS (\n  SELECT date_trunc('month', created_at) AS month, SUM(amount) AS revenue\n  FROM orders GROUP BY 1\n)\nSELECT m.month, m.revenue, p.revenue AS last_year,\n       ROUND(100.0 * (m.revenue - p.revenue) / NULLIF(p.revenue, 0), 1) AS yoy_pct\nFROM monthly m\nLEFT JOIN monthly p ON p.month = m.month - INTERVAL '1 year'\nORDER BY m.month;\n```\n\n`LAG(revenue, 12)` is shorter, but it goes back 12 *rows*. If one month had no sales and is missing, it compares with the wrong month and nobody notices.\n\nYear-over-year removes the effect of seasons: December always beats November in a shop. Leave out the current month, as it isn't finished."
+        }
       ],
       "redFlags": [
         "Self-joining on month - 1 with string arithmetic"
@@ -183,7 +201,10 @@
         "Generalises to sessionisation"
       ],
       "followUps": [
-        "Sessionise page views with a 30-minute inactivity gap"
+        {
+          "question": "Sessionise page views with a 30-minute inactivity gap",
+          "answer": "**A new session starts if the gap is more than 30 minutes. Mark these, then add up the marks:**\n\n```sql\nWITH marked AS (\n  SELECT user_id, viewed_at,\n         CASE WHEN viewed_at - LAG(viewed_at) OVER w > INTERVAL '30 minutes' THEN 1 ELSE 0 END AS is_new\n  FROM page_views\n  WINDOW w AS (PARTITION BY user_id ORDER BY viewed_at)\n)\nSELECT user_id, viewed_at,\n       SUM(is_new) OVER (PARTITION BY user_id ORDER BY viewed_at) + 1 AS session_no\nFROM marked;\n```\n\nFor the first view, `LAG` is NULL, so the comparison isn't true and it gets 0. That's why I add 1.\n\nThe trick from the logins (date minus row number) only works for steady steps such as days. This \"mark and sum\" works for any gap."
+        }
       ],
       "redFlags": [
         "Self-join for each of the 3 days (doesn't generalise)"
@@ -207,7 +228,10 @@
         "Alternative tree models"
       ],
       "followUps": [
-        "Find the chain from an employee up to the CEO"
+        {
+          "question": "Find the chain from an employee up to the CEO",
+          "answer": "**The same recursion, but walking up: start with the employee, and follow `manager_id`.**\n\n```sql\nWITH RECURSIVE chain AS (\n  SELECT id, name, manager_id, 0 AS steps FROM employees WHERE id = 42\n  UNION ALL\n  SELECT m.id, m.name, m.manager_id, c.steps + 1\n  FROM employees m\n  JOIN chain c ON m.id = c.manager_id\n  WHERE c.steps < 50\n)\nSELECT id, name, steps FROM chain ORDER BY steps;\n```\n\nIt stops by itself at the CEO, whose `manager_id` is NULL. The limit of 50 protects from wrong data in which two people manage each other.\n\nThis direction is cheap: one look-up by primary key per level. Going down needs an index on `manager_id`."
+        }
       ],
       "redFlags": [
         "Hard-coding N self-joins"
@@ -242,8 +266,14 @@
         "Verify and monitor"
       ],
       "followUps": [
-        "Why might Postgres ignore your new index?",
-        "What does pg_stat_statements tell you?"
+        {
+          "question": "Why might Postgres ignore your new index?",
+          "answer": "**Because it thinks another way is cheaper, or because the query can't use it.**\n\n- **Too many rows match.** If 40% are `pending`, reading the table is quicker.\n- **A small table.**\n- **Old statistics** after a large import: run `ANALYZE orders`.\n- **The condition doesn't fit:** a function around the column, another data type, or the order of the columns in the index.\n- **The index is invalid:** a `CREATE INDEX CONCURRENTLY` that failed leaves one behind. `\\d orders` shows `INVALID`.\n\nCompare estimated and actual rows in `EXPLAIN (ANALYZE, BUFFERS)`. To test, use `SET enable_seqscan = off` in *your own session*: if the index is then slower, Postgres was right."
+        },
+        {
+          "question": "What does pg_stat_statements tell you?",
+          "answer": "**Which queries cost the most overall, not just which is slowest once.** It groups the same query with different values, and counts.\n\n```sql\nSELECT query, calls, round(mean_exec_time::numeric, 1) AS avg_ms,\n       round(total_exec_time::numeric) AS total_ms\nFROM pg_stat_statements\nORDER BY total_exec_time DESC LIMIT 10;\n```\n\nA query of 5 ms called a million times often costs more than a report of 8 seconds run once a day. `rows / calls` shows queries that return far too much; a high number of calls suggests N+1.\n\nIt has no single values or times, so you can't see *which* customer was slow. `auto_explain` logs the plans of slow ones. Reset it after a deploy, to compare before and after."
+        }
       ],
       "redFlags": [
         "Adding separate single-column indexes on each column and hoping"
@@ -279,8 +309,14 @@
         "Indexes for access patterns"
       ],
       "followUps": [
-        "How do you prevent overselling stock under concurrency?",
-        "How would you add multi-tenant support?"
+        {
+          "question": "How do you prevent overselling stock under concurrency?",
+          "answer": "**Let the UPDATE itself check the stock:**\n\n```sql\nUPDATE products SET stock = stock - 2\nWHERE id = 7 AND stock >= 2;\n```\n\nIf no row changes, there wasn't enough: roll back the order. Two buyers at the same moment wait for each other on that row, and the second sees the new number. Also add `CHECK (stock >= 0)`, so no other code can break the rule.\n\nReading the stock first and then deciding in code is the mistake: both read 1, both sell it.\n\nWith several products in one order, update them **sorted by ID**, or two orders can block each other (deadlock). If payment takes minutes, store a reservation with an end time."
+        },
+        {
+          "question": "How would you add multi-tenant support?",
+          "answer": "**Put `tenant_id` on every table, and make it part of the keys.**\n\n```sql\nCREATE TABLE orders (\n  tenant_id   bigint NOT NULL,\n  id          bigint GENERATED ALWAYS AS IDENTITY,\n  customer_id bigint NOT NULL,\n  PRIMARY KEY (tenant_id, id),\n  FOREIGN KEY (tenant_id, customer_id) REFERENCES customers (tenant_id, id)\n);\n```\n\nThe combined foreign key makes it **impossible** for an order of tenant A to point to a customer of tenant B.\n\n- Unique rules apply per tenant: `UNIQUE (tenant_id, sku)`.\n- Indexes begin with `tenant_id`, as every query has it.\n- Row-level security as a second line.\n\nIt also prepares you for sharding by tenant. For a few very large customers, separate databases may suit better."
+        }
       ],
       "redFlags": [
         "Float columns for money",
@@ -306,7 +342,10 @@
         "Index on the foreign key"
       ],
       "followUps": [
-        "Find customers who ordered in January but not in February."
+        {
+          "question": "Find customers who ordered in January but not in February.",
+          "answer": "```sql\nSELECT DISTINCT o.customer_id\nFROM orders o\nWHERE o.created_at >= '2026-01-01' AND o.created_at < '2026-02-01'\n  AND NOT EXISTS (\n    SELECT 1 FROM orders f\n    WHERE f.customer_id = o.customer_id\n      AND f.created_at >= '2026-02-01' AND f.created_at < '2026-03-01'\n  );\n```\n\n`NOT EXISTS` isn't confused by NULLs, unlike `NOT IN`.\n\nWrite the dates as \"from, up to but not including\": `BETWEEN '2026-01-01' AND '2026-01-31'` loses nearly the whole last day, and it lets the database use an index on `created_at`, which `EXTRACT(MONTH …)` doesn't.\n\nWith `EXCEPT` it's shorter: the January customers `EXCEPT` the February ones. It removes duplicates by itself."
+        }
       ],
       "redFlags": [
         "Using NOT IN on a nullable column without a NULL filter",
@@ -332,7 +371,10 @@
         "Filters on the right table belong in ON"
       ],
       "followUps": [
-        "Show only customers whose total is below 100, including those with zero orders."
+        {
+          "question": "Show only customers whose total is below 100, including those with zero orders.",
+          "answer": "**Use HAVING on the total, with COALESCE, so that \"no orders\" counts as 0:**\n\n```sql\nSELECT c.id, c.name, COALESCE(SUM(o.amount), 0) AS total_spent\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id\nGROUP BY c.id, c.name\nHAVING COALESCE(SUM(o.amount), 0) < 100;\n```\n\nWithout `COALESCE`, the sum for customers without orders is NULL, `NULL < 100` isn't true, and **just those people disappear**.\n\nAnother trap: adding `WHERE o.status = 'PAID'` turns the LEFT JOIN into an inner one, because their status is NULL. Put it in the join: `ON o.customer_id = c.id AND o.status = 'PAID'`."
+        }
       ],
       "redFlags": [
         "COUNT(*) with a LEFT JOIN",
@@ -358,7 +400,10 @@
         "Pointer to recursive CTE for multiple levels"
       ],
       "followUps": [
-        "Count how many direct reports each manager has, including managers with none."
+        {
+          "question": "Count how many direct reports each manager has, including managers with none.",
+          "answer": "```sql\nSELECT m.id, m.name, COUNT(e.id) AS direct_reports\nFROM employees m\nLEFT JOIN employees e ON e.manager_id = m.id\nGROUP BY m.id, m.name\nORDER BY direct_reports DESC;\n```\n\n`COUNT(e.id)` counts only real matches, so those without reports get 0. `COUNT(*)` would give them **1**, because the LEFT JOIN still returns one row, full of NULLs.\n\nThis lists *every* employee, since the table doesn't say who \"is a manager\". If there's a job title or a flag, filter on it in WHERE (it's about `m`, so it doesn't harm the join)."
+        }
       ],
       "redFlags": [
         "Joining on e.id = m.id",
@@ -384,7 +429,10 @@
         "Time zone awareness"
       ],
       "followUps": [
-        "Add the cancellation rate and show only days where it exceeded 10%."
+        {
+          "question": "Add the cancellation rate and show only days where it exceeded 10%.",
+          "answer": "```sql\nSELECT created_at::date AS day,\n       COUNT(*) AS total,\n       ROUND(100.0 * COUNT(*) FILTER (WHERE status = 'CANCELLED') / COUNT(*), 1) AS cancel_pct\nFROM orders\nGROUP BY 1\nHAVING COUNT(*) FILTER (WHERE status = 'CANCELLED') > 0.10 * COUNT(*)\nORDER BY day;\n```\n\n- `100.0`, not `100`: whole numbers divided by whole numbers drop the decimals, and everything would be 0.\n- HAVING compares the unrounded values, so 9.96% isn't reported as 10%.\n- `COUNT(*)` can't be 0 here, as each group has at least one row.\n\nOn a quiet day, 1 of 5 cancelled is 20%. Add `AND COUNT(*) >= 50`, or you'll chase noise."
+        }
       ],
       "redFlags": [
         "Running one query per status and combining in code",
@@ -412,7 +460,10 @@
         "Window-function alternative and evaluation order"
       ],
       "followUps": [
-        "Return each customer's percentile rank by spend instead."
+        {
+          "question": "Return each customer's percentile rank by spend instead.",
+          "answer": "```sql\nWITH spend AS (\n  SELECT customer_id, SUM(amount) AS total\n  FROM orders\n  WHERE customer_id IS NOT NULL\n  GROUP BY customer_id\n)\nSELECT customer_id, total,\n       ROUND((100 * PERCENT_RANK() OVER (ORDER BY total))::numeric, 1) AS percentile\nFROM spend\nORDER BY total DESC;\n```\n\n`PERCENT_RANK` goes from 0 (lowest) to 1 (highest): the share of the *others* who spent less. `CUME_DIST` is the share who spent **the same or less**, so it's never 0. `NTILE(100)` makes 100 equal groups, but can put two equal customers into different ones.\n\nFor \"top 10%\", filter in an outer query, because window functions aren't allowed in WHERE."
+        }
       ],
       "redFlags": [
         "Comparing against AVG(amount) per order instead of per customer",
@@ -439,7 +490,10 @@
         "Prevent recurrence with constraints"
       ],
       "followUps": [
-        "How would you do this on a 500M-row table without long locks?"
+        {
+          "question": "How would you do this on a 500M-row table without long locks?",
+          "answer": "**In small steps, each its own short transaction.**\n\n1. Build the index `(customer_id, updated_at DESC, id DESC)` with `CONCURRENTLY`.\n2. Go through customers in ranges, and delete what isn't the newest:\n\n```sql\nDELETE FROM addresses a\nWHERE a.customer_id BETWEEN 1 AND 10000\n  AND EXISTS (\n    SELECT 1 FROM addresses b\n    WHERE b.customer_id = a.customer_id AND (b.updated_at, b.id) > (a.updated_at, a.id)\n  );\n```\n\n3. Pause in between, watch how far the replicas are behind, and remember the last range so you can continue.\n\nIf **most** rows must go, do the opposite: copy the good ones into a new table, keep it up to date with a trigger, and swap the names. Afterwards, a unique index on `customer_id` keeps it clean."
+        }
       ],
       "redFlags": [
         "GROUP BY customer_id with MAX(updated_at) and then joining back (breaks on ties)",
@@ -465,7 +519,10 @@
         "Recognised as gaps-and-islands family"
       ],
       "followUps": [
-        "Compute the median session duration per user."
+        {
+          "question": "Compute the median session duration per user.",
+          "answer": "```sql\nWITH flagged AS (\n  SELECT user_id, ts,\n         CASE WHEN ts - LAG(ts) OVER (PARTITION BY user_id ORDER BY ts) <= INTERVAL '30 minutes'\n              THEN 0 ELSE 1 END AS new_session\n  FROM events\n), numbered AS (\n  SELECT *, SUM(new_session) OVER (PARTITION BY user_id ORDER BY ts) AS session_no FROM flagged\n), sessions AS (\n  SELECT user_id, session_no, MAX(ts) - MIN(ts) AS duration\n  FROM numbered GROUP BY user_id, session_no\n)\nSELECT user_id, percentile_cont(0.5) WITHIN GROUP (ORDER BY duration) AS median_duration\nFROM sessions\nGROUP BY user_id;\n```\n\nTwo steps: first one duration for each session, then the median per user.\n\nA session with a single event lasts 0, as we never learn when the person left. If many are like that, the median is 0. Either leave them out and say so, or report their share separately."
+        }
       ],
       "redFlags": [
         "Bucketing by fixed 30-minute clock windows",
@@ -492,7 +549,10 @@
         "Clarifies definitions and incomplete cohorts"
       ],
       "followUps": [
-        "Extend it to a full retention matrix for months 0–6."
+        {
+          "question": "Extend it to a full retention matrix for months 0–6.",
+          "answer": "**Calculate the number of months between signup and activity, and group by it:**\n\n```sql\nWITH cohorts AS (\n  SELECT id, date_trunc('month', signup_date)::date AS cohort FROM users\n), active AS (\n  SELECT DISTINCT c.cohort, c.id,\n         (EXTRACT(YEAR FROM a.day) * 12 + EXTRACT(MONTH FROM a.day)\n          - EXTRACT(YEAR FROM c.cohort) * 12 - EXTRACT(MONTH FROM c.cohort))::int AS m\n  FROM cohorts c JOIN activity a ON a.user_id = c.id\n), sizes AS (\n  SELECT cohort, COUNT(*) AS size FROM cohorts GROUP BY cohort\n)\nSELECT s.cohort, s.size, a.m AS month_no, ROUND(100.0 * COUNT(*) / s.size, 1) AS pct\nFROM sizes s JOIN active a USING (cohort)\nWHERE a.m BETWEEN 0 AND 6\nGROUP BY s.cohort, s.size, a.m\nORDER BY s.cohort, a.m;\n```\n\nThis gives one row per cohort and month; let the chart turn it into a triangle, or use `FILTER (WHERE m = 1)` for columns.\n\nTwo traps: months that haven't finished yet look like people leaving, and a month with nobody active has no row at all rather than 0."
+        }
       ],
       "redFlags": [
         "Counting activity rows instead of users",
@@ -518,7 +578,10 @@
         "Seasonality reasoning"
       ],
       "followUps": [
-        "Flag days that are more than 3 standard deviations from the trailing 28-day mean."
+        {
+          "question": "Flag days that are more than 3 standard deviations from the trailing 28-day mean.",
+          "answer": "```sql\nWITH stats AS (\n  SELECT day, orders,\n         AVG(orders)         OVER w AS mean,\n         STDDEV_SAMP(orders) OVER w AS sd,\n         COUNT(*)            OVER w AS n\n  FROM daily_orders\n  WINDOW w AS (ORDER BY day ROWS BETWEEN 28 PRECEDING AND 1 PRECEDING)\n)\nSELECT day, orders, ROUND(mean, 1) AS mean, ROUND((orders - mean) / sd, 1) AS z\nFROM stats\nWHERE n = 28 AND sd > 0 AND ABS(orders - mean) > 3 * sd;\n```\n\nThe window **stops at yesterday**. If today were included, a big jump would raise the average and hide itself.\n\nWeekdays differ from weekends, so a normal Sunday might look strange. Compare only with the same weekday, or use 28 days of \"difference from last week\". One huge day also spoils the next four weeks; the median is tougher against that."
+        }
       ],
       "redFlags": [
         "LAG(…, 7) on data with missing days",
@@ -545,7 +608,10 @@
         "Money types"
       ],
       "followUps": [
-        "Change it to a 7-day rolling sum and a 7-day rolling average per merchant."
+        {
+          "question": "Change it to a 7-day rolling sum and a 7-day rolling average per merchant.",
+          "answer": "**The same list of days, with a frame of 7 rows:**\n\n```sql\nWITH days AS (\n  SELECT generate_series(DATE '2026-01-01', DATE '2026-01-31', INTERVAL '1 day')::date AS day\n), merchants AS (\n  SELECT DISTINCT merchant_id FROM payments\n), filled AS (\n  SELECT m.merchant_id, d.day, COALESCE(SUM(p.amount), 0) AS amount\n  FROM merchants m CROSS JOIN days d\n  LEFT JOIN payments p ON p.merchant_id = m.merchant_id\n    AND p.paid_at >= d.day AND p.paid_at < d.day + 1\n  GROUP BY m.merchant_id, d.day\n)\nSELECT merchant_id, day,\n       SUM(amount) OVER w AS sum_7d,\n       ROUND(AVG(amount) OVER w, 2) AS avg_7d\nFROM filled\nWINDOW w AS (PARTITION BY merchant_id ORDER BY day ROWS BETWEEN 6 PRECEDING AND CURRENT ROW);\n```\n\n`ROWS` is right here only because every day has exactly one row. The first six days have fewer than 7 behind them, so start the list a week earlier and cut those days off at the end."
+        }
       ],
       "redFlags": [
         "Running total that skips days with no rows",
@@ -574,7 +640,10 @@
         "Approximate percentiles at scale"
       ],
       "followUps": [
-        "Compute p95 API latency per endpoint per hour from a requests table."
+        {
+          "question": "Compute p95 API latency per endpoint per hour from a requests table.",
+          "answer": "```sql\nSELECT endpoint,\n       date_trunc('hour', started_at) AS hour,\n       COUNT(*) AS requests,\n       percentile_disc(0.95) WITHIN GROUP (ORDER BY duration_ms) AS p95_ms\nFROM requests\nWHERE started_at >= now() - INTERVAL '24 hours'\nGROUP BY endpoint, hour\nORDER BY endpoint, hour;\n```\n\n`percentile_disc` returns a value that really occurred; `percentile_cont` calculates one in between.\n\nShow the **count** beside it: with 12 requests, p95 is just the slowest one.\n\nIt must sort all values, so it's slow on billions of rows. And you **can't average** the hourly p95 to get a daily one. For that, store histograms or sketches per hour (t-digest), which can be added together."
+        }
       ],
       "redFlags": [
         "Using AVG for a skewed metric without comment",
@@ -599,7 +668,10 @@
         "Indexes for both directions"
       ],
       "followUps": [
-        "Rank suggested users by number of mutual connections."
+        {
+          "question": "Rank suggested users by number of mutual connections.",
+          "answer": "**People who are followed by those I'm friends with, sorted by how many of them:**\n\n```sql\nWITH friends AS (\n  SELECT a.follower AS user_id, a.followee AS friend_id\n  FROM follows a\n  JOIN follows b ON b.follower = a.followee AND b.followee = a.follower\n)\nSELECT f2.friend_id AS suggestion, COUNT(*) AS mutual\nFROM friends f1\nJOIN friends f2 ON f2.user_id = f1.friend_id\nWHERE f1.user_id = 1\n  AND f2.friend_id <> 1\n  AND NOT EXISTS (SELECT 1 FROM follows x WHERE x.follower = 1 AND x.followee = f2.friend_id)\nGROUP BY f2.friend_id\nORDER BY mutual DESC, suggestion\nLIMIT 10;\n```\n\nLeave out myself and those I already follow. With 500 friends who have 500 each, this touches 250,000 rows, so calculate it at night and save the results. Very popular people connect to everybody, so give them less weight."
+        }
       ],
       "redFlags": [
         "Returning both (a,b) and (b,a)",
@@ -626,7 +698,10 @@
         "Product metric context"
       ],
       "followUps": [
-        "Compute the median time to second order per signup month."
+        {
+          "question": "Compute the median time to second order per signup month.",
+          "answer": "```sql\nWITH ranked AS (\n  SELECT user_id, created_at,\n         ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY created_at, id) AS n\n  FROM orders\n), firsts AS (\n  SELECT user_id,\n         MIN(created_at) FILTER (WHERE n = 1) AS first_at,\n         MIN(created_at) FILTER (WHERE n = 2) AS second_at\n  FROM ranked WHERE n <= 2 GROUP BY user_id\n)\nSELECT date_trunc('month', u.signup_date)::date AS signup_month,\n       COUNT(f.second_at) AS ordered_twice,\n       percentile_cont(0.5) WITHIN GROUP (ORDER BY f.second_at - f.first_at) AS median_gap\nFROM users u\nLEFT JOIN firsts f ON f.user_id = u.id\nGROUP BY 1 ORDER BY 1;\n```\n\n`percentile_cont` ignores NULLs, so it's the median of those who *did* return. Show how many that was.\n\nNewer months look **faster than they are**: people who signed up last month can only have short gaps so far. To compare fairly, count just second orders within, for instance, 60 days, and use only months that are at least that old."
+        }
       ],
       "redFlags": [
         "Self-join producing many rows per user",
@@ -653,7 +728,10 @@
         "Common index mistakes and write cost"
       ],
       "followUps": [
-        "The same table also needs `WHERE status = 'PENDING' AND created_at < now() - interval '1 hour'` for a cleanup job. Same index or a new one?"
+        {
+          "question": "The same table also needs `WHERE status = 'PENDING' AND created_at < now() - interval '1 hour'` for a cleanup job. Same index or a new one?",
+          "answer": "**A new, partial one.** The first index begins with `user_id`, and the cleanup doesn't know any user, so it would have to read the whole index.\n\n```sql\nCREATE INDEX CONCURRENTLY orders_pending_old ON orders (created_at) WHERE status = 'PENDING';\n```\n\nIt holds just the pending orders: perhaps 5,000 of 50 million, so it's tiny, stays in memory and hardly slows down writing. Finished orders drop out by themselves.\n\nThe query must contain `status = 'PENDING'` literally. If it comes as a parameter (`status = $1`), a generic plan can't be sure that the condition fits, and may not use it.\n\nAvoid an index on `status` alone: with five different values it seldom helps."
+        }
       ],
       "redFlags": [
         "Indexing every column separately",
@@ -689,7 +767,10 @@
         "Hot-row contention strategies"
       ],
       "followUps": [
-        "How would you make the daily total correct if events arrive up to 2 days late?"
+        {
+          "question": "How would you make the daily total correct if events arrive up to 2 days late?",
+          "answer": "**Count by when the event *happened*, not when it arrived.** Then a late one simply adds to its own day:\n\n```sql\nINSERT INTO page_views_daily (page_id, day, views)\nVALUES ($1, $2::date, 1)          -- $2 = the event's own time\nON CONFLICT (page_id, day) DO UPDATE SET views = page_views_daily.views + 1;\n```\n\nSo yesterday's number can still change. Say that clearly: mark days as *preliminary* for 48 hours, and then as *final*.\n\nBetter still, keep the raw events for a week, and **recalculate** the last three days each night, replacing the totals. This repairs late events, duplicates and bugs at once.\n\nAgree on a time zone for \"day\". And what if an event is 5 days late? Count it separately, rather than silently changing a published report."
+        }
       ],
       "redFlags": [
         "SELECT then INSERT or UPDATE in application code (race)",
@@ -716,7 +797,10 @@
         "Limitations and filtered variants"
       ],
       "followUps": [
-        "How do you support 'previous page' with keyset pagination?"
+        {
+          "question": "How do you support 'previous page' with keyset pagination?",
+          "answer": "**Turn around both the comparison and the order, then reverse the result:**\n\n```sql\nSELECT * FROM (\n  SELECT id, created_at\n  FROM orders\n  WHERE (created_at, id) > ($1, $2)      -- the first row of the page you're on\n  ORDER BY created_at ASC, id ASC\n  LIMIT 20\n) t\nORDER BY created_at DESC, id DESC;\n```\n\nThe order inside must be **ascending**. With descending, you'd get the 20 *newest* of all, not the 20 just before this page. The same index works, read backwards.\n\nFetch 21 rows to know whether there's yet another page. In the cursor, store the direction as well. If fewer than 20 come back, you're at the start: just show page one, which may have new orders by now."
+        }
       ],
       "redFlags": [
         "Cursor on created_at alone (skips ties)",
@@ -753,7 +837,10 @@
         "Incremental checks and preventive constraints"
       ],
       "followUps": [
-        "Ledger rows can arrive late with past timestamps. How does that affect the overdraft check?"
+        {
+          "question": "Ledger rows can arrive late with past timestamps. How does that affect the overdraft check?",
+          "answer": "**History changes: an account that was fine yesterday can turn out to have been negative last Tuesday.**\n\nSo keep two times: `effective_at` (when it counts) and `recorded_at` (when we learned of it).\n\n- **\"Was it ever below zero?\"** Calculate the running balance by `effective_at`. When an entry is added in the past, check again from *that* moment on.\n- **\"Did we make a mistake?\"** Calculate with only those entries with `recorded_at <=` the time of the decision. If the bank told us late, allowing the payment was right at that time.\n\nFor live decisions, use the current available balance, under a lock; never rely on the report. And close periods: after month-end, late entries go into the new month as corrections."
+        }
       ],
       "redFlags": [
         "Float amounts",
@@ -782,7 +869,10 @@
         "Indexing and warehouse equivalents"
       ],
       "followUps": [
-        "How would you correct a wrong historical price without losing the audit trail (bitemporal modelling)?"
+        {
+          "question": "How would you correct a wrong historical price without losing the audit trail (bitemporal modelling)?",
+          "answer": "**Keep two pairs of dates: when it was valid, and when we believed it.** Never overwrite.\n\n| price | valid_from | valid_to | recorded_from | recorded_to |\n|---|---|---|---|---|\n| 120 | 1 Feb | – | 1 Feb | 10 Mar |\n| 110 | 1 Feb | – | 10 Mar | – |\n\nOn 10 March we discovered that 120 was wrong. We *closed* the old belief, and added a new one.\n\nNow both questions have an answer:\n- **The right price on 15 February:** 110 (the row with `recorded_to` empty).\n- **What did we charge then, and why?** Ask with `recorded_from <= '15 Feb'`: 120.\n\nIt makes queries harder, so use it only where auditors may ask: prices, interest, insurance. The order itself also keeps its own copy of the price."
+        }
       ],
       "redFlags": [
         "Updating the price in place and losing history",
@@ -809,7 +899,10 @@
         "When to switch to a broker; bloat management"
       ],
       "followUps": [
-        "Two job types must never run concurrently for the same customer. How do you enforce that?"
+        {
+          "question": "Two job types must never run concurrently for the same customer. How do you enforce that?",
+          "answer": "**Take a lock per customer while claiming, and let the index enforce the rule:**\n\n```sql\nCREATE UNIQUE INDEX one_running_per_customer\nON jobs (customer_id)\nWHERE status = 'RUNNING' AND type IN ('invoice', 'refund');\n```\n\nNow the database refuses a second running job for that customer. The worker catches the error and takes another one.\n\nTo avoid many such errors, skip these customers when choosing: `AND NOT EXISTS (SELECT 1 FROM jobs r WHERE r.customer_id = j.customer_id AND r.status = 'RUNNING' AND r.type IN (…))`. This check alone isn't enough, because two workers can look at the same moment. The index is what makes it certain.\n\nIf a worker dies, its job stays `RUNNING` and blocks the customer, so set it back when its heartbeat stops."
+        }
       ],
       "redFlags": [
         "SELECT then UPDATE in separate statements without locking",
@@ -838,7 +931,10 @@
         "Partial constraint for cancelled bookings"
       ],
       "followUps": [
-        "Find the free time slots of at least 30 minutes for a room on a given day."
+        {
+          "question": "Find the free time slots of at least 30 minutes for a room on a given day.",
+          "answer": "**Look at the gap between the end so far and the next start.** Add the opening and closing hours as if they were bookings:\n\n```sql\nWITH busy AS (\n  SELECT starts_at, ends_at FROM bookings\n  WHERE room_id = 1 AND starts_at < '2026-05-04 18:00' AND ends_at > '2026-05-04 09:00'\n  UNION ALL SELECT TIMESTAMP '2026-05-04 09:00', TIMESTAMP '2026-05-04 09:00'\n  UNION ALL SELECT TIMESTAMP '2026-05-04 18:00', TIMESTAMP '2026-05-04 18:00'\n), gaps AS (\n  SELECT MAX(ends_at) OVER (ORDER BY starts_at, ends_at ROWS UNBOUNDED PRECEDING) AS free_from,\n         LEAD(starts_at) OVER (ORDER BY starts_at, ends_at) AS free_to\n  FROM busy\n)\nSELECT free_from, free_to FROM gaps\nWHERE free_to - free_from >= INTERVAL '30 minutes'\nORDER BY free_from;\n```\n\n`MAX(ends_at)` so far, and not simply the last one, handles a long meeting that contains a shorter one. If overlaps are impossible, `LAG` would do."
+        }
       ],
       "redFlags": [
         "Overlap condition that misses containment (one booking inside another)",
@@ -882,8 +978,14 @@
         "Balance snapshots or locked balance rows at scale"
       ],
       "followUps": [
-        "Two transfers debit the same account at the same moment. How do you prevent an overdraft?",
-        "How would you support balances in many currencies?"
+        {
+          "question": "Two transfers debit the same account at the same moment. How do you prevent an overdraft?",
+          "answer": "**Make both wait for the same thing, and check the balance while holding the lock.**\n\n```sql\nBEGIN;\nSELECT id FROM accounts WHERE id = 1 FOR UPDATE;   -- the second transfer waits here\nSELECT COALESCE(SUM(amount), 0) FROM postings WHERE account_id = 1;\n-- enough? then insert the entry and its postings, otherwise ROLLBACK\nCOMMIT;\n```\n\nWithout the lock, both read 500, both take 400. Inserting rows doesn't conflict, so the database sees nothing wrong.\n\nAdding up all postings gets slow, so keep a balance in a row that's changed in the same transaction: `UPDATE balances SET amount = amount - 400 WHERE account_id = 1 AND amount >= 400`. This locks and checks in one step.\n\nWith two accounts, lock the lower ID first. `SERIALIZABLE` also works, if you retry."
+        },
+        {
+          "question": "How would you support balances in many currencies?",
+          "answer": "**One account per currency, and each entry must balance in *every* currency.** A customer with euros and rupees has two accounts under one customer.\n\nAn exchange of €100 to ₹9,000 has four lines, through our own exchange accounts:\n\n| Account | Amount |\n|---|---|\n| Customer EUR | −100 EUR |\n| Exchange EUR | +100 EUR |\n| Exchange INR | −9,000 INR |\n| Customer INR | +9,000 INR |\n\nSo the check becomes `GROUP BY currency HAVING SUM(amount) <> 0`. Store the rate and its source with the entry.\n\nUse whole minor units, and store how many decimals each currency has: yen 0, rupee 2, Kuwaiti dinar 3. A total \"in euros\" is only a report with today's rate; never save it as a balance."
+        }
       ],
       "redFlags": [
         "A single balance column updated without a ledger",
@@ -912,8 +1014,14 @@
         "Columnar store for ad-hoc analytics at scale"
       ],
       "followUps": [
-        "A tenant with 40% of all events makes their dashboard slow. What do you do?",
-        "How do you backfill rollups after fixing a bug in the aggregation?"
+        {
+          "question": "A tenant with 40% of all events makes their dashboard slow. What do you do?",
+          "answer": "**Give it special treatment, as its queries read 800 million rows.**\n\n1. First look at what's slow. If the summary tables are used, its size shouldn't matter: a day is a day, with one row per type. Usually **one** query still goes to the raw events.\n2. If the summary is large too (thousands of types), add a coarser one per month.\n3. **Partition by tenant** inside each month (a list or hash partition), so its data lies together, and others don't wade through it.\n4. **Statistics:** Postgres may plan as if every tenant were average. Raise the statistics target for `tenant_id`, and watch out for generic plans of prepared statements.\n5. Move it to its own database, or to ClickHouse, if it goes on growing.\n\nAlso limit how many heavy queries it runs at once, to protect the rest."
+        },
+        {
+          "question": "How do you backfill rollups after fixing a bug in the aggregation?",
+          "answer": "**Calculate anew beside the old, then swap. Never correct the numbers in place.**\n\n1. Fix the code, and note from which moment on new rows are right.\n2. Build `rollup_v2`, one day at a time, from the raw events. Each day is one transaction: delete that day, insert it again. Then repeating does no harm.\n3. Work from the newest day back, as people look at recent ones first. Use a replica for reading, and pause if it gets slow.\n4. **Compare** v1 and v2: the differences should be exactly what the bug explains.\n5. Rename the tables in one transaction, and keep the old one for a while.\n6. Tell people why last month's number changed.\n\nThis works only if the raw events still exist. So keep them, even if just as cheap files in object storage."
+        }
       ],
       "redFlags": [
         "Adding indexes on every column",

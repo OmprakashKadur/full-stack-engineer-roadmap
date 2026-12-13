@@ -18,8 +18,14 @@
         "Rendering pipeline"
       ],
       "followUps": [
-        "How does HTTP/2 multiplexing differ from HTTP/1.1 keep-alive?",
-        "What's an anycast CDN?"
+        {
+          "question": "How does HTTP/2 multiplexing differ from HTTP/1.1 keep-alive?",
+          "answer": "**HTTP/1.1 sends one answer at a time per connection. HTTP/2 mixes many on one.**\n\n- **Keep-alive (1.1):** the connection stays open for the next request, so you save the greeting. But the second request waits until the first answer is complete. So browsers open about 6 connections per site.\n- **Multiplexing (2):** each answer is cut into small labelled pieces, and pieces of many answers travel mixed on one connection. A slow one no longer blocks the others.\n\nLike a checkout: 1.1 serves one customer after another; 2 scans items from everyone's basket in turn.\n\nOne weakness remains: it's still *one* TCP connection. If a packet gets lost, everything waits for it. HTTP/3 solves this with QUIC, where each stream is independent."
+        },
+        {
+          "question": "What's an anycast CDN?",
+          "answer": "**Many locations in the world share the same IP address, and the network takes you to a near one.** Normally an address belongs to one place. With anycast, servers in Mumbai, London and New York all announce \"I'm 104.16.0.1\", and routers choose the shortest path.\n\nWhy it's good:\n- **Fast:** the TLS greeting takes 10 ms instead of 200.\n- **Robust:** if Mumbai fails, it stops announcing, and traffic goes to Singapore within seconds, without a DNS change.\n- **Attacks** are spread over hundreds of locations.\n\n\"Shortest\" means by network path, not always by distance, so a user in Delhi may land in Frankfurt. The alternative is DNS that answers differently per region; that's slower to switch because of caching."
+        }
       ],
       "redFlags": [
         "Skipping DNS or TLS"
@@ -68,8 +74,14 @@
         "Isolation trade-off and sandboxed runtimes"
       ],
       "followUps": [
-        "Why does a container get OOM-killed when the host has free memory?",
-        "Why run containers as non-root?"
+        {
+          "question": "Why does a container get OOM-killed when the host has free memory?",
+          "answer": "**Because the container has its own limit, and only that counts.** With `memory: 512Mi`, the kernel sets a ceiling for this group of processes (a cgroup). When it's exceeded, the kernel kills a process *inside*, even if the host has 50 GB free. You see exit code 137 and `OOMKilled`.\n\nCommon reasons:\n- The limit is simply too low for peaks.\n- The program doesn't know its limit: an older Java or Node version looks at the host's memory and lets its heap grow too far. Set `-XX:MaxRAMPercentage=75` or `--max-old-space-size`.\n- Memory outside the heap: buffers, threads, libraries.\n- Files in a `tmpfs` (memory disk) count too.\n- A real leak: a saw-tooth pattern in the graph.\n\nSo first look at the curve: rising steadily (leak) or a sudden jump (one large request)?"
+        },
+        {
+          "question": "Why run containers as non-root?",
+          "answer": "**A container is a fenced process on the same kernel. If someone breaks through the fence, they shouldn't be root on the other side.**\n\nBy default, root in the container *is* user 0 on the host. A kernel hole or a carelessly mounted folder (`/var/run/docker.sock`) is then enough to own the machine.\n\nAs an ordinary user, an attacker in your app can't install tools, change system files or the program itself, or open low ports.\n\n```dockerfile\nUSER node\n```\n\n```yaml\nsecurityContext:\n  runAsNonRoot: true\n  allowPrivilegeEscalation: false\n  readOnlyRootFilesystem: true\n  capabilities: { drop: [\"ALL\"] }\n```\n\nTypical problems: the app wants to write somewhere (give it a volume for `/tmp`), or listen on port 80 (use 8080, and let the Service translate it)."
+        }
       ],
       "redFlags": [
         "'A container is a lightweight VM' with no mechanism"
@@ -94,8 +106,14 @@
         "No secrets in image; scanning"
       ],
       "followUps": [
-        "Why might PID 1 signal handling matter?",
-        "How do you make builds faster in CI?"
+        {
+          "question": "Why might PID 1 signal handling matter?",
+          "answer": "**Process number 1 is special in Linux: it ignores signals that it doesn't handle itself, and it must clear up dead child processes.**\n\nWhen Kubernetes stops a pod, it sends SIGTERM to process 1. Two usual faults:\n\n1. `CMD npm start`: npm is number 1 and may not pass the signal on properly. Your app learns nothing, and after 30 seconds it's killed in the middle of a request.\n2. `CMD node server.js` without brackets: a shell is number 1. Same result.\n\n```dockerfile\nCMD [\"node\", \"server.js\"]\n```\n\nNow Node is number 1. It must also react: `process.on(\"SIGTERM\", …)`: take no new requests, finish current ones, close the database, exit.\n\nIf your app starts other programs, put `tini` in front (`docker run --init`); it passes signals on and removes zombies."
+        },
+        {
+          "question": "How do you make builds faster in CI?",
+          "answer": "**Let Docker reuse as much as possible, and keep that cache between CI runs.**\n\n1. **Order:** copy what rarely changes first. `package.json` → `npm ci` → then the code. A code change then no longer reinstalls everything.\n2. **Keep the cache:** CI machines start empty. `--cache-from type=gha --cache-to type=gha,mode=max`, or a registry.\n3. **Download cache:** `RUN --mount=type=cache,target=/root/.npm npm ci`.\n4. **`.dockerignore`:** leave out `node_modules`, `.git`, tests. Otherwise every small change makes the cache invalid.\n5. **Stages** that don't depend on each other run at the same time.\n6. **Don't emulate:** building for ARM on an x86 machine takes many times longer. Use a real ARM machine.\n\nFirst look which step takes the time: the build output shows it, along with `CACHED`."
+        }
       ],
       "redFlags": [
         "Single stage with full toolchain running as root",
@@ -121,8 +139,14 @@
         "Rollback via rollout undo"
       ],
       "followUps": [
-        "How do you debug ImagePullBackOff and Pending pods?",
-        "Liveness vs readiness vs startup probes?"
+        {
+          "question": "How do you debug ImagePullBackOff and Pending pods?",
+          "answer": "**`kubectl describe pod` shows the reason at the bottom, under Events.**\n\n**ImagePullBackOff:** the image can't be fetched.\n- Typing mistake in the name or tag, or the tag was never pushed.\n- Private registry, and `imagePullSecrets` is missing or has expired.\n- Rate limit at Docker Hub, or the node has no network route.\n- Built for ARM, but the node is x86.\n\n**Pending:** no node fits.\n- `Insufficient cpu`: the *requests* are too large, though the node may be idle.\n- A `nodeSelector` or taint that doesn't match.\n- The disk (PVC) isn't there, or it's in another zone than the free nodes.\n- A quota for the namespace is used up.\n\nIn both cases the container has never started, so `kubectl logs` shows nothing. That's the difference from CrashLoopBackOff, where it starts and then dies."
+        },
+        {
+          "question": "Liveness vs readiness vs startup probes?",
+          "answer": "**Three different questions:**\n\n| Probe | Question | If it fails |\n|---|---|---|\n| **Startup** | Has it finished starting? | Keep waiting; the others are paused. After too long: restart |\n| **Readiness** | Should it get traffic now? | Taken out of the Service, *not* restarted |\n| **Liveness** | Is it stuck for good? | Container is restarted |\n\nAn example: a Java app takes 60 seconds to start. Without a startup probe, liveness kills it at 30 seconds, for ever.\n\nThe most common mistake: liveness checks the database. If that's down for a moment, *all* pods restart, and a small fault becomes a big one. So liveness should only check the process itself, with generous limits.\n\nIf in doubt: always have readiness; add liveness only if you know of a case where a restart helps."
+        }
       ],
       "redFlags": [
         "Deleting the pod repeatedly and hoping"
@@ -164,8 +188,14 @@
         "Right-sizing from metrics"
       ],
       "followUps": [
-        "How does HPA decide to scale?",
-        "What are PodDisruptionBudgets for?"
+        {
+          "question": "How does HPA decide to scale?",
+          "answer": "**It compares the measured value with the target, every 15 seconds, using a simple ratio:**\n\n`new number = current number × measured ÷ target`, rounded up.\n\nExample: 4 pods, target 60% CPU, measured 90% → 4 × 90 ÷ 60 = **6**.\n\n- The percentage refers to the **request**, not the limit. Without a request, it can't calculate anything.\n- Differences under 10% are ignored.\n- **Scaling down waits** 5 minutes, so that it doesn't swing back and forth.\n- With several metrics, the highest result counts.\n\nCPU is often the wrong signal: a service that waits for a database has low CPU and is still overloaded. Better: requests per second, or length of the queue (with KEDA).\n\nAnd new pods need somewhere to go: if the nodes are full, starting another one takes 1 to 3 minutes."
+        },
+        {
+          "question": "What are PodDisruptionBudgets for?",
+          "answer": "**They limit how many pods may be missing at once during *planned* work.** For example when a node is emptied for an update:\n\n```yaml\nkind: PodDisruptionBudget\nspec:\n  minAvailable: 2          # or maxUnavailable: 1\n  selector: { matchLabels: { app: api } }\n```\n\nWith 3 pods, only one may go. `kubectl drain` waits until a replacement is ready.\n\nWithout it, all three could be on the node that's being emptied, and the service is gone for a moment.\n\nGood to know:\n- It **doesn't** help if a node crashes; that asks nobody. For this, spread pods over nodes and zones.\n- It doesn't apply to your own deployments; there `maxUnavailable` in the strategy counts.\n- `minAvailable: 1` with just *one* pod blocks every drain for ever: a classic that stops cluster updates."
+        }
       ],
       "redFlags": [
         "Thinking CPU limits kill the pod"
@@ -191,8 +221,14 @@
         "Backward-compatible migrations"
       ],
       "followUps": [
-        "Blue/green vs canary vs rolling?",
-        "How do you handle a migration that renames a column?"
+        {
+          "question": "Blue/green vs canary vs rolling?",
+          "answer": "**The difference is how many users see the new version, and how quickly you can go back.**\n\n| | How | Going back | Cost |\n|---|---|---|---|\n| **Rolling** | Replace pods bit by bit | Minutes (roll again) | Hardly any |\n| **Blue/green** | Full second set, then switch | Seconds | Double for a while |\n| **Canary** | 1% → 10% → 100%, watching metrics | Seconds, and few are affected | Needs traffic control and good metrics |\n\n- Normal service: **rolling**; it's the default.\n- Important, with lots of traffic: **canary**. It finds faults that tests don't.\n- Everything must change at the same moment: **blue/green**.\n\nWith little traffic, a canary is pointless: 1% of 100 requests is one.\n\nIn all three, old and new run **at the same time** for a while, sharing one database. So changes to tables must suit both."
+        },
+        {
+          "question": "How do you handle a migration that renames a column?",
+          "answer": "**Never in one step, as old and new code run side by side. Add, copy, switch, remove:**\n\n1. **Add** the new column `full_name`, empty.\n2. Deploy: code **writes to both**, still reads the old.\n3. **Copy** old rows in small groups.\n4. Deploy: **read** the new one. Still writing both, so going back is safe.\n5. Deploy: only use the new one.\n6. A week later: **drop** the old column.\n\nA direct `RENAME COLUMN` takes a millisecond, but at that moment every running pod with the old code fails.\n\nRun migrations as their own step *before* the deploy, not when each pod starts: with 10 pods, all would try at once.\n\nAnd ask whether it's worth it. Often a new name in the code is enough, with the old one left in the database."
+        }
       ],
       "redFlags": [
         "Rebuilding images per environment",
@@ -229,8 +265,14 @@
         "Drift detection"
       ],
       "followUps": [
-        "Modules vs workspaces for environments?",
-        "How do you rename a resource without destroying it?"
+        {
+          "question": "Modules vs workspaces for environments?",
+          "answer": "**A module is reusable code. A workspace is a second state for the same code.** They solve different things.\n\nFor environments, I'd use **one folder each**, which call the same modules:\n\n```\nmodules/network/\nenvs/dev/main.tf      → module \"network\" { source = \"../../modules/network\" … }\nenvs/prod/main.tf\n```\n\n- Separate state, separate access: whoever may change dev can't touch prod.\n- You see in the code what's different in prod.\n\n**Workspaces** share code and backend; only a name differs. The danger: you think you're in `dev` and `apply` in `prod`, as nothing in the folder shows it. And differences turn into `terraform.workspace == \"prod\" ? 5 : 1` everywhere.\n\nThey're good for short-lived copies, such as one per pull request."
+        },
+        {
+          "question": "How do you rename a resource without destroying it?",
+          "answer": "**Tell Terraform that it's the same thing, with a `moved` block:**\n\n```hcl\nmoved {\n  from = aws_instance.web\n  to   = aws_instance.api\n}\n```\n\nWithout it, Terraform sees: `web` is missing from the code → delete; `api` is new → create. For a database that would be a catastrophe.\n\n`terraform plan` must then show *\"has moved to\"* and `0 to add, 0 to destroy`. Only then apply.\n\nThis also works for moving into a module (`to = module.app.aws_instance.api`) or from `count` to `for_each`.\n\nThe older way is `terraform state mv`. It does the same, but by hand, immediately, and without review, so `moved` is better for teams.\n\nFor important things, add `lifecycle { prevent_destroy = true }` as a safety net. Careful: changing the *real* name in AWS may still force a new one."
+        }
       ],
       "redFlags": [
         "Committing tfstate to git"
@@ -264,8 +306,14 @@
         "Actionable pages + runbooks"
       ],
       "followUps": [
-        "How do you pick an SLO for a new service?",
-        "Why not aim for 100%?"
+        {
+          "question": "How do you pick an SLO for a new service?",
+          "answer": "**Begin with what users notice, and with what you manage today.**\n\n1. **The most important action:** \"can pay\", not \"server is up\".\n2. **Measure** 4 weeks without a target. Say it's 99.87%.\n3. Set it slightly below or at what's normal, if users are content: 99.8%. If they complain, higher, and then plan the work for it.\n4. **What do you depend on?** If the payment provider promises 99.9%, you can't promise 99.99%.\n5. Agree with product what happens when the budget is used up. Without that, it's only a number.\n6. Look again after 3 months.\n\nA good SLO is at the point where users begin to complain. Start with one or two per service, such as availability and speed: \"99% of searches under 500 ms\"."
+        },
+        {
+          "question": "Why not aim for 100%?",
+          "answer": "**Because the last bit costs the most, and nobody notices it.** The user's own Wi-Fi fails more often than that.\n\n| | Allowed per 30 days |\n|---|---|\n| 99% | 7.2 hours |\n| 99.9% | 43 minutes |\n| 99.99% | 4.3 minutes |\n\nEach extra nine costs roughly ten times as much: second region, people on call who react within minutes, slower changes. At 99.99%, no human can react in time, so everything has to happen automatically.\n\nAnd 100% would mean never changing anything, since most failures come from changes.\n\nThe budget makes this usable: \"we may be down for 43 minutes; what do we want to spend them on?\" On quicker releases, for example. If it's never used, you're being *too* careful."
+        }
       ],
       "redFlags": [
         "Alerting on every CPU spike"
@@ -290,7 +338,10 @@
         "Blameless postmortem with owned actions"
       ],
       "followUps": [
-        "What if the deploy included a DB migration that can't be rolled back?"
+        {
+          "question": "What if the deploy included a DB migration that can't be rolled back?",
+          "answer": "**Then go forward, not back; but first stop the damage in another way.**\n\n1. **Can the old code run with the new tables?** If the migration only added something, yes: roll the code back and leave the database as it is. That's the aim of every good migration.\n2. **Switch off the function** by flag, if just that is broken.\n3. **If a column was dropped or data changed:** stop writing (maintenance or read-only), so that it doesn't get worse. Then:\n   - a small correction forward: create the column again and fill it from another source;\n   - or restore the lost data from backup into a *second* database, and copy over just that.\n4. Restoring the whole database is the last way: you lose every order since then.\n\nTwo people look at each command, tried on a copy first. At 2 a.m. this matters more than speed.\n\nAfterwards: dropping only ever in a later release (expand and contract)."
+        }
       ],
       "redFlags": [
         "Debugging in production for an hour before rolling back"
@@ -316,8 +367,14 @@
         "VPC endpoints & SSM"
       ],
       "followUps": [
-        "Security groups vs NACLs?",
-        "How do you reduce NAT gateway costs?"
+        {
+          "question": "Security groups vs NACLs?",
+          "answer": "**Both are firewalls. One sits at the machine and remembers, the other at the subnet and doesn't.**\n\n| | Security group | NACL |\n|---|---|---|\n| Applies to | Instance, database, load balancer | Whole subnet |\n| Answers | Allowed automatically (stateful) | Must be allowed separately (stateless) |\n| Rules | Only allow | Allow **and** deny, in order |\n| Can refer to | Other security groups | Only IP ranges |\n\nIn practice, I do everything with security groups: \"the database only accepts port 5432 from group `app`\". This stays right when machines come and go.\n\nNACLs stay at their default. They're useful for blocking a certain IP range quickly.\n\nTheir trap: you allow port 443 in, but forget the answers going *out* on ports 1024 to 65535, and nothing works."
+        },
+        {
+          "question": "How do you reduce NAT gateway costs?",
+          "answer": "**NAT is charged per gigabyte (about 4.5 cents) plus per hour. So find what goes through it and take it out.**\n\n1. **Look first:** flow logs show who sends where. Often it's S3, container images or logs.\n2. **S3 and DynamoDB: gateway endpoint.** Free, 5 minutes of work, often the largest part.\n3. **Interface endpoints** for ECR, CloudWatch, Secrets Manager: cost per hour too, but less per GB. Worth it above a certain amount, so calculate.\n4. **One NAT per zone**, and use your own zone's. Otherwise you pay for crossing zones as well. In dev, one is enough altogether.\n5. Cache images: every new node fetches several gigabytes.\n6. **Less data:** compress, shorten logs.\n7. IPv6 with an egress-only gateway has no charge per GB.\n\nA typical find: a service that fetches the same 2 GB file every 5 minutes."
+        }
       ],
       "redFlags": [
         "Database in a public subnet"
@@ -343,7 +400,10 @@
         "What changed?"
       ],
       "followUps": [
-        "What does a high load average with low CPU usage indicate?"
+        {
+          "question": "What does a high load average with low CPU usage indicate?",
+          "answer": "**Many processes are waiting, but not for the CPU: usually for the disk.** In Linux, load counts those that *run or want to run* plus those stuck in uninterruptible waiting (state `D`).\n\n```bash\nvmstat 1          # column b: blocked, wa: waiting for the disk\nps -eo state,pid,wchan:30,cmd | grep ^D\niostat -x 1       # await (ms per request), %util\n```\n\nPossible causes:\n- A slow or failing disk, or the cloud disk has reached its limit (IOPS used up).\n- Network storage (NFS) doesn't answer: dozens of processes in `D` that can't even be killed.\n- Little memory: constant swapping is disk work too.\n\nIn a container, there's another case: a CPU limit throttles the process. Load is high, the host is idle: look at `nr_throttled`.\n\nTo judge the number, compare it with the cores: a load of 8 on 8 cores is full, on 64 it's nothing."
+        }
       ],
       "redFlags": [
         "Rebooting first"
@@ -378,7 +438,10 @@
         "Eval-gated rollouts"
       ],
       "followUps": [
-        "Spot GPUs: how to handle interruptions?"
+        {
+          "question": "Spot GPUs: how to handle interruptions?",
+          "answer": "**Expect them: you get only 2 minutes' notice on AWS, about 30 seconds on Google, and loading a model takes longer than that.**\n\n1. **Never only spot.** A base on normal machines that carries ordinary traffic, spot for peaks.\n2. **React to the notice:** the node is marked, gets no new requests, and finishes the current ones. Long answers that don't finish are tried again elsewhere; the client must be able to handle that.\n3. **Spread out:** several card types and zones, as whole types disappear at the same time.\n4. **Start quickly:** model on a fast local disk or cached on the node, not 100 GB from the internet. A small buffer of warm pods.\n5. **Training and batch** are the ideal use: save every 15 minutes, and continue.\n\nCalculate honestly: 60 to 70% cheaper, but at peak times there may be none at all. For a chat with a promise on response time, reserved machines are often the better choice."
+        }
       ],
       "redFlags": [
         "HPA on CPU utilization for GPU inference"
@@ -403,7 +466,10 @@
         "reflog for recovery"
       ],
       "followUps": [
-        "How do you use git bisect to find a bad commit?"
+        {
+          "question": "How do you use git bisect to find a bad commit?",
+          "answer": "**It searches by halving: with 1,000 commits you need about 10 tests.**\n\n```bash\ngit bisect start\ngit bisect bad                 # here it's broken\ngit bisect good v2.3.0         # there it worked\n# git jumps to the middle: test, then say\ngit bisect good                # or: git bisect bad\ngit bisect reset               # when finished\n```\n\nEven better, let a script decide, and go for a coffee:\n\n```bash\ngit bisect run npm test -- login.test.ts\n```\n\n0 means good, 1 to 127 bad, and **125** means \"can't be tested\" (for instance if it doesn't compile).\n\nIt works best if each commit on `main` builds and is small. With one commit of 4,000 lines, you find it but know little. For errors that only appear sometimes, repeat the test 20 times per step."
+        }
       ],
       "redFlags": [
         "Force-pushing a rebased main"
@@ -428,7 +494,10 @@
         "Container root = host UID 0 risk"
       ],
       "followUps": [
-        "What does the sticky bit do on /tmp?"
+        {
+          "question": "What does the sticky bit do on /tmp?",
+          "answer": "**Everyone may create files in `/tmp`, but only delete their own.** The `t` at the end shows it:\n\n```\ndrwxrwxrwt  root root  /tmp        # 1777\n```\n\nWithout it there'd be a problem: in Linux, whether you may delete a file depends on the rights of the *folder*, not of the file. `/tmp` can be written by everybody, so everybody could remove the files of others, or replace them with their own.\n\nWith the sticky bit, only the owner of the file, the owner of the folder or root may delete or rename it.\n\nYou set it with `chmod +t folder` or `chmod 1777 folder`. Useful for any shared folder.\n\nIn a container with a read-only file system, mount your own `/tmp` as `emptyDir`, then this is no issue."
+        }
       ],
       "redFlags": [
         "chmod 777 as a fix"
@@ -453,7 +522,10 @@
         "dig for debugging"
       ],
       "followUps": [
-        "Why might users still hit the old IP after you changed DNS?"
+        {
+          "question": "Why might users still hit the old IP after you changed DNS?",
+          "answer": "**Because the old answer is stored in several places until its time is up.**\n\n1. **TTL:** was it 24 hours when people asked? Then the old one is valid for up to 24 hours, even if you lower it now.\n2. **Some don't follow it:** company resolvers, or routers at home.\n3. **The browser and the operating system** keep it too.\n4. **Programs:** some ask once at start and never again (older Java settings, long-lived connection pools).\n5. Existing connections simply stay open.\n\nThe right way for a move:\n- A day or two before, lower the TTL to 60 seconds, then wait for the *old* TTL to pass.\n- Switch.\n- Let the old server run on, ideally passing everything to the new one, until no requests arrive.\n- Raise the TTL again.\n\nCheck with `dig +short example.com @8.8.8.8`, and directly at the responsible name server."
+        }
       ],
       "redFlags": [
         "Not knowing TTL causes propagation delays"
@@ -478,7 +550,10 @@
         "DORA metrics"
       ],
       "followUps": [
-        "How do feature flags decouple deploy from release?"
+        {
+          "question": "How do feature flags decouple deploy from release?",
+          "answer": "**Deploy means: the code is on the servers. Release means: users can see it.** With a flag, these are two separate moments.\n\n```ts\nif (flags.isOn(\"new-checkout\", user)) return <NewCheckout />;\nreturn <OldCheckout />;\n```\n\n- Merge unfinished work into `main` every day, switched off. No branches that live for weeks.\n- Switch it on for colleagues, then 1%, then everyone, without a deploy.\n- If there's trouble: off in seconds, instead of a rollback in 10 minutes.\n- Marketing decides the date, not the pipeline.\n\nThe price: each flag doubles the possible states. So give it an end date and remove it, normally after a few weeks. Old forgotten flags have already caused expensive failures.\n\nIt doesn't help with changes to tables; those need their own steps. And check rights on the server: a hidden button isn't protection."
+        }
       ],
       "redFlags": [
         "Treating delivery and deployment as the same"
@@ -503,8 +578,14 @@
         "Readiness gates traffic"
       ],
       "followUps": [
-        "Why is one LoadBalancer Service per app expensive?",
-        "What does kube-proxy actually do?"
+        {
+          "question": "Why is one LoadBalancer Service per app expensive?",
+          "answer": "**Each one creates its own load balancer at the cloud provider: about $18 to $25 a month, plus an address and a certificate.** 40 services: $800 to $1,000 a month, mostly for idle time.\n\n**One** shared entrance is better:\n\n```\nInternet → 1 load balancer → Ingress controller → /api  → Service api (ClusterIP)\n                                               → /shop → Service shop (ClusterIP)\n```\n\nThe services inside are only `ClusterIP`, which costs nothing. The entrance decides by host name and path, and handles certificates in one place.\n\nA separate one still makes sense when it isn't HTTP (a database, a game server over UDP), or if an especially important service should be independent.\n\nThe shared one becomes important, so run at least two copies in two zones. The newer form of Ingress is the **Gateway API**."
+        },
+        {
+          "question": "What does kube-proxy actually do?",
+          "answer": "**It makes sure that a Service address leads to a real pod.** A Service has an IP that doesn't exist anywhere: no machine has it.\n\nkube-proxy runs on every node, watches the list of Services and ready pods, and writes rules into the kernel: \"what goes to 10.96.0.10:80, send to 10.1.4.7:8080 or 10.1.9.3:8080\". In the usual mode, **the traffic doesn't pass through kube-proxy at all**: the kernel does it with iptables, IPVS or nftables.\n\nWhat follows:\n- Distribution happens **per connection**, at random, not per request. With HTTP/2 or gRPC, one long connection always stays at the same pod, and the others are idle. This needs a proxy that understands HTTP.\n- With many thousand Services, iptables gets slow. nftables, IPVS or eBPF (Cilium, which replaces kube-proxy) handle that better."
+        }
       ],
       "redFlags": [
         "Thinking Services run as pods/proxies themselves"
@@ -530,7 +611,10 @@
         "Leak response: revoke"
       ],
       "followUps": [
-        "A key was committed to a public repo 10 minutes ago. What do you do?"
+        {
+          "question": "A key was committed to a public repo 10 minutes ago. What do you do?",
+          "answer": "**Assume that it's been stolen: bots find keys within minutes. So make it invalid first, then clean up.**\n\n1. **Switch off the key** (minutes 0 to 5). If production depends on it: create a new one, put it in, then switch off the old one at once.\n2. **See what happened with it:** CloudTrail or the provider's log: unknown IPs, new users, started machines?\n3. If it was used: security incident; inform others, look for what the attacker left behind.\n4. **Then** remove it from the history (`git filter-repo`). That's only tidying: copies and forks remain. Deleting the commit instead of the key is the typical mistake.\n5. **Prevent it:** scanning before the commit (gitleaks) and push protection on GitHub. Best of all, no long-lived keys: roles and OIDC.\n\nReport it openly, without blame. Whoever fears trouble reports it the next day, and that's what costs money."
+        }
       ],
       "redFlags": [
         "Secrets in a ConfigMap or Docker image"
@@ -556,7 +640,10 @@
         "Schema compatibility requirement"
       ],
       "followUps": [
-        "How do you canary a change that's only visible to logged-in users?"
+        {
+          "question": "How do you canary a change that's only visible to logged-in users?",
+          "answer": "**Decide by user, not by request. And compare logged-in users with logged-in users.**\n\n1. **Assign steadily:** `hash(userId) % 100 < 5` → new version. The same person always gets the same one; otherwise the page changes at every click.\n2. The load balancer often doesn't know the user. So: set a cookie at login (`canary=1`) and route by that, or deploy to all and control it with a **feature flag**. The flag is simpler here.\n3. Begin with colleagues, then 1%, 5%, 25%.\n4. **Measure the same group:** error rate of canary users against other *logged-in* users. Mixed with anonymous traffic, a fault would disappear in the average.\n5. Both versions must understand the same session and the same tables, as somebody may move between them.\n\nWith few users: a longer time rather than a larger share, or ask testers by name."
+        }
       ],
       "redFlags": [
         "Ignoring database compatibility"
@@ -591,7 +678,10 @@
         "Port mapping is host-only"
       ],
       "followUps": [
-        "How do containers on different Compose projects talk to each other?"
+        {
+          "question": "How do containers on different Compose projects talk to each other?",
+          "answer": "**By default they can't: each project has its own network.** `docker compose` creates `projecta_default` and `projectb_default`.\n\nCreate a shared one, and let both join:\n\n```bash\ndocker network create shared\n```\n\n```yaml\n# in both compose.yaml files\nservices:\n  api:\n    networks: [default, shared]\nnetworks:\n  shared:\n    external: true\n```\n\nNow project B reaches it under its name: `http://api:3000`. Use the **port inside the container**, not the published one.\n\nNames may collide if both projects have a service `db` in this network. So only put in what's really needed, and give it a clear alias.\n\nThe quick way is through the host: `host.docker.internal:3000` with a published port. For Linux, add `extra_hosts: [\"host.docker.internal:host-gateway\"]`."
+        }
       ],
       "redFlags": [
         "Switching to network_mode: host without understanding why"
@@ -617,8 +707,14 @@
         "Egress patterns"
       ],
       "followUps": [
-        "Pods intermittently fail DNS lookups under load. What would you check?",
-        "How does VPC CNI cause IP exhaustion?"
+        {
+          "question": "Pods intermittently fail DNS lookups under load. What would you check?",
+          "answer": "**Check in this order:**\n\n1. **Is CoreDNS overloaded?** CPU, number of copies, errors in its metrics. More copies, or scale with the cluster.\n2. **Too many questions:** because of `ndots:5`, `api.example.com` is first tried with 3 or 4 endings (`.default.svc.cluster.local` …). Each lookup becomes 8 or more. Fix: a full stop at the end (`api.example.com.`), or `ndots: 2` in `dnsConfig`.\n3. **Exactly 5 seconds delay?** That's a lost UDP packet and the waiting time before it's tried again. A known kernel fault when A and AAAA are asked at the same time.\n4. **Connection table full:** `nf_conntrack: table full` in the node's log.\n\nThe best general fix is **NodeLocal DNSCache**: a small cache on every node. It answers most questions on the spot, and avoids 3 and 4.\n\nIn the app: keep connections open, rather than looking up again for each request."
+        },
+        {
+          "question": "How does VPC CNI cause IP exhaustion?",
+          "answer": "**Every pod gets a real address from your subnet, and they run out faster than expected.**\n\nA `/24` has 251 usable addresses. 10 nodes with 25 pods each, and it's full. New pods then hang in `ContainerCreating`: \"failed to assign an IP address\".\n\nIn addition, each node keeps some *in reserve* so that pods start quickly, so many are used without a pod.\n\nSolutions:\n1. **Prefix delegation:** nodes get blocks of 16. More pods per node, but still from the same subnet.\n2. **A second address range** for pods only: add `100.64.0.0/16` to the VPC (custom networking). Usual for existing clusters.\n3. Keep a smaller reserve: `WARM_IP_TARGET`.\n4. Larger subnets from the start: `/19` or more for each zone.\n5. **IPv6:** practically unlimited.\n\nOr another CNI with its own network on top (overlay), where pods use no VPC addresses at all."
+        }
       ],
       "redFlags": [
         "Assuming NetworkPolicies work on any CNI"
@@ -644,7 +740,10 @@
         "Correlate with events"
       ],
       "followUps": [
-        "Walk through a correct graceful shutdown in Node on Kubernetes"
+        {
+          "question": "Walk through a correct graceful shutdown in Node on Kubernetes",
+          "answer": "**Stop receiving first, then finish, then go. With a short pause at the start, because Kubernetes tells everyone at the same time.**\n\n```ts\nlet ready = true;\napp.get(\"/readyz\", (_, res) => res.sendStatus(ready ? 200 : 503));\nconst server = app.listen(8080);\nserver.keepAliveTimeout = 65_000;   // longer than the load balancer's 60 s\n\nprocess.on(\"SIGTERM\", () => {\n  ready = false;\n  setTimeout(() => {                // the load balancer still needs a moment\n    server.close(async () => {      // no new connections, wait for current ones\n      await db.end();\n      process.exit(0);\n    });\n    server.closeIdleConnections();\n  }, 5_000);\n  setTimeout(() => process.exit(1), 25_000).unref();   // emergency exit\n});\n```\n\n`terminationGracePeriodSeconds` must be longer than all of it (30).\n\nWithout the 5 seconds, new requests arrive at a server that's already closed: that's the burst of 502s at each deploy. A `preStop` hook with `sleep 5` does the same."
+        }
       ],
       "redFlags": [
         "'Increase the LB timeout' as the only fix"
@@ -670,7 +769,10 @@
         "Platform-owned guardrails"
       ],
       "followUps": [
-        "How do you safely refactor a resource into a module without destroying it?"
+        {
+          "question": "How do you safely refactor a resource into a module without destroying it?",
+          "answer": "**With `moved` blocks, and a plan that shows nothing at all happening.**\n\n1. Start with an empty plan. Otherwise you mix two changes.\n2. Write the module, and call it.\n3. One entry for each resource:\n\n```hcl\nmoved {\n  from = aws_s3_bucket.logs\n  to   = module.storage.aws_s3_bucket.logs\n}\n```\n\n4. `terraform plan` → must say **0 to add, 0 to change, 0 to destroy**. If anything is to be destroyed, an entry or an argument is missing.\n5. Let CI check this: stop if the plan contains a deletion.\n6. Dev first, then staging, then prod.\n\nLeave the `moved` blocks in for some months, as others may still have the old state.\n\nIf it should go to a *different* state (another team), use `removed` with `destroy = false` there and an `import` block here. Keep a copy of the state beforehand."
+        }
       ],
       "redFlags": [
         "One giant state for everything",
@@ -697,8 +799,14 @@
         "DORA and adoption metrics"
       ],
       "followUps": [
-        "How do you prioritise the platform roadmap?",
-        "Build on Backstage or not?"
+        {
+          "question": "How do you prioritise the platform roadmap?",
+          "answer": "**Like a product: by how much pain it removes for how many people, not by what's technically exciting.**\n\n1. **Ask and watch:** 10 conversations, and sit beside a new person for a day: where do they wait?\n2. **Numbers:** time until the first deploy, CI time, number of tickets to the platform team per topic.\n3. **Calculate:** \"CI 15 minutes shorter × 300 people × 4 runs a day\" beats any new portal.\n4. Three buckets: 50% things that annoy today, 30% larger steps, 20% upkeep and upgrades.\n5. Publish it, with the reasons, also for what you're *not* doing.\n\nA warning sign: when a function is finished and nobody uses it voluntarily. So build each thing with one team that urgently wants it.\n\nMeasure success by adoption and satisfaction every quarter, not by the number of functions delivered."
+        },
+        {
+          "question": "Build on Backstage or not?",
+          "answer": "**Only when a catalogue is really the problem, and with people who'll look after it.**\n\nBackstage isn't a finished product but a kit: React and TypeScript, plugins, regular updates. Expect 2 to 3 people permanently.\n\n**In favour:** 300 engineers, 200 services, and nobody knows who owns what. Templates and documentation in one place. A large community.\n\n**Against:** it makes no deploy faster. If the real pain is slow CI, it's just a pretty page over a slow process. And a catalogue that's not up to date is worse than none.\n\nMy path:\n1. First the basics: templates, good pipelines, a file `service.yaml` with the owner in each repository.\n2. A simple generated list. Is it used?\n3. Then compare Backstage with a bought one (Port, Cortex, Roadie). With 300 people, buying is often cheaper than 3 salaries.\n\nThe interface is the last part, not the first."
+        }
       ],
       "redFlags": [
         "Building a portal with no golden paths behind it",
@@ -725,7 +833,10 @@
         "Unit economics and ownership"
       ],
       "followUps": [
-        "How do you get 20 teams to care about cost?"
+        {
+          "question": "How do you get 20 teams to care about cost?",
+          "answer": "**Show each team its own number, and make saving easy. Appeals alone don't work.**\n\n1. **Assign:** everything has a `team` label; what hasn't, doesn't get created. First goal: 95% of the costs have an owner.\n2. **Make it visible where they look:** a weekly message: \"Your costs: $4,200 (+18%). Largest item: logs.\" Compare with their *own* past rather than with other teams.\n3. **A number per unit:** cents per order. If the total rises because the business is growing, that's fine.\n4. **Ready-made suggestions:** \"these 3 databases are 4% used: [pull request to make them smaller]\". Most people say yes to one click.\n5. **Alert for jumps** within a day, to the team itself.\n6. The central things (discounts, reserved capacity) are done by the platform team; nobody else needs to think about them.\n\nA team that saves could keep a part of it for its own wishes. And don't make it a reproach: expensive can be right."
+        }
       ],
       "redFlags": [
         "Buying reserved instances before right-sizing",
@@ -752,7 +863,10 @@
         "Layer ordering for cache"
       ],
       "followUps": [
-        "Why is your image 1.2 GB, and how would you shrink it?"
+        {
+          "question": "Why is your image 1.2 GB, and how would you shrink it?",
+          "answer": "**Look at what's in it: `docker history image` or `dive` shows the size of each layer.** Usually it's this:\n\n1. **Large base:** `node:22` is over 1 GB; `node:22-slim` about 220 MB, `alpine` about 160.\n2. **Build tools in the result:** compilers, TypeScript, tests. Solution: two stages, and take only the result.\n\n```dockerfile\nFROM node:22-slim AS build\nWORKDIR /app\nCOPY package*.json ./\nRUN npm ci\nCOPY . .\nRUN npm run build && npm prune --omit=dev\n\nFROM node:22-slim\nWORKDIR /app\nCOPY --from=build /app/dist ./dist\nCOPY --from=build /app/node_modules ./node_modules\nUSER node\nCMD [\"node\", \"dist/server.js\"]\n```\n\n3. **Deleting in a later step doesn't help:** the file stays in the earlier layer. Download and delete in the *same* `RUN`.\n4. `.dockerignore` missing: `.git` and local `node_modules` get in.\n\nSmaller means quicker starts and fewer security holes. Under 300 MB is fine; the last 50 are rarely worth it."
+        }
       ],
       "redFlags": [
         "Storing database data in the container's writable layer",
@@ -782,7 +896,10 @@
         "Secret scanning to prevent recurrence"
       ],
       "followUps": [
-        "How do you revert a merge commit, and what happens when you later want to re-merge that branch?"
+        {
+          "question": "How do you revert a merge commit, and what happens when you later want to re-merge that branch?",
+          "answer": "**With `-m 1`, which says which side should stay:**\n\n```bash\ngit revert -m 1 <merge-commit>\n```\n\nA merge has two parents. `1` is the branch you merged into (`main`), so you go back to its state.\n\n**The trap comes later:** if you repair the branch and merge it again, only the *new* commits arrive. Git says: the old ones are already in the history. They are, but the revert has undone their content. So half of the function is missing, without any error.\n\nSolution: undo the undoing first, then merge:\n\n```bash\ngit revert <revert-commit>\ngit merge feature-fixed\n```\n\nOr rebuild the branch with new commits (`git rebase --no-ff main`).\n\nIf you squash when merging, all this doesn't happen: it's one ordinary commit. That's an argument for squash merges."
+        }
       ],
       "redFlags": [
         "Force-pushing main to hide a mistake",
@@ -809,7 +926,10 @@
         "nc, curl -v, ss, dig"
       ],
       "followUps": [
-        "Your app in a container can't reach Postgres on the host. Walk through the checks."
+        {
+          "question": "Your app in a container can't reach Postgres on the host. Walk through the checks.",
+          "answer": "**Go from the inside out, one question at a time:**\n\n1. **Which address is the app using?** `localhost` *in* the container is the container itself. Use `host.docker.internal` (on Linux, with `--add-host=host.docker.internal:host-gateway`).\n2. **Does the name resolve?** `getent hosts host.docker.internal`\n3. **Does the port answer?** `nc -zv host.docker.internal 5432`\n   - *refused* → I got there, but nobody's listening → 4.\n   - *timeout* → a firewall is in the way → 6.\n4. **Is Postgres only listening locally?** `ss -ltnp | grep 5432` shows `127.0.0.1` → set `listen_addresses` in `postgresql.conf` so that it includes the Docker address.\n5. **\"no pg_hba.conf entry\"** → Postgres is reached, but doesn't allow this address. Add a line for the Docker network.\n6. **Firewall** on the host (ufw): allow the Docker network.\n\nEach error message tells you how far you got: that's the key. And simplest of all is to run Postgres in the same Compose file."
+        }
       ],
       "redFlags": [
         "Treating refused and timeout as the same problem",
@@ -846,7 +966,10 @@
         "SIGTERM before SIGKILL"
       ],
       "followUps": [
-        "df shows 100% but du adds up to only 40%. What's going on?"
+        {
+          "question": "df shows 100% but du adds up to only 40%. What's going on?",
+          "answer": "**Usually a deleted file that a program still holds open.** `df` asks the file system how many blocks are used. `du` adds up the files that it can *see*. A deleted one has no name any more, but takes up space until it's closed.\n\n```bash\nlsof +L1          # open files without a name\n```\n\nTypical: somebody deleted a huge log with `rm`, while the service goes on writing to it. Restart the service, or empty the file without restarting: `: > /proc/<pid>/fd/<nr>`. Next time, empty it with `truncate -s 0 app.log`, and set up logrotate.\n\nOther causes:\n- **Files under a mount point:** something was written to `/data` before the disk was mounted there. `du` doesn't see it.\n- `du` without root rights skips folders.\n- **Inodes used up:** `df -i` shows 100%, though there's space. Millions of tiny files."
+        }
       ],
       "redFlags": [
         "kill -9 as the first move",
@@ -876,8 +999,14 @@
         "NSS lookups for names; strace to observe"
       ],
       "followUps": [
-        "Why can you delete a file that a running process still has open, and where does the data go?",
-        "What does 'too many open files' mean and how do you fix it?"
+        {
+          "question": "Why can you delete a file that a running process still has open, and where does the data go?",
+          "answer": "**Because the name and the file are two things.** A folder only contains: name → number (inode). The inode has the rights, the size and where the data lies.\n\n`rm` removes just the *name*. The kernel deletes the data only when **both** are 0: the number of names and the number of open handles.\n\nThe running program has a handle, so it goes on reading and writing as if nothing had happened. When it closes the file or ends, the space becomes free.\n\nWhat follows:\n- The disk stays full after `rm big.log` until the service restarts.\n- You can rescue such a file: `cp /proc/<pid>/fd/<nr> rescued.log`.\n- Updates can replace a program while it's running: the old one keeps using the old file.\n- Programs use it on purpose for temporary files that nobody else should see."
+        },
+        {
+          "question": "What does 'too many open files' mean and how do you fix it?",
+          "answer": "**The process has reached its limit for open handles. In Linux, network connections count as well.**\n\n```bash\ncat /proc/<pid>/limits | grep \"open files\"     # the limit\nls /proc/<pid>/fd | wc -l                      # used now\nlsof -p <pid> | awk '{print $5}' | sort | uniq -c    # what kind?\n```\n\n- **It rises all the time** → a leak: files or connections aren't closed. Find out which kind (often many in `CLOSE_WAIT`: the other side is finished, our code never closes). Raising the limit only postpones the crash.\n- **It's high but stable** → really needed: a proxy with 20,000 connections. Raise it: `LimitNOFILE=65536` in the systemd unit; `ulimit -n` for a shell. For containers, the runtime sets it.\n\nIn code: use `with` or `try/finally`, *one* shared HTTP client, and a limit for the pool."
+        }
       ],
       "redFlags": [
         "Saying the file name is stored in the inode",
@@ -920,7 +1049,10 @@
         "SIGTERM handling, grace period, PID 1 signal forwarding"
       ],
       "followUps": [
-        "Users see a burst of 502s on every deploy. What do you check?"
+        {
+          "question": "Users see a burst of 502s on every deploy. What do you check?",
+          "answer": "**Nearly always: pods stop before the load balancer knows about it, or get traffic before they're ready.**\n\n1. **When stopping:** does the app exit immediately on SIGTERM? Then requests still on their way are lost. Wait 5 seconds (`preStop: sleep 5`), then finish the current ones.\n2. Does SIGTERM arrive at all? With `npm start` or a shell as process 1, often not.\n3. **When starting:** is there a readiness probe, and does it only succeed when it's really ready (connections open, cache loaded)?\n4. **Keep-alive:** the app closes idle connections after 5 seconds (Node's old default), the load balancer uses them for 60. Set the app's to 65.\n5. `maxUnavailable: 0`, `maxSurge: 1`, so there are always enough.\n6. With cloud load balancers that address pods directly: pod readiness gates and the time for deregistration.\n\nTo prove it: run constant load during a deploy (`k6`, 100 requests/s) and count errors. The goal is 0."
+        }
       ],
       "redFlags": [
         "Same endpoint for liveness and readiness that checks the database",
@@ -956,7 +1088,10 @@
         "Managed database trade-off"
       ],
       "followUps": [
-        "A StatefulSet pod is stuck Pending after a node failure. What could be wrong with its volume?"
+        {
+          "question": "A StatefulSet pod is stuck Pending after a node failure. What could be wrong with its volume?",
+          "answer": "**The disk is tied to a place, and the pod may only go there.**\n\n1. **Other zone:** a cloud disk (EBS) exists in *one* zone. If no node is free there, the pod waits for ever: \"volume node affinity conflict\". Solution: a node in that zone.\n2. **Still attached to the dead node:** \"Multi-Attach error\". Kubernetes doesn't know if the node is dead or just unreachable, and doesn't dare to take the disk away. After about 6 minutes it's detached by force. If you're *sure* the node is gone: delete it, or mark it with the `out-of-service` taint.\n3. **Local disk** (`local` or `hostPath`): the data was on the node and is lost. The replica has to be built again from the others.\n4. No PVC, or no more disks allowed per node.\n\n`kubectl describe pod` and `kubectl describe pvc` show which one it is.\n\nIt's deliberate that a StatefulSet doesn't just start a second `db-0`: two with the same disk would destroy the data."
+        }
       ],
       "redFlags": [
         "Running a database as a Deployment with a shared volume",
@@ -995,7 +1130,10 @@
         "Remote state locking and read-only console to prevent drift"
       ],
       "followUps": [
-        "A plan wants to destroy and recreate your production database. What do you do?"
+        {
+          "question": "A plan wants to destroy and recreate your production database. What do you do?",
+          "answer": "**Stop, don't apply, and find out which argument causes it.** The plan shows it: `# forces replacement`.\n\n1. Usual causes: a changed name or `identifier`, encryption switched on, another subnet group, a new default value after a provider update, or a resource renamed in the code.\n2. **Is it only called something different in the code?** → `moved` block.\n3. **Was it changed by hand in the console?** → adapt the code to reality.\n4. **Is the change really wanted** (such as encryption)? Then do it in a planned way: snapshot → encrypted copy → new database → move over in a maintenance window. Not through `apply`.\n5. If the argument doesn't matter: `ignore_changes`.\n\nSafety nets that should be there already: `prevent_destroy = true`, `deletion_protection = true` at AWS itself (works even if Terraform is wrong), a final snapshot, and CI that stops for every deletion of a database."
+        }
       ],
       "redFlags": [
         "Running apply without reading the plan",
@@ -1023,7 +1161,10 @@
         "Label cardinality limits"
       ],
       "followUps": [
-        "Write an alert for 'more than 2% of checkout requests failing for 10 minutes'."
+        {
+          "question": "Write an alert for 'more than 2% of checkout requests failing for 10 minutes'.",
+          "answer": "```yaml\ngroups:\n  - name: checkout\n    rules:\n      - alert: CheckoutErrorRateHigh\n        expr: |\n          sum(rate(http_requests_total{route=\"/checkout\", status=~\"5..\"}[5m]))\n            /\n          sum(rate(http_requests_total{route=\"/checkout\"}[5m])) > 0.02\n          and\n          sum(rate(http_requests_total{route=\"/checkout\"}[5m])) > 0.5\n        for: 10m\n        labels: { severity: page }\n        annotations:\n          summary: \"{{ $value | humanizePercentage }} of checkouts are failing\"\n          runbook: https://wiki/runbooks/checkout-errors\n```\n\n- `rate` first, then `sum`: the other way round goes wrong when a pod restarts.\n- `for: 10m`: it must be true for the whole time, so a blip doesn't wake anybody.\n- **Minimum traffic:** at 3 a.m., 1 of 10 requests would be 10%.\n- If there are no requests *at all*, the result is empty and no alarm comes. So a second one: \"no checkout for 15 minutes\".\n\nFor an SLO, burn-rate alerts are better (ops-049)."
+        }
       ],
       "redFlags": [
         "Averages instead of percentiles for latency",
@@ -1061,7 +1202,10 @@
         "Verifies and adds monitoring"
       ],
       "followUps": [
-        "Now the DNS time is fine but connect takes 1 or 3 seconds sometimes. What does that suggest?"
+        {
+          "question": "Now the DNS time is fine but connect takes 1 or 3 seconds sometimes. What does that suggest?",
+          "answer": "**Lost packets when opening a connection.** TCP sends the first packet (SYN), waits **1 second**, sends again, then waits **2 more**. So 1 s means one was lost, 3 s means two. These round numbers give it away.\n\nWhere do they get lost?\n1. **The receiver's queue is full:** too many new connections at once. `nstat -az | grep -i listen` on the server: do `ListenOverflows` rise? Raise `somaxconn` and the app's `backlog`, or it's too slow at accepting.\n2. **Connection table full** on the node: `dmesg | grep conntrack`.\n3. **NAT:** all ports to one target are used up, or two connections were given the same one. At a NAT gateway: `ErrorPortAllocation`.\n4. A dead pod still in the list: then always with the same target.\n\nProof: `tcpdump 'tcp[tcpflags] & tcp-syn != 0'` on both sides: did the SYN leave, and did it arrive?\n\nThe best cure in any case: keep connections open and reuse them, then few new ones are needed."
+        }
       ],
       "redFlags": [
         "Guessing fixes without measuring",
@@ -1097,7 +1241,10 @@
         "Continuous rescanning and SBOM-driven response"
       ],
       "followUps": [
-        "A critical CVE in a widely used logging library is announced. Walk through the first 24 hours."
+        {
+          "question": "A critical CVE in a widely used logging library is announced. Walk through the first 24 hours.",
+          "answer": "**First find out where you have it, then protect, then replace.**\n\n- **Hour 0 to 1:** one person leads. Can it be exploited with us? Which version, which setting? Where is it? If you have a list of contents (SBOM) for each image, that's one search; otherwise scan all images and repositories.\n- **Hours 1 to 4:** sort: reachable from the internet and fed with user input → first. **Protect at once:** a rule in the WAF, switch off the function, block outgoing connections. That buys time.\n- **Hours 4 to 12:** update the version, including *indirect* dependencies; rebuild base images; test; deploy, most important first.\n- **At the same time:** look through the logs: was it already used against us, perhaps before it was announced?\n- **Up to 24:** the same for bought software: ask the suppliers. Scan again: none of the old version left? Inform customers.\n\nAfterwards: what took longest? Mostly \"where do we have it?\". So SBOMs and a central base image."
+        }
       ],
       "redFlags": [
         "Static cloud admin keys stored as CI secrets",
@@ -1130,7 +1277,10 @@
         "Dependencies and load shedding; validate with load tests"
       ],
       "followUps": [
-        "How do you set CPU requests so that both scheduling and HPA behave sensibly?"
+        {
+          "question": "How do you set CPU requests so that both scheduling and HPA behave sensibly?",
+          "answer": "**Set them to what the pod normally needs, measured, not guessed.** The request has two jobs: it reserves space on a node, *and* it's the 100% for the HPA.\n\n- **Too high** (1000m, uses 100m): the node is \"full\" but idle; and the HPA sees 10% and never scales.\n- **Too low** (100m, uses 500m): nodes get overfilled; the HPA sees 500% and starts far too many.\n\nHow to find it:\n1. Look at the use per pod over two weeks (or the VPA in recommendation mode).\n2. Set the request slightly above the p90 of use at normal load. Use is 400m, so request 500m.\n3. Load test: from where does response time rise? Say from 700m. With a target of 90%, scaling starts at 450m, while there's still room up to 700m.\n4. **Memory:** request = limit, as it can't be taken back.\n5. CPU limit: often leave it out or set it generously, because throttling makes things slow though the node is idle.\n\nNever run VPA and HPA on the same CPU value; they fight each other."
+        }
       ],
       "redFlags": [
         "'Just set maxReplicas higher'",
@@ -1170,7 +1320,10 @@
         "Regular DR drills"
       ],
       "followUps": [
-        "The primary region comes back after failover. How do you fail back without losing data?"
+        {
+          "question": "The primary region comes back after failover. How do you fail back without losing data?",
+          "answer": "**Slowly and planned, like a second failover, not as a switch back.** The old region has a past of its own: perhaps transactions that never arrived at the new one.\n\n1. **Don't let it take part** when it returns. It must not accept writes: two primaries would be the worst case.\n2. **Save what's different:** compare its last entries with the new one. Payments that only exist there are reconciled by hand or with the provider.\n3. **Build it up as a replica** of the new primary: `pg_rewind` or a fresh copy.\n4. Wait until it has caught up and has been stable for some days. Nobody's in a hurry now: we're running.\n5. **Switch at a quiet time:** stop writes → delay is 0 → promote → redirect → allow writes. 1 to 2 minutes of announced interruption, and *no* loss.\n6. Build the other one up again as a replica.\n\nOr don't go back at all: if both regions are equal, the new one just stays the primary. This is also the best training."
+        }
       ],
       "redFlags": [
         "Claiming zero RPO with asynchronous replication",
@@ -1199,7 +1352,10 @@
         "Blast radius and fleet upgrade strategy"
       ],
       "followUps": [
-        "During an incident an engineer must hot-fix a ConfigMap directly. How does your GitOps setup handle that?"
+        {
+          "question": "During an incident an engineer must hot-fix a ConfigMap directly. How does your GitOps setup handle that?",
+          "answer": "**Allow it, make it visible, and bring it into Git within the hour.**\n\nIf self-healing is on, Argo CD undoes the change within minutes, in the middle of an incident. So:\n\n1. **Pause it** for this one app: switch off automatic sync in Argo CD (if an ApplicationSet manages it, there too). Give a reason in the incident channel.\n2. Change it: `kubectl edit configmap …`, and remember that pods only read it again after a restart.\n3. **Right away, a pull request** with the same content. One reviewer is enough in an emergency, later discussion is fine.\n4. Merge → Argo shows \"synced\" → switch automatic on again.\n\nAs safety: an alarm if an app has been paused for more than 2 hours, and access through a time-limited emergency role that's logged.\n\nBetter still: make the Git way so fast that nobody needs the other. If a merge is live in 2 minutes, editing by hand is hardly quicker."
+        }
       ],
       "redFlags": [
         "Both tools managing the same resources",
@@ -1231,7 +1387,10 @@
         "Chargeback and self-service platform UX"
       ],
       "followUps": [
-        "Two teams both claim their training job is urgent and the cluster is full. How should the platform decide?"
+        {
+          "question": "Two teams both claim their training job is urgent and the cluster is full. How should the platform decide?",
+          "answer": "**The rules decide, made before anyone was in a hurry. Not who shouts loudest, and not the platform team at night.**\n\n1. **Each team has a guaranteed share** (quota). Within it, nobody needs to ask.\n2. Free capacity may be *borrowed*, but is taken back when the owner needs it. Jobs must save their state regularly.\n3. **Three levels with clear meanings:** production > deadline > normal. \"Deadline\" needs a date and a sponsor, and each team only has, say, 500 GPU hours of it per quarter. If it costs something, it's used honestly.\n4. Both have the same level → who has used less than their share lately goes first. A scheduler such as Kueue or Volcano can do this.\n5. Still a conflict? The two *leads* decide within an hour, with the facts: how long, what does a delay cost? The platform provides the numbers.\n\nOften there's another way: does it need 64 cards, or do 32 for longer do? Rent for two days?\n\nRecord how often it happens: frequently means too few cards, and that's an argument for buying."
+        }
       ],
       "redFlags": [
         "First-come-first-served GPUs with no quotas",
@@ -1260,7 +1419,10 @@
         "SSO and MFA for humans"
       ],
       "followUps": [
-        "An access key was committed to a public repo. What do you do in the first 15 minutes?"
+        {
+          "question": "An access key was committed to a public repo. What do you do in the first 15 minutes?",
+          "answer": "**Make it useless, check what was done with it, then clean up.** Bots find it within minutes.\n\n- **0 to 5:** deactivate the key in IAM (deactivating can be undone, deleting can't). If production depends on it: new key first, put it in, then immediately the old one off.\n- **5 to 10:** the key may already have been used to get *temporary* credentials, which stay valid for hours! So attach a rule to the user that denies sessions from before now (`aws:TokenIssueTime`).\n- **10 to 15:** CloudTrail: what has this key done? Look for new users, new keys, roles, machines in **all** regions.\n- Tell the security team, open an incident.\n\nAfterwards: remove it from the Git history, look at the bill, and note what this key was *able* to do.\n\nAnd the real cure: no key at all. Roles for services, SSO for people, OIDC for CI. What doesn't exist can't be committed."
+        }
       ],
       "redFlags": [
         "Using one admin access key for all services",
@@ -1288,7 +1450,10 @@
         "Bucket policy as an extra deny layer"
       ],
       "followUps": [
-        "A presigned download link was shared publicly. How do you limit the damage?"
+        {
+          "question": "A presigned download link was shared publicly. How do you limit the damage?",
+          "answer": "**By making the link worth little: short life, one file, and revocable if needed.**\n\n1. **Short life:** 60 seconds to 5 minutes. It's only created when someone clicks, after checking the rights, and isn't put into emails. In emails, link to *your* page instead, which asks for a login.\n2. Only **one file, only reading**, and `Content-Disposition: attachment`.\n3. Note that it can't live longer than the credentials that signed it.\n\nIf one is out there already:\n- Wait, if it's nearly expired.\n- Otherwise move the file to another name: the link leads nowhere at once. Or take the right away from the role that signed it, which also affects all others.\n- Look in the access log who fetched it.\n\nFor very sensitive things: CloudFront with signed **cookies**, tied to the session, or deliver through the server after all. And a watermark with the user's name discourages passing on."
+        }
       ],
       "redFlags": [
         "Making the bucket public with hard-to-guess names",
@@ -1316,7 +1481,10 @@
         "Each step independently reversible"
       ],
       "followUps": [
-        "How would you split one table into two the same way?"
+        {
+          "question": "How would you split one table into two the same way?",
+          "answer": "**The same steps: create, write to both, copy, compare, read new, remove old.** Example: addresses move from `users` to `user_addresses`.\n\n1. Create the new table, empty.\n2. Code **writes both in one transaction**. Still reads the old.\n3. Copy old rows in groups of 1,000, with `ON CONFLICT DO NOTHING`, so that newer ones aren't overwritten.\n4. **Compare:** how many rows differ? Read both for 1% of requests and log differences. Only continue at 0.\n5. Read the new one, by flag, 1% → 100%. Go on writing both: the way back is open.\n6. Stop writing the old. A week later, remove the columns.\n\nWhat's different from renaming: one row can become *several*. So decide beforehand what's the main address, and who creates the IDs.\n\nIf not all writing goes through your code, use a **trigger** for step 2. And foreign keys that point to the old table need to move as well."
+        }
       ],
       "redFlags": [
         "Renaming the column in the same deploy as the code change",
@@ -1344,8 +1512,14 @@
         "Flags decouple release from deploy; clean them up"
       ],
       "followUps": [
-        "The canary passes but users in one region see errors after full rollout. How could that slip through?",
-        "How do you canary a change to a message consumer that has no request traffic?"
+        {
+          "question": "The canary passes but users in one region see errors after full rollout. How could that slip through?",
+          "answer": "**Because the average hid it, or the canary never saw that region.** Typical ways:\n\n- The canary only ran in *one* region, and the other has something different: a setting, an older database version, a missing secret.\n- The region has 3% of the traffic: 20% errors there are 0.6% overall, below the limit.\n- The rollout was too quick: the fault appears after 2 hours (cache expires, memory fills), and the canary ran for 20 minutes.\n- Only at full load: 5% of traffic didn't use up the connection pool.\n\nWhat to change:\n1. Go **region by region**, the smallest first, each with its own canary and a waiting time.\n2. Evaluate by region, version and customer group, not just in total.\n3. Compare with the *old version in the same region at the same time*.\n4. Automatic rollback per region also *after* the rollout, for 24 hours.\n5. A check that settings are the same everywhere."
+        },
+        {
+          "question": "How do you canary a change to a message consumer that has no request traffic?",
+          "answer": "**Give it a share of the messages, and measure results instead of requests.**\n\n1. **Share:** one new consumer among 10 in the same group gets about 10% of the partitions. With a queue like SQS: one of 10 workers is new.\n2. **Metrics:** errors per message, time per message, retries, number in the dead letter queue, and whether it falls behind. Each compared with the old ones.\n3. **Business check:** \"invoices created per 1,000 messages\" must be equal.\n4. Set a limit on how many may go wrong: with 20 failed messages, stop.\n\n**Shadow instead of share,** if it's risky: a second group reads *everything* but writes only to a test table. Then compare. Nothing can break. Side effects (emails!) must be switched off.\n\nWhat you need in both cases: messages may be processed twice without harm, because going back means reading some again. And both versions must understand the message format."
+        }
       ],
       "redFlags": [
         "Canary judged by someone eyeballing dashboards",
@@ -1374,7 +1548,10 @@
         "Share and look for patterns"
       ],
       "followUps": [
-        "The root cause was a teammate running the wrong command in production. How do you write that up?"
+        {
+          "question": "The root cause was a teammate running the wrong command in production. How do you write that up?",
+          "answer": "**Without a name, and with the real question: why was it possible to do this by mistake?**\n\nNot: \"Ravi ran the delete command in production.\"\nBut: \"At 14:02, a command intended for the test environment was run in production. The two terminals looked the same, and the command didn't ask for confirmation. This role had the right to delete, though it's needed about twice a year.\"\n\nFrom this you get useful measures:\n- Production terminal in red, with the name in the prompt\n- Delete rights only for a limited time, on request\n- The command shows what it's going to do and asks for the name of the database\n- Backup restored by a test every month\n\n\"Human error\" is where the investigation starts, not its result. With the same conditions, somebody else would have done it.\n\nTalk to that person beforehand, so they're not surprised by the text. Often they tell the story themselves, and that shows everybody it's safe here to admit mistakes."
+        }
       ],
       "redFlags": [
         "Naming a person as the root cause",
@@ -1404,8 +1581,14 @@
         "Verify recovery; schedule postmortem"
       ],
       "followUps": [
-        "Two senior engineers disagree on whether to fail over the database. How do you decide?",
-        "How do you avoid declaring 'resolved' too early?"
+        {
+          "question": "Two senior engineers disagree on whether to fail over the database. How do you decide?",
+          "answer": "**I listen briefly, ask three questions, then decide. Discussing for 20 minutes is worse than a somewhat poorer decision.**\n\n1. \"One minute each: what do you suggest, and what's the worst that can happen?\"\n2. \"What can we **undo**?\" Often the cautious step can be done first: allow reading only, or restart one node.\n3. \"How long until we know whether it works?\"\n\nThen: \"We'll try X until 14:20. If the error rate isn't below 5% by then, we fail over. Asha, you prepare the failover now. Is there any reason why we *can't* do this?\"\n\nSo both plans are in progress, with a time at which we switch. And whoever was overruled has an important task.\n\nOne exception: if there's a danger of **losing data**, the person who knows the database best has a veto, and we go more slowly.\n\nI write down the decision and reason with the time. The discussion about who was right belongs in the postmortem."
+        },
+        {
+          "question": "How do you avoid declaring 'resolved' too early?",
+          "answer": "**With fixed criteria rather than the feeling that it looks good again:**\n\n1. **The customer's view is normal:** orders per minute as on any Tuesday at this time, not just \"error rate is low\". (If nobody's getting through, there are no errors either!)\n2. **For 30 minutes**, or through the next peak if load was the cause.\n3. **The cause is understood or safely blocked.** \"It went away by itself\" isn't resolved, just \"under observation\".\n4. **The backlog is cleared:** queues empty, failed jobs repeated, caches warm.\n5. Temporary measures are noted: what's still switched off, and who switches it on when?\n\nSo there are two steps: first **\"fixed, we're monitoring\"**, then **\"resolved\"**. A status page that says \"resolved\" twice costs more trust than half an hour longer.\n\nWhen closing: say who watches until tomorrow, and when the postmortem is."
+        }
       ],
       "redFlags": [
         "Commander deep in the logs while no one coordinates",
@@ -1435,7 +1618,10 @@
         "Track duration as a metric"
       ],
       "followUps": [
-        "A cache made the build fast but sometimes produces wrong results. What's likely wrong?"
+        {
+          "question": "A cache made the build fast but sometimes produces wrong results. What's likely wrong?",
+          "answer": "**The key of the cache doesn't contain everything that influences the result.** So it says \"same as before\", though something has changed.\n\nFrequently missing:\n- The **version** of Node, the compiler or the operating system\n- **Environment variables** read during the build (`API_URL`)\n- The lock file, or settings higher up (`tsconfig.base.json`)\n- A **generated** file, or another package in the monorepo\n- A restore rule that's too generous: `restore-keys: npm-` takes *any* old one\n\nOr the result itself isn't clean: one build left files behind, and the next finds them.\n\nHow to proceed:\n1. Build without cache, compare the result. Different? Then proven.\n2. Put everything missing into the key. Tools such as Turborepo or Bazel list the inputs; strict mode reports undeclared variables.\n3. Cache *downloads* rather than `node_modules`: safer, nearly as fast.\n4. Release builds run without cache, or each night as a comparison.\n\nA cache that's sometimes wrong is worse than none: nobody trusts red or green any more."
+        }
       ],
       "redFlags": [
         "Disabling tests to save time",
@@ -1463,8 +1649,14 @@
         "Pin actions; protect workflow files; no fork deploys"
       ],
       "followUps": [
-        "How would someone abuse a trust policy that only checks the audience?",
-        "How do you do the same for a Kubernetes cluster or GCP?"
+        {
+          "question": "How would someone abuse a trust policy that only checks the audience?",
+          "answer": "**With any repository on GitHub, their own included.** The audience is the same for everybody (`sts.amazonaws.com`). If the rule only checks that, an attacker writes a workflow in *their* repository, gets a genuine GitHub token, and AWS accepts it.\n\nWhat's missing is the condition on **who**:\n\n```json\n\"Condition\": {\n  \"StringEquals\": {\n    \"token.actions.githubusercontent.com:aud\": \"sts.amazonaws.com\",\n    \"token.actions.githubusercontent.com:sub\": \"repo:acme/shop:environment:production\"\n  }\n}\n```\n\nOther gaps:\n- `repo:acme/*`: every repository of the company, even the test one to which trainees have access.\n- `repo:acme/shop:*`: every branch, and pull requests too. So anyone who can push a branch deploys to production.\n\nBest: bind it to an **environment** with required approval. And one role per purpose: the one for pull requests may only read."
+        },
+        {
+          "question": "How do you do the same for a Kubernetes cluster or GCP?",
+          "answer": "**The same principle everywhere: the platform trusts GitHub's signature and checks repository and branch.**\n\n**Google Cloud:** Workload Identity Federation. You create a pool with a provider for GitHub, and *must* set a condition: `assertion.repository == 'acme/shop'`. Then the right is given to this identity, with or without a service account in between. In the workflow: `google-github-actions/auth`.\n\n**Kubernetes:** the cluster itself can accept OIDC tokens (structured authentication configuration): issuer = GitHub, user name = the `sub`. Then a normal RBAC rule for that name in one namespace. With EKS or GKE, it's easier through the cloud role from above.\n\n**Better for Kubernetes:** don't give CI any access at all. With GitOps, CI only changes a file in Git, and Argo CD *in* the cluster fetches it. So no key for the cluster exists outside.\n\nIn all cases, the token lives for minutes, and the log shows which workflow used it."
+        }
       ],
       "redFlags": [
         "Storing AWS access keys as repository secrets",
@@ -1494,8 +1686,14 @@
         "Low-traffic caveats"
       ],
       "followUps": [
-        "How would you write the SLI for latency rather than availability?",
-        "The page fires during a dependency's outage you can't fix. Should it still page?"
+        {
+          "question": "How would you write the SLI for latency rather than availability?",
+          "answer": "**Count good requests here too: \"faster than X\", divided by all.** Not an average and not the p95, because those can't be added up over time.\n\n> 99% of searches are answered in under 400 ms, over 30 days.\n\n```promql\nsum(rate(http_request_duration_seconds_bucket{route=\"/search\", le=\"0.4\"}[1h]))\n/\nsum(rate(http_request_duration_seconds_count{route=\"/search\"}[1h]))\n```\n\nThere must be a histogram bucket at **exactly** 0.4, or the number is estimated or missing.\n\n1 minus this is the share of bad ones, and then the same burn-rate alerts work as for availability: budget 1%.\n\nTo decide:\n- Measured where? At the load balancer it also includes queuing, so it's closer to the user.\n- Do errors count? Quick errors mustn't look \"fast and good\": count successful ones only.\n- Perhaps two limits: 90% under 200 ms, 99% under 1 s.\n- Leave out things that are always slow, such as export, or give them their own target."
+        },
+        {
+          "question": "The page fires during a dependency's outage you can't fix. Should it still page?",
+          "answer": "**Yes, if users are affected. It's the customer's problem, whoever is at fault.** But there must be something that the person woken can *do*:\n\n- Switch to the second provider, or turn the function off with a clear message.\n- Put orders in a queue, rather than losing them.\n- Status page, and a ticket with the supplier.\n\nIf there's truly nothing to do, then it shouldn't wake anybody: a ticket and an automatic note on the status page are enough. Better, automate the reaction: circuit breaker, fallback.\n\nIn addition, the message should say at once where to look: \"checkout is burning budget, 96% of the errors come from PayProvider\". This saves 20 minutes.\n\nDoes it use up *our* budget? Yes. Then the number shows honestly that this dependency is too unreliable for our promise: a reason for a second provider or a lower target. Leaving it out makes the chart prettier, and the customers no happier."
+        }
       ],
       "redFlags": [
         "Static error-rate thresholds unrelated to the SLO",
@@ -1525,8 +1723,14 @@
         "Outcome reporting and staged expansion"
       ],
       "followUps": [
-        "A product team refuses to pause features after exhausting its budget. What do you do?",
-        "How do you set an SLO for a service with no historical data?"
+        {
+          "question": "A product team refuses to pause features after exhausting its budget. What do you do?",
+          "answer": "**Look at the reason first, then apply what was agreed, with the person who agreed to it.**\n\n1. Talk: \"We've used 140% of the budget. What's the pressure?\" Often there's a date that really matters, such as a contract or a law.\n2. Show the consequences in their words: \"We lost about 3,200 orders. With the same pace, the next failure comes within three weeks.\"\n3. Offer something between all and nothing: two people work on the two main causes, the rest goes on. Releases only with a canary and not on Fridays.\n4. **If they still refuse:** the rule decides, not me. It was signed by the head of product; so that person makes the exception, in writing, with an end date. That's legitimate. Ignoring it silently isn't.\n5. If exceptions happen every time, the target is wrong. Then change it honestly.\n\nAs SRE, we have one lever as well: a service that's permanently over budget goes back to the team's own on-call. That's agreed in advance, not used as a threat."
+        },
+        {
+          "question": "How do you set an SLO for a service with no historical data?",
+          "answer": "**Begin with a guess that can be corrected, and measure from day one.**\n\n1. **What do users need?** \"Opens in 2 seconds\" for a shop; \"ready by 7 a.m.\" for a nightly report.\n2. **What can the parts beneath do?** Database 99.95%, login 99.9%: together about 99.85%. You can't promise more.\n3. **Look at similar services** in the house.\n4. Set a *preliminary* one: 99.5%, marked as such, no consequences for now.\n5. Load test and first weeks: what's really happening?\n6. After 4 to 6 weeks: confirm or change, with product.\n\nRather begin low: raising it pleases everybody, lowering it looks like a failure.\n\nWith little traffic, percentages aren't useful: at 200 requests a day, one error is 0.5%. Then use a test request each minute, or count \"bad minutes\", or look over 90 days.\n\nGive customers a contract value (SLA) only later, and lower than the internal one."
+        }
       ],
       "redFlags": [
         "Adding more alerts to catch customer-found incidents",
@@ -1556,8 +1760,14 @@
         "No secrets in values"
       ],
       "followUps": [
-        "With Argo CD, who does the rollback: Helm or Git?",
-        "How would you test a chart in CI?"
+        {
+          "question": "With Argo CD, who does the rollback: Helm or Git?",
+          "answer": "**Git. With Argo CD, Helm only produces the text; it doesn't install anything.** Argo runs the equivalent of `helm template` and applies the result. So `helm list` is empty, and `helm rollback` doesn't know of anything.\n\nGoing back therefore means: revert the commit, Argo applies the old state. That's the clean way, since Git and cluster agree.\n\nIf it has to be *immediate*: `argocd app rollback` goes to an earlier state. This only works with automatic sync switched off; otherwise Argo puts the new one back at once. Then repair Git right after.\n\nTo know:\n- Helm **hooks** are translated by Argo: `pre-upgrade` becomes `PreSync`. Most work, not all.\n- Templates with random values (`randAlphaNum`) give something new at each run: always \"OutOfSync\".\n- Database migrations aren't undone by either. They must suit the old version anyway."
+        },
+        {
+          "question": "How would you test a chart in CI?",
+          "answer": "**In four steps, from cheap to expensive:**\n\n1. **Form:** `helm lint --strict`, and a `values.schema.json` that rejects wrong settings.\n2. **Result:** `helm template` for *each* environment's values, then:\n   - `kubeconform`: is it valid for our Kubernetes version?\n   - Rules (Kyverno, Conftest): limits set? not as root?\n   - Show the **difference** from `main` in the pull request. That's what people really read.\n3. **Unit tests** with `helm-unittest` for the logic: \"if `ingress.enabled=false`, there's no Ingress\".\n4. **Really install** in a small cluster (kind) in CI: `ct install`, wait until ready, `helm test`. And important: **upgrade** from the last released version to the new one. Many faults appear only here, such as fields that can't be changed (`selector`).\n\nSteps 1 to 3 take seconds and run every time. Step 4 takes minutes, for changes to the chart."
+        }
       ],
       "redFlags": [
         "Upgrading without waiting for pods",
@@ -1586,8 +1796,14 @@
         "High-cardinality values go on spans, not metric labels"
       ],
       "followUps": [
-        "A trace stops at the message queue. How do you fix it?",
-        "How would you get logs, metrics and traces to link to each other in Grafana?"
+        {
+          "question": "A trace stops at the message queue. How do you fix it?",
+          "answer": "**The connection has to travel in the message, just as it does in the HTTP header.**\n\nThe sender puts the trace ID into the message headers (`traceparent`), and the receiver continues from there:\n\n```ts\n// sender\nconst headers: Record<string, string> = {};\npropagation.inject(context.active(), headers);\nawait producer.send({ topic, messages: [{ value, headers }] });\n\n// receiver: header values may arrive as Buffers\nconst parent = propagation.extract(context.active(), toStrings(msg.headers));\ntracer.startActiveSpan(\"process order\", { kind: SpanKind.CONSUMER }, parent, async (span) => {\n  try { await handle(msg); } finally { span.end(); }\n});\n```\n\nFor Kafka, RabbitMQ and SQS, ready-made instrumentation usually does that. So check first: is it active on **both** sides? Does something in between drop the headers?\n\nIf one receiver processes 100 messages at once, there isn't *one* parent. Then use **links** to the 100 traces.\n\nIt's also useful to measure the waiting time in the queue: often it's the largest part, and otherwise it appears as a gap."
+        },
+        {
+          "question": "How would you get logs, metrics and traces to link to each other in Grafana?",
+          "answer": "**They need the same three labels everywhere: service name, environment, and the trace ID.**\n\n1. **Logs → trace:** write `trace_id` into each log line (the OpenTelemetry integration of your logger does it). In Grafana, set a \"derived field\" in Loki: the ID becomes a link to Tempo.\n2. **Metric → trace:** *exemplars*: the histogram stores an example trace ID with some values. In the graph they're small dots: click on the slow one and you see that exact request.\n3. **Trace → logs:** \"Trace to logs\" in the Tempo data source: opens the logs of the same service and time span.\n4. **Trace → metrics:** similar, by service name.\n\nThe condition is that `service.name` is called the same in all three. If it says `checkout` in one and `checkout-svc` in another, nothing connects. So set it once, centrally (`OTEL_SERVICE_NAME`, or in the Collector).\n\nThe path in an emergency: alarm → graph → dot → trace → log line. Two minutes instead of twenty."
+        }
       ],
       "redFlags": [
         "Keeping 100% of traces at high volume",
@@ -1616,8 +1832,14 @@
         "Ambient mode avoids sidecars"
       ],
       "followUps": [
-        "After enabling strict mTLS, a health check starts failing. Why?",
-        "How is this different from an API gateway?"
+        {
+          "question": "After enabling strict mTLS, a health check starts failing. Why?",
+          "answer": "**Because the kubelet that asks isn't part of the mesh, so it has no certificate.** In strict mode, the sidecar refuses everything without mTLS. The check fails, and the pod is restarted, though it's healthy.\n\nIstio normally handles this: it redirects HTTP probes to its own agent. So if it fails, look for:\n- This rewriting is switched off (`rewriteAppHTTPProbers: false`).\n- The check comes from **outside**: a cloud load balancer or monitoring speaks plain HTTP. This one isn't rewritten.\n- The app only listens on `127.0.0.1` or on another port.\n\nSolutions:\n1. Switch the rewriting on.\n2. Give the health port an exception: `portLevelMtls: { 8081: { mode: PERMISSIVE } }`, and show nothing on it but \"ok\".\n3. For the load balancer: let it check the ingress gateway rather than the pods.\n\nAnd in general: introduce it as `PERMISSIVE` first, look in the metrics for who's still speaking without mTLS, and only then make it strict, one namespace at a time."
+        },
+        {
+          "question": "How is this different from an API gateway?",
+          "answer": "**The gateway stands at the front door, the mesh is between the rooms.**\n\n| | API gateway | Service mesh |\n|---|---|---|\n| Traffic | From outside in | Between services |\n| Knows | Customers, API keys, plans | Services and their certificates |\n| Does | Login, rate limit per customer, versions, docs | mTLS, retries, traffic splitting, metrics |\n| Where | One central place | Beside every pod or on every node |\n\nThey overlap: both can route, limit and measure. Many meshes bring their own entrance (Istio Gateway), which is enough for simple cases.\n\nOrder: nearly everyone needs something at the entrance first. A mesh comes much later, if at all: for a requirement such as \"everything encrypted internally\", or with many services in several languages.\n\nA common mistake is sending *internal* calls out and back in through the gateway: slower, and it becomes a bottleneck for everything."
+        }
       ],
       "redFlags": [
         "'Microservices need a mesh'",
@@ -1646,8 +1868,14 @@
         "Be honest about what you'd check"
       ],
       "followUps": [
-        "Should a company run on two clouds at once? Why, or why not?",
-        "How would you give a GitHub Actions job access to Google Cloud without a key?"
+        {
+          "question": "Should a company run on two clouds at once? Why, or why not?",
+          "answer": "**Usually not, though individual services from elsewhere are fine.**\n\n**Against it:** you need two sets of knowledge, networks, rights and monitoring. You can only use what both have, so you miss the best of each. Traffic between them is expensive. And it's often *less* reliable: if a request needs both, either can break it.\n\n**Good reasons:**\n- A law or a large customer demands it.\n- A company was bought that's on the other one.\n- One service is clearly better there: BigQuery, or GPUs that are available.\n\nIn these cases: each system lives *entirely* on one side, with a clear interface between.\n\n\"Against lock-in\" is the most frequent reason and the weakest. Cheaper: containers, Postgres, Terraform, and keeping a copy of the data somewhere else. Then moving takes months, not years, and you only pay if it ever happens.\n\nAgainst failures, two *regions* at one provider achieve much more."
+        },
+        {
+          "question": "How would you give a GitHub Actions job access to Google Cloud without a key?",
+          "answer": "**With Workload Identity Federation: Google trusts GitHub's signed token and gives a short-lived one in return.**\n\n1. Create a pool and a provider with issuer `https://token.actions.githubusercontent.com`.\n2. **Set the condition, or anyone on GitHub could get in:**\n   `assertion.repository == 'acme/shop' && assertion.ref == 'refs/heads/main'`\n3. Give this identity just the role it needs.\n\n```yaml\npermissions:\n  id-token: write\n  contents: read\nsteps:\n  - uses: google-github-actions/auth@v3\n    with:\n      workload_identity_provider: projects/123/locations/global/workloadIdentityPools/gh/providers/shop\n      service_account: deployer@acme-prod.iam.gserviceaccount.com\n  - run: gcloud run deploy shop --image \"$IMAGE\" --region asia-south1\n```\n\n`id-token: write` is the line people forget. The result is valid for an hour at most.\n\nIt's the same idea as the IAM role with OIDC on AWS and federated credentials on Azure."
+        }
       ],
       "redFlags": [
         "Claiming they're all identical",
@@ -1676,8 +1904,14 @@
         "--check, serial and vault"
       ],
       "followUps": [
-        "How do you roll a change out to 200 servers without breaking all of them?",
-        "Why might you bake a machine image instead?"
+        {
+          "question": "How do you roll a change out to 200 servers without breaking all of them?",
+          "answer": "**In groups, with a check after each one, and stop at the first problem.**\n\n```yaml\n- hosts: web\n  serial: [1, \"10%\", \"25%\"]        # first one, then 20, then 50 at a time\n  max_fail_percentage: 5\n  pre_tasks:\n    - name: Take out of the load balancer\n      # …\n  roles: [app]\n  post_tasks:\n    - name: Wait until it answers\n      ansible.builtin.uri: { url: \"http://localhost:8080/healthz\" }\n      register: r\n      retries: 10\n      delay: 3\n      until: r.status == 200\n    - name: Put back\n      # …\n```\n\n- First `--check --diff`: shows what *would* change.\n- The first one is the canary. Look at it for 15 minutes before going on.\n- Not all servers of one kind at the same time: databases one by one, replicas first.\n- Have the way back ready: the old version as a parameter.\n- **Handlers** (restarts) run at the end of each group, so a faulty configuration would only be noticed there. Check the configuration beforehand: `nginx -t`."
+        },
+        {
+          "question": "Why might you bake a machine image instead?",
+          "answer": "**Because then every server is the same, tested and ready in a minute.** You build an image with everything in it (Packer, perhaps *with* Ansible), test it once, and start only copies.\n\n| | Configure on the server | Image |\n|---|---|---|\n| New server | 5 to 15 minutes | 1 to 2 minutes |\n| If a package server is down | Fails | Doesn't matter |\n| Differences over time | Creep in | None: replaced, not changed |\n| Going back | Difficult | Start the old image |\n| Small change | Seconds | New image, replace all |\n\nIt suits autoscaling and everything without its own state. For databases or 5 special machines with a long life, configuring is more practical.\n\nUsually both: the slow things (packages, agents, security settings) into the image, the few that differ per environment at start.\n\nSecrets never go into the image. And rebuild it regularly, since otherwise security updates are missing. Containers are the same idea, one size smaller."
+        }
       ],
       "redFlags": [
         "Using shell for everything",
@@ -1704,8 +1938,14 @@
         "Alert on health and user errors"
       ],
       "followUps": [
-        "Someone deleted a folder from the config repo and Argo removed production. How do you prevent that?",
-        "How do you handle secrets with GitOps?"
+        {
+          "question": "Someone deleted a folder from the config repo and Argo removed production. How do you prevent that?",
+          "answer": "**With several barriers, since a wrong delete in Git is quickly done.**\n\n1. **No automatic deletion for important things:** `prune: false`, or per resource `argocd.argoproj.io/sync-options: Prune=false` for databases, volumes and namespaces.\n2. **Argo refuses to delete everything:** with automatic sync, it doesn't sync if the result would be *empty* (`allowEmpty: false`, the default). Protects only if *all* is gone.\n3. **ApplicationSet:** `preserveResourcesOnDeletion: true`. Otherwise deleting a folder removes the app and everything in it. This is the most frequent cause.\n4. **In the pull request:** show what would be deleted in the cluster, and for production two approvals (CODEOWNERS) if it's more than 0.\n5. Finalizers deliberately: without one, deleting the Argo *app* leaves the resources running.\n\nFor the worst case: volumes with `reclaimPolicy: Retain`, and Velero backups.\n\nAnd practise it: \"delete an app in staging and get it back\". With Git it's a revert; only the data isn't in Git."
+        },
+        {
+          "question": "How do you handle secrets with GitOps?",
+          "answer": "**The secret itself never goes into Git, just a pointer or an encrypted version.**\n\n1. **External Secrets Operator** (my choice): in Git there's only \"fetch `prod/db-password` from AWS Secrets Manager\". An operator in the cluster gets it and creates the Kubernetes Secret. Rotation happens in one place, without a commit.\n2. **Sealed Secrets:** encrypted with the cluster's public key. Simple, needs no other service. But: new encryption for each cluster, and if the private key is lost, so are they. Keep a copy of it.\n3. **SOPS** with KMS: files are encrypted in Git. Argo needs a plugin for it.\n\nAlso important:\n- Pods don't notice a new value in environment variables: restart (Reloader), or mount as a file.\n- Kubernetes Secrets are only base64: switch on encryption in etcd, and limit who may read them.\n- Argo shouldn't show them in the interface: it hides `Secret`, but not a password in a ConfigMap.\n\nBest of all is having none: let pods log in to the cloud with their identity."
+        }
       ],
       "redFlags": [
         "'Synced means it's working'",

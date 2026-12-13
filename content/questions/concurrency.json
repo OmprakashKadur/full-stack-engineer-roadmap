@@ -19,7 +19,10 @@
         "DB-level fixes"
       ],
       "followUps": [
-        "How would you test for a race condition?"
+        {
+          "question": "How would you test for a race condition?",
+          "answer": "**Force the bad timing instead of hoping for it, then check a rule that must always hold.**\n\n1. **Many at once:** 100 threads take 1 from a stock of 50. Expected: exactly 50 succeed, stock 0. Never check only \"no error\".\n2. **Start together:** let all wait at a barrier, so they really collide.\n3. **Widen the gap:** put a short pause between reading and writing (a hook for tests). A fault that occurs once a million times then occurs every time.\n4. **Repeat** a thousand times.\n5. **Tools:** Go's `-race`, ThreadSanitizer for C++ and Rust, jcstress for Java. They find unprotected access even if nothing went wrong in this run.\n\nFor databases: two real connections, and step through by hand: A reads, B reads, A writes, B writes.\n\nA green test doesn't prove that it's right, only that it didn't happen. So the first means is a design where it *can't* happen: one atomic statement, or only one who writes."
+        }
       ],
       "redFlags": [
         "'Node is single-threaded so it has no race conditions'"
@@ -43,7 +46,10 @@
         "I/O-bound vs CPU-bound choice"
       ],
       "followUps": [
-        "Which would you use to speed up a CPU-heavy JSON transform in Node?"
+        {
+          "question": "Which would you use to speed up a CPU-heavy JSON transform in Node?",
+          "answer": "**Parallelism, that is, worker threads. More promises don't help, since nobody's waiting here; someone's calculating.**\n\n`async/await` helps when the program waits for a network or disk. Transforming JSON keeps the CPU busy, and JavaScript runs on one thread: ten promises would run one after another, and block all requests meanwhile.\n\n```ts\nconst pool = new Piscina({ filename: \"./transform.js\" });   // one worker per core\nconst result = await pool.run(fileName);\n```\n\nTo remember:\n- **Handing over costs:** objects are copied. For a 50 MB object, that can take longer than the work. So give the worker the *file name*, or an `ArrayBuffer` that's transferred without copying.\n- Only worth it from about 10 ms of work upwards.\n- As many workers as cores, not 100.\n- One JSON text can't easily be parsed in parallel. Split by lines (NDJSON), then you can.\n\nAlternatively move it out: a queue and a separate process."
+        }
       ],
       "redFlags": [
         "Treating the terms as synonyms"
@@ -68,7 +74,10 @@
         "In-process locks are insufficient"
       ],
       "followUps": [
-        "How would you prevent double-submitting an order from two tabs?"
+        {
+          "question": "How would you prevent double-submitting an order from two tabs?",
+          "answer": "**Give the order an ID before it's sent, and let the database accept each ID only once.**\n\n1. When the checkout page opens, the *server* creates an ID for this basket (`checkout_id`). Both tabs show the same basket, so they have the **same** ID.\n2. When sending:\n\n```sql\nINSERT INTO orders (checkout_id, user_id, total) VALUES ($1, $2, $3)\nON CONFLICT (checkout_id) DO NOTHING RETURNING id;\n```\n\n3. No row returned → the order exists already: load it and show it. The user sees \"thank you\" in both tabs, not an error.\n\nAn ID created in the browser *per click* only helps against repeated sending, not against two tabs: each would create its own.\n\nDisabling the button is nice, but only protects this one tab.\n\nThe payment provider gets the same ID as its idempotency key. And after success, the basket is marked as finished in the same transaction, so a third tab can't order it again."
+        }
       ],
       "redFlags": [
         "Believing single-threaded means no races"
@@ -95,7 +104,10 @@
         "Small critical sections"
       ],
       "followUps": [
-        "What is priority inversion?"
+        {
+          "question": "What is priority inversion?",
+          "answer": "**An important task waits for an unimportant one, because that one holds the lock, and a medium one keeps it from finishing.**\n\n- *Low* holds the lock.\n- *High* wants it and waits.\n- *Medium* needs no lock, but has priority over Low. So Low gets no CPU time, never releases the lock, and High waits for Medium.\n\nThe result: the most important task is last. It really happened on the Mars Pathfinder in 1997; the probe kept restarting until the engineers switched on the solution from Earth.\n\n**Solution: priority inheritance.** As long as High is waiting, Low gets High's priority, finishes quickly, and drops back.\n\nIn ordinary web servers, it's rarely about CPU priorities, but the same pattern occurs: a slow report job holds a row lock or a database connection that the checkout is waiting for. There the cure is: short locks, and separate pools for important and unimportant work."
+        }
       ],
       "redFlags": [
         "Holding a lock across a network call"
@@ -121,7 +133,10 @@
         "Shutdown handling"
       ],
       "followUps": [
-        "How do you shut down consumers cleanly?"
+        {
+          "question": "How do you shut down consumers cleanly?",
+          "answer": "**Take no new work, finish what's there, then stop. With a marker at the end of the queue:**\n\n```python\nSTOP = object()\n\ndef consumer(q):\n    while True:\n        item = q.get()\n        if item is STOP:\n            q.put(STOP)        # pass it on to the next consumer\n            return\n        handle(item)\n\n# shutting down\nstop_producers()               # 1. nothing new\nq.put(STOP)                    # 2. behind all remaining work\nfor t in consumers:\n    t.join(timeout=30)         # 3. wait, but not for ever\n```\n\nBecause the queue keeps its order, everything before the marker is still processed. It's passed on, so one is enough for any number of consumers.\n\nPoints to consider:\n- **Errors:** if `handle` fails, the thread must survive: `try/except` inside the loop.\n- If the time runs out, save what's left or let the broker deliver it again.\n- A producer waiting in `put` on a full queue has to wake up too.\n\nPython 3.13 has this built in: `q.shutdown()`. In Go, you close the channel."
+        }
       ],
       "redFlags": [
         "Busy-waiting with sleep loops",
@@ -148,7 +163,10 @@
         "lock_timeout"
       ],
       "followUps": [
-        "How do foreign keys contribute to unexpected locks?"
+        {
+          "question": "How do foreign keys contribute to unexpected locks?",
+          "answer": "**Inserting a child also locks the parent row, though you only see an INSERT.** With `INSERT INTO orders (customer_id = 7)`, Postgres locks customer 7 (`FOR KEY SHARE`), so that nobody deletes them in the meantime.\n\nThis lock gets along with other inserts and with normal updates of the customer. It collides with deleting, with changing the key, and with `SELECT … FOR UPDATE`.\n\nTypical deadlock:\n- A: inserts an order for customer 7 → lock on 7. Then wants to lock the customer with `FOR UPDATE`.\n- B: the same at the same moment. Both hold the light lock and wait for each other.\n\nSolutions:\n1. **Lock the parent first**, then insert the children, the same everywhere.\n2. `FOR NO KEY UPDATE` instead of `FOR UPDATE`, which suits almost every case.\n3. When deleting parents: an **index on the foreign key column**. Without it, every delete searches the whole child table, and holds its locks for a long time. Postgres doesn't create that index by itself."
+        }
       ],
       "redFlags": [
         "Raising isolation level to fix deadlocks"
@@ -173,7 +191,10 @@
         "Choose by contention level"
       ],
       "followUps": [
-        "How would you handle two users editing the same form in a web app?"
+        {
+          "question": "How would you handle two users editing the same form in a web app?",
+          "answer": "**Notice that somebody was faster, and show both versions instead of silently overwriting one.**\n\n1. The form gets a version with it: `version: 7`.\n2. When saving: `UPDATE … SET …, version = 8 WHERE id = 1 AND version = 7`.\n3. No row changed → **409 Conflict**, along with the current state.\n4. The page shows: \"Ben changed this 2 minutes ago\", and:\n   - different fields → merge automatically;\n   - the same field → show both, and the person chooses.\n   - **Never throw away what was typed.**\n\nOver HTTP, this is done with `ETag` and `If-Match`.\n\nTo avoid it in the first place: send only changed fields (`PATCH`), save field by field, or show \"Ben is editing this right now\".\n\nA hard lock (\"opened by Ben\") is bad on the web: Ben closes the laptop, and nobody can work. If you need it, then with an expiry and a way to take over.\n\nFor real simultaneous writing, such as in a document, use CRDTs."
+        }
       ],
       "redFlags": [
         "Holding DB locks while waiting for user input"
@@ -209,7 +230,10 @@
         "Efficiency vs correctness locks"
       ],
       "followUps": [
-        "How do etcd leases differ from Redis TTL locks?"
+        {
+          "question": "How do etcd leases differ from Redis TTL locks?",
+          "answer": "**Both expire by themselves. The difference is what happens if a server fails, and whether you get a number that protects you.**\n\n| | Redis with TTL | etcd lease |\n|---|---|---|\n| Copies | Usually asynchronous: if the main server dies right after granting, the replica knows nothing about it → **two owners** | Raft: only valid once a majority has saved it |\n| Extending | Write it yourself | Built in (keep-alive) |\n| Noticing the loss | Ask | Is notified (watch) |\n| Fencing number | Not included | Yes, the revision |\n| Speed | Under 1 ms | Some ms |\n\n**But neither protects from a pause:** your program stops for 20 seconds (garbage collection), the lock expires, another gets it, you wake up and go on writing. Only the *target* can prevent that: it remembers the highest number, and refuses smaller ones.\n\nSo: Redis is fine if double work is merely a waste. etcd, ZooKeeper or the database itself, if it would do damage. And best of all, make the operation safe to repeat, so no lock is needed."
+        }
       ],
       "redFlags": [
         "DEL without checking ownership",
@@ -236,7 +260,10 @@
         "Fix the pattern and verify with tests + invariants"
       ],
       "followUps": [
-        "What invariants would you monitor for a payments service?"
+        {
+          "question": "What invariants would you monitor for a payments service?",
+          "answer": "**Rules that must always be true, however the requests overlap:**\n\n1. **The sum of all entries is 0:** every debit has a credit.\n2. **Balance = sum of the entries** of that account.\n3. **No account below its limit.**\n4. **At most one successful payment per order.**\n5. **Refunded ≤ paid.**\n6. **Nothing stays in between:** no payment \"in progress\" for more than 15 minutes.\n7. **Statuses only go forwards:** never from \"paid\" back to \"open\".\n8. **Our list = the provider's list**, each day.\n\nHow: 1, 3 and 4 as rules *in the database* (constraint, unique index), so they can't be broken at all. 2 and 6 every few minutes with a query, 8 each night.\n\nAn alarm on the *first* violation, with the IDs, as here 0 is the only right number.\n\nThis helps with bugs that appear once a day: you learn of it after 5 minutes rather than from a customer after two weeks, and the logs of that moment still exist."
+        }
       ],
       "redFlags": [
         "Adding sleeps as the fix"
@@ -262,7 +289,10 @@
         "Latency and availability costs"
       ],
       "followUps": [
-        "Why do consensus clusters use an odd number of nodes?"
+        {
+          "question": "Why do consensus clusters use an odd number of nodes?",
+          "answer": "**Because decisions need a majority, and an even number adds cost without adding safety.**\n\n| Nodes | Majority | May fail |\n|---|---|---|\n| 3 | 2 | 1 |\n| 4 | 3 | **1** |\n| 5 | 3 | 2 |\n| 6 | 4 | **2** |\n\n4 tolerate no more failures than 3. But there's one more that can break, and each write must wait for one more confirmation.\n\nWith a split down the middle, it gets even worse: 4 nodes divide 2 to 2, neither side has a majority, and *everything* stops. With 5, one side always has 3.\n\nIn practice: 3 for most, 5 if one may fail *during* maintenance. 7 hardly ever, since writing gets slower. Put them in three different zones; 3 nodes in 2 zones don't survive the loss of the larger one.\n\nTo serve more reads, add nodes that don't vote (learners)."
+        }
       ],
       "redFlags": [
         "Rolling your own leader election with heartbeats and timestamps"
@@ -289,7 +319,10 @@
         "Node worker_threads and cluster"
       ],
       "followUps": [
-        "Your Python service resizes images in a thread pool and CPU stays at 100% of one core. Why, and what do you change?"
+        {
+          "question": "Your Python service resizes images in a thread pool and CPU stays at 100% of one core. Why, and what do you change?",
+          "answer": "**Because of the GIL: only one thread runs Python code at a time, so ten threads share one core.**\n\nSolution: **processes**, as each has its own Python and its own GIL:\n\n```python\nfrom concurrent.futures import ProcessPoolExecutor\n\ndef make_thumbnail(path: str) -> str: ...\n\nif __name__ == \"__main__\":\n    with ProcessPoolExecutor() as pool:             # as many as cores\n        for out in pool.map(make_thumbnail, paths, chunksize=8):\n            print(out)\n```\n\nPass the *path*, not the image: everything that's handed over gets copied.\n\nBut look closely first: libraries such as Pillow and OpenCV **release the GIL** while calculating in C. Then threads do use several cores. If you still see only one, the time goes into your own Python code, such as a loop over pixels. Then the first step is to replace the loop with a library call: that alone often makes it 50 times faster.\n\n`py-spy top --gil` shows who's holding it.\n\nIn a web service, this belongs in a queue with workers of its own, so requests stay quick. A Python build without the GIL is another way, if your libraries support it."
+        }
       ],
       "redFlags": [
         "Saying threads have separate memory",
@@ -328,7 +361,10 @@
         "Unbounded Promise.all risk"
       ],
       "followUps": [
-        "How would you add a 300 ms timeout to the recommendations call only?"
+        {
+          "question": "How would you add a 300 ms timeout to the recommendations call only?",
+          "answer": "**Give just that one a time limit and a replacement, so that the rest isn't affected:**\n\n```ts\nconst [user, orders, recs] = await Promise.all([\n  getUser(id),\n  getOrders(id),\n  getRecommendations(id, { signal: AbortSignal.timeout(300) }).catch(() => []),\n]);\n```\n\n- `AbortSignal.timeout(300)` really ends the request, and doesn't just ignore it. `getRecommendations` must pass it on to `fetch`.\n- `.catch(() => [])` turns *any* fault there into an empty list. So `Promise.all` doesn't fail because of it.\n- User and orders remain required: if those fail, the page should fail.\n\nCount how often the replacement is used (a metric, not only silence), otherwise the recommendations could be broken for weeks without anyone noticing.\n\nWith `Promise.race` against a timer, the request would go on in the background and take up connections.\n\nEven better for the user: send the page at once, and stream the recommendations later (`<Suspense>`)."
+        }
       ],
       "redFlags": [
         "Awaiting independent calls sequentially",
@@ -356,7 +392,10 @@
         "Prefer dependency injection"
       ],
       "followUps": [
-        "Your singleton holds a cache that many threads update. Is the singleton pattern enough to make that safe?"
+        {
+          "question": "Your singleton holds a cache that many threads update. Is the singleton pattern enough to make that safe?",
+          "answer": "**No. The pattern only guarantees that there's *one* object. What happens inside is a separate question.**\n\nIf 50 threads change an ordinary `HashMap` in this singleton, entries get lost, or worse. So:\n\n- **Use a data structure made for it:** `ConcurrentHashMap`.\n- **Combined steps** must be *one* call. This is wrong even with a safe map:\n\n```java\nif (!cache.containsKey(k)) cache.put(k, load(k));   // two threads both load\n\ncache.computeIfAbsent(k, this::load);               // right: only once per key\n```\n\n- **The contents** too: if the value is a list that's changed, the map doesn't protect it. Store unchangeable objects.\n- A limit on size, or it's a memory leak: take Caffeine.\n\nWith `synchronized` around everything it would be right, but all threads wait for each other, even for different keys.\n\nSingletons with changeable state are also awkward in tests, since one influences the next. Better: create one object at the start and pass it to whoever needs it."
+        }
       ],
       "redFlags": [
         "synchronized on every call without discussing cost",
@@ -396,7 +435,10 @@
         "Language specifics: Python lock, JS Atomics"
       ],
       "followUps": [
-        "When does an AtomicInteger-based counter perform worse than a lock?"
+        {
+          "question": "When does an AtomicInteger-based counter perform worse than a lock?",
+          "answer": "**When many threads write to the same number at the same time.** Each tries: read, calculate, \"replace, if still unchanged\". With 64 threads, one wins, and 63 try again. That's calculating in vain, and the memory line travels from core to core each time.\n\nWith a lock, the losers go to sleep instead of using CPU.\n\nBut for a *counter*, neither is the best answer:\n\n```java\nLongAdder hits = new LongAdder();\nhits.increment();          // spread over several cells\nlong total = hits.sum();   // add them up when reading\n```\n\n`LongAdder` gives threads their own cells, so they hardly get in each other's way. Reading is somewhat slower, and not exact to the moment: perfect for statistics.\n\nIt doesn't suit numbers where the exact value decides, for example \"give out ticket number 42\".\n\nAnd if *two* values have to change together, an atomic number isn't enough. Then a lock, or an unchangeable object behind an `AtomicReference`."
+        }
       ],
       "redFlags": [
         "Synchronising a builder instead of not sharing it",
@@ -435,7 +477,10 @@
         "Fail-fast vs collect errors; retries and rate limits"
       ],
       "followUps": [
-        "The API also allows only 50 requests per second. How do you add that?"
+        {
+          "question": "The API also allows only 50 requests per second. How do you add that?",
+          "answer": "**A second brake: before each start, take a place in time. One every 20 milliseconds.**\n\n```ts\nfunction rateLimiter(perSecond: number) {\n  const gap = 1000 / perSecond;\n  let next = 0;\n  return async () => {\n    const now = Date.now();\n    const at = Math.max(now, next);\n    next = at + gap;                       // no await in between: no race\n    if (at > now) await new Promise((r) => setTimeout(r, at - now));\n  };\n}\n\nconst slot = rateLimiter(50);\nawait mapLimit(items, 10, async (item) => { await slot(); return callApi(item); });\n```\n\nBoth are needed: 10 at the same time protects *their* capacity, 50 per second is the rule. If a call takes 100 ms, 10 workers would do 100 per second, so the second brake takes effect. At 500 ms, it's only 20, and the first one does.\n\n5,000 items then take at least 100 seconds.\n\nEvenly spaced is gentler than 50 at once and then waiting. Set it slightly below the limit (45), and still handle 429 with `Retry-After`. With several servers, the counter belongs in Redis."
+        }
       ],
       "redFlags": [
         "Promise.all over all items",
@@ -472,7 +517,10 @@
         "Retry at one layer; circuit breakers"
       ],
       "followUps": [
-        "Three services each retry 3 times. How many calls can one user request cause at the bottom service?"
+        {
+          "question": "Three services each retry 3 times. How many calls can one user request cause at the bottom service?",
+          "answer": "**Up to 27, or even 64, depending on how you count: the tries multiply.**\n\nIf each one makes 3 *attempts*: A → B 3 times, each B → C 3 times, each C → D 3 times: 3 × 3 × 3 = **27**. With 3 *additional* retries after the first (4 attempts): 4 × 4 × 4 = 64.\n\nAnd this happens just when D is already overloaded. So it gets 27 times the load and can't recover: a retry storm.\n\nWhat helps:\n1. **Only one level repeats**, usually the one directly above the faulty one, or the outermost. The others pass on the error.\n2. **Retry budget:** at most 10% additional requests. If more fail, stop trying.\n3. **Circuit breaker:** after many failures, don't even ask for 30 seconds.\n4. Say \"don't repeat\" along with the error, so the level above knows.\n5. **Pass on the remaining time:** if the user has gone after 2 seconds, nobody should try any more.\n\nTo find it: in the trace, you see the same call many times under one request."
+        }
       ],
       "redFlags": [
         "Retrying every error including 400s",
@@ -510,7 +558,10 @@
         "Pool sizing; nested-submit deadlock"
       ],
       "followUps": [
-        "Add a `map(fn, items)` method that returns results in order, and a timeout per task."
+        {
+          "question": "Add a `map(fn, items)` method that returns results in order, and a timeout per task.",
+          "answer": "```python\ndef map(self, fn, items, timeout=None):\n    futures = [self.submit(fn, item) for item in items]\n    try:\n        return [f.result(timeout=timeout) for f in futures]\n    except BaseException:\n        for f in futures:\n            f.cancel()             # those that haven't started yet\n        raise\n```\n\nThe order is right by itself, since we go through the list of futures and not by who finishes first.\n\n**The timeout is the tricky part.** Here it only means \"I won't wait any longer\". The thread *goes on working*, because in Python nobody can stop a thread from outside. If it hangs for ever, this worker is lost, and after 4 of those the whole pool is.\n\nReal ways out:\n- The task itself respects a limit: `requests.get(url, timeout=5)`, or it checks an `Event` regularly.\n- **Processes** rather than threads: those can be ended.\n\nAlso, the time counts from waiting for it, not from its start. So a task could have run longer. If it must be exact, note the start time in the worker.\n\nWith a million items, don't submit everything at once; go in portions."
+        }
       ],
       "redFlags": [
         "Busy-waiting workers polling an empty list",
@@ -545,7 +596,10 @@
         "Thread dumps for diagnosis"
       ],
       "followUps": [
-        "How would you detect a deadlock in a running production JVM or Python service?"
+        {
+          "question": "How would you detect a deadlock in a running production JVM or Python service?",
+          "answer": "**Look at what each thread is holding and what it's waiting for. The tools do it without stopping the program.**\n\n**Java:**\n```bash\njcmd <pid> Thread.print\n```\nAt the end it says \"Found one Java-level deadlock\", with both threads, the locks and the line. `ThreadMXBean.findDeadlockedThreads()` does this in the program, as a check every minute with an alarm.\n\n**Python:**\n```bash\npy-spy dump --pid <pid>\n```\nShows where each thread is. Two in `lock.acquire` in different functions: suspicious. Without additional tools: `faulthandler.register(signal.SIGUSR1)`, then `kill -USR1` prints all stacks.\n\n**Signs from outside:** CPU near 0, requests aren't finished, all threads of the pool busy. (With CPU at 100%, it's more likely an endless loop or a livelock.)\n\n**Databases** find it themselves: Postgres ends one after a second and writes it to the log.\n\nTo limit the damage: `tryLock` with a time limit and an error message, rather than waiting for ever. Take the dump *before* you restart, or the proof is gone."
+        }
       ],
       "redFlags": [
         "Fixing it with sleep() calls",
@@ -573,7 +627,10 @@
         "Microtask starvation"
       ],
       "followUps": [
-        "Where does `setImmediate` print relative to `setTimeout(…, 0)` in the main module, and why is that non-deterministic?"
+        {
+          "question": "Where does `setImmediate` print relative to `setTimeout(…, 0)` in the main module, and why is that non-deterministic?",
+          "answer": "**Either may come first, as it depends on how fast the process started.**\n\n`setTimeout(…, 0)` really means 1 millisecond. When the event loop begins its first round, it checks: has 1 ms passed already?\n- Yes (start was slow): timeout first, then immediate.\n- No: the timer phase does nothing, then comes the check phase with `setImmediate`, and the timeout in the *next* round.\n\nThat's why the same script sometimes prints one and sometimes the other.\n\n**Inside an I/O callback it's certain:**\n\n```js\nfs.readFile(file, () => {\n  setTimeout(() => console.log(\"timeout\"), 0);\n  setImmediate(() => console.log(\"immediate\"));\n});\n// always: immediate, timeout\n```\n\nBecause we're in the poll phase, and *after* it comes check; the timers only come in the next round.\n\nIn practice: never rely on the order between the two. Use `setImmediate` for \"go on soon, but let others have a turn first\"."
+        }
       ],
       "redFlags": [
         "Saying setTimeout(…, 0) runs immediately",
@@ -602,7 +659,10 @@
         "Database constraints when gates are distributed"
       ],
       "followUps": [
-        "Add reservations: a truck can book two spots 10 minutes ahead. What changes?"
+        {
+          "question": "Add reservations: a truck can book two spots 10 minutes ahead. What changes?",
+          "answer": "**Availability is no longer \"free now\", but \"free from 10:10 to 12:00\". So each spot gets a list of periods.**\n\n1. **Reservation:** `(id, spots [4, 5], from, until, expires_at, status)`.\n2. **When arriving without one:** the car may only have a spot if no reservation begins there while it's parked. But nobody knows how long it stays. So the rule is: spots reserved within the next, say, 30 minutes count as taken.\n3. **Finding and reserving is one step,** under the same lock as parking, or in the database with an exclusion rule on spot and period. Otherwise two trucks get the same one.\n4. **Expiry:** not there 15 minutes after the time → free again. Check this when *searching* (`expires_at < now`), not only with a timer that might fail.\n5. **The spot is still occupied** when the truck arrives: offer another pair. So reserve *a pair on level 2*, not \"4 and 5\", and choose the actual ones shortly before.\n\nTwo in a row are scarce, so cars should preferably fill single gaps. This keeps pairs free.\n\nThen ask: does a reservation cost something if nobody comes?"
+        }
       ],
       "redFlags": [
         "Checking availability and claiming in separate locked sections",
@@ -639,7 +699,10 @@
         "Idempotency and isolation-level reasoning"
       ],
       "followUps": [
-        "The kitchen updates stock from a tablet while orders are flowing. How do you avoid overwriting their counts?"
+        {
+          "question": "The kitchen updates stock from a tablet while orders are flowing. How do you avoid overwriting their counts?",
+          "answer": "**The tablet doesn't send the new total but the *change*, with a reason.**\n\nWrong: the cook sees 20, counts 18, sends \"stock = 18\". In between, 5 were sold (15 left). Now it says 18 again: 3 that don't exist.\n\nRight:\n\n```sql\nUPDATE ingredients SET stock = stock + $1 WHERE id = $2;        -- \"+10 delivered\", \"−2 dropped\"\nINSERT INTO stock_changes (ingredient_id, delta, reason, who) VALUES (…);\n```\n\nAdditions and subtractions can come in any order; the result is the same.\n\n**Real counting** (stocktaking) is different: \"there are 18 here *now*.\" Then send along what the screen showed: \"I saw version 341, and counted 18.\" The server calculates: at version 341 it should have been 20, so the difference is −2, and applies *that* to the current value.\n\nOr with a version check: not current any more → \"5 were sold in the meantime, please count again\".\n\nThe list of changes also tells you why stock disappears: that's often worth more than the number."
+        }
       ],
       "redFlags": [
         "Checking stock in application code before updating",
@@ -680,7 +743,10 @@
         "Database protection"
       ],
       "followUps": [
-        "How would you serve stale data safely when the value is a product price shown at checkout?"
+        {
+          "question": "How would you serve stale data safely when the value is a product price shown at checkout?",
+          "answer": "**Show the old one while browsing, but use the true one for paying.** The place where it appears decides.\n\n- **List and product page:** up to 60 seconds old is fine. Return the old value at once, and refresh it in the background (stale-while-revalidate).\n- **Checkout:** always read from the database, without cache. One request per order is cheap.\n- **If they differ:** tell the customer: \"The price has changed from €20 to €22\", and let them confirm. Never charge more silently. If it has become *cheaper*, just take the new one.\n\nEven more customer-friendly: the price is fixed for 15 minutes when it's put into the basket (with a signed or stored offer).\n\nSafeguards:\n- A maximum age: older than 10 minutes → don't show it, or show it as \"price at checkout\".\n- When a price is changed, delete the entry at once rather than waiting for the TTL.\n- If the database is down: products can still be viewed with old prices, but not bought.\n\nThe final price is stored with the order. It must never change later."
+        }
       ],
       "redFlags": [
         "Caching the failed promise forever",
@@ -709,7 +775,10 @@
         "Tools: race detectors; per-language notes"
       ],
       "followUps": [
-        "Is `volatile long counter; counter++` thread-safe in Java? Why not?"
+        {
+          "question": "Is `volatile long counter; counter++` thread-safe in Java? Why not?",
+          "answer": "**No. `volatile` makes sure that everyone sees the newest value. But `counter++` is three steps: read, add, write.**\n\nTwo threads read 5, both write 6. Both saw the *newest* value, and one addition is still lost.\n\n| | Visible to others | Read-change-write in one step |\n|---|---|---|\n| `volatile` | Yes | **No** |\n| `AtomicLong` | Yes | Yes |\n| `synchronized` | Yes | Yes |\n\n```java\nprivate final AtomicLong counter = new AtomicLong();\ncounter.incrementAndGet();          // or LongAdder with many writers\n```\n\n`volatile` is right if **just one** thread writes, or if the new value doesn't depend on the old one: `volatile boolean running`, or replacing a whole unchangeable configuration.\n\nWith `long`, it does one more thing: without `volatile`, Java may write it in two halves of 32 bits, so others could briefly see a mixture.\n\nIn terms of the question: there's no *data race* here (volatile prevents that by definition), but there is a *race condition*."
+        }
       ],
       "redFlags": [
         "Thinking volatile makes compound operations atomic",
@@ -737,7 +806,10 @@
         "Deadline propagation and DB statement timeouts"
       ],
       "followUps": [
-        "A cancelled request had already sent a payment call downstream. What should happen?"
+        {
+          "question": "A cancelled request had already sent a payment call downstream. What should happen?",
+          "answer": "**Don't cancel the payment halfway. Let it finish, and store the result, even if nobody's waiting any more.**\n\nCancelling only means \"I'm no longer listening\". The provider may already have taken the money. If we drop the answer, the customer has paid and we don't know.\n\nSo draw a line: **before** the payment, cancelling is fine. **From the payment on**, it runs separately from the request:\n\n1. Save first: `payment: started`, with an idempotency key.\n2. Pass on a context *without* cancellation (Go: `context.WithoutCancel(ctx)`, with a time limit of its own).\n3. Store the result: `succeeded` or `failed`.\n4. If the process itself dies: a job looks every minute for those \"started\" more than 5 minutes ago, and asks the provider using the same key.\n5. The webhook brings the result too, as a second way.\n\nWhen the customer returns, they see \"your payment succeeded\". If they press again, the same key leads to the same payment.\n\nIf the order really shouldn't go ahead, then it's a **refund**, a new action, not a cancellation."
+        }
       ],
       "redFlags": [
         "Promise.race with a timer as the only timeout",
@@ -766,7 +838,10 @@
         "Lag per partition, gap alerts, DLQ that pauses the key, replay"
       ],
       "followUps": [
-        "Product wants a 'replay last 7 days' feature after a bug fix. How does your design support it safely?"
+        {
+          "question": "Product wants a 'replay last 7 days' feature after a bug fix. How does your design support it safely?",
+          "answer": "**Yes, provided that processing again changes nothing that was already right. So don't replay into the live data; calculate beside it.**\n\n1. The events are stored in order, and each has a number per account. Without this, it won't work: so keep them for at least 7 days, better for ever.\n2. **Separate consumer group,** which reads from 7 days ago, with the *corrected* code, and writes to `balances_v2`. Live processing goes on undisturbed.\n3. **Starting point:** needs the state from 7 days ago: a daily snapshot. Otherwise start from the very beginning.\n4. **No side effects:** emails, payments and webhooks are switched off in this mode. The most frequent accident.\n5. **Compare:** where do v1 and v2 differ? This should be exactly the accounts with the bug.\n6. When v2 has caught up: switch per account.\n\nFor the ledger itself: *never* change old entries. A wrong one gets a correction entry, with reference to it. So the replay tells you which corrections are needed, and they go through the normal way, with approval.\n\nLimit the speed, so that the replay doesn't slow down live operation."
+        }
       ],
       "redFlags": [
         "Round-robin distribution of events across workers",
