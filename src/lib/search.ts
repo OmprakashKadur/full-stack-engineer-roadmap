@@ -1,3 +1,4 @@
+import { ANIMATIONS } from "@/lib/animations";
 import { GUIDES, getAllBanks, getDsaList, getProjects, getTracks, readMarkdown } from "@/lib/content";
 import { summarise } from "@/lib/site";
 
@@ -19,6 +20,7 @@ export function buildSearchIndex(): SearchEntry[] {
   const out: SearchEntry[] = [
     { t: "Drill", k: "Page", h: "/drill", x: "spaced repetition review flashcards due today" },
     { t: "Mock interview", k: "Page", h: "/mock", x: "timed mock round report weakest topics" },
+    { t: "Animations", k: "Page", h: "/animations", x: "visual step by step explained simply basics how it works" },
     { t: "24-week plan", k: "Page", h: "/plan", x: "weekly schedule study plan roadmap weeks" },
     { t: "DSA problem list", k: "Page", h: "/problems", x: "leetcode 150 patterns algorithms" },
     { t: "Projects", k: "Page", h: "/projects", x: "portfolio build labs" },
@@ -32,6 +34,7 @@ export function buildSearchIndex(): SearchEntry[] {
     const heads = [...md.matchAll(/^#{2,3} (.+)$/gm)].map((m) => m[1]).join(" ");
     out.push({ t: g.title, k: g.group === "Roadmap" ? "Guide" : g.group.replace(/s$/, ""), h: `/guides/${g.slug}`, x: clip(`${summarise(md)} ${heads}`, 600) });
   }
+  for (const a of ANIMATIONS) out.push({ t: a.title, k: "Animation", h: `/animations/${a.id}`, x: clip(`${a.id.replaceAll("-", " ")} ${a.idea}`, 300) });
   for (const p of getProjects())
     out.push({ t: p.title, k: "Project", h: `/projects#${p.id}`, x: clip(`${p.brief} ${p.stack.join(" ")}`, 300) });
   const dsa = getDsaList();

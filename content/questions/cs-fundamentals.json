@@ -22,7 +22,10 @@
         "Real-world examples"
       ],
       "followUps": [
-        "What does a context switch save and restore?"
+        {
+          "question": "What does a context switch save and restore?",
+          "answer": "**Everything the CPU needs in order to continue later as if nothing had happened.**\n\nSaved and loaded:\n- The **registers**: the numbers being calculated with\n- The **program counter**: which instruction is next\n- The **stack pointer**\n- Floating-point and vector registers, which can be several hundred bytes\n\nWhen changing between two *processes*, the **address space** too (the page table). Between two threads of the same process it stays, so that's cheaper.\n\nSaving itself takes about a microsecond. What's really expensive comes **afterwards**: the caches contain the other task's data. The new one is slow at first until its own have been loaded. This can cost many times as much as the switch.\n\nThat's why 10,000 threads are a bad idea, and why event loops exist: one thread that rarely switches.\n\nOpen files and memory aren't copied. They belong to the process and stay where they are."
+        }
       ],
       "redFlags": [
         "'Threads are lightweight processes' with nothing about shared memory"
@@ -50,7 +53,10 @@
         "DB deadlock detection and retry"
       ],
       "followUps": [
-        "Difference between deadlock, livelock and starvation?"
+        {
+          "question": "Difference between deadlock, livelock and starvation?",
+          "answer": "**In a deadlock everyone's standing still. In a livelock everyone's moving, but getting nowhere. With starvation, only one never gets a turn.**\n\n| | What's happening | Picture | CPU |\n|---|---|---|---|\n| **Deadlock** | A waits for B, B waits for A | Two cars in a narrow lane, neither reverses | 0% |\n| **Livelock** | Both give way, again and again | Two people in a corridor both stepping left, then right | High |\n| **Starvation** | Others always go first | Nobody lets you merge into the traffic | Normal |\n\nSolutions:\n- **Deadlock:** take locks in the same order everywhere, or a time limit.\n- **Livelock:** wait for a *random* time before trying again.\n- **Starvation:** fair queues, or priority that grows with waiting.\n\nThey're connected: whoever solves a deadlock with \"give up and try again immediately\" often builds a livelock."
+        }
       ],
       "redFlags": [
         "Listing conditions with no practical prevention"
@@ -78,7 +84,10 @@
         "Thrashing / OOM"
       ],
       "followUps": [
-        "Why do huge pages help databases?"
+        {
+          "question": "Why do huge pages help databases?",
+          "answer": "**Because the table that translates addresses gets far smaller, and fits into the CPU's fast memory.**\n\nNormal pages are 4 KB. For 64 GB of database cache, that's 16 million entries. The CPU remembers only some 1,500 to 3,000 translations (the TLB). For every other access, it has to look them up in memory first, sometimes four steps.\n\nWith **2 MB pages**, it's 32,000 entries for the same amount: 512 times fewer. Hits become far more frequent, and each miss takes one step less.\n\nA second gain with Postgres: each connection has its *own* page table. 500 connections × 64 GB with small pages can take up many gigabytes just for tables.\n\nSet it up explicitly: `huge_pages = on` in Postgres, `vm.nr_hugepages` in Linux.\n\nDon't confuse this with *transparent* huge pages, which the system combines by itself. Those sometimes cause pauses, so Redis and MongoDB recommended switching them off."
+        }
       ],
       "redFlags": [
         "Confusing virtual memory with swap space only"
@@ -103,8 +112,14 @@
         "QUIC builds on UDP"
       ],
       "followUps": [
-        "What is TCP slow start?",
-        "Why does DNS use UDP but fall back to TCP?"
+        {
+          "question": "What is TCP slow start?",
+          "answer": "**TCP starts slowly, because it doesn't know how much the line can take.** It sends about 10 packets (14 KB), waits for confirmation, then sends 20, 40, 80 and so on: doubling each round. Until something's lost, or a threshold is reached; then it goes on carefully.\n\nWhat this means: a new connection is slow, however fast the line. With 100 ms delay, 14 KB arrive in the first round, 42 KB after two, 98 KB after three. So 100 KB takes about 4 rounds: 400 ms, whether you have 50 Mbit or 1 Gbit.\n\nHence the advice:\n- Keep connections open and reuse them: they're already up to speed.\n- Keep the important part of a page within the first 14 KB.\n- A CDN nearby: 10 ms per round rather than 100.\n\nAfter an idle period, Linux begins slowly again (`tcp_slow_start_after_idle`). For servers with long-lived connections, people often switch this off."
+        },
+        {
+          "question": "Why does DNS use UDP but fall back to TCP?",
+          "answer": "**Because a question and its answer usually fit into one small packet, so a connection would cost more than the question itself.**\n\n- **UDP:** one packet there, one back. One round trip. The server has to remember nothing and can handle millions.\n- **TCP:** greeting first, so at least two round trips.\n\nIf no answer comes, the client simply asks again.\n\n**When TCP?** If the answer is too large. It used to be 512 bytes; today, 1,232 bytes are recommended, as larger UDP packets get split and then often lost. The server then sends a cut-off answer with the flag **TC**, and the client asks again over TCP. This happens with many entries or with DNSSEC signatures. Copying a whole zone always uses TCP.\n\nSo port 53 must be open for **both**. Whoever only allows UDP has a fault that just appears for certain names.\n\nToday there's also DNS over TLS and over HTTPS, so that nobody can read along."
+        }
       ],
       "redFlags": [
         "'UDP is unreliable so it's bad'"
@@ -133,7 +148,10 @@
         "Consistency cost"
       ],
       "followUps": [
-        "Design tables for a many-to-many relationship (students and courses)"
+        {
+          "question": "Design tables for a many-to-many relationship (students and courses)",
+          "answer": "**With a third table, whose rows say \"this student is in this course\":**\n\n```sql\nCREATE TABLE students (id bigint PRIMARY KEY, name text NOT NULL);\nCREATE TABLE courses  (id bigint PRIMARY KEY, title text NOT NULL);\n\nCREATE TABLE enrolments (\n  student_id  bigint REFERENCES students ON DELETE CASCADE,\n  course_id   bigint REFERENCES courses,\n  enrolled_at timestamptz NOT NULL DEFAULT now(),\n  grade       numeric(3,1),\n  PRIMARY KEY (student_id, course_id)\n);\nCREATE INDEX ON enrolments (course_id, student_id);\n```\n\n- The **primary key on both** stops someone enrolling twice.\n- It answers \"which courses does Asha have?\". The second index answers the reverse: \"who's in course 7?\".\n- Anything that belongs to the *connection* goes here: date, grade.\n\nA list of course IDs in the student row would break the first normal form: no foreign key, hard to search, and two changes at once overwrite each other.\n\nIf somebody can take a course again, the semester becomes part of the key."
+        }
       ],
       "redFlags": [
         "'Always normalise to the highest form'"
@@ -168,7 +186,10 @@
         "Measuring tools"
       ],
       "followUps": [
-        "What does io_uring improve over epoll?"
+        {
+          "question": "What does io_uring improve over epoll?",
+          "answer": "**epoll tells you *when* you may read; you still have to do it yourself. io_uring does it for you and reports when it's done.**\n\n| | epoll | io_uring |\n|---|---|---|\n| Model | \"Socket 7 is ready\" → you call `read()` | \"Read socket 7 into here\" → \"done\" |\n| System calls | One per operation, plus `epoll_wait` | Many operations with one, or none at all |\n| Files on disk | Doesn't really work | Yes |\n\nHow it works: program and kernel share two ring buffers in memory. You put orders into one, the kernel puts results into the other. Nothing is copied, and hardly any switching into the kernel.\n\nIt pays off with very many small operations: databases, proxies, storage. For an ordinary web service that waits for a database, you won't notice a difference.\n\nA drawback: there were several security holes, so some container environments and Google block it. Check whether it's permitted before relying on it."
+        }
       ],
       "redFlags": [
         "Thinking syscalls are free"
@@ -197,7 +218,10 @@
         "Link to cgroup throttling"
       ],
       "followUps": [
-        "Compute average waiting time for a given set of jobs under SJF vs RR"
+        {
+          "question": "Compute average waiting time for a given set of jobs under SJF vs RR",
+          "answer": "**Example: four jobs arrive at the same time, with 6, 8, 7 and 3 ms. Waiting time = finish − own duration.**\n\n**SJF:** order P4, P1, P3, P2\n\n| Job | Starts (= waits) |\n|---|---|\n| P4 (3) | 0 |\n| P1 (6) | 3 |\n| P3 (7) | 9 |\n| P2 (8) | 16 |\n\nAverage: (0 + 3 + 9 + 16) / 4 = **7 ms**\n\n**Round Robin, 4 ms each:** P1 0–4, P2 4–8, P3 8–12, P4 12–15, P1 15–17, P2 17–21, P3 21–24\n\n| Job | Finish | Waits |\n|---|---|---|\n| P1 | 17 | 11 |\n| P2 | 21 | 13 |\n| P3 | 24 | 17 |\n| P4 | 15 | 12 |\n\nAverage: 53 / 4 = **13.25 ms**\n\nSo SJF waits less on average. But with Round Robin, everyone *starts* after 12 ms at the latest, rather than after 16. For a person at a screen, this first reaction matters more than the average.\n\nWhen jobs arrive at different times: waiting = finish − arrival − duration. People often forget the arrival."
+        }
       ],
       "redFlags": [
         "Only naming algorithms with no trade-offs"
@@ -222,8 +246,14 @@
         "What it doesn't protect"
       ],
       "followUps": [
-        "What is certificate pinning and why is it falling out of favour?",
-        "What is mTLS?"
+        {
+          "question": "What is certificate pinning and why is it falling out of favour?",
+          "answer": "**The app accepts only one particular certificate or key, not every one that a recognised authority has signed.** So even a wrongly issued certificate wouldn't help an attacker.\n\nWhy people are moving away from it:\n- **It locks you out yourself.** The certificate is replaced in a hurry, the app in the users' hands knows only the old one, and *nobody* gets through until they update. This has happened to large companies.\n- Certificates live for ever shorter times (heading for 47 days), so they change constantly.\n- The problem is better solved today: all certificates appear in public lists (**Certificate Transparency**), and wrong ones stand out.\n\nBrowsers removed it for websites (HPKP) years ago.\n\nIf you still need it, as in some banking apps: pin the **public key** rather than the certificate, always with a second key as reserve, and a switch on the server to turn it off.\n\nIt doesn't protect against someone who controls the device itself: they can change the app."
+        },
+        {
+          "question": "What is mTLS?",
+          "answer": "**Both sides show a certificate, not only the server.** Normally, TLS proves just \"this is really bank.com\". With *mutual* TLS, the server also asks: \"and who are you?\"\n\nDuring the greeting:\n1. The server sends its certificate, and requests one.\n2. The client sends its own, plus a signature that proves it has the private key.\n3. The server checks: signed by *our* authority? Not expired? May this one come in?\n\n**Used for:** services among themselves (\"only `orders` may call `payments`\"), bank interfaces, devices. No password in the configuration that could be stolen.\n\nNot suitable for ordinary website visitors: nobody wants to install certificates.\n\nThe effort is in the **certificates**: issuing, renewing every few hours or days, revoking. That's why people leave it to a service mesh or SPIFFE.\n\nIt proves *which service* is calling, not *which user*. For this you still need a token."
+        }
       ],
       "redFlags": [
         "Saying the server's certificate encrypts all traffic directly with RSA (TLS 1.2-era RSA key exchange)"
@@ -249,7 +279,10 @@
         "LSM trees for write-heavy workloads"
       ],
       "followUps": [
-        "What is write amplification in LSM trees?"
+        {
+          "question": "What is write amplification in LSM trees?",
+          "answer": "**One piece of data is written to the disk several times, because it has to be sorted again and again.**\n\nAn LSM tree writes everything to memory first, then as a sorted file. The files are merged again and again into larger ones (compaction). One entry of 100 bytes may be written once into the log, once into the first file, and then at each level again: in total perhaps 1,000 to 3,000 bytes. Amplification: 10 to 30.\n\nWhy it matters:\n- SSDs wear out with writing.\n- Compaction takes disk speed from normal operation, so there are sudden slow phases.\n\nYou can choose: *levelled* compaction rewrites more, but reading is fast and little space is wasted. *Tiered* rewrites less, but there are more files to search.\n\nB+ trees have it too: for one changed row, a whole page of 8 or 16 KB is written, plus the log. For small random changes, that can be even more, whereas an LSM tree writes in large sequential pieces."
+        }
       ],
       "redFlags": [
         "'Because B-trees are faster' with no I/O reasoning"
@@ -274,7 +307,10 @@
         "Heap snapshots and retainers"
       ],
       "followUps": [
-        "What's the difference between WeakMap and Map for caching?"
+        {
+          "question": "What's the difference between WeakMap and Map for caching?",
+          "answer": "**A `Map` holds on to its keys for ever. A `WeakMap` lets them go as soon as nobody else needs them.**\n\n```js\nconst cache = new WeakMap();\nfunction bounds(el) {\n  if (!cache.has(el)) cache.set(el, el.getBoundingClientRect());\n  return cache.get(el);\n}\n```\n\nIf the element is removed from the page, its entry disappears by itself. With a `Map`, the element would stay in memory: a leak.\n\n| | Map | WeakMap |\n|---|---|---|\n| Keys | Anything | Objects only (and unregistered symbols) |\n| Go through all, `size` | Yes | No |\n| Cleans up | Never | By itself |\n\nSo: *extra information about an object* → WeakMap. *Find by ID or text* → Map, but with a limit (LRU) or an expiry.\n\nA WeakMap is **not** a general cache: with the key `\"user:7\"` it doesn't work at all, and if an object stays in use, its entry stays too.\n\nWhen it cleans up isn't defined. Never rely on it."
+        }
       ],
       "redFlags": [
         "'GC languages can't leak memory'"
@@ -300,7 +336,10 @@
         "Fork with threads hazard"
       ],
       "followUps": [
-        "Why might a Redis instance get OOM-killed during a snapshot?"
+        {
+          "question": "Why might a Redis instance get OOM-killed during a snapshot?",
+          "answer": "**Because the child process shares memory with Redis only until something changes, and with many writes nearly everything does.**\n\nFor a snapshot, Redis calls `fork()`. The child sees the same memory without copying. If Redis then changes a page, the kernel copies it first (copy-on-write), so that the child keeps the old state.\n\nRedis uses 10 GB. The snapshot takes 2 minutes, and in this time writes hit 60% of the pages: **+6 GB**. With a limit of 12 GB, it's killed.\n\nTransparent huge pages make it worse: a change of 10 bytes copies 2 MB.\n\nWhat helps:\n- `maxmemory` at 50 to 60% of the container's limit.\n- Snapshots on the **replica**, not on the main server.\n- At quiet times, and not every minute.\n- Transparent huge pages off.\n- `vm.overcommit_memory = 1`, or `fork` itself may fail, though there would be enough in practice.\n- If it's only a cache: no snapshots at all.\n\nRewriting the AOF file uses `fork` as well, so it has the same effect."
+        }
       ],
       "redFlags": [
         "Thinking fork copies all memory eagerly"
@@ -325,7 +364,10 @@
         "Practical implications and UDP fallback"
       ],
       "followUps": [
-        "Why was HTTP/2 server push removed from browsers?"
+        {
+          "question": "Why was HTTP/2 server push removed from browsers?",
+          "answer": "**Because the server usually sent things the browser already had.** The idea: when somebody requests the page, send the CSS along without being asked, saving a round trip.\n\nIn practice:\n- The server doesn't know the browser's cache. So often it sent 100 KB for nothing, and *took away* line speed from what was needed.\n- It was hard to get right. Measurements showed little gain, often a loss.\n- Hardly anyone used it. Chrome removed it in 2022, Firefox later.\n\nWhat to use now:\n- **103 Early Hints:** the server immediately answers \"you'll need these files\", while it's still building the page. The *browser* decides whether it already has them.\n- `<link rel=\"preload\">` in the HTML.\n- `preconnect` for other servers.\n\nThe lesson behind it: the one who knows the state (here the browser) should decide. A hint beats a push."
+        }
       ],
       "redFlags": [
         "'HTTP/2 completely eliminates head-of-line blocking'"
@@ -351,7 +393,10 @@
         "Direct and indirect costs; thread vs process switch"
       ],
       "followUps": [
-        "How would you measure how many context switches a service is doing, and when is it too many?"
+        {
+          "question": "How would you measure how many context switches a service is doing, and when is it too many?",
+          "answer": "**Linux counts them for each process:**\n\n```bash\npidstat -w -p <pid> 1                       # cswch/s and nvcswch/s\ngrep ctxt /proc/<pid>/status                # total so far\nvmstat 1                                    # column cs: whole machine\n```\n\nTwo kinds, and the difference says the most:\n- **Voluntary** (`cswch`): the thread is waiting, for network, disk or a lock. Normal for web services.\n- **Involuntary** (`nvcswch`): it wanted to go on but was interrupted. Means: more work than cores, or a CPU limit.\n\n**When is it too many?** There's no fixed number. Rough guide: one costs 1 to 5 microseconds. 50,000 per second on one core are 5 to 25% of its time: worth looking at. 5,000 are nothing.\n\nCompare with the work: 3 switches per request is fine, 300 isn't.\n\nUsual causes: far too many threads, a lock everyone wants, or tiny reads and writes. Solution: a pool the size of the cores, larger buffers, fewer shared locks."
+        }
       ],
       "redFlags": [
         "Saying a single core runs processes in parallel",
@@ -390,7 +435,10 @@
         "Acquire order to avoid deadlock"
       ],
       "followUps": [
-        "What is priority inversion, and how does priority inheritance in mutexes address it?"
+        {
+          "question": "What is priority inversion, and how does priority inheritance in mutexes address it?",
+          "answer": "**A high-priority task waits for a low one, which can't continue because a medium one takes the CPU from it.**\n\nTime sequence:\n1. *Low* takes the lock.\n2. *High* wants it, waits.\n3. *Medium* comes, needs no lock, and displaces Low.\n4. Now High is waiting for Medium, though it's more important.\n\n**Priority inheritance:** whoever holds a lock that someone more important is waiting for gets *their* priority for that time. Low runs as \"high\", finishes quickly, gives the lock back and drops to its old level. Medium can't push in between.\n\nIn Linux you switch it on: `pthread_mutexattr_setprotocol(&attr, PTHREAD_PRIO_INHERIT)`.\n\nThis works for a **mutex** because it has an *owner*. A semaphore has none: anybody may raise it, so the system doesn't know whose priority to raise. That's a real difference between the two, and a good point for an interview.\n\nAnother way: the lock has a fixed high priority which its holder always gets (priority ceiling)."
+        }
       ],
       "redFlags": [
         "Saying a binary semaphore and a mutex are identical",
@@ -429,7 +477,10 @@
         "L4 vs L7 load balancers"
       ],
       "followUps": [
-        "At which layer does a VPN operate? Does it depend on the VPN?"
+        {
+          "question": "At which layer does a VPN operate? Does it depend on the VPN?",
+          "answer": "**It depends on what it wraps.** A VPN packs complete packets into others; the layer it works at is the one it packs.\n\n| VPN | Layer | Wraps |\n|---|---|---|\n| **IPsec, WireGuard** | 3 | IP packets |\n| **OpenVPN** (tun) | 3 | IP packets, sent inside TLS over UDP or TCP |\n| OpenVPN (tap), VXLAN, L2TP | 2 | Ethernet frames, as if you were on the same switch |\n| **\"SSL VPN\" in the browser** | 7 | Only certain web applications |\n\nThere are always two sides: what's *inside* and what carries it. WireGuard: IP packets inside, UDP (layer 4) outside.\n\nLayer 2 is needed if devices have to find each other by broadcast. It's harder to scale, so layer 3 is the normal case.\n\nPractical consequence: the packing takes up space. The packets must be somewhat smaller (MTU about 1,420 rather than 1,500). If that's set wrongly, small things work and large downloads hang.\n\nAn SSH tunnel isn't a VPN in this sense: it forwards single ports."
+        }
       ],
       "redFlags": [
         "Placing routers at layer 2 or TCP at layer 3",
@@ -468,7 +519,10 @@
         "NoSQL transaction scope differences"
       ],
       "followUps": [
-        "Does `COMMIT` returning mean the data is on the replica too?"
+        {
+          "question": "Does `COMMIT` returning mean the data is on the replica too?",
+          "answer": "**Usually not. By default, it only means: saved on *this* server.**\n\nWith Postgres (and MySQL), the replica gets the changes slightly later, usually milliseconds. If the main server fails in exactly that moment, confirmed transactions are lost.\n\nYou can decide what COMMIT waits for (`synchronous_commit`, with a synchronous replica set up):\n\n| Setting | Waits until |\n|---|---|\n| `local` | Saved here |\n| `on` | Also **saved** on the replica |\n| `remote_apply` | Also **visible** there |\n\nMore safety costs time: at least one round trip (1 ms within a region, 80 to another continent). And if the only synchronous replica is down, *every* write hangs. So name two: `ANY 1 (r1, r2)`.\n\nIt can be chosen per transaction: payments with `on`, click counts with `local`.\n\nSo the D in ACID means one server. For more than that, you have to pay separately."
+        }
       ],
       "redFlags": [
         "Defining consistency as 'replicas agree' (that's the CAP C)",
@@ -522,7 +576,10 @@
         "Surrogate vs natural keys; index FKs; NULL in UNIQUE"
       ],
       "followUps": [
-        "UUIDv4 vs auto-increment ids for a primary key: what are the trade-offs for index performance?"
+        {
+          "question": "UUIDv4 vs auto-increment ids for a primary key: what are the trade-offs for index performance?",
+          "answer": "**Random IDs land anywhere in the index; ascending ones always at the end.**\n\n| | Auto-increment | UUIDv4 |\n|---|---|---|\n| Size | 8 bytes | 16 bytes, also in *every* foreign key and index |\n| Inserting | Always the last page, which is in memory | Any page: much reading, and pages split and stay half empty |\n| Create | Only the database | Anywhere, offline too |\n| Reveals | How many orders you have | Nothing |\n\nWith small tables you notice nothing. As soon as the index no longer fits in memory, inserting with v4 gets many times slower. It's worst in MySQL, because the whole row is stored in the order of the primary key.\n\n**UUIDv7** takes the best of both: it begins with the time, so it's nearly ascending, and can still be created anywhere. Postgres 18 has `uuidv7()` built in. It does reveal when it was created.\n\nMy default: `bigint` inside, and a UUID for the outside if IDs appear in links. Or just v7 for everything. And never rely on an ID being hard to guess: check the rights."
+        }
       ],
       "redFlags": [
         "Confusing candidate keys with super keys",
@@ -553,7 +610,10 @@
         "Practical protections: atomic updates, FOR UPDATE, constraints"
       ],
       "followUps": [
-        "Rewrite the doctors-on-call transaction so it's safe under Read Committed."
+        {
+          "question": "Rewrite the doctors-on-call transaction so it's safe under Read Committed.",
+          "answer": "**The problem: both look, see two doctors, and each signs off a different row. So they must both lock the same thing first.**\n\n```sql\nBEGIN;\nSELECT id FROM doctors\nWHERE shift_id = 10 AND on_call\nORDER BY id\nFOR UPDATE;                 -- the second transaction waits here\n\n-- the code counts the rows: only go on if there are at least 2\nUPDATE doctors SET on_call = false WHERE id = 1;\nCOMMIT;\n```\n\nWhen the first is finished, the second gets its rows, *checked again*: the doctor who's signed off no longer fits, so it sees only one and stops.\n\n`ORDER BY id` prevents a deadlock, as both lock in the same order.\n\n`SELECT COUNT(*) … FOR UPDATE` isn't allowed, so select the rows and count them.\n\nEven simpler if there's a row for the shift: `SELECT … FROM shifts WHERE id = 10 FOR UPDATE`. It also covers the case where rows are *added*, which locks on existing rows don't catch.\n\nWithout locks: `SERIALIZABLE`, and repeat on error 40001."
+        }
       ],
       "redFlags": [
         "Thinking Repeatable Read prevents all anomalies",
@@ -613,7 +673,10 @@
         "Thrashing, working sets and remedies"
       ],
       "followUps": [
-        "Why does a database often prefer its own buffer cache policy over the OS page cache?"
+        {
+          "question": "Why does a database often prefer its own buffer cache policy over the OS page cache?",
+          "answer": "**Because it knows what it's going to do next, and the operating system only sees blocks.**\n\n1. **Scanning a whole table** would push out everything useful in LRU. The database knows: \"this is a one-time pass\" and uses just a small ring (256 KB in Postgres).\n2. **Order of writing:** a changed page may only go to the disk after its log entry. The database has to control that; otherwise it can't recover after a crash.\n3. **What's important:** the top levels of an index are needed for every query and should stay. To the operating system, all blocks are equal.\n4. **Reading ahead:** it knows which pages the plan needs next.\n5. No double storage: a page otherwise lies in both caches.\n\nThat's why InnoDB and Oracle often go past it (`O_DIRECT`).\n\nPostgres traditionally uses *both*: 25% of memory for itself, the rest for the operating system. That's simpler, but stores some things twice. New versions are moving towards direct access."
+        }
       ],
       "redFlags": [
         "Claiming more frames always means fewer faults",
@@ -650,7 +713,10 @@
         "Polyglot persistence; implicit schemas"
       ],
       "followUps": [
-        "Design the data model for a chat app's messages in Cassandra. What's the partition key?"
+        {
+          "question": "Design the data model for a chat app's messages in Cassandra. What's the partition key?",
+          "answer": "**Conversation plus time period, because the query is \"the latest 50 messages of this conversation\".**\n\n```sql\nCREATE TABLE messages (\n  conversation_id uuid,\n  bucket          int,          -- e.g. 202612\n  message_id      timeuuid,\n  sender_id       uuid,\n  body            text,\n  PRIMARY KEY ((conversation_id, bucket), message_id)\n) WITH CLUSTERING ORDER BY (message_id DESC);\n```\n\n- `(conversation_id, bucket)` is the **partition key**: decides which server. One query reads *one* place, already sorted.\n- Without the bucket, a lively group would grow for years into one giant partition. Aim for under 100 MB.\n- `message_id` contains the time and is unique, even in the same millisecond.\n\nScrolling back: `AND message_id < ?`. If the month is finished, continue in the one before.\n\n**The list of my chats** needs a *second* table by user: `PRIMARY KEY (user_id, …)`. In Cassandra you build one table per question, and write twice.\n\nDeleted messages leave markers behind (tombstones), which make reading slower: better to mark \"deleted\" than to really delete them one by one."
+        }
       ],
       "redFlags": [
         "'NoSQL is faster' without qualification",
@@ -698,7 +764,10 @@
         "Inspecting with ss"
       ],
       "followUps": [
-        "Why do servers usually avoid being the side that closes first?"
+        {
+          "question": "Why do servers usually avoid being the side that closes first?",
+          "answer": "**Whoever closes first has to keep the connection in memory for another 60 seconds (TIME_WAIT).** At a server with 2,000 short connections per second, that's 120,000 waiting entries.\n\nWhat for? So that late packets don't end up in a new connection with the same numbers, and so that the last confirmation can be repeated.\n\nIf the **client** closes, the load is spread: each has just a few.\n\nOn the server, it costs memory (little) and, more importantly, if it itself opens connections to one target, the ports run out: about 28,000 in Linux. So a proxy that opens a new one per request gets stuck at around 470 per second to the same address.\n\nSolutions:\n- **Keep connections open** (keep-alive, pool). By far the most effective.\n- `net.ipv4.tcp_tw_reuse = 1` for outgoing ones.\n- More target addresses or ports.\n\nWith HTTP keep-alive, servers do close after a pause, deliberately. The limit should be *longer* than that of the load balancer in front, or it'll use a connection that's just been closed: a 502."
+        }
       ],
       "redFlags": [
         "Thinking TIME_WAIT is a bug to disable",
@@ -725,7 +794,10 @@
         "Connection reuse, CDNs, batching, TCP_NODELAY"
       ],
       "followUps": [
-        "A file transfer from Mumbai to Virginia tops out at 30 Mbit/s on a 1 Gbit/s link. What do you check?"
+        {
+          "question": "A file transfer from Mumbai to Virginia tops out at 30 Mbit/s on a 1 Gbit/s link. What do you check?",
+          "answer": "**Probably the window: TCP sends only a certain amount before it waits for confirmation.**\n\nCalculate: 30 Mbit/s × 0.2 s (round trip Mumbai to Virginia) = 6 Mbit = **750 KB**. So only 750 KB are on the way at a time. For 1 Gbit/s, it would have to be 25 MB.\n\nCheck in this order:\n1. **Buffers:** `ss -ti` shows `cwnd`, `rtt` and the window. Are `tcp_rmem` and `tcp_wmem` large enough? Has the program set a fixed buffer (`SO_RCVBUF`)? Then automatic adjustment is off.\n2. **Losses:** `retrans` in `ss -ti`. Over this distance, 0.01% is already enough to halve the speed again and again. **BBR** handles that better than CUBIC.\n3. **The program:** older `scp` has a small window of its own. Or the disk, or encryption on one core.\n4. **Limits:** the cloud machine has an upper limit per connection, or the network is throttled.\n\nQuick test: 8 parallel connections (`iperf3 -P 8`). If it's 8 times as fast, it's the window or losses, not the line.\n\nThe practical solution: transfer in parallel parts (S3 multipart, `rclone`)."
+        }
       ],
       "redFlags": [
         "Confusing flow control with congestion control",
@@ -768,7 +840,10 @@
         "EXPLAIN ANALYZE estimated vs actual rows"
       ],
       "followUps": [
-        "A query is fast for most customers but takes 30 s for your largest one. What's likely happening in the planner?"
+        {
+          "question": "A query is fast for most customers but takes 30 s for your largest one. What's likely happening in the planner?",
+          "answer": "**The planner chooses a plan for the average, and the largest customer isn't average.**\n\nExample: `WHERE customer_id = ?` normally finds 50 rows, so \"index, then look up one by one\" is ideal. For the big one, it's 5 million rows: 5 million single jumps.\n\nTwo possible reasons:\n1. **Wrong estimate:** the statistics don't know that this one is so frequent. See `EXPLAIN ANALYZE`: estimated 50, actual 5,000,000. → `ALTER TABLE orders ALTER COLUMN customer_id SET STATISTICS 1000; ANALYZE orders;`\n2. **One plan for all:** prepared statements may switch to a general plan after five runs, without looking at the value. → `plan_cache_mode = force_custom_plan` for this query.\n\nIf the estimate is right and it's still slow: it simply *is* a lot of data. Then a matching index (`(customer_id, created_at DESC)` with `LIMIT`), precalculated sums, or partitions.\n\nAnd with several conditions that are related (`city` and `postcode`), the planner multiplies them and arrives at far too few: `CREATE STATISTICS` helps.\n\nSo always test with the *largest* customer."
+        }
       ],
       "redFlags": [
         "Thinking an index is always faster than a sequential scan",
@@ -795,7 +870,10 @@
         "Buffer overflow protections"
       ],
       "followUps": [
-        "Why can a Java service run out of memory even though the heap usage graph looks fine?"
+        {
+          "question": "Why can a Java service run out of memory even though the heap usage graph looks fine?",
+          "answer": "**The heap is only a part of it. The container counts everything that the process uses.**\n\nOn top of the heap come:\n- **Thread stacks:** 1 MB each reserved; 500 threads are up to 500 MB\n- **Metaspace:** loaded classes. Grows if classes are created at runtime again and again\n- **Direct buffers** (`ByteBuffer.allocateDirect`, Netty): outside the heap\n- Compiled code, the garbage collector's own tables\n- Native libraries (compression, encryption, ML)\n\nExample: container 2 GB, `-Xmx1800m`. The heap shows a healthy 60%, yet 1.8 + 0.5 is too much, and the kernel ends it: exit 137, with no `OutOfMemoryError` in the log. That's the sign.\n\nTo see it: start with `-XX:NativeMemoryTracking=summary`, then `jcmd <pid> VM.native_memory`.\n\nSolution: `-XX:MaxRAMPercentage=70`, fewer threads, limits for metaspace and direct memory (`-XX:MaxDirectMemorySize`).\n\nIf there *is* an `OutOfMemoryError`, read the text: \"unable to create native thread\" or \"Metaspace\" also have nothing to do with the heap."
+        }
       ],
       "redFlags": [
         "Saying objects in Python or JS live on the stack",
@@ -826,7 +904,10 @@
         "IPv4 vs IPv6 differences and dual-stack"
       ],
       "followUps": [
-        "Two VPCs both use 10.0.0.0/16 and now must be connected. What are your options?"
+        {
+          "question": "Two VPCs both use 10.0.0.0/16 and now must be connected. What are your options?",
+          "answer": "**They can't be connected directly, because 10.0.1.5 would exist twice and no router knows which is meant.** AWS refuses peering.\n\n1. **Renumber one** (the clean solution): new VPC with 10.1.0.0/16, and move things step by step. Much work, but afterwards it's right for good.\n2. **Only connect what's needed: PrivateLink.** A service on one side appears as an address *in* the other network. No routing, so overlap doesn't matter. The best quick way if it's about a few services.\n3. **Translate addresses** (NAT on both sides): A sees B as 10.201.0.0/16. Works with a private NAT gateway plus transit gateway, but is confusing when searching for faults, and the logs show the wrong addresses.\n4. **Second address range** (100.64.0.0/16) in the VPC, and only connect machines from there.\n5. Or not at network level at all: over the internet with TLS and login.\n\nTo prevent it: one central list of who has which range, *before* the first VPC is created. And don't use 10.0.0.0/16, 192.168.0.0/24 or 172.17.0.0/16 (Docker): everyone has those."
+        }
       ],
       "redFlags": [
         "Saying /24 has 24 hosts",
@@ -854,7 +935,10 @@
         "Monomorphic code, consistent object shapes, warm-up in benchmarks"
       ],
       "followUps": [
-        "Why might a Node.js function get slower after it has been running fast for a while?"
+        {
+          "question": "Why might a Node.js function get slower after it has been running fast for a while?",
+          "answer": "**V8 relied on an assumption which is no longer true, and throws away the fast version.** It's called *deoptimisation*.\n\nAfter many calls, V8 says: \"`x` was always a whole number, and the objects always look the same\" and makes very fast machine code for just that. Then comes something different:\n\n```js\nfunction area(p) { return p.w * p.h; }\narea({ w: 2, h: 3 });             // always the same shape: fast\narea({ h: 3, w: 2 });             // other order: another shape\narea({ w: 2, h: 3, unit: \"cm\" }); // yet another one\n```\n\nWith up to 4 shapes it's still all right; beyond that, each access has to be looked up.\n\nOther causes: `delete obj.x`, arrays with gaps or mixed types, numbers that become decimals.\n\nHow to see it: `node --trace-deopt app.js`, or the CPU profile.\n\nBut first rule out the more frequent reasons: more **garbage collection** because memory is filling up, an array or `Map` that keeps growing, or simply more data. Deoptimisation only matters in functions called millions of times.\n\nTo prevent it: create objects in *one* place, with all fields, always in the same order."
+        }
       ],
       "redFlags": [
         "Saying JavaScript is purely interpreted",
@@ -882,7 +966,10 @@
         "WAL for streaming/logical replication, CDC and PITR"
       ],
       "followUps": [
-        "Your Postgres primary fails and a replica is promoted. Which committed transactions can be lost, and how do you prevent that?"
+        {
+          "question": "Your Postgres primary fails and a replica is promoted. Which committed transactions can be lost, and how do you prevent that?",
+          "answer": "**All those that were confirmed on the old server but hadn't yet reached the replica.** Normally the replica is a few milliseconds behind, under load sometimes seconds.\n\nExample: 2,000 transactions a second, 200 ms behind → about 400 are gone, though the user saw \"saved\".\n\nPrevent it:\n1. **Synchronous replica:** COMMIT waits until it's saved there too. `synchronous_standby_names = 'ANY 1 (r1, r2)'`: one of two is enough, so one may fail. Costs about 1 ms within a region.\n2. **When switching, take the one that's furthest ahead** (`pg_last_wal_receive_lsn()`). Patroni does that, and refuses if too much is missing (`maximum_lag_on_failover`).\n3. **Shut the old one out** before the new one begins (fencing). Otherwise it goes on accepting writes for a while, and those get lost too.\n\nIf the old one returns: before using `pg_rewind`, save its additional entries. Perhaps you can still rescue them.\n\nAnd the app: repeat with an idempotency key if it got no answer, since nobody knows whether that transaction counts."
+        }
       ],
       "redFlags": [
         "Thinking data pages are written synchronously at commit",
@@ -911,7 +998,10 @@
         "io_uring completion model"
       ],
       "followUps": [
-        "Why might DNS lookups slow down a Node.js service under load, and how would you fix it?"
+        {
+          "question": "Why might DNS lookups slow down a Node.js service under load, and how would you fix it?",
+          "answer": "**Because `dns.lookup` isn't really asynchronous: it occupies one of just 4 threads, and those are shared with other things.**\n\nNode uses `getaddrinfo` from the operating system, which blocks. So it goes to libuv's thread pool (4 by default), which also does files, `zlib` and `crypto.pbkdf2`.\n\nIf DNS is slow (5 seconds at a lost packet), 4 lookups block the pool. Then even `fs.readFile` waits, though the disk is idle. The event loop itself looks healthy, which makes it hard to find.\n\nWhat helps, most effective first:\n1. **Keep connections open** (an agent with keep-alive): then only the first one looks up.\n2. **Cache** in the process (`cacheable-lookup`) or on the machine (NodeLocal DNSCache, `dnsmasq`).\n3. `UV_THREADPOOL_SIZE=16` as an environment variable, set before the start.\n4. `dns.resolve()` asks the DNS server directly, without a thread. But ignores `/etc/hosts`.\n5. In Kubernetes: a full stop at the end of the name, since `ndots:5` multiplies the questions.\n\nMeasure first: how long does `lookup` take in the trace?"
+        }
       ],
       "redFlags": [
         "Thinking async I/O means the kernel uses one thread per request",
@@ -939,7 +1029,10 @@
         "InnoDB in-place updates with undo logs and purge"
       ],
       "followUps": [
-        "A Postgres table with 1 million live rows is 40 GB. How do you investigate and fix it without downtime?"
+        {
+          "question": "A Postgres table with 1 million live rows is 40 GB. How do you investigate and fix it without downtime?",
+          "answer": "**Find out whether it's really empty space, why it isn't cleaned up, and then rebuild it beside the old one.**\n\n1. **What's big?** `pg_table_size`, `pg_indexes_size`, and large values (TOAST). 1 million rows with 40 KB each would be 40 GB and quite right!\n2. **How much is dead?** `SELECT * FROM pgstattuple_approx('events');`, and `n_dead_tup`, `last_autovacuum` in `pg_stat_user_tables`.\n3. **Why wasn't it cleaned up?**\n   - A transaction open for days: `pg_stat_activity`, sorted by `xact_start`. Nothing it might still see may be deleted. The most frequent cause.\n   - An old replication slot nobody uses any more.\n   - Autovacuum too slow for this table: `autovacuum_vacuum_scale_factor = 0.02`.\n4. **Solve the cause first,** or it'll be back in a week.\n5. **Shrink:** a normal `VACUUM` only makes space *reusable*; the file stays large. `VACUUM FULL` locks everything. So `pg_repack`: builds a copy, keeps it up to date, and swaps at the end with a very short lock. Needs the space twice over. Indexes: `REINDEX CONCURRENTLY`.\n\nIf old rows are deleted regularly, use partitions: dropping one takes milliseconds and leaves nothing behind."
+        }
       ],
       "redFlags": [
         "Thinking UPDATE modifies the row in place in Postgres",
@@ -976,7 +1069,10 @@
         "Workload-based choice with real database examples"
       ],
       "followUps": [
-        "Cassandra read latency spikes every few hours. What's a likely cause, and how do you confirm it?"
+        {
+          "question": "Cassandra read latency spikes every few hours. What's a likely cause, and how do you confirm it?",
+          "answer": "**Probably compaction: files are being merged, and that takes the disk away from the reads.** It fits \"every few hours\".\n\nTo confirm:\n1. `nodetool compactionstats`: is something running at just those times?\n2. `nodetool tpstats`: waiting `CompactionExecutor`.\n3. Disk: `iostat -x 1`: `await` rises at the same moment.\n4. `nodetool tablehistograms`: how many files does one read have to open? If it rises until compaction and then falls, that's the sawtooth.\n\nPut the graphs on top of each other: latency, compaction, disk. If they match, it's proven.\n\nOther candidates with a regular rhythm: **repair** by a scheduled job, **garbage collection** (GC log), **tombstones** (warnings in the log: \"read 5000 live and 80000 tombstone cells\"), backups.\n\nWhat to do:\n- Limit it: `compaction_throughput`, so it takes longer and disturbs less.\n- The right strategy: levelled for many reads, time window for data with an expiry.\n- Faster disks, or more nodes.\n- `speculative_retry`: if one node is slow, ask another."
+        }
       ],
       "redFlags": [
         "Saying LSM trees are strictly better for writes with no downsides",
@@ -1004,8 +1100,14 @@
         "Choose per feature by business impact"
       ],
       "followUps": [
-        "A user changes their password and is still logged in on another device for 30 seconds. Which guarantee is missing, and how do you fix it?",
-        "Why can't you get linearizability and full availability during a network partition?"
+        {
+          "question": "A user changes their password and is still logged in on another device for 30 seconds. Which guarantee is missing, and how do you fix it?",
+          "answer": "**\"What I've changed must count everywhere from now on.\" The other device still reads an old state: a cached session or a replica.** In technical terms: no up-to-date (linearizable) read when checking the session.\n\nWhat's happening: the password is changed in the main database, but the other device has a token that's valid for another few minutes, or its server has the session cached for 30 seconds.\n\nSolutions:\n1. **Version number:** `session_version` on the user. Changing the password raises it. Each request compares the one in the session with the current one, from a *single* place (Redis or main database).\n2. **Delete the entry** in the cache when changing, at all servers by message, plus a short TTL as a safety net.\n3. **By importance:** for reading messages, 30 seconds are acceptable. For payments and settings, always check at the source.\n\nAnd talk about it: \"after a change, all other devices are logged out within 5 seconds\". This is a product decision with a security aspect. 30 seconds is long if the password was changed *because* somebody had broken in."
+        },
+        {
+          "question": "Why can't you get linearizability and full availability during a network partition?",
+          "answer": "**Because a server that's cut off has to choose: answer possibly wrongly, or not at all.**\n\nTwo servers, A and B, with the line between them cut.\n\n1. A customer writes `x = 2` at A.\n2. Another reads `x` at B.\n\nB knows only `x = 1`, and can't ask. Either:\n- **It answers \"1\":** available, but out of date. Not linearizable.\n- **It says \"I can't at the moment\":** correct, but not available.\n\nThere's no third way, since the information simply isn't there. That's all the CAP theorem says.\n\nIn practice, systems with a majority (Raft) take a middle way: the side with more nodes goes on, the smaller one refuses. So for most users, everything works.\n\nYou can decide per function: account balance → rather an error. Basket, likes → go on, and merge later.\n\nAnd usually there's *no* partition. Then it's a question of time: correct answers need a round trip to the others, so they're slower."
+        }
       ],
       "redFlags": [
         "Calling quorum reads 'strongly consistent' without caveats",
@@ -1034,8 +1136,14 @@
         "Correlate, one hypothesis at a time, off-CPU profiling"
       ],
       "followUps": [
-        "Throttling is confirmed but removing limits isn't allowed. What else can you do?",
-        "How would you build alerting that catches this before users do?"
+        {
+          "question": "Throttling is confirmed but removing limits isn't allowed. What else can you do?",
+          "answer": "**Then use less CPU at the same moment: the limit applies to each 100 ms.** A limit of 2 cores means 200 ms of CPU time per 100 ms. 16 threads use that up in 12.5 ms, and the rest of the time all stand still.\n\n1. **Fewer threads at the same time.** Many runtimes count the cores of the *host* (64) instead of the limit (2). Set them: `GOMAXPROCS=2` (Go from 1.25 on does it itself), `-XX:ActiveProcessorCount=2`, `UV_THREADPOOL_SIZE`, fewer workers.\n2. **Garbage collection** often causes the peak: fewer parallel GC threads, create less rubbish.\n3. **Raise the limit rather than remove it:** from 2 to 4. Permitted, and often enough.\n4. **More pods with the same limit:** spreads the peaks.\n5. **Burst:** `cpu.cfs_burst_us` lets unused time be saved up, where the platform offers it.\n6. Move heavy work out of requests: compression, PDF, large JSON.\n7. Whole cores with the static CPU manager: guaranteed pods with whole numbers.\n\nThen check: `nr_throttled` falls, and p99 with it. And give those who insist on the limit the graph: usually the rule was made for a different reason."
+        },
+        {
+          "question": "How would you build alerting that catches this before users do?",
+          "answer": "**Watch the cause *and* the effect, and at the right resolution: an average over 5 minutes hides everything.**\n\n1. **Effect (wakes someone):** SLO on latency: \"99% under 300 ms\", as a burn-rate alarm. This applies whatever the cause.\n2. **Cause (a ticket):** share of throttled periods:\n\n```promql\nsum by (pod) (rate(container_cpu_cfs_throttled_periods_total[5m]))\n  / sum by (pod) (rate(container_cpu_cfs_periods_total[5m])) > 0.25\n```\n\n3. **Early signs:** event loop delay p99, length of the GC pauses, waiting time in the pool.\n4. **p99 per pod,** not just overall: a single bad one disappears among 50.\n5. **A test request** every 10 seconds from outside. Sees what users see.\n\nDon't average percentiles: use histograms, and add those up.\n\nAnd **before** the deploy: a load test in CI with the same limits as in production, comparing p99 with the last version. So it's caught before any user sees it. Then one dashboard with everything on the same time axis: latency, throttling, GC, deploys."
+        }
       ],
       "redFlags": [
         "Scaling out without knowing the cause",

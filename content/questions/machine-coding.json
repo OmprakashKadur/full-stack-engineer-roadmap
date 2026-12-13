@@ -22,7 +22,10 @@
         "Semantic, accessible controls"
       ],
       "followUps": [
-        "How would you sync todos across two open tabs?"
+        {
+          "question": "How would you sync todos across two open tabs?",
+          "answer": "**Listen for the `storage` event.** The browser sends it to the *other* tabs whenever one of them writes to `localStorage`:\n\n```ts\nwindow.addEventListener(\"storage\", (e) => {\n  if (e.key === \"todos\") setTodos(e.newValue ? JSON.parse(e.newValue) : []);\n});\n```\n\nThe tab that wrote doesn't get it, so there's no loop. In React, `useSyncExternalStore` fits well.\n\nIf both tabs change something at the same moment, the last one wins and the other change is lost. For a todo app I'd save per item instead of the entire list. `BroadcastChannel` is an alternative for sending messages without storage."
+        }
       ],
       "redFlags": [
         "Storing filtered list as separate state",
@@ -67,7 +70,10 @@
         "Caching"
       ],
       "followUps": [
-        "How would you make it work for 1M local items with no server?"
+        {
+          "question": "How would you make it work for 1M local items with no server?",
+          "answer": "**Build an index once, off the main thread.**\n\n- **Prefix only:** a sorted array with binary search. Finding the start among a million takes about 20 steps, then take the next 10. No fancy structure needed.\n- **Matches inside words, or typos:** index every three-letter piece (trigrams) and its items, then rank the candidates.\n- Do it in a **Web Worker**, so typing never freezes, and ignore answers to older queries.\n- A million short texts is about 20 to 50 MB, so load them compressed and keep them in IndexedDB.\n\nShow at most 10 or 20 results. And ask first whether it must really be local: for most products a server is simpler."
+        }
       ],
       "redFlags": [
         "Out-of-order responses overwrite newer results",
@@ -112,7 +118,10 @@
         "Guard against cyclic moves"
       ],
       "followUps": [
-        "How do you render 50,000 nodes smoothly?"
+        {
+          "question": "How do you render 50,000 nodes smoothly?",
+          "answer": "**Flatten the visible part into a list, then draw only what's on screen.**\n\n1. Walk through the tree and collect rows `{ id, depth }`, skipping closed folders. Indentation comes from `depth`.\n2. Show it with a virtual list: some 40 rows in the page instead of 50,000.\n3. Opening a folder inserts its children into the list. No need to walk the whole tree again.\n4. Load very big folders when they're opened.\n\nKeep nodes in a map by ID, so renaming one changes one row. For accessibility, add `aria-level`, `aria-setsize` and `aria-posinset`, because a screen reader can't count rows that aren't there. Arrow keys must also scroll."
+        }
       ],
       "redFlags": [
         "Deep-cloning the whole nested tree on every change"
@@ -156,7 +165,10 @@
         "Tests"
       ],
       "followUps": [
-        "How would this change at 10k redirects per second?"
+        {
+          "question": "How would this change at 10k redirects per second?",
+          "answer": "**Redirects stop touching the database.**\n\n1. **Redis (or the CDN edge) in front:** short code → URL, with the same expiry as the link. Nearly all reads end here.\n2. **Clicks become events:** send to a queue, and add them up every few seconds. Updating one row per click would lock up on popular links.\n3. **Rate limits move to Redis,** because there are now several servers.\n4. The database keeps the links, with the short code as primary key, plus a read replica.\n\n10,000 a second is about 5 to 10 small servers: the app does little per request. Also cache \"not found\" for a short time, or someone trying random codes will hit the database each time."
+        }
       ],
       "redFlags": [
         "Redirecting to javascript: URLs",
@@ -185,8 +197,14 @@
         "Durability limits acknowledged"
       ],
       "followUps": [
-        "Add per-type concurrency limits",
-        "Add job priorities"
+        {
+          "question": "Add per-type concurrency limits",
+          "answer": "**A counter and a queue per type.** A worker takes the first job whose type still has room:\n\n```ts\nconst job = queue.find((j) => (running.get(j.type) ?? 0) < (limits[j.type] ?? Infinity));\n```\n\nIncrease the counter when a job starts, and decrease it in `finally`, so that a crash doesn't hold a place for ever. When a job finishes, look again.\n\nWith one list, a thousand blocked email jobs must be skipped each time. Separate lists per type avoid that: go round the types in turn, skipping the full ones. That also stops a busy type from starving the others. The global limit still applies on top."
+        },
+        {
+          "question": "Add job priorities",
+          "answer": "**A heap ordered by priority, then by arrival,** so equal jobs stay first-in, first-out:\n\n```ts\n(a, b) => b.priority - a.priority || a.seq - b.seq\n```\n\n`push` and `pop` take O(log n). With just three levels, three simple lists are easier still.\n\nThe danger is **starvation**: low-priority jobs never run while urgent ones keep coming. Let a job's priority rise as it waits, or give each tenth place to the low queue.\n\nA running job isn't interrupted, so an urgent one may wait for the current one to finish. If that's too long, keep a worker free for urgent work."
+        }
       ],
       "redFlags": [
         "Retrying immediately in a tight loop",
@@ -214,7 +232,10 @@
         "Usable CLI interface"
       ],
       "followUps": [
-        "How would you process 100 GB of logs per hour?"
+        {
+          "question": "How would you process 100 GB of logs per hour?",
+          "answer": "**One machine can't, so split by file and add up the results.** 100 GB an hour is about 28 MB a second on average: one machine can read that, but parsing with peaks needs several.\n\n1. Logs arrive in pieces in object storage, or through Kafka.\n2. Each worker produces a small summary per minute: counts per status, per IP, and a latency **sketch** for each endpoint.\n3. A final step merges the summaries.\n\nCounts can simply be added, but **p95 values can't be averaged**. Use a sketch that merges (t-digest or HDR histogram). For the top 10 IPs, keep the top few hundred in each part, or group by IP so that each one is counted in one place.\n\nIn practice, load it into ClickHouse and write SQL."
+        }
       ],
       "redFlags": [
         "fs.readFileSync on a multi-GB file"
@@ -241,7 +262,10 @@
         "Clear next improvements"
       ],
       "followUps": [
-        "Your recall@5 is 60%. What do you try first?"
+        {
+          "question": "Your recall@5 is 60%. What do you try first?",
+          "answer": "**Look at the misses before changing anything.** Take 20 questions where the right passage wasn't found, and sort them:\n\n| Cause | Fix |\n|---|---|\n| The answer was cut in half | Split by headings, with a little overlap |\n| Exact words (error codes, names) missed | **Add keyword search** and combine (often the biggest gain) |\n| The passage makes no sense alone | Put the document title and heading in front |\n| It was at place 8 | Fetch 30, then **rerank** to 5 |\n| Question worded differently | Let a model rewrite the question |\n| It isn't in the documents | Fix the test set |\n\nChange **one** thing, measure again on the same questions, and keep it only if it helps. A new embedding model is seldom the first answer."
+        }
       ],
       "redFlags": [
         "No evaluation at all",
@@ -269,7 +293,10 @@
         "Injection awareness"
       ],
       "followUps": [
-        "How do you make the approval durable if the server restarts?"
+        {
+          "question": "How do you make the approval durable if the server restarts?",
+          "answer": "**Save the waiting action in the database, not in memory.**\n\n1. The agent wants to delete: store `{ run_id, tool, arguments, status: \"pending\", expires_at }` with the conversation so far. Then the process **stops**. Nothing waits in memory.\n2. The user approves, minutes or days later. That's an ordinary request, which sets the status from `pending` to `approved`, once.\n3. A worker loads the run, executes **exactly the stored arguments**, adds the result and continues.\n\nDon't ask the model again after approval: it could come up with something different. Check once more that the task still exists, and use the action's ID as an idempotency key, in case of a crash halfway. LangGraph checkpoints and Temporal offer the same idea ready-made."
+        }
       ],
       "redFlags": [
         "Asking the model whether the action is safe as the only approval",
@@ -287,7 +314,7 @@
       "type": "build",
       "timeLimitMin": 120,
       "question": "Build a mini spreadsheet: a grid of cells, editable values, formulas like =A1+B2*2 and =SUM(A1:A5), and automatic recalculation.",
-      "answer": "**Core design:**\n- Cell store: `Map<cellId, {raw, value, error?}>`; render a virtualised grid if large.\n- **Parser:** tokenizer + recursive-descent parser for numbers, cell refs, ranges, `+ - * /`, parentheses and functions (SUM, AVG, MIN, MAX) producing an AST. Never use `eval`.\n- **Dependency graph:** on edit, extract the references from the AST; maintain `dependents[cell]`. Recalculate the edited cell, then its dependents in **topological order**.\n- **Cycle detection:** a DFS during recalculation; mark cells in a cycle with `#CYCLE!`. Other errors: `#REF!`, `#DIV/0!`, `#NAME?`.\n- UX: select cell, Enter/double-click to edit (show raw formula), Escape cancels, arrow navigation, show computed value otherwise.\n\n**Stretch:** copy/paste with relative reference adjustment, undo/redo (command pattern), persistence, collaborative editing.\n\nThe rubric weighs the parser and dependency graph far above styling.",
+      "answer": "**In one sentence:** a spreadsheet is a small calculator plus a map of who depends on whom. When A1 changes, recalculate only what hangs on it, and in the right order.\n\n**Say the plan first (2 minutes):** \"Formulas and recalculation first, then the grid, then keyboard. Styling last.\" The first two are what's assessed.\n\n**1. Store both:** what was typed and what came out.\n\n```ts\ntype Cell = { raw: string; value: number | string; error?: string };\nconst cells = new Map<string, Cell>();               // \"A1\" → { raw: \"=B1*2\", value: 10 }\n```\n\n**2. Understand the formula.** Never `eval`: that would run anyone's code. Cut it into pieces (`A1`, `+`, `B2`, `*`, `2`), then three small functions that call each other:\n- `expression`: terms joined by `+` and `-`\n- `term`: factors joined by `*` and `/`\n- `factor`: number, cell, brackets or `SUM(A1:A5)`\n\nBecause `term` is *inside* `expression`, multiplication comes first by itself. The result is a tree.\n\n**3. Remember dependencies.** From the tree, take all cells mentioned. With `C1 = A1 + B1`, note: \"C1 depends on A1 and B1\", and in reverse \"A1 is used by C1\". When the formula changes, remove the old entries first. That's the mistake most people make.\n\n**4. Recalculate in order.** A1 changes → collect everything that hangs on it, directly and indirectly → calculate in *topological* order: a cell only when everything it needs is ready. Otherwise C1 might use an old B1.\n\n**5. Circles.** `A1 = B1`, `B1 = A1` would run for ever. Cells that never get ready in step 4 are part of a circle, or hang on one: show `#CYCLE!`. Other errors: `#DIV/0!`, `#NAME?`. An error is passed on to all that use the cell.\n\n**6. Using it:** normally the value is displayed, when editing the formula. Enter saves, Escape cancels, arrows move.\n\n**If there's time left:** undo, copying with adjusted references, drawing only visible cells.\n\n**Test aloud:** `=2+3*4` is 14. A1 = 1, B1 = A1 + 1, C1 = A1 + B1: set A1 to 5 and C1 must be 11.",
       "keyPoints": [
         "Formula parser to AST (no eval)",
         "Dependency graph with topological recalculation",
@@ -297,7 +324,10 @@
         "Prioritised the hard parts"
       ],
       "followUps": [
-        "How do you avoid recalculating the whole sheet on each edit?"
+        {
+          "question": "How do you avoid recalculating the whole sheet on each edit?",
+          "answer": "**Keep a graph of who uses whom, and recalculate only what comes after the changed cell.**\n\n1. On each edit, read the formula's references and update two maps: what this cell needs, and who depends on it.\n2. From the changed cell, collect everything that depends on it, directly or not.\n3. Calculate those in **topological order**, so each is done once, after its inputs.\n4. If a result didn't change, stop there.\n\nA loop (A1 → B1 → A1) shows up during the sort: give those cells `#CYCLE!`. For ranges such as `SUM(A1:A10000)`, store the range itself rather than 10,000 links. Cells that aren't visible can wait."
+        }
       ],
       "redFlags": [
         "Using eval() on user formulas",
@@ -325,7 +355,10 @@
         "Knows native <dialog> exists"
       ],
       "followUps": [
-        "How would you test focus management automatically?"
+        {
+          "question": "How would you test focus management automatically?",
+          "answer": "**Press real keys, and check where focus is.** Testing Library with `user-event`:\n\n```ts\nawait user.click(screen.getByRole(\"button\", { name: \"Open\" }));\nexpect(screen.getByRole(\"dialog\")).toContainElement(document.activeElement as HTMLElement);\nawait user.tab({ shift: true });                       // from the first element backwards\nexpect(screen.getByRole(\"button\", { name: \"Save\" })).toHaveFocus();\nawait user.keyboard(\"{Escape}\");\nexpect(screen.getByRole(\"button\", { name: \"Open\" })).toHaveFocus();\n```\n\nThis covers: focus goes in, stays in, and returns. jsdom has no layout and no real `<dialog>` focus handling, so also run one Playwright test in real browsers. `axe` finds missing labels, but it can't tell whether focus moves properly, so try it once with the keyboard yourself."
+        }
       ],
       "redFlags": [
         "A div with onClick and no keyboard support",
@@ -353,7 +386,10 @@
         "Knows when to move work server-side"
       ],
       "followUps": [
-        "The table now has 200,000 rows. What changes?"
+        {
+          "question": "The table now has 200,000 rows. What changes?",
+          "answer": "**The server does the work, and the browser holds one page.**\n\n- Sorting, filtering and paging become **query parameters**, with an index for each column you can sort by.\n- Use **cursor paging**; skipping 150,000 rows with OFFSET is slow.\n- **Debounce** the filter, cancel the old request, and keep the old rows visible, slightly faded, until new ones come.\n- Put the state in the **URL**, so it can be shared and survives a reload.\n- An exact total is expensive: show \"about 200,000\", or just \"Next\".\n\nIf the users want to scroll rather than page, add row virtualisation. Text search in the middle of words needs a trigram index. \"Select all\" must now mean \"all that match the filter\", done on the server."
+        }
       ],
       "redFlags": [
         "Mutating the fetched array when sorting",
@@ -381,7 +417,10 @@
         "Extension points for rule variants"
       ],
       "followUps": [
-        "How would you add a rule that three 6s in a row sends you back to start?"
+        {
+          "question": "How would you add a rule that three 6s in a row sends you back to start?",
+          "answer": "**Make it a rule that sees the roll, rather than another `if` in the game loop.**\n\n```ts\ninterface TurnRule { onRoll(player: Player, roll: number): \"continue\" | \"end-turn\" | \"reset\" }\n\nclass ThreeSixes implements TurnRule {\n  private sixes = new Map<string, number>();\n  onRoll(p: Player, roll: number) {\n    const n = roll === 6 ? (this.sixes.get(p.id) ?? 0) + 1 : 0;\n    this.sixes.set(p.id, n === 3 ? 0 : n);\n    return n === 3 ? \"reset\" as const : \"continue\" as const;\n  }\n}\n```\n\nThe game asks each rule after a roll and acts on the answer. Ask about details: does a six give another turn? Back to the start, or just to where the turn began? Test it with a fixed dice: 6, 6, 6."
+        }
       ],
       "redFlags": [
         "All logic in one main function with console.log",
@@ -412,8 +451,14 @@
         "Ledger thinking for the real system"
       ],
       "followUps": [
-        "Two transfers from the same wallet arrive at the same time. How do you keep the balance correct?",
-        "How would you cap total cashback per user per month?"
+        {
+          "question": "Two transfers from the same wallet arrive at the same time. How do you keep the balance correct?",
+          "answer": "**Lock the wallet, or let one conditional update decide:**\n\n```sql\nUPDATE wallets SET balance = balance - 500\nWHERE id = $1 AND balance >= 500;    -- 0 rows changed: not enough money\n```\n\nThe second transfer waits for the first, then sees the new balance. In the same transaction, add to the receiver and write two ledger entries.\n\nReading the balance, checking it in code and then writing is the classic bug: both read ₹600, and both succeed.\n\nWhen two people pay *each other* at the same moment, always lock the wallets in the same order (lower ID first), or they deadlock. An idempotency key stops a double tap from paying twice."
+        },
+        {
+          "question": "How would you cap total cashback per user per month?",
+          "answer": "**A counter per user and month, changed in the same transaction as the cashback:**\n\n```sql\nINSERT INTO cashback_usage (user_id, month, total) VALUES ($1, '2026-05', 0)\nON CONFLICT DO NOTHING;\nSELECT total FROM cashback_usage WHERE user_id = $1 AND month = '2026-05' FOR UPDATE;\n-- give = min(earned, cap - total); then update total and credit the wallet\n```\n\nThe lock makes two payments take turns, so they can't both use the last ₹50. Give the part that still fits rather than nothing, and tell the user.\n\nDecide: whose month (the user's time zone or India's)? And if a payment is refunded, take the cashback back and reduce the counter *of the original month*."
+        }
       ],
       "redFlags": [
         "Floats for money",
@@ -452,8 +497,14 @@
         "Edge-case tests"
       ],
       "followUps": [
-        "How would search work for up to 3 stops across 10,000 flights?",
-        "How do you hold seats during payment?"
+        {
+          "question": "How would search work for up to 3 stops across 10,000 flights?",
+          "answer": "**A search through a graph with limits.** Airports are nodes, flights are edges. From the start, try each flight that leaves after the last one landed plus the connection time, to at most four flights.\n\nTrying everything explodes, so cut early:\n- Index flights by **departure airport and time**, and look only at the next 24 hours.\n- Never visit an airport twice.\n- **Remember the best so far** for each airport and number of stops; drop a path that is both dearer and later.\n- Stop when a path already costs more than the 20th best result.\n\n10,000 flights fit in memory, so this takes milliseconds. At real scale, calculate popular routes in advance and check price and seats live."
+        },
+        {
+          "question": "How do you hold seats during payment?",
+          "answer": "**Seats get a status and an end time:**\n\n```sql\nUPDATE seats SET status = 'HELD', held_by = $booking, held_until = now() + interval '10 minutes'\nWHERE flight_id = $1 AND seat_no = ANY($2)\n  AND (status = 'FREE' OR (status = 'HELD' AND held_until < now()));\n```\n\nIf fewer rows change than seats asked for, undo and say which are taken. An expired hold counts as free, so nothing breaks if the clean-up job is late.\n\nWhen payment succeeds, change to `BOOKED` only if `held_by` is still this booking. Otherwise refund automatically. Make the hold a little longer than the payment page's own limit, and for connecting flights hold all of them or none."
+        }
       ],
       "redFlags": [
         "Booking the first leg before checking the second",
@@ -492,7 +543,10 @@
         "Tests per split type"
       ],
       "followUps": [
-        "Is greedy debt simplification always minimal? What's the trade-off?"
+        {
+          "question": "Is greedy debt simplification always minimal? What's the trade-off?",
+          "answer": "**No, but it's usually good enough.** Matching the biggest debtor with the biggest creditor gives at most n − 1 payments. The true minimum can be lower: if some people's balances add up to exactly zero among themselves, that group saves one more payment.\n\nFinding such groups means trying subsets, which is **NP-hard**. For 10 people that's fine, for 50 it isn't.\n\nThere's a human trade-off too: after simplifying, Asha might owe Chetan, whom she never shared a bill with. Some people dislike that, so make it a group setting, and keep the original expenses visible. Never change who owes how much *in total*."
+        }
       ],
       "redFlags": [
         "Shares that don't add up to the total",
@@ -531,7 +585,10 @@
         "URL sync"
       ],
       "followUps": [
-        "Why is cursor pagination more reliable than offset for a live feed?"
+        {
+          "question": "Why is cursor pagination more reliable than offset for a live feed?",
+          "answer": "**Offset counts positions, and positions move.** You read the first 20. Two new posts arrive on top. \"Skip 20\" now begins with two you've already seen. If posts are deleted, you miss some.\n\nA cursor says \"after *this* post\", which stays true:\n\n```sql\nWHERE (created_at, id) < ($1, $2) ORDER BY created_at DESC, id DESC LIMIT 20\n```\n\nThe `id` settles ties when two have the same time. It's also fast at any depth, because the index jumps to the place, while OFFSET reads and throws away everything before it.\n\nWhat you lose: no \"go to page 7\", and the sorting must be part of the cursor. If the user changes it, start again."
+        }
       ],
       "redFlags": [
         "Old query's results overwrite new ones",
@@ -567,7 +624,10 @@
         "Error feedback"
       ],
       "followUps": [
-        "Two users move the same card at once. Whose move wins, and how does the UI show it?"
+        {
+          "question": "Two users move the same card at once. Whose move wins, and how does the UI show it?",
+          "answer": "**The last one to reach the server wins, and both screens end up the same.** Each move sends the version of the card it was based on.\n\n1. Asha's move arrives first: version 5 becomes 6, and everybody is told.\n2. Ben's move comes with version 5. For a *move*, simply accept it as version 7: the card lands where Ben put it, and Asha sees it slide there with \"moved by Ben\".\n3. For **text edits**, don't do that. Return 409 and show both, because overwriting would lose work.\n\nIf the server refuses a move, animate the card back and explain. Use order keys between neighbours (fractional indexing), so that a move changes one card and not the entire column."
+        }
       ],
       "redFlags": [
         "Rewriting every card's position on each move",
@@ -595,7 +655,10 @@
         "Deterministic tests with a fake provider"
       ],
       "followUps": [
-        "How do you retry a streaming response that fails halfway?"
+        {
+          "question": "How do you retry a streaming response that fails halfway?",
+          "answer": "**You can't continue the same stream, so choose between starting again and carrying on.**\n\n- **Nothing shown yet:** retry quietly.\n- **Text already shown:** either clear it and start over (\"connection lost, trying again\"), or send the partial text back and ask the model to go on from there. The second is smoother, but the join can be odd, and not every API supports it.\n- **JSON or tool calls:** always start again. Half a tool call must never be executed.\n\nCount the tokens of the failed attempt: you pay for what was generated. Allow one retry at most, within the request's total time and budget. And notice *silence* too: no data for 15 seconds is a failure, even if the connection is open."
+        }
       ],
       "redFlags": [
         "Retrying 400 errors",
@@ -623,7 +686,10 @@
         "Can explain library internals"
       ],
       "followUps": [
-        "How do you insert new posts at the top without the content jumping?"
+        {
+          "question": "How do you insert new posts at the top without the content jumping?",
+          "answer": "**Keep what the reader is looking at in the same place.**\n\n1. Before inserting, remember the first visible post and its distance from the top of the screen.\n2. Insert the new ones.\n3. Measure again, and change `scrollTop` by the difference, in a layout effect, before the browser paints.\n\nBrowsers do some of this themselves (`overflow-anchor`), but not with virtual lists that place rows absolutely, and support differs between browsers.\n\nMostly, though, **don't insert while someone is reading.** Show a \"5 new posts\" button, and add them when it's clicked or if the user is already at the top. Estimated heights cause small jumps as well, so correct the position when the real height is known."
+        }
       ],
       "redFlags": [
         "Rendering all 10,000 DOM nodes",
@@ -652,8 +718,14 @@
         "Testable clock"
       ],
       "followUps": [
-        "The scheduler was down for an hour. What happens to the 60 runs of an every-minute task?",
-        "How would you shard this across 50 scheduler nodes?"
+        {
+          "question": "The scheduler was down for an hour. What happens to the 60 runs of an every-minute task?",
+          "answer": "**It's a choice for each task, so make it a setting.**\n\n- **Skip (my default):** run once now, then continue as usual. Fine for \"refresh the cache\" and most others.\n- **Catch up:** run all 60, each with its *planned* time. Needed when every run covers its own minute, such as a report. Limit how many run at once, or recovery becomes the next outage.\n- **Drop:** if it's more than X late, forget it. A reminder for a meeting that has ended helps no one.\n\nThe stored `next_run_at` tells us what was missed. The execution ID is built from the task and the planned time, so catching up can't run the same minute twice."
+        },
+        {
+          "question": "How would you shard this across 50 scheduler nodes?",
+          "answer": "**Split the tasks into, say, 1,024 groups by a hash of their ID, and share the groups between the nodes.** Each node looks only at its own: `WHERE bucket = ANY($mine) AND next_run_at <= now()`.\n\n- Ownership is a **lease** in etcd or the database, renewed every few seconds. If a node dies, its leases end and others take its groups.\n- A paused node might wake up and think it still owns them. So execution is still protected by a unique key on (task, planned time). Leases make it fast; the key makes it right.\n- With 1,024 groups and 50 nodes, adding one moves only about 20.\n\nBefore building this, check the need: one Postgres table with `SKIP LOCKED` handles thousands of tasks a second."
+        }
       ],
       "redFlags": [
         "setTimeout per task as the whole design",
@@ -693,8 +765,14 @@
         "Concurrency tests for the last unit"
       ],
       "followUps": [
-        "How do you stop overselling when the same SKU is ordered 500 times in one second?",
-        "What changes if one order can be fulfilled from two stores?"
+        {
+          "question": "How do you stop overselling when the same SKU is ordered 500 times in one second?",
+          "answer": "**Let the database do the check and the change in one step:**\n\n```sql\nUPDATE stock SET available = available - 1\nWHERE store_id = $1 AND sku = $2 AND available >= 1;\n```\n\nIt can't go below zero. But 500 orders now wait for one row, one after the other, and each holds it until its transaction ends. So keep that transaction **short** (no payment call inside), and do this update last.\n\nIf it still isn't enough, take from a Redis counter first (atomic, very fast), with the database as the final check. Or split the stock over several rows, and go to the next when one is empty. When it reaches zero, hide \"Add to cart\" at once: most of the 500 shouldn't arrive at all."
+        },
+        {
+          "question": "What changes if one order can be fulfilled from two stores?",
+          "answer": "**An order becomes a group of shipments.** Each has its own store, items, rider and status, and the order's status is worked out from them.\n\n- **Reserve in both stores or neither.** If the second fails, give back the first (or do both in one transaction if they share a database).\n- **Choosing the split:** one store if possible, since two riders cost twice. Split only if the order pays for it.\n- **The customer** sees two arrival times, and can cancel one part.\n- **Money:** one payment, with partial refunds per shipment.\n\nFor 10-minute delivery I'd ask whether it's worth it at all. Offering a similar item from the same store is often better for everyone."
+        }
       ],
       "redFlags": [
         "Decrementing stock only after payment succeeds (oversells)",
@@ -734,7 +812,10 @@
         "Regression tests with a fake model"
       ],
       "followUps": [
-        "How would you detect this failure mode in production before users report it?"
+        {
+          "question": "How would you detect this failure mode in production before users report it?",
+          "answer": "**Watch the shape of each run, not only errors:** a loop returns no error, it just costs money.\n\n- **Steps per run:** alert if p95 rises, or if more runs hit the step limit.\n- **Same tool, same arguments, three times:** count it as a metric, and stop the run.\n- **Empty final answers:** should be almost zero.\n- **Cost and time per run:** the top 1% are usually loops.\n\nSave a trace of every step, so you can open such a run and see why. Turn each one into a test case. Also run 20 known tasks after every deploy or model change, because that's when these problems usually begin. Finally, a hard budget per run limits the damage, whatever the cause."
+        }
       ],
       "redFlags": [
         "Only rewording the system prompt",
@@ -762,7 +843,10 @@
         "Backpressure and tests"
       ],
       "followUps": [
-        "How would you add exactly-once processing for a handler that writes to a database?"
+        {
+          "question": "How would you add exactly-once processing for a handler that writes to a database?",
+          "answer": "**You can't deliver exactly once, but you can make the *effect* happen once:** save the result and the position together.\n\n```sql\nBEGIN;\nINSERT INTO processed (consumer, partition, \"offset\") VALUES ($1, $2, $3)\nON CONFLICT DO NOTHING;         -- 0 rows: we did this one already, so skip\nUPDATE accounts SET balance = balance + 100 WHERE id = $4;\nCOMMIT;\n```\n\nIf the handler crashes before the commit, neither is saved and the message comes again. If it crashes after it, the repeat is recognised.\n\nOn start, the consumer may read its position from *its own database* rather than from the broker. This only covers the database: an email sent by the handler can still go out twice, so write it to an outbox."
+        }
       ],
       "redFlags": [
         "Deleting messages on read so a second group never sees them",
@@ -791,7 +875,10 @@
         "Accessible announcements"
       ],
       "followUps": [
-        "How would you resume a stream after a network drop?"
+        {
+          "question": "How would you resume a stream after a network drop?",
+          "answer": "**The server must keep the answer, not just pass it through.**\n\n1. The generation runs separately from the connection, and every piece is saved with a number (a Redis stream works well).\n2. The browser reconnects with the last number it saw. `EventSource` does this by itself with `Last-Event-ID`; with `fetch` you send it yourself.\n3. The server sends what was missed, then continues live.\n\nIf the answer finished in the meantime, the client simply receives the rest. Without this, the drop kills the generation, and the user pays with a full retry.\n\nDecide what a *closed* tab means: \"Stop\" must really cancel, while a lost connection shouldn't. So make Stop its own request."
+        }
       ],
       "redFlags": [
         "Calling the model API directly from the browser with the key",
@@ -820,7 +907,10 @@
         "Tests for precedence and bucket stability"
       ],
       "followUps": [
-        "How do you log exposures correctly for an A/B test without double counting?"
+        {
+          "question": "How do you log exposures correctly for an A/B test without double counting?",
+          "answer": "**Log when the user really *sees* it, and count each user once.**\n\n- **Exposure is not evaluation.** The SDK may check a flag for a button on a page the user never opens. Record it when that part is shown.\n- **Remove repeats in the SDK:** remember (user, flag, variant) for the session, so 50 renders send one event.\n- **Again when analysing:** take the *first* exposure for each user and experiment, and count only what they did after it.\n- **Same ID everywhere:** if someone logs in halfway, link the two IDs, or one person is counted twice, perhaps in both groups.\n\nThen check the split: if you planned 50/50 and see 52/48 with many users, something is broken, and the result can't be trusted."
+        }
       ],
       "redFlags": [
         "Math.random() per request for rollouts",

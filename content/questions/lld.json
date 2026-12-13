@@ -23,8 +23,14 @@
         "Concurrency + extensibility discussion"
       ],
       "followUps": [
-        "How do you decide between an interface and an abstract class?",
-        "When is a pattern overkill?"
+        {
+          "question": "How do you decide between an interface and an abstract class?",
+          "answer": "**Interface by default; abstract class only when there's shared code or state.**\n\n`PaymentMethod` is an interface: card and UPI have nothing in common except `pay()`. `BaseNotifier`, which holds retry logic that every channel really needs, could be an abstract class. Even then I'd first try passing a `RetryPolicy` in, because a class can have just one parent.\n\nA quick test: \"can do\" means interface (*can be paid with*), \"is a kind of, and shares the workings\" means abstract class."
+        },
+        {
+          "question": "When is a pattern overkill?",
+          "answer": "**When it costs more to read than the problem it solves.** Signs:\n\n- A Strategy with one strategy, or a Factory that calls one constructor.\n- You can't name the second case that's *likely* to come.\n- A reader opens five files to follow one action.\n\nStart with the plain version, and say where a pattern would go: \"There's one pricing rule now, so it's a function. When a second arrives, I'll put an interface here.\" Interviewers like that more than six patterns on the board."
+        }
       ],
       "redFlags": [
         "Starting with a database schema instead of the domain model",
@@ -50,8 +56,14 @@
         "Pragmatism: not layers for their own sake"
       ],
       "followUps": [
-        "Show a violation of Open/Closed in code you've written",
-        "How does DI work in your framework?"
+        {
+          "question": "Show a violation of Open/Closed in code you've written",
+          "answer": "A common one is a `switch` that grows with each feature:\n\n```ts\nfunction exportReport(r: Report, format: string) {\n  if (format === \"csv\") return toCsv(r);\n  if (format === \"pdf\") return toPdf(r);\n  throw new Error(\"unknown format\");   // Excel next month? Edit this again.\n}\n```\n\nEvery new format means changing, and retesting, working code. The open version looks it up:\n\n```ts\nconst exporters: Record<string, (r: Report) => string> = { csv: toCsv, pdf: toPdf };\n```\n\nNow a format is one new function and one line. With two formats that never change, though, the `if` is fine. Tell your own story here: what kept changing, and what you did."
+        },
+        {
+          "question": "How does DI work in your framework?",
+          "answer": "**The framework builds objects and hands them what they need,** so a class asks for things instead of creating them.\n\n- **NestJS / Spring / Angular:** a container reads the constructor, finds the registered class for each parameter, creates it (once by default) and passes it in.\n- **FastAPI:** `Depends(get_db)` runs per request, and cleans up after `yield`.\n- **Express:** nothing built in. Pass dependencies by hand to a function: `createOrderRoutes({ db, payments })`.\n\nThe benefit shows in tests: pass a fake payment client, with no mocking library. Watch out for putting per-request data into an object that's shared by all requests."
+        }
       ],
       "redFlags": [
         "Reciting definitions with no examples"
@@ -85,7 +97,10 @@
         "Concrete example"
       ],
       "followUps": [
-        "What is the fragile base class problem?"
+        {
+          "question": "What is the fragile base class problem?",
+          "answer": "**A harmless change in the parent breaks a child that relied on how the parent worked inside.**\n\nThe classic: a child overrides `add()` and `addAll()` to count items. The parent's `addAll()` happens to call `add()` for each item, so every item is counted twice. If the parent later stops doing that, the child breaks the other way. Nobody did anything wrong in their own file.\n\nComposition avoids this: hold the list inside, count, then pass the call on. You depend only on what it *promises*, not on how it does it. If you must allow inheritance, make methods `final` unless they're meant to be overridden."
+        }
       ],
       "redFlags": [
         "Using inheritance purely for code reuse across unrelated types"
@@ -111,8 +126,14 @@
         "Mentions idempotency"
       ],
       "followUps": [
-        "How would you add a retry and fallback to another method?",
-        "Where does the idempotency key live?"
+        {
+          "question": "How would you add a retry and fallback to another method?",
+          "answer": "**Put it around the methods, not inside them.** Each method just pays, and reports what kind of failure it was:\n\n- **Temporary** (timeout, gateway down): retry the *same* method with a short wait, using the same idempotency key.\n- **Final** (declined, no money): don't retry. Offer another method.\n- **Unknown** (timed out after sending): **ask for the status first.** Falling back to another method now may charge twice.\n\nA `RetryingMethod` can wrap any method (Decorator). Moving between *gateways* for the same card can be automatic, but moving from UPI to card needs the customer's consent: it's their money."
+        },
+        {
+          "question": "Where does the idempotency key live?",
+          "answer": "**Created by the client once per attempt to pay, saved by us, and passed on to the gateway.**\n\n1. The checkout page makes a key when it opens and sends it with each click of \"Pay\", so a double click has the same key.\n2. Our `payments` table has a **unique constraint** on it. A second request finds the first row and returns its result.\n3. We send a key derived from our payment ID to the gateway, so *our* retries are safe too.\n\nIt belongs to the payment service, not to `CardPayment` or `UpiPayment`, or every new method could forget it. If the same key comes with a different amount, return an error."
+        }
       ],
       "redFlags": [
         "A big switch on a string type inside checkout",
@@ -139,8 +160,14 @@
         "In-process vs durable queue trade-off"
       ],
       "followUps": [
-        "How do you guarantee ordering?",
-        "When would you move this to Kafka or SQS?"
+        {
+          "question": "How do you guarantee ordering?",
+          "answer": "**Within one process, handle events one after another:** keep a queue, and wait for each event's handlers before the next.\n\nBut one slow handler then holds up everyone, so order **per key** instead: events for order 42 wait for each other, while order 43 goes ahead. Keep a map from key to its last promise, and chain onto it.\n\nOrder between *different handlers* of the same event shouldn't matter. If B must run after A, that isn't two listeners; it's one workflow, or A should publish its own event when it's finished."
+        },
+        {
+          "question": "When would you move this to Kafka or SQS?",
+          "answer": "**When losing an event matters, or the listener lives in another service.** An in-process bus forgets everything on restart.\n\n- **SQS** (or RabbitMQ): a job for someone to do once, with retries and a dead-letter queue. The simplest step up.\n- **Kafka:** several consumers each want the full stream, in order per key, and might need to read old events again.\n\nKeep the same `publish(event)` interface, so callers don't change. What does change: events arrive **more than once**, so handlers must be safe to repeat, and you need the outbox pattern to publish reliably. Event shapes also become a contract with other teams."
+        }
       ],
       "redFlags": [
         "One handler exception stops the rest",
@@ -170,8 +197,14 @@
         "Extensible for new vehicle types"
       ],
       "followUps": [
-        "How do you support reservations?",
-        "How would this change for 100 lots with a central server?"
+        {
+          "question": "How do you support reservations?",
+          "answer": "**A reservation is for a time and a vehicle type, not for a particular spot.** Promising spot 14 fails if the last car leaves late.\n\n- `Reservation { id, vehicleType, start, end, status }`.\n- Accept it if, for each moment in that period, reservations plus expected parked cars stay below the number of spots of that type. Keep a few spare.\n- On arrival, assign any suitable spot and turn it into a ticket.\n- **No-show:** release after 15 minutes, perhaps with a fee.\n\nChecking and inserting must happen under one lock or transaction, so two people don't get the last place."
+        },
+        {
+          "question": "How would this change for 100 lots with a central server?",
+          "answer": "**Each lot must keep working when the internet doesn't.** The gate can't wait for a central server.\n\n- **At the lot:** decides entry, spots, tickets and payment, with its own small database.\n- **Centre:** prices, reservations, reports, and the app that shows free places.\n- They exchange **events** (\"car entered\"). The lot stores them and sends them on when it's connected again; IDs make repeats harmless.\n\nSo the central count is a few seconds old. Show \"about 20 free\". For reservations, give each lot a fixed share that it manages itself, so both sides can't sell the same place."
+        }
       ],
       "redFlags": [
         "A single class with all logic",
@@ -210,8 +243,14 @@
         "Knows the exact minimum is NP-hard"
       ],
       "followUps": [
-        "How do you handle multiple currencies?",
-        "How do you make edits to past expenses consistent?"
+        {
+          "question": "How do you handle multiple currencies?",
+          "answer": "**Keep each debt in the currency it was made in.** Balances are per pair *and* currency: \"Asha owes Ben €20 and ₹500\".\n\nConvert only when somebody asks to see one total, or settles in another currency. Store the rate used with that settlement, so the past doesn't change when rates do.\n\nSimplifying debts also works one currency at a time. If a group wants one currency, convert each expense **when it's added**, and keep both the original amount and the rate. Money is whole minor units, and remember that yen has no decimals."
+        },
+        {
+          "question": "How do you make edits to past expenses consistent?",
+          "answer": "**Never adjust the balance by hand: undo the old version, then apply the new one.** In one transaction:\n\n1. Save the edit as a new version, and keep the old one.\n2. Reverse the old shares in the balances.\n3. Apply the new shares.\n\nUse a version number so that two people editing together don't overwrite each other: the second gets \"this changed, look again\".\n\nIf the expense was already settled, the edit simply creates a new small debt; the settlement stays as it is. Show the group who changed what. Since balances can be recalculated from all expenses, a nightly check can compare the two."
+        }
       ],
       "redFlags": [
         "Storing a pairwise debt for every expense with no netting",
@@ -248,8 +287,14 @@
         "Memory bound for idle keys"
       ],
       "followUps": [
-        "Implement sliding-window counter instead",
-        "How do you test it deterministically?"
+        {
+          "question": "Implement sliding-window counter instead",
+          "answer": "Keep two counters: this window and the previous one. Estimate by assuming the previous window's requests were spread evenly:\n\n```ts\nclass SlidingWindowCounter {\n  private window = 0; private current = 0; private previous = 0;\n  constructor(private limit: number, private sizeMs: number, private now = Date.now) {}\n\n  allow(): boolean {\n    const t = this.now();\n    const w = Math.floor(t / this.sizeMs);\n    if (w !== this.window) {\n      this.previous = w === this.window + 1 ? this.current : 0;\n      this.current = 0;\n      this.window = w;\n    }\n    const overlap = 1 - (t % this.sizeMs) / this.sizeMs;   // how much of the last window still counts\n    if (this.previous * overlap + this.current >= this.limit) return false;\n    this.current++;\n    return true;\n  }\n}\n```\n\nIt uses two numbers per user, with no burst at the window edge. It's an estimate, but a close one. In Java or Go, `allow()` needs a lock; in Node nothing can interrupt it."
+        },
+        {
+          "question": "How do you test it deterministically?",
+          "answer": "**Pass the clock in.** The limiter takes a `now()` function, and the test moves time itself:\n\n```ts\nlet t = 0;\nconst limiter = new TokenBucket({ capacity: 2, refillPerSec: 1, now: () => t });\nexpect([limiter.tryTake(), limiter.tryTake(), limiter.tryTake()]).toEqual([true, true, false]);\nt += 1000;\nexpect(limiter.tryTake()).toBe(true);\n```\n\nNo `sleep`, so it's fast and never flaky. Also test a long wait (it must not exceed the capacity) and a clock that goes backwards.\n\nFor **threads**, start 100 at once on a bucket of 10 with a frozen clock, and check that exactly 10 succeed. Repeat it many times, since races don't show every time."
+        }
       ],
       "redFlags": [
         "setInterval refilling every bucket",
@@ -286,8 +331,14 @@
         "Special modes as extensions"
       ],
       "followUps": [
-        "How do you simulate and test it?",
-        "How would you minimise average wait time in a morning rush?"
+        {
+          "question": "How do you simulate and test it?",
+          "answer": "**Make time a step, not a sleep.** A `tick()` moves each lift by one floor or opens its doors, so a whole day runs in milliseconds.\n\n- **Rules that must always hold,** checked after every tick: never move with the doors open, never pass the top floor, never over capacity, everyone arrives in the end.\n- **Small scenarios:** one lift, two calls, known order of stops.\n- **Random runs:** thousands of passengers from a fixed seed, so a failure can be replayed.\n- **Compare strategies** on the same passengers: average wait, 95th percentile, and the longest. The longest shows if somebody is being forgotten."
+        },
+        {
+          "question": "How would you minimise average wait time in a morning rush?",
+          "answer": "**In the morning nearly everyone goes up from the ground floor, so that's where lifts should wait.**\n\n- **Send empty lifts back down** at once rather than leaving them on floor 12.\n- **Zones:** lift A serves floors 1 to 10, B serves 11 to 20. Fewer stops for each trip, so lifts return sooner.\n- **Ask for the floor outside** (\"destination dispatch\") and group people going to the same floors. This is the biggest gain in tall buildings.\n- Wait a few seconds for the lift to fill, instead of leaving with one person.\n\nMake the strategy replaceable (Strategy pattern), and switch by time or by what traffic looks like. In the evening it reverses."
+        }
       ],
       "redFlags": [
         "Nearest-elevator-only with no direction awareness",
@@ -325,8 +376,14 @@
         "Idempotent payment confirmation"
       ],
       "followUps": [
-        "What if payment succeeds after the hold expired?",
-        "How do you handle a flash sale with 100k users?"
+        {
+          "question": "What if payment succeeds after the hold expired?",
+          "answer": "**Try to keep the booking; otherwise refund automatically.** In one transaction:\n\n1. Record the payment, whatever happens.\n2. If the seats are still free, or still carry this user's expired hold, book them. Nobody was harmed.\n3. If somebody else has them, mark the booking `REFUND_PENDING`, start the refund and offer similar seats.\n\nMake it rare: the hold should last longer than the payment page, and starting a payment extends it. The gateway's webhook may come twice, so handling it must be safe to repeat."
+        },
+        {
+          "question": "How do you handle a flash sale with 100k users?",
+          "answer": "**Put a queue in front of the seat map.** 100,000 people clicking on the same 300 seats makes everybody fail.\n\n- A **waiting room** lets in a few hundred at a time, and shows each person their place.\n- The seat map comes from a cache that is a second or two old. Only the *hold* goes to the database.\n- Holding is a single conditional update (or an insert with a unique key on show and seat), so just one person wins.\n- **Limits:** at most 6 seats per person, and short holds.\n- \"Best available\" spreads people out better than letting them all choose the middle row."
+        }
       ],
       "redFlags": [
         "Check-then-update in application code without locking",
@@ -361,7 +418,10 @@
         "Language-idiomatic alternatives"
       ],
       "followUps": [
-        "How would you make a lazy singleton thread-safe in Java or Python?"
+        {
+          "question": "How would you make a lazy singleton thread-safe in Java or Python?",
+          "answer": "**Let the language do it.**\n\n**Java:** the holder class is created on first use, and class loading is thread-safe:\n\n```java\nclass Config {\n  private Config() {}\n  private static class Holder { static final Config INSTANCE = new Config(); }\n  static Config get() { return Holder.INSTANCE; }\n}\n```\n\nAn `enum` with one value also works. Double-checked locking needs `volatile`, and people forget it.\n\n**Python:** a module is loaded once, so a module-level object is already a singleton. For lazy creation, use a function with a lock around \"if None, create\". `functools.lru_cache` alone can run the function twice when two threads arrive together.\n\nBetter still: create one at startup and pass it in, so tests can pass another."
+        }
       ],
       "redFlags": [
         "Singletons for everything"
@@ -386,7 +446,7 @@
       "topic": "Classic problems",
       "type": "design",
       "question": "Design a logging library with levels, multiple outputs (console, file, remote) and pluggable formats.",
-      "answer": "**API:** `logger.info(msg, fields)`, child loggers with bound context (`logger.child({ requestId })`), level filtering.\n\n**Classes:**\n- `Logger { name, level, appenders, context }`: builds a `LogRecord { ts, level, msg, fields, context }`.\n- `Appender` interface: `ConsoleAppender`, `FileAppender` (rotation by size/time), `HttpAppender` (batching, retries).\n- `Formatter` interface: `JsonFormatter`, `TextFormatter`. Each appender has a formatter (**Strategy**).\n- `Filter`s/level thresholds per appender (**Chain of Responsibility** for filters and processors such as redaction).\n- `LoggerFactory` caches loggers by name with hierarchical config.\n\n**Performance and reliability:** never block the request path. Appenders write to an **async bounded buffer** flushed by a background worker; under pressure drop DEBUG first and count drops; flush on shutdown. Avoid building strings for disabled levels (lazy evaluation).\n\n**Safety:** a redaction processor for secrets and PII; never throw from logging.",
+      "answer": "**In one sentence:** separate three questions: *what* happened (record), *how* does it look (formatter), *where* does it go (appender). Then each can be exchanged without the others noticing.\n\n```ts\ntype Level = \"debug\" | \"info\" | \"warn\" | \"error\";\nconst ORDER: Record<Level, number> = { debug: 10, info: 20, warn: 30, error: 40 };\n\ntype LogRecord = { ts: number; level: Level; msg: string; fields: Record<string, unknown> };\ninterface Formatter { format(r: LogRecord): string }\ninterface Appender { write(r: LogRecord): void }\n\nclass Logger {\n  constructor(\n    private level: Level,\n    private appenders: Appender[],\n    private context: Record<string, unknown> = {},\n  ) {}\n\n  child(extra: Record<string, unknown>) {\n    return new Logger(this.level, this.appenders, { ...this.context, ...extra });\n  }\n\n  log(level: Level, msg: string, fields: Record<string, unknown> = {}) {\n    if (ORDER[level] < ORDER[this.level]) return;                 // cheapest check first\n    const record = { ts: Date.now(), level, msg, fields: { ...this.context, ...fields } };\n    for (const a of this.appenders) {\n      try { a.write(record); } catch { /* logging must never break the app */ }\n    }\n  }\n  info(msg: string, fields?: Record<string, unknown>) { this.log(\"info\", msg, fields); }\n}\n```\n\n**How it fits together**\n- `ConsoleAppender`, `FileAppender` (new file per day or size) and `HttpAppender` each *have* a formatter: JSON for machines, text for people. That's the **Strategy** pattern.\n- **`child({ requestId })`**: everything logged within a request automatically carries its number. The most useful function in daily life.\n- Before writing, a record passes through a chain of small steps: remove passwords, add server name, drop 90% of debug (**Chain of Responsibility**).\n\n**The hard part: never slow down the program.** Writing to the network takes 50 ms. So `HttpAppender` only puts the record into a buffer in memory, and sends 100 at once in the background. The buffer has a limit. If it's full, throw away `debug` first, and **count** what's lost. When the program ends: send the rest.\n\n**Trade-off to name:** with a buffer, the last lines are missing after a crash, and those are the ones you'd need. So write `error` at once, the rest later.\n\n**Further questions to expect:** change the level while running (without a restart), different levels per appender, and passing the request number through `AsyncLocalStorage` rather than by hand.",
       "keyPoints": [
         "Logger/Appender/Formatter separation",
         "Strategy for formats, chain for filters",
@@ -395,8 +455,14 @@
         "Redaction and never throwing"
       ],
       "followUps": [
-        "How do you guarantee logs aren't lost on crash?",
-        "How do you correlate logs with traces?"
+        {
+          "question": "How do you guarantee logs aren't lost on crash?",
+          "answer": "**You can't have \"never lose a line\" and \"never slow the app\" together. Choose per type of log.**\n\n- **Normal logs:** a buffer in memory, flushed every second or so. A hard crash (`kill -9`) loses the last second; accept that.\n- **On normal exit:** catch SIGTERM and uncaught errors, flush, then quit.\n- **Errors:** flush at once.\n- **Audit and money:** that isn't logging. Write it to the database in the same transaction as the change.\n\nWriting to stdout helps: once the text has left the process, it survives the process's crash. The container platform then collects it. Surviving a *machine* crash needs `fsync`, which is slow."
+        },
+        {
+          "question": "How do you correlate logs with traces?",
+          "answer": "**Put the trace ID on every line, automatically.**\n\n```json\n{\"level\":\"error\",\"msg\":\"payment failed\",\"trace_id\":\"4bf92f35…\",\"span_id\":\"00f067aa…\",\"order_id\":\"o_1\"}\n```\n\nThe logger reads the current trace from the request's context (`AsyncLocalStorage` in Node, `contextvars` in Python, MDC in Java), so nobody has to pass it along. OpenTelemetry's logging plug-ins do this for you.\n\nBetween services, the ID travels in the `traceparent` header. For queues, put it in the message. Then, from a slow trace, one click shows its logs, and the other way round. Return the ID to the user in error messages too: support will love you."
+        }
       ],
       "redFlags": [
         "Synchronous network logging on every call"
@@ -431,8 +497,14 @@
         "Injectable clock for tests"
       ],
       "followUps": [
-        "How would you add persistence (AOF/snapshots)?",
-        "What's the memory cost of large transactions?"
+        {
+          "question": "How would you add persistence (AOF/snapshots)?",
+          "answer": "**Two methods, best used together:**\n\n- **Append-only file:** write every committed change to a file before replying. On start, run through it again. `fsync` each time is safest but slow; once a second risks one second of data.\n- **Snapshot:** save everything from time to time. Loading is fast, but you lose what came after.\n\nSo: load the last snapshot, then replay the log from that point, then start a new log. Write only **committed** transactions, as one record, with a checksum so that a half-written last line is noticed and ignored. Store expiry as a *moment*, not \"in 30 seconds\", or restarting would extend it."
+        },
+        {
+          "question": "What's the memory cost of large transactions?",
+          "answer": "**It depends on which way you store it.**\n\n- **Copy everything at BEGIN:** simple, but each nested level costs the size of the whole store.\n- **Keep only the changes:** each level has a small map of changed keys. Memory is the number of *different* keys changed, so a million updates of one key cost one entry. Reading looks through the levels from the top, so deep nesting makes reads slower.\n- **Undo log:** change the real data, and remember the old values. Reads are fast, commit is free, rollback does the work.\n\nI'd use change maps, with a limit on size and depth, and refuse a transaction that goes past it."
+        }
       ],
       "redFlags": [
         "Copying the entire map on BEGIN (works but O(n) per transaction; must at least mention the cost)"
@@ -449,7 +521,7 @@
       "topic": "Patterns",
       "type": "design",
       "question": "Design a cache library with pluggable eviction policies (LRU, LFU, TTL) and stats.",
-      "answer": "**Interface:** `Cache<K, V> { get, put, delete, size, stats() }`, constructed with `capacity`, an `EvictionPolicy<K>` and optional `ttl`.\n\n**Separate storage from policy (Strategy):**\n- `Storage<K, V>`: a hash map.\n- `EvictionPolicy<K>`: `onAccess(k)`, `onInsert(k)`, `onRemove(k)`, `evictCandidate(): K`.\n  - `LruPolicy`: doubly linked list + map, O(1).\n  - `LfuPolicy`: frequency → doubly linked list buckets + `minFreq` pointer, O(1).\n  - `FifoPolicy`: a queue.\n- TTL as a **decorator** or a check in `get` with lazy expiry.\n\n**Put flow:** if full and the key is new → `evictCandidate()` → remove from storage and policy → insert → `onInsert`.\n\n**Extras:** stats (hits, misses, evictions) via counters; eviction listeners (**Observer**) for write-back; thread safety with a lock or segmented locks (striping); `getOrLoad(k, loader)` with single-flight to prevent stampedes.\n\nThe test of a good design is adding a new policy without touching `Cache`.",
+      "answer": "**In one sentence:** the cache stores, and a separate *strategy* decides who has to go. Because the cache only knows the strategy's interface, you can exchange LRU for LFU without touching it.\n\n```ts\ninterface EvictionPolicy<K> {\n  touch(key: K): void;        // inserted or read\n  remove(key: K): void;\n  victim(): K | undefined;    // who goes next?\n}\n\nclass LruPolicy<K> implements EvictionPolicy<K> {\n  private order = new Set<K>();                       // a Set remembers the order of insertion\n  touch(k: K) { this.order.delete(k); this.order.add(k); }\n  remove(k: K) { this.order.delete(k); }\n  victim() { return this.order.values().next().value; }\n}\n\nclass Cache<K, V> {\n  private data = new Map<K, { value: V; expires: number }>();\n  readonly stats = { hits: 0, misses: 0, evictions: 0 };\n  constructor(private capacity: number, private policy: EvictionPolicy<K>, private now = Date.now) {}\n\n  get(key: K): V | undefined {\n    const e = this.data.get(key);\n    if (e && e.expires <= this.now()) this.delete(key);\n    else if (e) { this.stats.hits++; this.policy.touch(key); return e.value; }\n    this.stats.misses++;\n    return undefined;\n  }\n\n  put(key: K, value: V, ttlMs = Infinity) {\n    if (!this.data.has(key) && this.data.size >= this.capacity) {\n      const old = this.policy.victim();\n      if (old !== undefined) { this.delete(old); this.stats.evictions++; }\n    }\n    this.data.set(key, { value, expires: this.now() + ttlMs });\n    this.policy.touch(key);\n  }\n\n  delete(key: K) { this.data.delete(key); this.policy.remove(key); }\n}\n```\n\n**The strategies**\n- **LRU:** the one not used for longest goes. In languages without an ordered set: a map plus a doubly linked list, all in O(1).\n- **LFU:** the one used least often goes. One list per count, plus a note of the smallest count; also O(1).\n- **TTL isn't one of them** but an additional rule (\"no longer valid\"). It's checked on reading. Expired entries nobody reads take up space, so also clean up a few regularly.\n\n**Details that distinguish good answers**\n- The clock is passed in (`now`), so tests needn't wait.\n- Distinguish \"not there\" from \"the stored value is `undefined`\": offer `has`.\n- **Several threads:** one lock for everything is right but slow. Split by key into 16 parts with a lock each.\n- **`getOrLoad(key, loader)`:** if 100 ask for the same missing key, only *one* loads, and the others wait for that promise. Otherwise the database gets 100 equal queries.\n- A listener for \"was thrown out\", for example to save changes.\n\n**Test for the design:** can I add FIFO without changing a line in `Cache`? Yes: its `touch` ignores known keys. So it's right.\n\n**Trade-off to name:** LRU is simple, but a single pass over all data empties it. LFU withstands that, but holds on to yesterday's favourites for too long.",
       "keyPoints": [
         "Storage vs policy separation",
         "O(1) LRU and LFU structures",
@@ -458,8 +530,14 @@
         "Thread safety and single-flight loading"
       ],
       "followUps": [
-        "Implement O(1) LFU",
-        "How does Caffeine's W-TinyLFU improve hit rates?"
+        {
+          "question": "Implement O(1) LFU",
+          "answer": "Group the keys by how often they were used, and remember the smallest count:\n\n```ts\nclass LFU<K, V> {\n  private data = new Map<K, { value: V; freq: number }>();\n  private groups = new Map<number, Set<K>>();   // freq -> keys, oldest first\n  private min = 0;\n  constructor(private capacity: number) {}\n\n  get(key: K): V | undefined {\n    const e = this.data.get(key);\n    if (!e) return undefined;\n    this.bump(key, e);\n    return e.value;\n  }\n  set(key: K, value: V) {\n    if (this.capacity <= 0) return;\n    const e = this.data.get(key);\n    if (e) { e.value = value; this.bump(key, e); return; }\n    if (this.data.size >= this.capacity) {\n      const victim = this.groups.get(this.min)!.values().next().value as K;\n      this.groups.get(this.min)!.delete(victim);\n      this.data.delete(victim);\n    }\n    this.data.set(key, { value, freq: 1 });\n    this.add(1, key);\n    this.min = 1;\n  }\n  private bump(key: K, e: { freq: number }) {\n    const group = this.groups.get(e.freq)!;\n    group.delete(key);\n    if (!group.size) { this.groups.delete(e.freq); if (this.min === e.freq) this.min++; }\n    this.add(++e.freq, key);\n  }\n  private add(freq: number, key: K) {\n    if (!this.groups.has(freq)) this.groups.set(freq, new Set());\n    this.groups.get(freq)!.add(key);\n  }\n}\n```\n\nA JavaScript `Set` keeps insertion order, so the first key is the least recent one: ties are broken by LRU."
+        },
+        {
+          "question": "How does Caffeine's W-TinyLFU improve hit rates?",
+          "answer": "**It asks whether a new item deserves the place of an old one.** Plain LRU lets anything in, so one big scan of rarely used keys pushes out the useful ones.\n\n- A **small window** (about 1%) takes new items, so sudden bursts get a chance.\n- When an item leaves the window, it's compared with the one the main area would remove. **The more often used one stays.**\n- Use is counted in a tiny approximate counter (a count-min sketch, some bytes per entry), which also remembers keys that aren't in the cache.\n- All counts are halved from time to time, so last month's favourites fade.\n\nThe result is close to the best possible in many workloads, with very little extra memory."
+        }
       ],
       "redFlags": [
         "Eviction logic hard-coded inside put with a policy enum switch"
@@ -491,7 +569,7 @@
       "topic": "Architecture",
       "type": "design",
       "question": "How do you structure a large codebase so many teams can work in it without stepping on each other (modular monolith)?",
-      "answer": "**Organise by domain, not by layer:** `billing/`, `orders/`, `identity/`, each owning its domain model, application services, persistence and API. Not top-level `controllers/`, `services/`, `models/`.\n\n**Explicit module boundaries:**\n- Each module exposes a small **public interface** (facade or contracts package); internals are private. Enforce it with lint rules or dependency checks in CI (eslint boundaries, dependency-cruiser, ArchUnit, import-linter in Python).\n- No shared database tables across modules; communicate through interfaces or **domain events**.\n- Dependency direction: domain ← application ← infrastructure (hexagonal / ports and adapters), so business logic doesn't import frameworks.\n\n**Team process:** CODEOWNERS per module, versioned internal contracts, ADRs for cross-module changes, module-level test suites so CI runs only what changed.\n\n**Why not microservices first:** a modular monolith gives most of the decoupling without network failures, distributed transactions and ops cost. Clean modules are also exactly what you extract later when one needs independent scaling or deploys.",
+      "answer": "**In one sentence:** cut the code by *business area*, give each area a small official door, and let a tool check that nobody climbs in through the window.\n\n**1. By area, not by layer**\n\n```text\nsrc/\n  billing/\n    index.ts        ← the door: only this may be used from outside\n    internal/       ← calculation, database, details\n  orders/\n  identity/\n```\n\nWith `controllers/`, `services/`, `models/` at the top, each change touches all folders, and every team touches everything. With areas, most changes stay within one.\n\n**2. The door.** `orders` may call `billing.createInvoice(…)`, but not read `billing`'s tables or use its internal functions. So Billing can rebuild everything inside without asking anyone.\n\n**3. The rule is checked by a machine.** Agreements last until the first stressful week. So a rule in CI (`dependency-cruiser`, `eslint-plugin-boundaries`, ArchUnit, `import-linter`):\n\n```js\n{ name: \"no-reaching-inside\", severity: \"error\",\n  from: { path: \"^src/([^/]+)/\" },\n  to:   { path: \"^src/[^/]+/internal/\", pathNot: \"^src/$1/\" } }\n```\n\n**4. Data belongs to one area.** No shared tables and no joins across areas. That's the hardest rule and the most important. If Orders needs something, it asks at the door, or Billing announces \"invoice paid\" and Orders remembers what it needs.\n\n**5. Within an area:** the rules of the business in the middle, database and web around it. The middle knows nothing of the framework, so it can be tested in milliseconds.\n\n**6. Team:** an owner per folder (`CODEOWNERS`), CI only tests what's affected, large changes across areas get a short written decision.\n\n**Why not microservices straight away?** You get most of the order without network errors, distributed transactions and 20 pipelines. And if an area really has to be separate one day: it already has a door and its own data. Then it's weeks rather than a year.\n\n**Starting with an existing tangle:** choose *one* area, build a door, list the violations and freeze them (\"no more than these 214\"). The number may only go down.\n\n**Trade-off to name:** some things get more cumbersome: two calls instead of one join, some code twice. In return, 10 teams can work at the same time. With 5 people, I'd do it more loosely.\n\n**When to take one out:** it needs different hardware, different uptime, or its team is slowed down by the common release. Not because it's large.",
       "keyPoints": [
         "Domain-oriented modules",
         "Public interfaces with enforced boundaries",
@@ -501,8 +579,14 @@
         "Monolith-first reasoning with an extraction path"
       ],
       "followUps": [
-        "What signals tell you it's time to extract a service?",
-        "How do you migrate a big-ball-of-mud toward this incrementally?"
+        {
+          "question": "What signals tell you it's time to extract a service?",
+          "answer": "**When the pain comes from sharing one deployment, not from messy code.**\n\n- It must **scale differently:** image processing needs 50 machines, the rest three.\n- It **fails differently:** its memory leak takes checkout down.\n- Its team waits for other teams' releases, week after week.\n- It has special needs: security (card data), or another language.\n\nAnd it must be **ready:** a clear interface already, its own tables, and few calls each way. If it makes ten calls back into the monolith for each request, the boundary is wrong.\n\n\"The code is a mess\" isn't a reason. You'd get the same mess with a network in between."
+        },
+        {
+          "question": "How do you migrate a big-ball-of-mud toward this incrementally?",
+          "answer": "**Stop it getting worse first, then improve what you touch anyway.**\n\n1. **Draw the modules** the business would recognise: orders, billing, catalogue. Move files there without changing any behaviour.\n2. **Add a check in CI** (dependency-cruiser, ArchUnit, import-linter). List today's violations as exceptions, and refuse *new* ones.\n3. **One module at a time:** give it a small public interface, and send outside callers through it.\n4. **Then the tables:** other modules stop reading them directly. This is the hardest part and the most valuable.\n5. Shorten the exception list each sprint, and show the number.\n\nStart with a module that changes often and has few links. Never stop features for six months to do this."
+        }
       ],
       "redFlags": [
         "'Just split into microservices'",
@@ -528,7 +612,10 @@
         "Caution about inheritance"
       ],
       "followUps": [
-        "Are getters and setters for every field good encapsulation?"
+        {
+          "question": "Are getters and setters for every field good encapsulation?",
+          "answer": "**No. That's a public field with extra steps.** Encapsulation means the object protects its own rules:\n\n```ts\n// Anyone can break it\naccount.setBalance(account.getBalance() - 500);\n\n// The object decides\naccount.withdraw(500);   // checks funds, records the entry, or refuses\n```\n\nWith the setter, every caller has to remember to check for enough money. With `withdraw` the rule lives in one place.\n\nOffer **actions** rather than setters, and return values people need to read. Plain data carriers (API requests, config) have no rules to protect, so simple public, read-only fields are perfectly fine there."
+        }
       ],
       "redFlags": [
         "Defining encapsulation as 'making fields private and adding getters/setters'"
@@ -565,7 +652,10 @@
         "Language specifics (TS structural typing, Python Protocol/ABC)"
       ],
       "followUps": [
-        "Java and TypeScript interfaces can have default methods or optional members now. Does that change your answer?"
+        {
+          "question": "Java and TypeScript interfaces can have default methods or optional members now. Does that change your answer?",
+          "answer": "**It makes the line thinner, but the main question stays: is there shared *state*?**\n\n- **Java default methods** let an interface contain code, mainly so that old interfaces can grow without breaking everyone. They still have no instance fields and no constructor, so anything that needs to remember something belongs in a class.\n- **TypeScript interfaces** have no code at all. Optional members (`retry?()`) just mean \"may be missing\", and each caller must check. If several are optional, you probably have two interfaces.\n\nSo: interface first, default methods for small helpers built from the other methods, abstract class when there's real shared state. And composition before that."
+        }
       ],
       "redFlags": [
         "'Abstract classes are faster'",
@@ -610,7 +700,10 @@
         "Separates combination policy from individual strategies"
       ],
       "followUps": [
-        "How would you apply the best single discount vs stack them?"
+        {
+          "question": "How would you apply the best single discount vs stack them?",
+          "answer": "**Make the choice its own strategy,** separate from the discounts:\n\n```ts\nconst best = (cart: Cart, ds: Discount[]) => Math.max(0, ...ds.map((d) => d.amount(cart)));\n\nconst stacked = (cart: Cart, ds: Discount[]) =>\n  Math.min(cart.total, ds.reduce((sum, d) => sum + d.amount(cart), 0));\n```\n\nFor stacking, agree the rules with the business:\n- **Order matters:** 10% off and then ₹100 off isn't the same as the reverse. Fix an order, usually item offers, then percentages, then flat amounts, each on what remains.\n- Some offers are **exclusive**, so compare \"this one alone\" with \"all the others together\".\n- Never below zero, and often a cap.\n\nShow the customer which offers were used, and why one wasn't."
+        }
       ],
       "redFlags": [
         "A switch on discount type inside Cart.total()",
@@ -636,7 +729,10 @@
         "Draw detection"
       ],
       "followUps": [
-        "How would you change it for 'K in a row' on an N×N board?"
+        {
+          "question": "How would you change it for 'K in a row' on an N×N board?",
+          "answer": "**The row and column counters no longer work,** because they can't tell whether the marks are next to each other. Check around the last move instead:\n\n```ts\nfunction wins(board: string[][], r: number, c: number, k: number): boolean {\n  const p = board[r][c];\n  const count = (dr: number, dc: number) => {\n    let n = 0;\n    for (let i = r + dr, j = c + dc; board[i]?.[j] === p; i += dr, j += dc) n++;\n    return n;\n  };\n  return [[0, 1], [1, 0], [1, 1], [1, -1]].some(\n    ([dr, dc]) => 1 + count(dr, dc) + count(-dr, -dc) >= k,\n  );\n}\n```\n\nA winning line must contain the new mark, so just four directions matter. The cost is **O(K)** per move: counting can stop after K − 1 steps, since the game would already have ended. It doesn't depend on the board size."
+        }
       ],
       "redFlags": [
         "Scanning the whole board after every move without noting the cost",
@@ -663,7 +759,10 @@
         "Rules in services with pluggable policies"
       ],
       "followUps": [
-        "How do you notify the next member in the reservation queue when a copy is returned?"
+        {
+          "question": "How do you notify the next member in the reservation queue when a copy is returned?",
+          "answer": "**Returning a copy gives it to the next person for a limited time.** In one transaction:\n\n1. Lock the book's queue and take the first `WAITING` reservation.\n2. If there is one: copy becomes `ON_HOLD`, reservation becomes `READY` with `expiresAt` in 3 days. Otherwise the copy becomes `AVAILABLE`.\n3. Write a `CopyReady` event to the outbox.\n\nAfter the commit, a worker sends the message. If sending fails it's retried, and the return itself isn't affected.\n\nA daily job finds holds that ran out, marks them `EXPIRED`, and repeats step 1 for the next person. The library desk must refuse to lend an `ON_HOLD` copy to anyone else."
+        }
       ],
       "redFlags": [
         "One Book class with a quantity field and no copy tracking",
@@ -692,7 +791,10 @@
         "Recognisable code smells"
       ],
       "followUps": [
-        "Give an example where removing duplication made the code worse."
+        {
+          "question": "Give an example where removing duplication made the code worse.",
+          "answer": "*An example to adapt to your own experience.* Two functions looked the same: price with tax for **invoices** and for **quotes**. Somebody merged them.\n\nThen quotes needed rounding to whole rupees, then invoices a different tax for exports. After a year it was:\n\n```ts\ncalcPrice(item, { isQuote, round, isExport, skipTax, legacy })\n```\n\nNobody dared to change it, because each fix for one broke the other. They had the same *code* but different *reasons to change*.\n\nWe split it back into two simple functions, and kept the one thing they truly share: the tax table. My rule: wait for the third copy, and ask \"if this one changes, must the other change too?\" If not, it isn't duplication."
+        }
       ],
       "redFlags": [
         "Treating DRY as 'never have two similar lines'",
@@ -728,7 +830,10 @@
         "Transition tests"
       ],
       "followUps": [
-        "How would you add card payments without touching every state?"
+        {
+          "question": "How would you add card payments without touching every state?",
+          "answer": "**Hide \"how it was paid\" behind an interface, so that states only ask \"is it paid?\"**\n\n`PaymentMethod { start(amount), cancel() }` has `CashPayment` and `CardPayment`. Both report one event, `paid(amount)`, and the machine goes from `AwaitingPayment` to `Dispensing` either way.\n\nThe differences stay inside each method: cash counts coins and gives change; a card asks the bank to reserve the exact amount, so there's no change.\n\nOne important detail for cards: **reserve first, take the money only after the item has dropped,** and cancel if the motor jams. Cash does the same by returning the coins. A state such as `Dispensing` never learns which one it was."
+        }
       ],
       "redFlags": [
         "One big switch on a status string",
@@ -763,7 +868,10 @@
         "Cancellation policy as a strategy"
       ],
       "followUps": [
-        "A route has intermediate stops. How do you sell BLR→Kurnool and Kurnool→HYD on the same seat?"
+        {
+          "question": "A route has intermediate stops. How do you sell BLR→Kurnool and Kurnool→HYD on the same seat?",
+          "answer": "**Sell the seat per *part* of the route, not per trip.** Number the stops: BLR 0, Kurnool 1, HYD 2. A ticket covers a range, [0, 1) or [1, 2), and two tickets clash only if the ranges overlap.\n\nIn Postgres the database can enforce it:\n\n```sql\nALTER TABLE seat_bookings ADD CONSTRAINT no_overlap\nEXCLUDE USING gist (trip_id WITH =, seat_no WITH =, int4range(from_stop, to_stop) WITH &&);\n```\n\n(This needs the `btree_gist` extension.) Elsewhere, store one row per seat and section with a unique key, and insert all of them in one transaction.\n\nA seat is free for a search if no booking overlaps the range. To avoid many half-empty seats, offer first the ones that are already partly sold."
+        }
       ],
       "redFlags": [
         "Check-then-update in two queries without locking",
@@ -801,7 +909,10 @@
         "Fare rules as policies"
       ],
       "followUps": [
-        "How would you support overbooking and involuntary bumping?"
+        {
+          "question": "How would you support overbooking and involuntary bumping?",
+          "answer": "**Sell slightly more than you have, on purpose, and plan for the day it fails.**\n\n- Each flight and cabin has a `sellable_limit` (seats × 1.05, for example), set from past no-shows. Bookings check this limit, not the number of seats.\n- Seats are assigned at check-in, so a ticket can exist without a seat.\n- **Too many turn up?** First ask for volunteers and raise the offer step by step. Then choose by written rules: fare, check-in time, never families with children or people who need assistance.\n- Record it: `BumpEvent { passenger, reason, compensation, newFlight }`, and rebook at once.\n\nCompensation is set by law in many places (EU261 in Europe), so keep the rules as data, with dates."
+        }
       ],
       "redFlags": [
         "One table with a seats_available counter per flight number regardless of date",
@@ -840,7 +951,10 @@
         "API contract with reasons, table-driven tests"
       ],
       "followUps": [
-        "The list must return in 50 ms at checkout peak. What do you cache and where?"
+        {
+          "question": "The list must return in 50 ms at checkout peak. What do you cache and where?",
+          "answer": "**Cache what's the same for everyone; calculate what's personal.**\n\n| What | Where | How long |\n|---|---|---|\n| Payment methods, offer rules | Memory of each server | 1 minute, plus a refresh on change |\n| Bank and gateway health | Memory, updated in the background | 10 seconds |\n| The user's saved cards | Redis | Minutes, cleared on change |\n| Cart total, eligibility | Not cached: worked out each time | – |\n\nWith the rules in memory, checking 20 methods takes well under a millisecond. So the real cost is one Redis call, and 50 ms is comfortable. If loading saved cards is slow, set a 30 ms limit and show the general list. Eligibility is **checked again when paying**, so an old cache can't give a discount wrongly."
+        }
       ],
       "redFlags": [
         "Nested if/else per payment method",
@@ -879,7 +993,10 @@
         "Memento as an alternative; collaboration caveat"
       ],
       "followUps": [
-        "How does undo work in a collaborative editor where others are typing too?"
+        {
+          "question": "How does undo work in a collaborative editor where others are typing too?",
+          "answer": "**Undo *your* last change, not *the* last change,** and adjust it for what others typed since.\n\nI type \"hello\" at position 10; then a colleague inserts 5 characters at position 0. My undo must now delete from position **15**, not 10.\n\n- **Operational transformation:** keep my operation, and shift it past each later one before applying its opposite.\n- **CRDTs** (such as Yjs): every character has its own ID, so undo removes *those* characters wherever they are now. Yjs has an undo manager that follows just your own changes.\n\nUndo is sent as a new change to everyone; history isn't rewritten. If someone already deleted my text, undo does nothing. In practice, use a library."
+        }
       ],
       "redFlags": [
         "Storing a full copy of the document on every keystroke without discussing memory",
@@ -907,7 +1024,10 @@
         "Schema tracking per-channel delivery"
       ],
       "followUps": [
-        "How do you guarantee an OTP is delivered within 10 seconds even during a marketing blast?"
+        {
+          "question": "How do you guarantee an OTP is delivered within 10 seconds even during a marketing blast?",
+          "answer": "**Never let them share anything that can fill up.**\n\n- OTPs have their **own queue and workers**. A marketing blast of 10 million sits in another one.\n- The **provider's limit** is shared too, so reserve part of it: marketing gets at most 70%, and stops when OTPs wait.\n- **Two SMS providers,** switching when delivery receipts slow down.\n- Skip the extra steps: OTPs ignore quiet hours and marketing preferences.\n- After 10 seconds without a receipt, try another route, and offer a call or WhatsApp.\n\nThe operator is beyond our control, so it's a target (say, 95% within 10 seconds) that we measure from request to receipt, and alert on."
+        }
       ],
       "redFlags": [
         "Sending synchronously inside the API call",
@@ -950,7 +1070,10 @@
         "Event history table"
       ],
       "followUps": [
-        "How would you compute and update the ETA shown to the customer?"
+        {
+          "question": "How would you compute and update the ETA shown to the customer?",
+          "answer": "**Add up the steps, using what's true for this store right now:**\n\n`ETA = waiting to be packed + packing + rider reaching the store + ride + handover`\n\n- **Packing:** number of items, and the queue in front.\n- **Ride:** a maps service, or our own past times for the same area and hour.\n- Show a little more than the middle estimate (the 80th percentile), because late feels worse than early.\n\nRecalculate when the **state changes** (packed, picked up) and every 30 seconds during the ride. Don't show every jump: update only if it moves by 2 minutes or more. Save the first promise together with the real time, to learn where you're wrong."
+        }
       ],
       "redFlags": [
         "Assigning without guarding against two orders taking one rider",
@@ -989,7 +1112,10 @@
         "Realistic backend examples"
       ],
       "followUps": [
-        "Is Express/Koa middleware a decorator, a chain of responsibility, or both?"
+        {
+          "question": "Is Express/Koa middleware a decorator, a chain of responsibility, or both?",
+          "answer": "**Both, depending on how you look at it.**\n\n- **Chain of Responsibility:** each one decides whether to answer itself or to pass it on. An auth check that returns 401 stops the chain.\n- **Decorator:** it adds something around the rest without changing it. In Koa, code before `await next()` runs on the way in, and code after it on the way out, like layers of an onion.\n\nExpress is nearer to a plain chain, since `next()` doesn't let you wait for the rest to finish. Koa is nearer to a decorator. A strict Decorator has the same interface as the thing it wraps and always passes the call on, so \"chain\" is the safer answer. The names matter less than explaining the order they run in."
+        }
       ],
       "redFlags": [
         "Mixing up adapter and facade",
@@ -1016,8 +1142,14 @@
         "State machine incl. partial fills and cancels"
       ],
       "followUps": [
-        "A cancel arrives while a fill for the same order is in flight. What happens?",
-        "How do you reconcile with the exchange at end of day?"
+        {
+          "question": "A cancel arrives while a fill for the same order is in flight. What happens?",
+          "answer": "**The exchange decides; we ask, and wait for its answer.**\n\n1. The order becomes `CANCEL_PENDING`, not `CANCELLED`. We send the request.\n2. A fill arrives for 60 of 100. It's real: record it. The client owns 60 shares.\n3. The exchange then replies either \"cancelled, 40 left\", and we close it with 60 filled, or \"too late, already filled\", and it ends as `FILLED`.\n\nSo `CANCEL_PENDING` must still accept fills. Money held for the remaining 40 is released **only after** the exchange confirms. Handle the events for one order strictly one after another, using the exchange's sequence numbers, and ignore repeats by execution ID."
+        },
+        {
+          "question": "How do you reconcile with the exchange at end of day?",
+          "answer": "**Compare their file with our records, trade by trade.** The exchange's file is the truth.\n\n1. Match by execution ID: quantity, price, side.\n2. Sort the differences: **missing here** (we lost a message, so add it), **missing there** (serious: we told a client about a trade that doesn't exist), or **different values**.\n3. Check the totals: shares bought for the exchange must equal the sum given to clients; so must the money.\n4. Small known causes are repaired automatically, with a record. Everything else goes to a person, **before** settlement.\n\nCorrections are new entries, never edits. Run the same check every few minutes during the day as well, so the evening has no surprises."
+        }
       ],
       "redFlags": [
         "Updating balances without blocking at order time",
@@ -1056,7 +1188,10 @@
         "Constraints, idempotency and hot-row mitigation"
       ],
       "followUps": [
-        "A cycle count finds 7 units where the system says 10. How does the system handle the adjustment and open reservations?"
+        {
+          "question": "A cycle count finds 7 units where the system says 10. How does the system handle the adjustment and open reservations?",
+          "answer": "**Record an adjustment of −3 with a reason; never just overwrite the number.**\n\n1. `StockMovement { sku, warehouse, qty: -3, reason: \"CYCLE_COUNT\", by, countId }`. On hand goes from 10 to 7.\n2. The count takes time, so compare it with the stock **at the moment of counting**: a unit sold during the count isn't missing.\n3. Available is on hand minus reserved. With 5 reserved, 2 are left to sell. With **9 reserved**, available is −2: stop selling at once.\n4. For those 2 orders, try another warehouse, else tell the customer. The oldest, or the promised ones, go first.\n\nBig differences need a second count and an approval. Repeated ones for the same item point to theft or a labelling mistake."
+        }
       ],
       "redFlags": [
         "A single quantity column decremented on order",
@@ -1092,7 +1227,10 @@
         "Concurrency test proving no oversell"
       ],
       "followUps": [
-        "How do you handle an ingredient that's shared between two items in the same order?"
+        {
+          "question": "How do you handle an ingredient that's shared between two items in the same order?",
+          "answer": "**Add up the whole order first, then take each ingredient once.**\n\nTwo pizzas and a pasta both need cheese: 2 × 100 g + 50 g = 250 g. Checking each dish alone might find \"200 g is enough\" and \"50 g is enough\", with just 220 g in the fridge.\n\n1. Combine all recipes into `ingredient → total`.\n2. In one transaction, reduce each with `UPDATE … SET qty = qty - 250 WHERE outlet = … AND ingredient = 'cheese' AND qty >= 250`.\n3. If any changes no row, cancel everything and say which dish can't be made.\n\nUpdate ingredients **always in the same order** (by ID), or two orders could each wait for the other: a deadlock."
+        }
       ],
       "redFlags": [
         "Read stock, check in code, then write (race)",
@@ -1131,7 +1269,10 @@
         "Safe rule rollout (shadow mode)"
       ],
       "followUps": [
-        "How do you stop rule changes from causing a spike in refunds the business didn't expect?"
+        {
+          "question": "How do you stop rule changes from causing a spike in refunds the business didn't expect?",
+          "answer": "**Treat a rule change like a code change: test on the past, then release slowly.**\n\n1. **Replay** last month's returns with the new rules, and show the difference: \"Refunds +18%, about ₹12 lakh a month, mostly shoes.\"\n2. **A second person approves** when the effect is above a limit.\n3. **Shadow mode:** the new rule runs beside the old one, and only writes down what it would do.\n4. **Gradual:** 5% of returns, then more.\n5. **Alarm and brake:** if refunds per hour go past a limit, new ones wait for a person, and the old version is one click away.\n\nEach decision stores the rule version, so you can explain it to a customer months later."
+        }
       ],
       "redFlags": [
         "Hard-coded if/else on category and reason",
@@ -1166,7 +1307,10 @@
         "Transparent breakdown and clear rejection reasons"
       ],
       "followUps": [
-        "How would you prevent coupon abuse via multiple accounts?"
+        {
+          "question": "How would you prevent coupon abuse via multiple accounts?",
+          "answer": "**Make \"one per person\" mean more than \"one per account\".**\n\n- **Verified phone number,** and limits per payment method (using the gateway's card fingerprint or the UPI ID) and per delivery address.\n- **Signals:** ten accounts on one device, created in the same hour, similar addresses. Add up a score rather than blocking on one sign: families and hostels share addresses.\n- **Design the offer better:** minimum order, cashback after delivery rather than money off at once, a limited total budget.\n- **Check when it counts:** at order time, in the same transaction as the usage counter.\n\nWhen in doubt, refuse the coupon and not the order. Blocking a real customer costs more than one misused discount."
+        }
       ],
       "redFlags": [
         "Applying offers in arbitrary order so totals change between requests",
@@ -1196,7 +1340,10 @@
         "Pool sizing against DB limits"
       ],
       "followUps": [
-        "Why can a bigger pool make the database slower?"
+        {
+          "question": "Why can a bigger pool make the database slower?",
+          "answer": "**The database has few cores and disks; more connections don't add any.** With 8 cores, 200 active queries mostly wait for each other, use memory, fight for locks, and force the CPU to keep switching. Everything gets slower, so connections are held longer, so people ask for a bigger pool.\n\nA common starting point is about **2 × cores, plus a few for the disks**: often 10 to 20 in total. Then measure. Waiting briefly for one of 10 fast connections beats sharing 100 slow ones.\n\nRemember to count **all** app servers: 20 servers × 20 = 400 connections. That's when you put PgBouncer in front. If the pool is always empty, look for slow queries, or code that holds a connection while calling another API."
+        }
       ],
       "redFlags": [
         "Busy-wait loop polling for a free connection",
@@ -1233,7 +1380,10 @@
         "APIs for rider and driver apps"
       ],
       "followUps": [
-        "How does matching change when you batch requests every 2 seconds instead of matching one by one?"
+        {
+          "question": "How does matching change when you batch requests every 2 seconds instead of matching one by one?",
+          "answer": "**You can choose the best set of pairs, not just the best driver for whoever asked first.**\n\nOne by one: rider A takes the nearest driver, who was also the *only* one near rider B. With a batch you see both, and give A the second nearest, 30 seconds further away, so B gets a ride at all.\n\n- Collect requests and free drivers for 2 seconds in each area.\n- Build a table of costs (pick-up time, plus how long they've waited).\n- Solve it as an **assignment problem** (the Hungarian algorithm, or a quick greedy method for big areas).\n\nIt costs each rider up to 2 seconds. So use it only when it's busy: with many free drivers, matching at once is just as good. Behind a `MatchingStrategy` interface, you can change per city."
+        }
       ],
       "redFlags": [
         "Driver status updated without guarding concurrent matches",
@@ -1259,7 +1409,10 @@
         "Extension ideas: permissions, mv, visitor, locking"
       ],
       "followUps": [
-        "How would you add `mv` and prevent moving a folder into its own subfolder?"
+        {
+          "question": "How would you add `mv` and prevent moving a folder into its own subfolder?",
+          "answer": "**It's one change of parent, so nothing inside needs copying:**\n\n```ts\nmv(from: string, to: string) {\n  const node = this.find(from);\n  const target = this.find(to);\n  if (!(target instanceof Folder)) throw new Error(\"not a folder\");\n  for (let p: Folder | null = target; p; p = p.parent)\n    if (p === node) throw new Error(\"cannot move a folder into itself\");\n  if (target.children.has(node.name)) throw new Error(\"name already exists\");\n  node.parent!.children.delete(node.name);\n  target.children.set(node.name, node);\n  node.parent = target;\n}\n```\n\nThe check walks **up** from the target to the root; if it meets the folder we're moving, stop. Otherwise that branch would be cut off from the root, in a loop. Compare objects, not path text: `/a/bc` starts with `/a/b` but isn't inside it. The root has no parent, so refuse to move it."
+        }
       ],
       "redFlags": [
         "Storing full paths in one flat map and string-matching prefixes for ls",
@@ -1287,7 +1440,10 @@
         "Governance and buy-vs-build"
       ],
       "followUps": [
-        "A misconfigured rule gave 90% discounts for 20 minutes. What in your design should have stopped it?"
+        {
+          "question": "A misconfigured rule gave 90% discounts for 20 minutes. What in your design should have stopped it?",
+          "answer": "**Several things, and I'd check why each one didn't:**\n\n1. **Limits the editor can't cross:** no rule may give more than 40% without a special approval. This is the one that should have made it impossible.\n2. **Preview on real data:** \"this changes 12,000 carts; average discount goes from 8% to 90%\".\n3. **A second person** who approves.\n4. **Gradual release:** 1% of traffic for 10 minutes first.\n5. **Alarm on the result:** the average discount jumped, so stop automatically and return to the last version. This should have taken two minutes, not 20.\n\nAfterwards, the rule version stored on each order shows exactly who was affected. Whether to honour those prices is a business and legal decision."
+        }
       ],
       "redFlags": [
         "Letting business users write arbitrary scripts",
@@ -1315,7 +1471,10 @@
         "Team alignment and measurable progress"
       ],
       "followUps": [
-        "Which context would you extract first, and why?"
+        {
+          "question": "Which context would you extract first, and why?",
+          "answer": "**The one that changes often, has few links, and whose loss wouldn't stop the company.** Don't start with the heart.\n\nI'd look at the history: which methods change together, by which team? Often **shipping** or **invoicing** stands out: it reads the order but seldom changes it, and it has an owner who wants it out.\n\nSo the first could be invoicing: it only needs facts about a finished order. It listens to `OrderPaid`, keeps its own tables, and 600 lines leave the class.\n\nThe benefit is early proof that the method works. Pricing and payment come later, when the team has tests and practice. Avoid starting with order *status*, since everything depends on it."
+        }
       ],
       "redFlags": [
         "Proposing a full rewrite into microservices",
@@ -1343,7 +1502,10 @@
         "Per-plugin observability and failover"
       ],
       "followUps": [
-        "How do you change the interface without breaking 30 existing plugins?"
+        {
+          "question": "How do you change the interface without breaking 30 existing plugins?",
+          "answer": "**Only add; never change what's there.** And give each plugin a version number.\n\n- **New optional ability:** a separate small interface (`SupportsPartialRefund`). The core asks whether a plugin has it, and copes if not.\n- **New data:** an extra field that old plugins ignore.\n- **Must really change?** Release `v2` beside `v1`, with an **adapter** that makes a v1 plugin look like v2. The core then only speaks v2.\n- Give a date for the end of v1 (6 to 12 months), show who still uses it, and supply a migration guide.\n\nA **shared test suite** that every plugin must pass is what makes this possible: run all 30 against the new version before release."
+        }
       ],
       "redFlags": [
         "Each plugin implementing its own retries and ledger writes",

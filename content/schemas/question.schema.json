@@ -112,8 +112,24 @@
           "followUps": {
             "type": "array",
             "items": {
-              "type": "string"
-            }
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "question",
+                "answer"
+              ],
+              "properties": {
+                "question": {
+                  "type": "string",
+                  "minLength": 8
+                },
+                "answer": {
+                  "type": "string",
+                  "minLength": 40
+                }
+              }
+            },
+            "description": "What interviewers ask next, each with a short model answer (Markdown)"
           },
           "redFlags": {
             "type": "array",

@@ -34,6 +34,14 @@ export function QuestionBody({ q }: { q: Question }) {
   return (
     <div className="space-y-6">
       <Markdown>{q.answer}</Markdown>
+      {q.animation ? (
+        <p>
+          <span className="text-ink-soft">See it step by step: </span>
+          <Link href={`/animations/${q.animation.id}`} prefetch={false} className="font-semibold text-learn underline underline-offset-2">
+            {q.animation.title}
+          </Link>
+        </p>
+      ) : null}
       {q.hasSolution ? (
         <p>
           <Link href={`/solutions/${q.id}`} prefetch={false} className="font-semibold text-learn underline underline-offset-2">
@@ -64,32 +72,33 @@ export function QuestionBody({ q }: { q: Question }) {
             ))}
           </ul>
         </section>
-        <div className="space-y-5">
-          {q.followUps?.length ? (
-            <section>
-              <h4 className="mb-1.5 font-display font-semibold">Likely follow-ups</h4>
-              <ul className="list-disc space-y-1 pl-5">
-                {q.followUps.map((f) => (
-                  <li key={f}>{f}</li>
-                ))}
-              </ul>
-            </section>
-          ) : null}
-          {q.redFlags?.length ? (
-            <section>
-              <h4 className="mb-1.5 font-display font-semibold text-correct">Red flags</h4>
-              <ul className="space-y-1">
-                {q.redFlags.map((f) => (
-                  <li key={f} className="flex gap-2">
-                    <span aria-hidden className="font-bold text-correct">✕</span>
-                    <span>{f}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ) : null}
-        </div>
+        {q.redFlags?.length ? (
+          <section>
+            <h4 className="mb-1.5 font-display font-semibold text-correct">Red flags</h4>
+            <ul className="space-y-1">
+              {q.redFlags.map((f) => (
+                <li key={f} className="flex gap-2">
+                  <span aria-hidden className="font-bold text-correct">✕</span>
+                  <span>{f}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
       </div>
+      {q.followUps?.length ? (
+        <section>
+          <h4 className="mb-1.5 font-display font-semibold">Likely follow-ups</h4>
+          <div className="space-y-2">
+            {q.followUps.map((f) => (
+              <details key={f.question} className="rounded-md border border-rule-soft px-3 py-2">
+                <summary className="cursor-pointer">{f.question}</summary>
+                <Markdown className="mt-2">{f.answer}</Markdown>
+              </details>
+            ))}
+          </div>
+        </section>
+      ) : null}
       {q.reported?.length ? (
         <section>
           <h4 className="mb-1.5 font-display font-semibold">Reported in real interviews</h4>

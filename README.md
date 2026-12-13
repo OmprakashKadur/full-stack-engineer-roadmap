@@ -11,7 +11,8 @@ npm run dev        # http://localhost:3000
 
 - **Drill:** spaced-repetition sessions across any banks and levels. Rate each card; missed cards return soon, known ones less often.
 - **Mock interview:** a timed round for a role and level with a follow-up per question. Score yourself against the rubric, get a report, and send weak questions to the drill.
-- **Questions:** 17 banks (617 questions) with search and filters by level, topic and status.
+- **Questions:** 17 banks (617 questions, and 788 follow-ups with answers) with search and filters by level, topic and status.
+- **Animations:** 27 ideas step by step, from the event loop to Raft and attention, each with a version you can say in an interview.
 - **Problems:** 150 LeetCode problems grouped by pattern, with solved tracking.
 - **Guides:** roadmaps, interview guides, market guides (India, US/remote, Europe/UK), twelve system design case studies and a step-by-step lab for every project, with architecture diagrams drawn at build time.
 - **Solutions:** a tested reference build for every machine-coding question.
@@ -47,7 +48,7 @@ npm run validate            # check all content (add -- --stats for counts)
 npm run dev                 # Next.js dev server
 npm run build               # prerender every page (also type-checks)
 npm run lint
-npm test                    # tests for the machine-coding solutions
+npm test                    # tests for the machine-coding solutions and animations
 ```
 
 Project status and next steps: [docs/01-master-plan.md](docs/01-master-plan.md) · [docs/tracking/tasks.json](docs/tracking/tasks.json)

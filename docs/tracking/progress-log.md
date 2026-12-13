@@ -2,7 +2,20 @@
 
 Newest first. One entry per working session: what changed, why, and what's next.
 
-## 2026-12-11 (latest): Content gaps closed (T-142 to T-149)
+## 2026-12-13 (latest): Answers for every follow-up, and animations (T-150 to T-153)
+
+Aim: someone learning only from this site should understand each topic and be able to explain it.
+
+- **Follow-ups:** all 788 now have an answer. Before, they were only questions.
+- **Thin answers:** 40 senior and staff answers rewritten: plain idea, why, worked example, trade-off.
+- **Animations:** 27 at `/animations`, linked from 62 questions, search, the menu and the home page. They're data in `src/lib/animations/`: the algorithm ones run the real algorithm at build time, and one small player shows them all.
+- **Tests:** `src/lib/animations/animations.test.ts` checks that text fits its box, nothing leaves the picture, and linked questions exist.
+- **Bug found while testing:** mock scoring overflowed on phones when a follow-up answer contained code. Fixed.
+- **Not run:** the k6, Java and shell snippets in the new answers (read through only).
+
+**Still open:** T-303 AI interviewer (deferred), custom domain.
+
+## 2026-12-11 (later): Content gaps closed (T-142 to T-149)
 
 | Gap | Now |
 |---|---|

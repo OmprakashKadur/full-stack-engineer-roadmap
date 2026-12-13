@@ -1,6 +1,7 @@
 import "server-only";
 import fs from "node:fs";
 import path from "node:path";
+import { animationForQuestion } from "./animations";
 import type { Bank, BankMeta, DsaList, Project, Resource, Track, Week } from "./types";
 
 // Content is read with fs.readFileSync, which completes during prerender,
@@ -25,7 +26,10 @@ export function getBank(id: string): Bank | undefined {
   if (!meta) return undefined;
   const file = readJson<Omit<Bank, keyof BankMeta>>(`questions/${id}.json`);
   const solved = new Set(getSolutionIds());
-  const questions = file.questions.map((q) => (solved.has(q.id) ? { ...q, hasSolution: true } : q));
+  const questions = file.questions.map((q) => {
+    const animation = animationForQuestion(q.id);
+    return { ...q, ...(solved.has(q.id) && { hasSolution: true }), ...(animation && { animation }) };
+  });
   return { ...meta, ...file, questions };
 }
 

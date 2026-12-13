@@ -19,8 +19,14 @@
         "Sorted variant with two pointers"
       ],
       "followUps": [
-        "3Sum without duplicates?",
-        "What if the input is a stream?"
+        {
+          "question": "3Sum without duplicates?",
+          "answer": "**Sort, fix one number, then close in from both ends.**\n\n```ts\nfunction threeSum(nums: number[]): number[][] {\n  const a = [...nums].sort((x, y) => x - y), out: number[][] = [];\n  for (let i = 0; i < a.length - 2; i++) {\n    if (i > 0 && a[i] === a[i - 1]) continue;       // same first number: skip\n    let l = i + 1, r = a.length - 1;\n    while (l < r) {\n      const sum = a[i] + a[l] + a[r];\n      if (sum < 0) l++;\n      else if (sum > 0) r--;\n      else {\n        out.push([a[i], a[l], a[r]]);\n        while (l < r && a[l] === a[l + 1]) l++;     // same second number: skip\n        l++; r--;\n      }\n    }\n  }\n  return out;\n}\n```\n\nO(n²) time. Sorting puts equal numbers side by side, so skipping them avoids duplicates without a set."
+        },
+        {
+          "question": "What if the input is a stream?",
+          "answer": "**The hash map version already works on a stream:** for each number, look for `target − x` among those seen, then store `x`. One pass, no need to know the end.\n\nThe problem is memory: the map grows for ever. Options:\n- **Only the last N matter:** remove numbers when they leave the window (keep counts, as a value can occur twice).\n- **The range is small:** a bit array.\n- **\"Probably\" is enough:** a Bloom filter says \"maybe seen\" or \"certainly not\", with fixed memory.\n\nIf you must answer many questions with *different* targets, store counts and go through the distinct numbers per question: O(1) to add, O(n) to ask."
+        }
       ],
       "redFlags": [
         "Jumping to code without clarifying duplicates/no-solution cases"
@@ -45,8 +51,14 @@
         "Pattern recognition cues"
       ],
       "followUps": [
-        "Minimum window substring",
-        "Longest substring with at most K distinct characters"
+        {
+          "question": "Minimum window substring",
+          "answer": "**Grow until everything is included, then shrink while it still is.** Count what's needed, and keep the number of characters still missing:\n\n```ts\nfunction minWindow(s: string, t: string): string {\n  const need = new Map<string, number>();\n  for (const c of t) need.set(c, (need.get(c) ?? 0) + 1);\n  let missing = t.length, l = 0, best = \"\";\n  for (let r = 0; r < s.length; r++) {\n    const n = need.get(s[r]);\n    if (n !== undefined) { if (n > 0) missing--; need.set(s[r], n - 1); }\n    while (missing === 0) {\n      if (!best || r - l + 1 < best.length) best = s.slice(l, r + 1);\n      const m = need.get(s[l]);\n      if (m !== undefined) { if (m === 0) missing++; need.set(s[l], m + 1); }\n      l++;\n    }\n  }\n  return best;\n}\n```\n\nHere the window is *valid* while shrinking (shortest). In the original question it's *invalid* while shrinking (longest). Each index enters and leaves once: O(n)."
+        },
+        {
+          "question": "Longest substring with at most K distinct characters",
+          "answer": "**The same window, but the rule is now \"at most K different letters\".** Count the letters, and shrink while there are too many:\n\n```ts\nfunction longestKDistinct(s: string, k: number): number {\n  const count = new Map<string, number>();\n  let l = 0, best = 0;\n  for (let r = 0; r < s.length; r++) {\n    count.set(s[r], (count.get(s[r]) ?? 0) + 1);\n    while (count.size > k) {\n      const c = count.get(s[l])! - 1;\n      if (c) count.set(s[l], c); else count.delete(s[l]);\n      l++;\n    }\n    best = Math.max(best, r - l + 1);\n  }\n  return best;\n}\n```\n\nRemove a letter when its count reaches 0, since `count.size` is the test. O(n) time, O(k) memory. For *exactly* K in counting problems, use \"at most K\" minus \"at most K − 1\"."
+        }
       ],
       "redFlags": [
         "O(n²) checking every substring without improving"
@@ -80,8 +92,14 @@
         "Union-Find alternative"
       ],
       "followUps": [
-        "Number of islands II (dynamic additions)",
-        "Shortest path in a binary matrix (BFS)"
+        {
+          "question": "Number of islands II (dynamic additions)",
+          "answer": "**Use Union-Find, because land arrives one cell at a time** and running a BFS after each would be far too slow.\n\nFor each new cell: if it's already land, the count stays. Otherwise count goes up by one, and for each of the four neighbours that is land, join the two groups. Each join that connects two *different* groups lowers the count by one.\n\nWith path compression and union by size, each operation takes almost constant time, so k additions cost about O(k).\n\nIt doesn't handle *removing* land: Union-Find can't split. If all removals are known in advance, go through them backwards, as additions."
+        },
+        {
+          "question": "Shortest path in a binary matrix (BFS)",
+          "answer": "**BFS, because the first time you reach a cell is by a shortest path.** Moves go in 8 directions, and the length counts cells:\n\n```ts\nfunction shortestPath(grid: number[][]): number {\n  const n = grid.length;\n  if (grid[0][0] || grid[n - 1][n - 1]) return -1;\n  const seen = grid.map((row) => row.map(Boolean));\n  let level = [[0, 0]]; seen[0][0] = true;\n  for (let dist = 1; level.length; dist++) {\n    const next: number[][] = [];\n    for (const [r, c] of level) {\n      if (r === n - 1 && c === n - 1) return dist;\n      for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++)\n        if (seen[r + dr]?.[c + dc] === false) { seen[r + dr][c + dc] = true; next.push([r + dr, c + dc]); }\n    }\n    level = next;\n  }\n  return -1;\n}\n```\n\nMark a cell when you **add** it, not when you take it out, or it gets added many times. DFS finds *a* path, not the shortest."
+        }
       ],
       "redFlags": [
         "Marking visited on dequeue, causing duplicates"
@@ -105,8 +123,14 @@
         "Pattern cues for heaps"
       ],
       "followUps": [
-        "Median from a data stream",
-        "Merge K sorted lists"
+        {
+          "question": "Median from a data stream",
+          "answer": "**Two heaps: the smaller half in a max-heap, the larger half in a min-heap.** Keep their sizes equal, or the lower one bigger by one.\n\n1. Add the number to the lower heap.\n2. Move its largest to the upper heap, so every lower number is at most every upper one.\n3. If the upper is now bigger, move its smallest back.\n\nThe median is the top of the lower heap, or the average of both tops. Adding is O(log n), reading O(1).\n\nA sorted array also finds the median at once, but inserting costs O(n). If the values lie in a small range, such as 0 to 100, counting them in an array is simpler."
+        },
+        {
+          "question": "Merge K sorted lists",
+          "answer": "**A min-heap with the current first element of each list.** Take the smallest, add it to the result, and push the next one from the same list.\n\nThere are never more than K in the heap, so N elements cost **O(N log K)**, with O(K) memory.\n\nWithout a heap: merge the lists in pairs, then the results in pairs, and so on. There are log K rounds over all N elements, so it's the same O(N log K), and you only need the simple \"merge two lists\". In JavaScript, which has no built-in heap, that's often quicker to write.\n\nMerging one after the other into a growing result is O(N·K): a common slip."
+        }
       ],
       "redFlags": [
         "Sorting everything without discussing alternatives"
@@ -139,8 +163,14 @@
         "Complexity"
       ],
       "followUps": [
-        "Count the number of ways (order matters vs not)",
-        "Longest common subsequence"
+        {
+          "question": "Count the number of ways (order matters vs not)",
+          "answer": "**The order of the two loops decides.**\n\n```ts\n// 1+2 and 2+1 are the same: coins outside\nfunction combinations(coins: number[], amount: number): number {\n  const dp = new Array(amount + 1).fill(0); dp[0] = 1;\n  for (const c of coins)\n    for (let a = c; a <= amount; a++) dp[a] += dp[a - c];\n  return dp[amount];\n}\n// 1+2 and 2+1 are different: amounts outside\nfunction orderedWays(coins: number[], amount: number): number {\n  const dp = new Array(amount + 1).fill(0); dp[0] = 1;\n  for (let a = 1; a <= amount; a++)\n    for (const c of coins) if (c <= a) dp[a] += dp[a - c];\n  return dp[amount];\n}\n```\n\nWith coins outside, all 1s are used before any 2, so each set is counted once. With amounts outside, every amount asks \"what was the *last* coin?\", so different orders count.\n\nFor coins 1 and 2 and amount 3: 2 against 3. `dp[0] = 1`: there's one way to make nothing."
+        },
+        {
+          "question": "Longest common subsequence",
+          "answer": "**Compare the last letters.** If they're equal, take both. If not, drop one of them and take the better result:\n\n```ts\nfunction lcs(a: string, b: string): number {\n  let prev = new Array(b.length + 1).fill(0);\n  for (const x of a) {\n    const cur = [0];\n    for (let j = 1; j <= b.length; j++)\n      cur[j] = x === b[j - 1] ? prev[j - 1] + 1 : Math.max(prev[j], cur[j - 1]);\n    prev = cur;\n  }\n  return prev[b.length];\n}\n```\n\nO(m·n) time. Each row needs only the one above, so memory is O(n). To return the text itself, keep the whole table and walk back from the corner.\n\nIt's the idea behind `git diff`: lines in the common sequence stay, the rest are additions and deletions."
+        }
       ],
       "redFlags": [
         "Greedy without proof"
@@ -164,8 +194,14 @@
         "Binary search on answer space"
       ],
       "followUps": [
-        "Find minimum in rotated array",
-        "What changes with duplicates?"
+        {
+          "question": "Find minimum in rotated array",
+          "answer": "**Compare the middle with the right end:**\n\n```ts\nfunction findMin(a: number[]): number {\n  let l = 0, r = a.length - 1;\n  while (l < r) {\n    const m = (l + r) >> 1;\n    if (a[m] > a[r]) l = m + 1;   // the drop is to the right of m\n    else r = m;                   // m could be the minimum itself\n  }\n  return a[l];\n}\n```\n\nIf the middle is larger than the right end, the minimum lies to the right. Otherwise the right part is sorted, and the minimum is the middle or to its left, so `r = m`, not `m − 1`.\n\nWhy not compare with the *left* end? In an array that isn't rotated, the middle is larger than the left too, and you'd go the wrong way."
+        },
+        {
+          "question": "What changes with duplicates?",
+          "answer": "**Sometimes you can't tell which side is sorted, and then you can only take one step.** In `[1, 1, 1, 0, 1]`, left, middle and right are all 1.\n\nSo if `a[m] === a[r]`, do `r--`. That's safe: if this value was the minimum, the same value is still at `m`.\n\nWhen searching for a target: if left, middle and right are equal, move both ends in by one.\n\nThe worst case becomes **O(n)**, for example when everything is equal but one. No method can avoid this: you might have to look at each element to find the single different one. On average it's still close to O(log n)."
+        }
       ],
       "redFlags": [
         "Off-by-one infinite loops without testing small cases"
@@ -205,8 +241,14 @@
         "Sentinel nodes simplify edge cases"
       ],
       "followUps": [
-        "Make it thread-safe",
-        "LFU cache"
+        {
+          "question": "Make it thread-safe",
+          "answer": "**One lock around both operations, because `get` changes the order as well.** A read-write lock doesn't help here: every read is also a write.\n\n- **Java:** `synchronized` methods; `Collections.synchronizedMap` around an access-ordered `LinkedHashMap`.\n- **Python:** `threading.Lock` with `OrderedDict`.\n- **Node:** nothing to do within one thread, since nothing interrupts a function without `await`.\n\nIf the lock gets too busy, split into 16 caches by the hash of the key, each with its own lock. \"Least recently used\" then holds only within each part, which is fine.\n\nLibraries such as Caffeine note the reads in a buffer and apply them later, so reads hardly wait. In practice, use one."
+        },
+        {
+          "question": "LFU cache",
+          "answer": "**Remove the one used least *often*; on a tie, the least recent.** Three parts give O(1):\n\n- `key → { value, count }`\n- `count → keys in order of use`\n- the smallest count at the moment\n\nOn `get`, the key moves from group *n* to group *n + 1*. If its old group was the smallest and is now empty, the smallest goes up by one. When the cache is full, remove the oldest key of the smallest group. A new key always has count 1, so the smallest becomes 1.\n\nThe full code is in the follow-up of `lld-014`.\n\nLFU has a memory problem: something that was popular last month stays for ever. Real caches let the counts fade over time."
+        }
       ],
       "redFlags": [
         "O(n) eviction by scanning timestamps"
@@ -254,8 +296,14 @@
         "Real-world link"
       ],
       "followUps": [
-        "Return the actual order",
-        "Alien dictionary"
+        {
+          "question": "Return the actual order",
+          "answer": "**Kahn's algorithm gives it directly: write down the courses as you take them.**\n\n```ts\nfunction order(n: number, prereqs: [number, number][]): number[] {\n  const next: number[][] = Array.from({ length: n }, () => []);\n  const waiting = new Array(n).fill(0);\n  for (const [course, before] of prereqs) { next[before].push(course); waiting[course]++; }\n  const ready = waiting.flatMap((w, i) => (w === 0 ? [i] : []));\n  for (let i = 0; i < ready.length; i++)\n    for (const c of next[ready[i]]) if (--waiting[c] === 0) ready.push(c);\n  return ready.length === n ? ready : [];\n}\n```\n\nBegin with the courses that need nothing. Each time one is finished, the ones behind it wait for one fewer.\n\nIf fewer than n come out, the rest wait for each other: a cycle, so no order exists. Several orders may be right; for the smallest one, use a min-heap instead of the list."
+        },
+        {
+          "question": "Alien dictionary",
+          "answer": "**Two steps: get the rules out of the words, then sort them topologically.**\n\nCompare each word with the next one. The **first letter that differs** gives a rule: for `wrt`, `wrf` it's `t` before `f`. The letters after it say nothing.\n\nThen sort as in the course question, with letters instead of courses.\n\nSpecial cases:\n- `[\"abc\", \"ab\"]` is impossible, because the shorter one should come first. Return \"\".\n- Letters without any rule must still appear in the answer.\n- The same rule can occur twice, so use a set, or the number of waiting letters is wrong.\n- A cycle means there's no valid alphabet.\n\n`dsa-039` has the full solution."
+        }
       ],
       "redFlags": [
         "Edge direction confusion"
@@ -289,8 +337,14 @@
         "O(n)"
       ],
       "followUps": [
-        "Minimum additions to make it valid",
-        "Longest valid parentheses substring"
+        {
+          "question": "Minimum additions to make it valid",
+          "answer": "**Count the opening ones that are still waiting, and the closing ones with no partner:**\n\n```ts\nfunction minAdd(s: string): number {\n  let open = 0, add = 0;\n  for (const c of s) {\n    if (c === \"(\") open++;\n    else if (open > 0) open--;\n    else add++;              // a \")\" without \"(\": add one before it\n  }\n  return add + open;         // and close those still open\n}\n```\n\n`\"())(\"` needs 2. O(n) time and no stack, as there's just one kind of bracket.\n\nYou can't simply compare the numbers: `\")(\"` has one of each and needs 2.\n\nWith several kinds, such as `\"(]\"`, counting isn't enough: you need a stack, and for the true minimum a dynamic programme."
+        },
+        {
+          "question": "Longest valid parentheses substring",
+          "answer": "**Keep positions on the stack, starting with −1 as the place \"before\" the valid part:**\n\n```ts\nfunction longestValid(s: string): number {\n  const stack = [-1];\n  let best = 0;\n  for (let i = 0; i < s.length; i++) {\n    if (s[i] === \"(\") { stack.push(i); continue; }\n    stack.pop();\n    if (stack.length) best = Math.max(best, i - stack[stack.length - 1]);\n    else stack.push(i);        // this \")\" can't be matched: a new start\n  }\n  return best;\n}\n```\n\nAfter removing the partner, the top of the stack is the last position that is *not* part of the valid piece. The distance to it is the length.\n\n`\"()(()\"` gives 2, and `\")()())\"` gives 4. With O(1) memory: count opening and closing from left to right, then again from right to left."
+        }
       ],
       "redFlags": [
         "Counting brackets without order (fails on '([)]')"
@@ -325,8 +379,14 @@
         "Space complexity difference"
       ],
       "followUps": [
-        "Reverse nodes in groups of k",
-        "Detect a cycle (Floyd's)"
+        {
+          "question": "Reverse nodes in groups of k",
+          "answer": "**First check that there are k left, reverse them, then join the parts.**\n\n```ts\nfunction reverseK(head: Node | null, k: number): Node | null {\n  let end = head;\n  for (let i = 0; i < k; i++) { if (!end) return head; end = end.next; }   // fewer than k: leave\n  let prev = reverseK(end, k);       // the rest, already done\n  let cur = head;\n  while (cur !== end) { const next = cur!.next; cur!.next = prev; prev = cur; cur = next; }\n  return prev;\n}\n```\n\nStarting with `prev` as the finished rest means the first node of the group (now its last) already points to the right place.\n\nEvery node is visited twice: O(n). The recursion needs O(n/k) memory. If they ask for O(1), use a loop with a dummy node, and remember the tail of the group before."
+        },
+        {
+          "question": "Detect a cycle (Floyd's)",
+          "answer": "**One goes one step at a time, the other two. If there's a loop, they meet.**\n\n```ts\nfunction hasCycle(head: Node | null): boolean {\n  let slow = head, fast = head;\n  while (fast?.next) {\n    slow = slow!.next; fast = fast.next.next;\n    if (slow === fast) return true;\n  }\n  return false;\n}\n```\n\nInside the loop the gap shrinks by one at each step, so the fast one can't jump over the slow one. O(n) time, O(1) memory; a set of visited nodes needs O(n).\n\n**Where does it start?** After they meet, put one back at the head and move both one step at a time. They meet at the start of the loop. Compare nodes, not values."
+        }
       ],
       "redFlags": [
         "Losing the rest of the list by not saving next"
@@ -361,7 +421,10 @@
         "O(1) space"
       ],
       "followUps": [
-        "Valid palindrome if you may delete at most one character"
+        {
+          "question": "Valid palindrome if you may delete at most one character",
+          "answer": "**At the first difference, you may skip the left letter or the right one. Try both:**\n\n```ts\nfunction almostPalindrome(s: string): boolean {\n  const ok = (l: number, r: number) => {\n    while (l < r) if (s[l++] !== s[r--]) return false;\n    return true;\n  };\n  for (let l = 0, r = s.length - 1; l < r; l++, r--)\n    if (s[l] !== s[r]) return ok(l + 1, r) || ok(l, r - 1);\n  return true;\n}\n```\n\nStill O(n): the choice happens once, and after it no further difference is allowed.\n\nA common mistake is choosing just one side, for instance \"skip left if the next letter fits\". It can fit by accident and fail later.\n\nFor up to *k* deletions, this doubles at each step. Use dynamic programming: the length minus the longest palindromic subsequence must be at most k."
+        }
       ],
       "redFlags": [
         "Not handling skip logic correctly at the boundaries"
@@ -386,8 +449,14 @@
         "DFS vs BFS selection"
       ],
       "followUps": [
-        "Diameter of a binary tree",
-        "Right side view"
+        {
+          "question": "Diameter of a binary tree",
+          "answer": "**For each node, the longest path *through* it is left depth plus right depth.** Calculate the depth as usual, and note the best on the way:\n\n```ts\nfunction diameter(root: Tree | null): number {\n  let best = 0;\n  const depth = (n: Tree | null): number => {\n    if (!n) return 0;\n    const l = depth(n.left), r = depth(n.right);\n    best = Math.max(best, l + r);\n    return 1 + Math.max(l, r);\n  };\n  depth(root);\n  return best;       // counted in edges\n}\n```\n\nO(n). The longest path needn't go through the root, so you must look at every node.\n\nThe pattern \"return one thing to the parent, record another\" occurs again and again: maximum path sum, balanced tree. Calling `depth` separately for each node is the slow version, O(n²)."
+        },
+        {
+          "question": "Right side view",
+          "answer": "**The last node of each level.** Go level by level:\n\n```ts\nfunction rightSide(root: Tree | null): number[] {\n  const out: number[] = [];\n  let level = root ? [root] : [];\n  while (level.length) {\n    out.push(level[level.length - 1].val);\n    level = level.flatMap((n) => [n.left, n.right].filter((x): x is Tree => x !== null));\n  }\n  return out;\n}\n```\n\n\"Always go right\" is wrong: if the left side is deeper, you can see its lower nodes from the right.\n\nWith DFS: visit the right child first, and take the first node at each new depth (`if (depth === out.length)`). This uses memory for the height, rather than for the widest level."
+        }
       ],
       "redFlags": [
         "Not handling the null root"
@@ -422,8 +491,14 @@
         "O(n log n)"
       ],
       "followUps": [
-        "Meeting Rooms II: minimum rooms needed",
-        "Insert an interval into a sorted list"
+        {
+          "question": "Meeting Rooms II: minimum rooms needed",
+          "answer": "**How many meetings run at the same time at most?** Sort the starts and the ends separately, and walk through them:\n\n```ts\nfunction minRooms(meetings: [number, number][]): number {\n  const starts = meetings.map((m) => m[0]).sort((a, b) => a - b);\n  const ends = meetings.map((m) => m[1]).sort((a, b) => a - b);\n  let rooms = 0, e = 0;\n  for (const s of starts) {\n    if (s >= ends[e]) e++;    // one has finished: reuse its room\n    else rooms++;\n  }\n  return rooms;\n}\n```\n\nO(n log n). It doesn't matter *which* meeting ended, only that one did.\n\nWith a min-heap of end times you can also say which room each gets. Ask whether a meeting that ends at 10 and another that starts at 10 can share: here yes (`>=`)."
+        },
+        {
+          "question": "Insert an interval into a sorted list",
+          "answer": "**Three parts: those before it, those that overlap, those after.**\n\n```ts\nfunction insert(list: [number, number][], [s, e]: [number, number]): [number, number][] {\n  const before = list.filter(([, end]) => end < s);\n  const after = list.filter(([start]) => start > e);\n  const middle = list.slice(before.length, list.length - after.length);\n  if (middle.length) {\n    s = Math.min(s, middle[0][0]);\n    e = Math.max(e, middle[middle.length - 1][1]);\n  }\n  return [...before, [s, e], ...after];\n}\n```\n\nThe list is sorted and has no overlaps, so no sorting is needed: O(n). Those that overlap lie together, and just the first start and the last end matter.\n\nBinary search finds the place in O(log n), but building the new list is O(n) anyway. For many insertions, use a balanced tree."
+        }
       ],
       "redFlags": [
         "Setting end = e instead of max"
@@ -457,7 +532,10 @@
         "Pattern cues"
       ],
       "followUps": [
-        "Largest rectangle in a histogram"
+        {
+          "question": "Largest rectangle in a histogram",
+          "answer": "**For each bar, find how far it can stretch left and right before a lower one stops it.** A stack of rising bars finds both:\n\n```ts\nfunction largestRectangle(h: number[]): number {\n  const stack: number[] = [];\n  let best = 0;\n  for (let i = 0; i <= h.length; i++) {\n    const cur = i === h.length ? 0 : h[i];       // a 0 at the end empties the stack\n    while (stack.length && h[stack[stack.length - 1]] >= cur) {\n      const height = h[stack.pop()!];\n      const left = stack.length ? stack[stack.length - 1] : -1;\n      best = Math.max(best, height * (i - left - 1));\n    }\n    stack.push(i);\n  }\n  return best;\n}\n```\n\nWhen a bar is taken off, the current one is the first lower to its right, and the new top is the first lower to its left. O(n), as each goes on and off once.\n\nThe same function solves \"largest rectangle of 1s in a grid\": call it for every row."
+        }
       ],
       "redFlags": [
         "O(n²) nested scan with no improvement"
@@ -483,8 +561,14 @@
         "Pruning"
       ],
       "followUps": [
-        "Subsets II with duplicates",
-        "N-Queens"
+        {
+          "question": "Subsets II with duplicates",
+          "answer": "**Sort, and don't use the same value twice at the same place:**\n\n```ts\nfunction subsetsWithDup(nums: number[]): number[][] {\n  const a = [...nums].sort((x, y) => x - y), out: number[][] = [], path: number[] = [];\n  const go = (start: number) => {\n    out.push([...path]);\n    for (let i = start; i < a.length; i++) {\n      if (i > start && a[i] === a[i - 1]) continue;\n      path.push(a[i]); go(i + 1); path.pop();\n    }\n  };\n  go(0);\n  return out;\n}\n```\n\n`i > start`, and not `i > 0`, is the important part. For `[1, 2, 2]`, taking the second 2 *after* the first is fine (deeper in the recursion). Starting with the second instead of the first would give the same subset again.\n\nPutting all subsets in a set also works, but it creates them all first."
+        },
+        {
+          "question": "N-Queens",
+          "answer": "**One queen per row; remember which columns and diagonals are taken.**\n\n```ts\nfunction nQueens(n: number): number {\n  const cols = new Set<number>(), d1 = new Set<number>(), d2 = new Set<number>();\n  const place = (r: number): number => {\n    if (r === n) return 1;\n    let count = 0;\n    for (let c = 0; c < n; c++) {\n      if (cols.has(c) || d1.has(r - c) || d2.has(r + c)) continue;\n      cols.add(c); d1.add(r - c); d2.add(r + c);\n      count += place(r + 1);\n      cols.delete(c); d1.delete(r - c); d2.delete(r + c);\n    }\n    return count;\n  };\n  return place(0);\n}\n```\n\nOn one kind of diagonal `row − column` is the same for all cells, on the other `row + column`. So checking is O(1) rather than scanning the board.\n\nAbout O(n!) at worst. To return the boards, keep the chosen column of each row."
+        }
       ],
       "redFlags": [
         "Pushing the same path reference (all results end up empty)"
@@ -510,8 +594,14 @@
         "Dijkstra for weights"
       ],
       "followUps": [
-        "Word Ladder",
-        "Shortest path with at most k obstacle removals"
+        {
+          "question": "Word Ladder",
+          "answer": "**Words are nodes; two are connected if they differ by one letter. BFS finds the shortest chain.**\n\nComparing every pair is O(N²·L). It's quicker to try all changes of each word: L positions × 26 letters, and look whether the result is in the dictionary (a set). That's O(N · L² · 26), with one L for building the text.\n\n- Remove a word from the set when you reach it, so it isn't visited again.\n- The answer counts *words*, including the first.\n- If the end word isn't in the dictionary, return 0 at once.\n\nFaster: **BFS from both sides**, always extending the smaller one, until they meet. Two small circles contain far fewer words than a big one."
+        },
+        {
+          "question": "Shortest path with at most k obstacle removals",
+          "answer": "**The state is no longer just the place, but the place *and* how many removals are left.**\n\nArriving at a cell with 2 left is better than with 0 left, so it isn't the same visit. Use BFS over `(row, col, left)`:\n\n- A free cell keeps `left`. An obstacle uses one, if any remain.\n- Keep for each cell the **most removals left** with which you reached it. Continue only if the new one is higher.\n\nBFS goes in order of distance, so the first arrival at the goal is the shortest. Time and memory are O(rows · cols · k).\n\nA shortcut: if k is at least rows + cols − 3, the direct way always works, so the answer is rows + cols − 2."
+        }
       ],
       "redFlags": [
         "Using DFS for shortest path"
@@ -552,8 +642,14 @@
         "Trade-offs: streaming, mutation, space"
       ],
       "followUps": [
-        "Kth largest in a stream",
-        "K closest points to origin"
+        {
+          "question": "Kth largest in a stream",
+          "answer": "**A min-heap with just the k largest so far. Its top is the answer.**\n\nFor each new number: push it; if there are more than k, remove the smallest. `add` takes O(log k), reading O(1), and memory is O(k), however long the stream.\n\nA *min*-heap, though we want the largest: the smallest of the top k is exactly the kth largest, and it's the one that must leave first.\n\nQuickselect doesn't fit, since it needs all numbers at once and would have to start again after each. If k changes at runtime, you need a balanced tree that stores sizes, because the heap has thrown the others away."
+        },
+        {
+          "question": "K closest points to origin",
+          "answer": "**The same problem, with the distance as value.** Compare `x² + y²`; the square root isn't needed, as it doesn't change the order.\n\n- **Max-heap of size k:** the top is the *farthest* of the best k. A closer point replaces it. O(n log k), good for a stream or small k.\n- **Quickselect:** O(n) on average, if all points fit in memory. The k closest then lie at the front, unsorted.\n- **Sorting:** O(n log n), one line, and fine for small inputs. Say so.\n\nFor many questions over the same points (\"restaurants near me\"), don't look at all of them: use a spatial index (geohash, k-d tree, or PostGIS)."
+        }
       ],
       "redFlags": [
         "Max-heap of all n elements without discussing size-k optimisation"
@@ -578,8 +674,14 @@
         "Bounded-range and sliding-window follow-ups"
       ],
       "followUps": [
-        "Sliding window median",
-        "What if 99% of numbers are in [0, 100]?"
+        {
+          "question": "Sliding window median",
+          "answer": "**The two heaps now also need to forget.** Removing from the middle of a heap is O(n), so do it lazily: note the number as \"to be deleted\", and really remove it when it gets to the top. Keep track of how many *valid* numbers each half has, as the heaps' real sizes no longer tell you. O(n log k).\n\nEasier to write: a **sorted array** of the window. Binary search finds the place, insertion and removal take O(k). For a window up to some thousand, that's very fast in practice, since moving memory is cheap.\n\nJava has no multiset, but two `TreeSet`s of *indices*, compared by value and then index, also work. In Python: `SortedList`, O(log k)."
+        },
+        {
+          "question": "What if 99% of numbers are in [0, 100]?",
+          "answer": "**Then don't use heaps: count.** An array of 101 counters, plus one number each for \"below 0\" and \"above 100\".\n\n- Adding: O(1).\n- Median: go through the counters until half of all numbers are passed: at most 101 steps, so constant.\n\nAs long as the median falls within 0 to 100, which it does if 99% are there, you needn't know the exact values outside, just how many there are.\n\nMemory is constant, even with billions of numbers. And counters from several machines can be added together, which isn't possible with medians. It's the same idea as the histograms that monitoring systems use for p95."
+        }
       ],
       "redFlags": [
         "Sorting on every insert"
@@ -620,8 +722,14 @@
         "When to use alternatives"
       ],
       "followUps": [
-        "Cheapest flights within K stops",
-        "Why does Dijkstra fail with negative edges?"
+        {
+          "question": "Cheapest flights within K stops",
+          "answer": "**Go round by round: after round i you know the cheapest price with at most i flights** (Bellman-Ford with a limit).\n\n```ts\nfunction cheapest(n: number, flights: [number, number, number][], src: number, dst: number, k: number): number {\n  let cost = new Array(n).fill(Infinity); cost[src] = 0;\n  for (let i = 0; i <= k; i++) {\n    const next = [...cost];\n    for (const [a, b, price] of flights) next[b] = Math.min(next[b], cost[a] + price);\n    cost = next;\n  }\n  return cost[dst] === Infinity ? -1 : cost[dst];\n}\n```\n\nK stops are K + 1 flights. The **copy** matters: without it, one round could use two flights in a row.\n\nPlain Dijkstra is wrong here: it may fix a cheap way with many stops, and throw away the dearer one with fewer stops that would have been allowed. O(K · flights)."
+        },
+        {
+          "question": "Why does Dijkstra fail with negative edges?",
+          "answer": "**It declares a node finished too early.** Dijkstra takes the nearest node and says \"this can't get any better\". That's true only if every further edge costs something.\n\nExample: A→B costs 2, A→C costs 5, C→B costs −4. Dijkstra finishes B with 2. The way through C costs 1.\n\nAdding a constant to all edges doesn't repair it: paths with more edges are punished more.\n\n- **Bellman-Ford:** O(V·E), handles negative edges, and *finds negative cycles*: if something still improves after V − 1 rounds, there's one, and no shortest path exists.\n- A graph without cycles: go through it in topological order, O(V + E)."
+        }
       ],
       "redFlags": [
         "Using plain BFS on weighted edges"
@@ -647,8 +755,14 @@
         "Strict vs non-strict increase (bisect_left vs bisect_right)"
       ],
       "followUps": [
-        "Return the actual subsequence",
-        "Russian doll envelopes"
+        {
+          "question": "Return the actual subsequence",
+          "answer": "**For each element, also remember who comes before it.** `tails` keeps positions rather than values:\n\n```ts\nfunction lis(a: number[]): number[] {\n  const tails: number[] = [], prev = new Array(a.length).fill(-1);\n  for (let i = 0; i < a.length; i++) {\n    let l = 0, r = tails.length;\n    while (l < r) { const m = (l + r) >> 1; if (a[tails[m]] < a[i]) l = m + 1; else r = m; }\n    if (l > 0) prev[i] = tails[l - 1];\n    tails[l] = i;\n  }\n  const out: number[] = [];\n  for (let i = tails.length ? tails[tails.length - 1] : -1; i >= 0; i = prev[i]) out.push(a[i]);\n  return out.reverse();\n}\n```\n\n`tails` itself is **not** the answer: for `[2, 5, 1]` it ends as `[1, 5]`, which isn't a subsequence. Only its length is right. Follow `prev` backwards from the last one."
+        },
+        {
+          "question": "Russian doll envelopes",
+          "answer": "**Sort by width, then find the longest increasing sequence of heights.** The trick is how to sort equal widths: **height descending**.\n\n`[3, 4]` and `[3, 5]` don't fit into each other. With heights ascending (4, 5), the sequence would take both. Descending (5, 4) prevents that, because a sequence can only go up.\n\n```ts\nenv.sort((a, b) => a[0] - b[0] || b[1] - a[1]);\nreturn lis(env.map((e) => e[1])).length;\n```\n\nO(n log n). It doesn't extend to three dimensions this way: for stacking boxes, use the O(n²) dynamic programme, comparing each box with all those before it."
+        }
       ],
       "redFlags": [
         "Claiming tails is the LIS itself"
@@ -673,7 +787,10 @@
         "Clarifies character set"
       ],
       "followUps": [
-        "What if the input is a stream of words and you must output groups as they complete?"
+        {
+          "question": "What if the input is a stream of words and you must output groups as they complete?",
+          "answer": "**\"Complete\" needs a definition, because another anagram may always follow.** So ask: complete when?\n\n- **After a known number:** if each group has a given size, output it when it's reached, and delete it from the map.\n- **After a time:** a group is done if nothing has come for 5 minutes. Keep the last time per group, and go through them in that order.\n- **At once:** output each word with its group's key, and let the receiver collect them.\n\nThe key is the sorted word, or the counts of its letters. Memory grows with the number of open groups, so a limit is essential.\n\nOn several machines, send words by the hash of their *key*, so all anagrams of one group arrive at the same place."
+        }
       ],
       "redFlags": [
         "Comparing every pair of words (O(n²·k))",
@@ -700,7 +817,10 @@
         "O(n) time, O(1) space"
       ],
       "followUps": [
-        "How does this differ from Trapping Rain Water (dsa-040)?"
+        {
+          "question": "How does this differ from Trapping Rain Water (dsa-040)?",
+          "answer": "**There you choose two lines, and what's between them doesn't matter. Here every bar holds its own water.**\n\n| | Container | Trapping rain |\n|---|---|---|\n| Answer | one best pair | sum over all bars |\n| Formula | `min(hₗ, hᵣ) × distance` | `min(highest left, highest right) − height` |\n| Bars between | ignored | take up space |\n\nBoth can be solved with two pointers, moving the **lower** side, but for different reasons. With the container: a lower line can't do better with any nearer partner. With the rain: on the lower side the level is already certain, because there's something higher opposite.\n\nMixing up the two is common, so do a small example first."
+        }
       ],
       "redFlags": [
         "Moving the taller side",
@@ -736,7 +856,10 @@
         "O(1) space vs Set alternative"
       ],
       "followUps": [
-        "Merge K sorted lists: what changes?"
+        {
+          "question": "Merge K sorted lists: what changes?",
+          "answer": "**You need the smallest of K heads each time, instead of two.**\n\n- **Min-heap** with the head of each list: take the smallest, push its successor. O(N log K).\n- **Merge in pairs:** 8 lists → 4 → 2 → 1, with the function you already have. Also O(N log K), and only O(1) extra memory for linked lists.\n\n```ts\nfunction mergeK(lists: (Node | null)[]): Node | null {\n  if (!lists.length) return null;\n  while (lists.length > 1) {\n    const next: (Node | null)[] = [];\n    for (let i = 0; i < lists.length; i += 2) next.push(merge(lists[i], lists[i + 1] ?? null));\n    lists = next;\n  }\n  return lists[0];\n}\n```\n\nMerging one by one is O(N·K), as the early elements are walked through again and again. The heap version also works when the lists are files too large for memory."
+        }
       ],
       "redFlags": [
         "Creating new nodes instead of relinking (when not asked)",
@@ -773,7 +896,10 @@
         "Binary search on the answer pattern"
       ],
       "followUps": [
-        "Minimum ship capacity to deliver all packages in D days: how is that binary search?"
+        {
+          "question": "Minimum ship capacity to deliver all packages in D days: how is that binary search?",
+          "answer": "**You don't search in the array, but among the possible answers.** If capacity 15 is enough, 16 is too. So the answers look like \"no, no, no, yes, yes\", and you look for the first yes: precisely a lower bound.\n\n```ts\nfunction shipCapacity(w: number[], days: number): number {\n  let l = Math.max(...w), r = w.reduce((a, b) => a + b, 0);\n  const fits = (cap: number) => {\n    let d = 1, load = 0;\n    for (const x of w) { if (load + x > cap) { d++; load = 0; } load += x; }\n    return d <= days;\n  };\n  while (l < r) { const m = Math.floor((l + r) / 2); if (fits(m)) r = m; else l = m + 1; }\n  return l;\n}\n```\n\nThe smallest possible value is the heaviest package, the largest is all in one day. O(n log sum).\n\nHow to notice it: \"find the smallest X so that …\", and checking one X is easy."
+        }
       ],
       "redFlags": [
         "Linear scan after finding one match (O(n) worst case)",
@@ -800,7 +926,10 @@
         "32-bit limit in JS"
       ],
       "followUps": [
-        "Every number appears three times except one. How do you find it in O(1) space?"
+        {
+          "question": "Every number appears three times except one. How do you find it in O(1) space?",
+          "answer": "**Count each bit position: modulo 3, only the single number is left.**\n\n```ts\nfunction singleNumber(nums: number[]): number {\n  let out = 0;\n  for (let bit = 0; bit < 32; bit++) {\n    let count = 0;\n    for (const n of nums) count += (n >> bit) & 1;\n    if (count % 3) out |= 1 << bit;\n  }\n  return out;\n}\n```\n\nA number that occurs three times adds 0 or 3 to each position. What remains comes from the single one. 32 passes, so O(n) time and O(1) space. Negative numbers work in JavaScript, because `|` treats bit 31 as the sign; in Python you must correct that yourself.\n\nThere's a shorter version with two variables (`ones`, `twos`), but this one can be explained and works for any k."
+        }
       ],
       "redFlags": [
         "Using a hash map when O(1) space was asked",
@@ -827,7 +956,10 @@
         "Array vs Map children; counts; deletion; radix trees"
       ],
       "followUps": [
-        "Add `countWordsStartingWith(prefix)` in O(L)."
+        {
+          "question": "Add `countWordsStartingWith(prefix)` in O(L).",
+          "answer": "**Each node counts how many words go through it:**\n\n```ts\nclass Trie {\n  private root = { count: 0, next: new Map() } as TrieNode;\n  insert(word: string) {\n    let n = this.root;\n    for (const c of word) {\n      if (!n.next.has(c)) n.next.set(c, { count: 0, next: new Map() });\n      n = n.next.get(c)!;\n      n.count++;\n    }\n  }\n  countWordsStartingWith(prefix: string): number {\n    let n = this.root;\n    for (const c of prefix) { const x = n.next.get(c); if (!x) return 0; n = x; }\n    return prefix ? n.count : [...this.root.next.values()].reduce((s, x) => s + x.count, 0);\n  }\n}\n```\n\nBoth are O(L), no matter how many words there are. Without the counter, you'd walk through everything below.\n\nWhen deleting, first check that the word exists, then lower the counts on its path. Decide whether inserting the same word twice counts twice (here it does)."
+        }
       ],
       "redFlags": [
         "Storing whole words at every node",
@@ -873,7 +1005,10 @@
         "Reachability variant"
       ],
       "followUps": [
-        "Return the actual path of indices, not just the count."
+        {
+          "question": "Return the actual path of indices, not just the count.",
+          "answer": "**Remember, for each position, where you first reached it from:**\n\n```ts\nfunction jumpPath(a: number[]): number[] {\n  const from = new Array(a.length).fill(-1);\n  let far = 0;\n  for (let i = 0; i <= far && far < a.length - 1; i++)\n    for (; far < Math.min(i + a[i], a.length - 1); ) from[++far] = i;\n  if (far < a.length - 1) return [];          // can't get there\n  const path = [a.length - 1];\n  while (path[0] !== 0) path.unshift(from[path[0]]);\n  return path;\n}\n```\n\nPositions are reached in the order of a BFS, so the first arrival uses the fewest jumps. `far` only moves forward, so it's O(n) in total.\n\n`unshift` is O(n) each time; for long paths, use `push` and reverse at the end. There may be several shortest paths, and this gives one of them."
+        }
       ],
       "redFlags": [
         "Always jumping to the farthest index from the current position (wrong greedy)",
@@ -912,7 +1047,10 @@
         "Alternatives: two pointers, heap"
       ],
       "followUps": [
-        "What changes if the array is unsorted or streaming?"
+        {
+          "question": "What changes if the array is unsorted or streaming?",
+          "answer": "**Without order, you can't use binary search. Use a heap of the k best.**\n\nA max-heap of size k, ordered by distance to x (on a tie, the larger value counts as worse). The top is the worst of the best; a closer number replaces it. O(n log k), with O(k) memory, so it also suits a stream. Sort the k at the end if needed.\n\nIf everything is in memory, quickselect by distance takes O(n) on average.\n\nIf x changes often and the data stays, sort once: O(n log n), and then each question costs only O(log n + k). If numbers are added *and* x changes, use a balanced tree: find the place of x, and walk outwards in both directions."
+        }
       ],
       "redFlags": [
         "Sorting by distance (O(n log n)) when the input is already sorted",
@@ -952,7 +1090,10 @@
         "Complexities"
       ],
       "followUps": [
-        "How do you return the nodes that form the cycle?"
+        {
+          "question": "How do you return the nodes that form the cycle?",
+          "answer": "**Union-Find tells you *that* there's a cycle, but not its nodes.** When the edge (u, v) closes one, u and v were connected already. So the cycle is the path from u to v, plus that edge.\n\n1. Keep the adjacency list as well.\n2. When `find(u) === find(v)`, do a BFS from u to v over the edges **before** adding the new one.\n3. Follow the parents back from v to u.\n\nAs there was no cycle before, that path is the only one. O(V + E), just once.\n\nWith DFS: keep the parent of each node; on meeting a visited node that isn't the parent, walk back from the current node to it. Two edges between the same nodes are a cycle too, so compare edges rather than nodes."
+        }
       ],
       "redFlags": [
         "Using the directed-graph colouring logic without parents",
@@ -992,7 +1133,10 @@
         "Related variants"
       ],
       "followUps": [
-        "Return the index distance to the next greater element instead of its value."
+        {
+          "question": "Return the index distance to the next greater element instead of its value.",
+          "answer": "**The stack holds positions anyway, so save the difference instead of the value:**\n\n```ts\nfunction nextGreaterDistance(a: number[]): number[] {\n  const n = a.length, out = new Array(n).fill(-1), stack: number[] = [];\n  for (let i = 0; i < 2 * n; i++) {\n    while (stack.length && a[stack[stack.length - 1]] < a[i % n]) {\n      const j = stack.pop()!;\n      out[j] = i - j;\n    }\n    if (i < n) stack.push(i);\n  }\n  return out;\n}\n```\n\n`i` runs to `2n` without modulo, so `i − j` is right even across the end. With `i % n` you'd get negative numbers.\n\nPush only in the first round; the second just helps the ones still waiting. The largest element never finds anything and stays −1. Not circular: it's the \"Daily Temperatures\" question, with a single round."
+        }
       ],
       "redFlags": [
         "O(n²) nested loops without trying a stack",
@@ -1030,7 +1174,10 @@
         "Related variants"
       ],
       "followUps": [
-        "Return the length of the longest subarray with sum k instead of the count."
+        {
+          "question": "Return the length of the longest subarray with sum k instead of the count.",
+          "answer": "**Store the *first* position of each running sum, instead of how often it occurred:**\n\n```ts\nfunction longestSumK(a: number[], k: number): number {\n  const first = new Map<number, number>([[0, -1]]);\n  let sum = 0, best = 0;\n  for (let i = 0; i < a.length; i++) {\n    sum += a[i];\n    const j = first.get(sum - k);\n    if (j !== undefined) best = Math.max(best, i - j);\n    if (!first.has(sum)) first.set(sum, i);     // never overwrite: earlier means longer\n  }\n  return best;\n}\n```\n\n`[0, −1]` covers pieces that start at the beginning. O(n).\n\nFor the **shortest**, store the last position instead. If all numbers are positive, a sliding window does it with O(1) memory. A popular variant: \"longest piece with as many 0s as 1s\": count 0 as −1 and take k = 0."
+        }
       ],
       "redFlags": [
         "Sliding window with negative numbers",
@@ -1057,7 +1204,10 @@
         "General template statement"
       ],
       "followUps": [
-        "Solve 'longest subarray of 1s after flipping at most k zeros' with the same template."
+        {
+          "question": "Solve 'longest subarray of 1s after flipping at most k zeros' with the same template.",
+          "answer": "**Even simpler: the window may contain at most k zeros.**\n\n```ts\nfunction longestOnes(a: number[], k: number): number {\n  let l = 0, zeros = 0, best = 0;\n  for (let r = 0; r < a.length; r++) {\n    if (a[r] === 0) zeros++;\n    while (zeros > k) if (a[l++] === 0) zeros--;\n    best = Math.max(best, r - l + 1);\n  }\n  return best;\n}\n```\n\nIn the original, any letter can be the one that stays, so you need the most frequent one in the window: `length − mostFrequent <= k`. Here it's clear that the 1s stay, and \"to be replaced\" simply means the zeros.\n\nThe template: extend right, repair from the left while the rule is broken, note the length. Only the rule changes. O(n)."
+        }
       ],
       "redFlags": [
         "Recomputing max frequency over 26 letters inside the inner loop without reason",
@@ -1085,7 +1235,10 @@
         "BST-specific LCA"
       ],
       "followUps": [
-        "What if p or q might not be in the tree?"
+        {
+          "question": "What if p or q might not be in the tree?",
+          "answer": "**The short solution is then wrong:** if it finds p, it returns p without ever looking for q.\n\nCount what you've found, and search the whole tree:\n\n```ts\nfunction lca(root: Tree | null, p: Tree, q: Tree): Tree | null {\n  let found = 0;\n  const go = (n: Tree | null): Tree | null => {\n    if (!n) return null;\n    const l = go(n.left), r = go(n.right);      // first the children, always both\n    if (n === p || n === q) { found++; return n; }\n    return l && r ? n : l ?? r;\n  };\n  const res = go(root);\n  return found === 2 ? res : null;\n}\n```\n\nThe check comes **after** the two calls, so a q below p is counted as well. O(n). If p and q may be the same node, treat that separately, since it's found only once.\n\nWith parent links: collect p's ancestors in a set, then go up from q. If both reach no common node, they aren't in the same tree."
+        }
       ],
       "redFlags": [
         "Checking only node.left.val < node.val < node.right.val",
@@ -1123,8 +1276,14 @@
         "Why greedy fails with weights"
       ],
       "followUps": [
-        "Return the chosen jobs, not just the profit.",
-        "What if you can run at most 2 jobs at the same time?"
+        {
+          "question": "Return the chosen jobs, not just the profit.",
+          "answer": "**Keep the whole table, and walk back: did taking this job make it better?**\n\n`dp[i]` is the best profit with the first i jobs, sorted by end time; `p[i]` is how many of them end before job i starts.\n\n```ts\nconst chosen: Job[] = [];\nfor (let i = n; i > 0; ) {\n  if (dp[i] === dp[i - 1]) i--;             // job i wasn't needed\n  else { chosen.push(jobs[i - 1]); i = p[i - 1]; }\n}\nchosen.reverse();\n```\n\nIf `dp[i]` equals `dp[i − 1]`, there's a best plan without this job. Otherwise it was taken, and you continue with the jobs that fit in front of it.\n\nO(n) extra. Walking back like this works for nearly every dynamic programme (knapsack, edit distance), and avoids storing a list in each cell."
+        },
+        {
+          "question": "What if you can run at most 2 jobs at the same time?",
+          "answer": "**One number is no longer enough: you need to know when *both* machines become free.**\n\n- **Small input:** search with memory over `(i, end of the other machine)`. For each job: leave it, or give it to a machine that's free. Only end times of jobs occur, so there are O(n²) states.\n- **k machines, large input: minimum-cost flow.** Make a line of all time points, with k units flowing along. Each job is a shortcut from its start to its end with capacity 1 and cost −profit. The cheapest flow picks the best jobs, and never more than k at once.\n\nRepeating the simple solution twice (\"best plan, then the best of what's left\") looks tempting, but doesn't always give the optimum.\n\nIn an interview, mention flow and write the first version."
+        }
       ],
       "redFlags": [
         "Greedy by profit or by end time",
@@ -1161,7 +1320,10 @@
         "No efficient deletions; reverse-offline trick"
       ],
       "followUps": [
-        "Number of Islands II: land is added cell by cell; return the island count after each addition."
+        {
+          "question": "Number of Islands II: land is added cell by cell; return the island count after each addition.",
+          "answer": "**Each new cell is a new group; join it with its land neighbours:**\n\n```ts\nfunction islandsAfterEach(rows: number, cols: number, adds: [number, number][]): number[] {\n  const parent = new Map<number, number>();\n  const find = (x: number): number => {\n    while (parent.get(x) !== x) { parent.set(x, parent.get(parent.get(x)!)!); x = parent.get(x)!; }\n    return x;\n  };\n  let count = 0;\n  return adds.map(([r, c]) => {\n    const id = r * cols + c;\n    if (parent.has(id)) return count;                 // the same cell again\n    parent.set(id, id); count++;\n    for (const [nr, nc] of [[r + 1, c], [r - 1, c], [r, c + 1], [r, c - 1]]) {\n      const other = nr * cols + nc;\n      if (nr < 0 || nc < 0 || nr >= rows || nc >= cols || !parent.has(other)) continue;\n      const a = find(id), b = find(other);\n      if (a !== b) { parent.set(a, b); count--; }\n    }\n    return count;\n  });\n}\n```\n\nA map instead of a big array: with a huge, mostly empty grid, only land uses memory. Check the borders, or the end of one row would count as next to the start of the following one. Adding the same cell twice is the usual hidden test."
+        }
       ],
       "redFlags": [
         "Union without find (linking non-roots)",
@@ -1200,7 +1362,10 @@
         "Edge cases: empty t, t longer than s, no answer"
       ],
       "followUps": [
-        "What if t can contain characters that must appear in order (subsequence)?"
+        {
+          "question": "What if t can contain characters that must appear in order (subsequence)?",
+          "answer": "**The window with counts no longer works, because the order matters.** Go forwards to find an end, then backwards to shorten:\n\n```ts\nfunction minWindowSubseq(s: string, t: string): string {\n  let best = \"\", i = 0;\n  while (i < s.length) {\n    let j = 0;\n    for (; i < s.length && j < t.length; i++) if (s[i] === t[j]) j++;\n    if (j < t.length) break;\n    const end = i;                              // t is contained in what ends here\n    for (i--, j--; j >= 0; i--) if (s[i] === t[j]) j--;\n    i++;                                        // the latest possible start\n    if (!best || end - i < best.length) best = s.slice(i, end);\n    i++;\n  }\n  return best;\n}\n```\n\nGoing backwards gives the latest start for this end, so the shortest window with it. Then continue one after that start.\n\nThe worst case is O(n·m). With a table `next[i][letter]`, which gives the next place of each letter, each start needs only m jumps."
+        }
       ],
       "redFlags": [
         "Re-checking all counts for validity on every step (O(26·n) is fine, O(|t|·n) with maps may not be)",
@@ -1229,7 +1394,10 @@
         "Complexity discussion"
       ],
       "followUps": [
-        "How would you parallelise this across many boards on a server?"
+        {
+          "question": "How would you parallelise this across many boards on a server?",
+          "answer": "**Boards are independent, so it splits perfectly: one board per task.**\n\n- The **trie is built once and only read,** so all threads can share it. The usual trick of removing found words from it would no longer be allowed: keep a list of found words per board instead.\n- Each task needs its own \"visited\" marks. Don't write into the shared board.\n- It's pure calculation, so use as many threads as cores. In Node: a pool of workers, each with its own copy of the trie, sent once at the start. In Python: processes rather than threads.\n- Send boards in groups of 100, or handing them over costs more than solving them.\n\nOne *huge* board can be split by starting cell. Then remove duplicates at the end."
+        }
       ],
       "redFlags": [
         "Running Word Search I for every word",
@@ -1257,7 +1425,10 @@
         "Related problems and real uses"
       ],
       "followUps": [
-        "Return the sequence of edits, not just the count. What memory does that need?"
+        {
+          "question": "Return the sequence of edits, not just the count. What memory does that need?",
+          "answer": "**Keep the whole table and walk back from the corner.** At each cell, see which neighbour it came from:\n\n- Diagonal, letters equal: keep.\n- Diagonal + 1: replace.\n- From above + 1: delete.\n- From the left + 1: insert.\n\nThat needs **O(m·n) memory**: the version with two rows has forgotten the way. Two bits per cell are enough, as you only need the direction.\n\nWith long texts: **Hirschberg's algorithm** finds the way with O(min(m, n)) memory and about twice the time. It calculates the first half forwards and the second backwards, finds where the best path crosses the middle, and solves the two parts again.\n\nFor `diff`, Myers' algorithm is quicker if the texts are similar."
+        }
       ],
       "redFlags": [
         "Plain recursion without memoization (exponential)",
@@ -1286,7 +1457,10 @@
         "Complexity"
       ],
       "followUps": [
-        "How would you return all valid orders, or say whether the order is unique?"
+        {
+          "question": "How would you return all valid orders, or say whether the order is unique?",
+          "answer": "**Unique: there must never be more than one letter ready at the same time.**\n\nIn Kahn's algorithm, look at the queue before each step. If it holds two letters, either may come next, so there are several orders. Said differently: each letter in the result must have a direct rule with the next one.\n\n**All orders:** backtracking. At each step try every letter that's ready, continue, and take it back.\n\n```ts\nfor (const c of ready()) { use(c); go(); undo(c); }\n```\n\nThere can be very many: 26 letters without rules have 26! orders. So ask for a limit, or whether only the *number* is needed. Counting is also hard in general, but for up to about 20 letters a dynamic programme over sets works."
+        }
       ],
       "redFlags": [
         "Comparing every pair of words, or every character position",
@@ -1314,7 +1488,10 @@
         "2D variant uses a heap"
       ],
       "followUps": [
-        "How does the approach change for a 2D height map?"
+        {
+          "question": "How does the approach change for a 2D height map?",
+          "answer": "**Water can now escape sideways in four directions, so left and right aren't enough.** Go from the outside in, always from the **lowest** point of the border:\n\n1. Put all border cells into a min-heap, and mark them.\n2. Take the lowest, with height h. Water beside it can't rise above h.\n3. For each unmarked neighbour: add `max(0, h − its height)`, and push it with `max(h, its height)`.\n\nThe lowest one decides, because that's where the water would run out first.\n\nO(m·n·log(m·n)). It's the two-pointer idea again: there too you move the lower side, and the \"border\" consists of just two points. Calculating the maximum per row and column is a popular wrong answer, since water flows around corners."
+        }
       ],
       "redFlags": [
         "O(n²) scanning left and right maxima for every index",

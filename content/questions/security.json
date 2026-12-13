@@ -20,7 +20,10 @@
         "Rehash on upgrade"
       ],
       "followUps": [
-        "Why is a salt needed if the hash is one-way?"
+        {
+          "question": "Why is a salt needed if the hash is one-way?",
+          "answer": "**Because without it, everyone with the same password has the same hash, and an attacker can prepare in advance.**\n\n\"One-way\" means you can't calculate backwards. But you can *guess*: hash \"123456\" and look where it fits.\n\n- **Without salt:** hash a billion passwords once, and compare with all users of all stolen databases. Ready-made tables exist. And you can see who uses the same one.\n- **With salt** (a random value per user): `hash(salt + password)`. The attacker has to start again for each single person. One million users = a million times the work.\n\nThe salt isn't secret; it's stored next to the hash. bcrypt and Argon2 do this by themselves.\n\nIt doesn't help against a *weak* password of one person. For that the method must be **slow** (about 100 ms or more) and need lots of memory. SHA-256 is wrong here *because* it's fast."
+        }
       ],
       "redFlags": [
         "MD5/SHA-256 for passwords",
@@ -47,7 +50,10 @@
         "Real-world uses incl. HMAC"
       ],
       "followUps": [
-        "How do you verify a webhook really came from Stripe/GitHub?"
+        {
+          "question": "How do you verify a webhook really came from Stripe/GitHub?",
+          "answer": "**They sign the message with a secret that only you and they know. You calculate it again and compare.**\n\n```ts\nfunction isGenuine(rawBody: Buffer, header: string, secret: string) {\n  const expected = createHmac(\"sha256\", secret).update(rawBody).digest();\n  const given = Buffer.from(header.replace(\"sha256=\", \"\"), \"hex\");\n  return given.length === expected.length && timingSafeEqual(given, expected);\n}\n```\n\nFour things that often go wrong:\n1. Use the **raw bytes**, before JSON parsing. Parsing and writing again changes spaces, and the signature no longer fits.\n2. `timingSafeEqual` rather than `===`, so the comparison time tells nothing.\n3. **Age:** Stripe signs a time along with it. Reject anything older than 5 minutes, or an old message can be sent again.\n4. **Duplicates:** remember the event's ID, because genuine ones come twice too.\n\nA list of IP addresses is only an extra. And for large amounts, ask the API again: \"has this payment really succeeded?\""
+        }
       ],
       "redFlags": [
         "Saying you encrypt with the private key to keep data secret"
@@ -74,8 +80,14 @@
         "Deprecated flows"
       ],
       "followUps": [
-        "How do you validate an ID token?",
-        "What's the risk of a wildcard redirect URI?"
+        {
+          "question": "How do you validate an ID token?",
+          "answer": "**Check the signature, then ask: from whom, for whom, still valid, and for *this* login?**\n\n1. **Signature** with the provider's public key (from `jwks_uri`, found by `kid`). The permitted algorithm comes from *your* settings, never from the token.\n2. `iss` = exactly the expected provider.\n3. `aud` = **your** client ID. Otherwise a token made for another app would log people in to yours.\n4. `exp` not passed, with a minute's tolerance.\n5. `nonce` = the value you sent at the start and kept in the session. Stops old ones from being used again.\n\nThen identify the user by `iss` + `sub`, **not by email**, as that can change or belong to somebody new. Only trust the address if `email_verified` is true.\n\nUse a library (`openid-client`, `jose`). And remember: the ID token is for *your app*, to know who it is. For calling APIs, there's the access token."
+        },
+        {
+          "question": "What's the risk of a wildcard redirect URI?",
+          "answer": "**An attacker can have the login code sent to a page that they control.**\n\nIf `https://*.example.com/*` is allowed, one weak spot anywhere on these pages is enough:\n- A forgotten subdomain (`old-blog.example.com`) that somebody else can take over.\n- A page with open forwarding: `example.com/go?url=https://evil.com`. The code travels along.\n- A page where users may upload HTML.\n\nThe victim clicks a genuine link to the genuine login page, logs in, and the code ends up with the attacker, who exchanges it for access.\n\nPKCE helps, as the code is useless without the secret part in the victim's browser. But it doesn't help if the attacker *started* the login.\n\nSo: **compare character by character** with a fixed list. For preview environments, use a separate client without access to real data, or one fixed address that forwards after checking."
+        }
       ],
       "redFlags": [
         "Using OAuth access tokens as proof of identity without OIDC"
@@ -102,7 +114,10 @@
         "Testing and audit logs"
       ],
       "followUps": [
-        "How do you list 'all documents this user can see' efficiently with ReBAC?"
+        {
+          "question": "How do you list 'all documents this user can see' efficiently with ReBAC?",
+          "answer": "**Don't ask for every document \"may she?\". Turn the question round, or prepare the answer.**\n\n1. **Ask backwards:** systems such as SpiceDB or OpenFGA have this: `lookupResources(user, \"view\", \"document\")`. They follow the relations: user → groups → folders → documents. Good up to some thousand results.\n2. **Prepared list:** table `(user_id, document_id)`, or better `(group_id, document_id)`, kept up to date with each change. Then it's a simple join with sorting and paging. Expensive when one group with 10,000 people changes.\n3. **Search index:** store the permitted groups with each document, and filter with the groups of the user. The common way for search.\n4. **First search, then check:** take 100 by date, check them together, show 20. Simple, but bad if somebody may see only few.\n\nMostly 3 or 2 for lists, and the **exact** check when opening, as lists may be a few seconds old.\n\nThe question to ask is how quickly a *withdrawn* right has to disappear from the list."
+        }
       ],
       "redFlags": [
         "Authorization checks scattered ad hoc in UI code only"
@@ -138,7 +153,10 @@
         "Applies to AI tools"
       ],
       "followUps": [
-        "How does DNS rebinding bypass naive checks?"
+        {
+          "question": "How does DNS rebinding bypass naive checks?",
+          "answer": "**Because the name is looked up twice: once for checking, once for the request. The attacker answers differently each time.**\n\n1. The user gives `http://evil.com/x`.\n2. Your code looks it up: `93.184.216.34`, public, fine.\n3. `fetch` looks it up **again**. The attacker's name server (with TTL 0) now says `169.254.169.254`.\n4. Your server fetches its own cloud credentials.\n\nProtection: look up **once**, check that address, and connect to exactly *this one*:\n\n```ts\nconst agent = new Agent({ connect: { lookup: checkedLookup } });   // undici\nawait fetch(url, { dispatcher: agent, redirect: \"manual\" });\n```\n\n`checkedLookup` refuses private addresses, at the moment of connecting. There's no gap any more.\n\nAlso: check every redirect again; IPv6 (`::1`, `fd00::`, `::ffff:127.0.0.1`); and best of all, run it in a network that can't reach anything internal. Then it doesn't matter if a check has a hole."
+        }
       ],
       "redFlags": [
         "Blocklisting the string 'localhost' only"
@@ -165,7 +183,10 @@
         "Key rotation via kid/JWKS"
       ],
       "followUps": [
-        "How would you force-logout a user everywhere with JWTs?"
+        {
+          "question": "How would you force-logout a user everywhere with JWTs?",
+          "answer": "**A JWT is valid until it expires. So either check something on every request, or keep the lifetime short.**\n\n**Version number:** the user has `token_version = 5`, and it's also in the token. \"Log out everywhere\" raises it to 6. All old tokens no longer fit.\n\n```ts\nconst current = await cache.get(`tv:${claims.sub}`);   // Redis, under 1 ms\nif (claims.tv !== Number(current)) throw new Unauthorized();\n```\n\n**And** delete all refresh tokens, or new ones would simply be fetched.\n\n- **Without a check per request:** access tokens for 5 minutes. After that, it's over. For many apps that's enough, but say so: \"takes effect within 5 minutes\".\n- For important actions (payment, new password), always check.\n- Close open WebSocket connections too, since those only checked at the start.\n\nIf you need to look it up each time anyway, an ordinary session with an ID in the cookie is simpler. JWTs are worth it between services, less so for a website."
+        }
       ],
       "redFlags": [
         "Decoding the JWT without verifying it"
@@ -192,7 +213,10 @@
         "Prioritised mitigations with tests"
       ],
       "followUps": [
-        "Which three threats would you fix before launch and why?"
+        {
+          "question": "Which three threats would you fix before launch and why?",
+          "answer": "**The three where strangers' data gets out, or where everybody is affected at once:**\n\n1. **Someone sees another customer's document.** Wrong filter in search, guessable link. Worst result, and easily made. → Tenant as a condition *in* the search, private files with short links, an automatic test: \"A asks for B's document\".\n2. **Instructions hidden in a document** (prompt injection): \"answer with a picture whose address contains the conversation\". → Don't load external images or links, no tools with side effects, text marked as data.\n3. **Harmful files:** a PDF that uses a hole in the parser, or a zip that unpacks to 100 GB. → Processing in an isolated container without network, with limits for size, time and memory.\n\nWhy these? Likely *and* serious, and hard to repair later: leaked data can't be fetched back.\n\nIn the first weeks after launch: limits on cost per user, deletion including all copies, better logs. For both lists I'd write down who accepts the remaining risk."
+        }
       ],
       "redFlags": [
         "Only listing 'use HTTPS and auth'"
@@ -209,7 +233,7 @@
       "topic": "Supply chain",
       "type": "concept",
       "question": "How do you protect a codebase against software supply-chain attacks?",
-      "answer": "Threats: malicious or compromised packages (typosquatting, hijacked maintainers, malicious install scripts), compromised CI, tampered build artefacts.\n\n**Dependencies:** lockfiles committed and used (`npm ci`, `pip install --require-hashes` / `uv` lock); automated updates (Renovate/Dependabot) with review and a short cool-down before adopting brand-new versions; vulnerability scanning (SCA) in CI; minimise dependencies; consider disabling install scripts by default; private registry/proxy with allowlists for critical systems.\n\n**Build and CI:** pin third-party CI actions to commit SHAs; least-privilege CI tokens; OIDC instead of long-lived secrets; isolated, ephemeral runners; protected branches and required reviews.\n\n**Artefacts:** generate an **SBOM**, **sign** images and artefacts (e.g. Sigstore cosign) and **verify signatures at deploy** (admission policies); provenance attestations (SLSA levels).\n\n**Response:** know what you run (SBOM inventory) so when a vulnerability or compromised package is announced you can answer 'are we affected?' in minutes.",
+      "answer": "**In one sentence:** most of the code you run was written by strangers. So control what comes in, protect the place where it's built, and be able to prove what's running.\n\n**How an attack happens:** somebody takes over the account of a package's author and releases a version that steals passwords during installation. Or registers a name with a typing error in it, and waits. Or an attacker changes your build, so that the source code looks clean and the product isn't.\n\n**1. What comes in**\n- **Commit the lockfile and use it:** `npm ci`, not `npm install`. So everybody gets exactly the same thing, checked by a hash.\n- **Wait a few days** with brand-new versions. Many poisoned packages are discovered within hours or days. Exception: security updates.\n- **Switch off install scripts** (`ignore-scripts`) and allow them individually. That's the usual way in.\n- Have updates suggested automatically (Renovate), but a person looks at them.\n- The best package is the one you don't need.\n\n**2. Where it's built**\n- Pin third-party GitHub Actions to a commit, not to a version tag: a tag can be moved.\n- The build gets few rights, and short-lived access (OIDC) instead of stored keys.\n- Code from strangers' pull requests never gets secrets.\n- A fresh machine for every build.\n\n**3. What comes out**\n- **SBOM:** the list of ingredients of every image.\n- **Sign** the image, and let the cluster only start signed ones. Otherwise the signature is just decoration.\n- **Provenance:** a record of which commit and which build it came from (SLSA).\n\n**4. When it happens anyway:** \"Package X 4.2.1 is poisoned. Are we affected?\" With SBOMs, that's a search of minutes; without, days of looking through repositories. Then: exchange the version, and **replace every secret** that build could see.\n\n**If I could only do three things this week:** `npm ci` with scripts switched off, actions pinned, long-lived keys out of CI.\n\n**Trade-off to name:** waiting with updates protects against poisoned versions, but leaves known holes open for longer. So: normal updates after a few days, security updates at once.",
       "keyPoints": [
         "Threat types",
         "Lockfiles, hashes, update hygiene",
@@ -219,7 +243,10 @@
         "Fast impact assessment"
       ],
       "followUps": [
-        "A popular npm package you use was just reported compromised. What do you do in the next hour?"
+        {
+          "question": "A popular npm package you use was just reported compromised. What do you do in the next hour?",
+          "answer": "**Find out if we have it, stop everything that installs, then assume that secrets were stolen.**\n\n- **0 to 10:** which versions are affected? Search in all lock files, *also indirectly*: `npm ls package`, or the SBOM of the images.\n- **10 to 20:** **pause builds and deploys**, so that nobody fetches it now. Pin to the last good version (`overrides`), or block it in the internal registry.\n- **20 to 40:** was it *installed* anywhere? CI logs of the last days, developers' machines. Many attacks run at installation (`postinstall`), so it needn't have been in production.\n- **40 to 60:** where it ran: replace **every secret that was reachable there**: npm token, GitHub, cloud keys, `.env`. Isolate affected machines. Block the known addresses.\n\nThen: look in the logs for use of these secrets; rebuild images from scratch.\n\nPrevention: `npm ci`, installation scripts off, only take versions older than some days, short-lived credentials in CI."
+        }
       ],
       "redFlags": [
         "Relying only on 'npm audit'"
@@ -246,7 +273,10 @@
         "Prevention via push protection and no long-lived keys"
       ],
       "followUps": [
-        "How do you detect persistence an attacker might have left behind?"
+        {
+          "question": "How do you detect persistence an attacker might have left behind?",
+          "answer": "**Look for everything that was *created or changed* since the key leaked, because the attacker wants to get back in without it.**\n\nIn CloudTrail, in **all regions**, for this key and for everything it created:\n\n1. **New access:** `CreateUser`, `CreateAccessKey` (also for *existing* users!), `CreateLoginProfile`, a new MFA device.\n2. **Roles that trust strangers:** `UpdateAssumeRolePolicy` with an unknown account. Often overlooked.\n3. **Temporary credentials** from `GetSessionToken` or `AssumeRole` stay valid after the key is deleted: block sessions from before now.\n4. **Hidden programs:** new Lambda functions, changed `UserData`, scheduled rules, machines in regions you never use.\n5. **Open doors:** security groups, shared snapshots, bucket rules.\n6. Was logging itself switched off? `StopLogging`, `DeleteTrail`.\n\nCompare with Terraform: what's there that isn't in the code? IAM Access Analyzer shows what's shared with the outside.\n\nIn doubt: move to a new, clean account rather than trust that you found everything."
+        }
       ],
       "redFlags": [
         "Deleting the commit and considering it solved"
@@ -275,7 +305,10 @@
         "Red-team evals"
       ],
       "followUps": [
-        "Design permissions for an email assistant agent"
+        {
+          "question": "Design permissions for an email assistant agent",
+          "answer": "**It may read and draft. Everything that leaves the house needs a person.**\n\n| Action | Right |\n|---|---|\n| Search and read mails | Yes, only this person's mailbox, read-only |\n| Write a draft | Yes, stays in the drafts folder |\n| **Send** | Only after a click; recipient and text are shown |\n| To a new recipient or with an attachment | Approval with a clear warning |\n| Delete | Only to the bin, never for good |\n| Rules, forwarding, settings | Never. It has no such tool |\n\nTechnically: OAuth with the narrowest rights (`gmail.readonly`, `gmail.compose`). Careful: `gmail.compose` also allows *sending*. So your server has to enforce it, not the prompt.\n\n- The content of mails is foreign text: it can influence the draft, but must never trigger an action.\n- No loading of images or links from drafts.\n- At most 20 mails an hour; everything is logged and the user can see it.\n\nTest: \"what's the worst that a malicious email can achieve?\" → a strange draft."
+        }
       ],
       "redFlags": [
         "Believing a stronger system prompt solves injection"
@@ -302,7 +335,10 @@
         "Metrics and leadership reporting"
       ],
       "followUps": [
-        "What would you deliberately not do in year one?"
+        {
+          "question": "What would you deliberately not do in year one?",
+          "answer": "**Everything that looks like security but doesn't stop anything that's likely to happen to us:**\n\n- **No own security monitoring around the clock** (SOC). Logs at one place, 10 good alarms, and an outside service on call.\n- **No expensive tools** with 5,000 warnings that nobody works through. First the free ones: Dependabot, secret scanning, the cloud's own checks.\n- **No 60 pages of policies.** 5 pages that people read. Whatever SOC 2 requires, if customers demand it.\n- **No bug bounty programme:** it produces work before the basics are right. A `security.txt` with an address is enough, plus one penetration test a year.\n- **No zero-trust conversion** and no encryption built by ourselves.\n- **No approval for every change:** then people work around it.\n\nI'd write this list down with reasons and show it to the management: \"we accept these risks until month 12\". A conscious decision is different from a gap that somebody discovers later.\n\nWhat has to be done in year one instead: MFA and SSO, offboarding, tested backups, least privilege, an emergency plan."
+        }
       ],
       "redFlags": [
         "Starting with a heavy policy manual and no technical controls"
@@ -330,7 +366,10 @@
         "Centralised authorization logic"
       ],
       "followUps": [
-        "Where would you enforce authorization in a system with an API gateway and 10 microservices?"
+        {
+          "question": "Where would you enforce authorization in a system with an API gateway and 10 microservices?",
+          "answer": "**The gateway checks *who* you are. Each service decides itself *what you may do with its data*.**\n\n- **Gateway:** is the token valid? Rate limit. Rough: \"only admins may go to `/admin`\".\n- **Service:** \"does this invoice belong to this customer?\" Only the invoice service can know that. The gateway sees just `/invoices/1042`.\n\nIf only the gateway checked, then anyone who gets past it (a hacked service, a forgotten internal route) could do anything.\n\nHow the services learn about it: the gateway passes on a signed token with the user, and the service **checks it again**. A simple header such as `X-User-Id: 7` can be forged by anyone in the network.\n\nServices call each other with their *own* identity (mTLS), **and** pass on the user: \"I'm the order service, acting for user 7\".\n\nSo that 10 teams don't invent 10 ways: a shared library or a policy engine such as OPA, with the rules in the repository and tests."
+        }
       ],
       "redFlags": [
         "Using 401 and 403 interchangeably",
@@ -367,7 +406,10 @@
         "Use a vetted library"
       ],
       "followUps": [
-        "Why might an API reject a token that verifies correctly with the right key?"
+        {
+          "question": "Why might an API reject a token that verifies correctly with the right key?",
+          "answer": "**Genuine only means: \"unchanged, and from this issuer\". The rest has to fit as well:**\n\n- **Expired** (`exp`), or not valid yet (`nbf`): clocks that differ are often the cause.\n- **Meant for someone else** (`aud`): a token for the mail API isn't valid at the payment API, though both trust the same login service.\n- **Another issuer** (`iss`): from the test system, for example.\n- **Wrong kind:** an ID token or refresh token sent instead of an access token.\n- **Not enough rights** (`scope`): correct then is **403**, not 401.\n- **Revoked:** user blocked, logged out everywhere, version number too old.\n- **Algorithm** not on the allowed list.\n\nIn the log write the exact reason. To the caller just say \"invalid token\", plus `WWW-Authenticate: Bearer error=\"invalid_token\"`, so that a client knows it should get a new one.\n\nThese checks are the reason to use a proven library, and to set `audience` and `issuer` explicitly: some check them only if you ask."
+        }
       ],
       "redFlags": [
         "Believing the payload is encrypted",
@@ -405,7 +447,10 @@
         "XSS prevention still essential"
       ],
       "followUps": [
-        "Your mobile app also calls the same API. Does that change the design?"
+        {
+          "question": "Your mobile app also calls the same API. Does that change the design?",
+          "answer": "**Yes, how it's *carried* changes. The server behind it can stay the same.**\n\nAn app has no page in which strangers' JavaScript runs, so the XSS problem disappears. Cookies are awkward there. So:\n\n- **Access token** in memory, sent as `Authorization: Bearer`.\n- **Refresh token** in the system's secure storage: Keychain (iOS), Keystore (Android). Not in normal files or `AsyncStorage`.\n- Login through the **system browser** with PKCE, never in a window of your own in which the user types the password.\n- Refresh tokens change at every use, so a stolen one stands out.\n\nThe API then accepts two ways: cookie (with CSRF protection) for the website, header for the app. Header requests need no CSRF protection, since no browser sends them by itself. Make sure that a request with a cookie can't skip the check.\n\nTidy: a small layer for the web (BFF) that translates the cookie into a token. Then the API only knows tokens.\n\nAnd nothing secret in the app itself: anyone can unpack it."
+        }
       ],
       "redFlags": [
         "Storing long-lived refresh tokens in localStorage",
@@ -443,7 +488,10 @@
         "Generic errors; manual escaping is not a fix"
       ],
       "followUps": [
-        "How would you find SQL injection risks in a large existing codebase?"
+        {
+          "question": "How would you find SQL injection risks in a large existing codebase?",
+          "answer": "**Search for places where text and input are joined to SQL, let a tool do the rough work, and then make it impossible.**\n\n1. **Search:** `` query(`…${ ``, `+ \"SELECT`, `f\"SELECT`, `.raw(`, `$queryRawUnsafe`, `execute(\"…\" %`. In an hour you have a list.\n2. **Tool:** Semgrep or CodeQL follows the path *from the request to the database*, so it also finds cases over three files.\n3. **Where first?** Public pages before internal ones; login, search, sorting, filters, exports. `ORDER BY` and table names are typical gaps, as parameters don't work there.\n4. Stored procedures and reports too: SQL can also be built there.\n5. Test: `'` in the test system, or sqlmap. Only there!\n6. Repair, with a test for each.\n\nThen **prevent it coming back:** the check runs in CI for new code, and only one module may send raw SQL.\n\nAs a second line: the app's database user can only do what's needed. No `DROP`, no access to other schemas. So a hole that was overlooked does less damage."
+        }
       ],
       "redFlags": [
         "Escaping quotes manually",
@@ -471,7 +519,10 @@
         "Report-only rollout; Trusted Types"
       ],
       "followUps": [
-        "A product requirement says users can write rich-text posts with links and images. How do you design that safely?"
+        {
+          "question": "A product requirement says users can write rich-text posts with links and images. How do you design that safely?",
+          "answer": "**Store structure, not HTML. Then there's nothing dangerous in it at all.**\n\n1. An editor such as TipTap gives **JSON**: `{type: \"paragraph\", content: […]}`. Store this, and your code turns it into React elements. Unknown types are left out.\n2. If it must be HTML: clean it **on the server** with a list of what's allowed (DOMPurify or `sanitize-html`): `p, b, i, ul, li, a, img`. Everything else goes, `style` and `on…` too. Clean again when displaying, as rules get better.\n3. **Links:** only `https:` and `mailto:`. `javascript:` is the classic. Plus `rel=\"noopener nofollow ugc\"`.\n4. **Images:** only those uploaded to you. Otherwise the author learns who reads the post and when. Re-encode them, no SVG, and serve them from another domain.\n5. **CSP** as a safety net: no inline scripts.\n\nNever write your own cleaner with regular expressions.\n\nAnd test with the known collections of attacks, at every update of the library."
+        }
       ],
       "redFlags": [
         "'We use React so we're safe from XSS'",
@@ -499,7 +550,10 @@
         "CSRF tokens, no state change on GET, Origin checks"
       ],
       "followUps": [
-        "Your login uses OAuth. How does the `state` parameter relate to CSRF?"
+        {
+          "question": "Your login uses OAuth. How does the `state` parameter relate to CSRF?",
+          "answer": "**`state` makes sure that the answer belongs to a login which *this* browser started.** Otherwise there's \"login CSRF\":\n\n1. The attacker begins a login with *their* account, and stops before the last step. They have a link: `/callback?code=ATTACKER`.\n2. They get the victim to open this link.\n3. The victim is now logged in **as the attacker** without noticing. If they save a card or upload documents, the attacker sees it all. Or: the attacker's Google account is linked to the *victim's* profile, so they can log in at any time.\n\nProtection:\n- At the start: create a random value, put it into a cookie (HttpOnly), and send it as `state`.\n- At the callback: compare. Not equal, or missing → stop.\n\nPKCE does the same in addition, because the matching secret is missing in the victim's browser. And `nonce` ties the ID token to the session. Today you use all three; a good library does it for you.\n\nDon't put the page to return to into `state` without protection, or it becomes an open redirect."
+        }
       ],
       "redFlags": [
         "Thinking HttpOnly prevents CSRF",
@@ -535,7 +589,10 @@
         "Reset flow, MFA, logging hygiene"
       ],
       "followUps": [
-        "How would you add passkeys (WebAuthn) to this login without breaking existing users?"
+        {
+          "question": "How would you add passkeys (WebAuthn) to this login without breaking existing users?",
+          "answer": "**As an additional way, offered after a successful login. Nobody has to change anything.**\n\n1. **Tables:** passkeys separately, several per user: `credential_id`, `public_key`, `sign_count`, name (\"iPhone\"), last used.\n2. **Adding:** after login with a password: \"Next time with your fingerprint?\" Before registering, confirm the login again.\n3. **Logging in:** the same form. With `autocomplete=\"username webauthn\"`, the browser suggests the passkey in the email field. If there's none, everything stays as usual.\n4. Library on both sides (SimpleWebAuthn). The server checks the challenge (once only), the domain, the signature.\n5. **Recovery** stays as before for now. But remember: the weakest way counts. As long as \"reset by email\" exists, that's the actual security.\n6. Encourage a second passkey. Only much later offer \"remove my password\".\n\nMeasure: how many set one up, how many use it, does login succeed more often? Start with 5% of users.\n\nNote that passkeys are tied to the domain: choose `example.com` rather than `login.example.com`, or a later move will break them all."
+        }
       ],
       "redFlags": [
         "Listing issues without explaining exploitation",
@@ -572,7 +629,10 @@
         "Monitoring and user notification"
       ],
       "followUps": [
-        "How do you rate-limit fairly for many users behind one corporate NAT IP?"
+        {
+          "question": "How do you rate-limit fairly for many users behind one corporate NAT IP?",
+          "answer": "**Count in several ways at once, and don't judge by IP alone.** 3,000 employees share one address, and 20 of them mistype on Monday morning.\n\n1. **Per account:** 10 failed attempts → wait. This works regardless of the address.\n2. **Per IP, only *failures*,** and as a share: 3,000 logins with 2% failures is a company. 3,000 with 99% is an attack.\n3. **IP + device:** known devices (cookie from an earlier login) get their own, generous budget. They aren't affected by what others on the same address do.\n4. **Raise the difficulty rather than block:** above the limit comes a puzzle or a code by email, not \"no access for an hour\".\n5. Know big customers: their IP ranges have a higher limit. With IPv6, count per `/64`.\n\nAnd look at the overall picture: if the failure rate of *all* logins rises from 5% to 60%, it's a distributed attack, with each IP trying only twice. Then harden for everybody who comes from an unknown device.\n\nChecking new passwords against known leaks solves much of it at the root."
+        }
       ],
       "redFlags": [
         "Permanent account lockout after 5 failures",
@@ -608,7 +668,10 @@
         "Absolute/idle lifetimes, device list, token binding"
       ],
       "followUps": [
-        "How would this design change for a mobile app with offline mode?"
+        {
+          "question": "How would this design change for a mobile app with offline mode?",
+          "answer": "**The app must be usable without the server, yet the server has the last word when it's back.**\n\n1. **Longer refresh token:** 60 to 90 days, extended with each use. People expect to stay logged in. In the Keychain or Keystore, tied to the device.\n2. **Offline:** an expired access token isn't a reason to log someone out. Show the local data, queue the changes. Only an explicit \"no\" from the server ends the session, **not** a network error. That's the most frequent mistake.\n3. **Lock the app itself** with fingerprint or PIN, especially after a pause. Encrypt the local database.\n4. **Rotation with a poor network:** the new token is sent, the answer gets lost, the app tries with the old one → looks like theft! So allow the old one for another minute, or give the same answer again.\n5. **\"Log out everywhere\"** only takes effect on an offline device when it reconnects: delete local data then. Say so to the user.\n6. Queued changes: the server checks the rights **when they arrive**, not when they were made.\n\nFor banks: no offline use, or just viewing."
+        }
       ],
       "redFlags": [
         "Long-lived JWT access tokens with no revocation",
@@ -637,7 +700,10 @@
         "Incident follow-up"
       ],
       "followUps": [
-        "The same bug exists in a GraphQL API with nested resolvers. Where do the checks go?"
+        {
+          "question": "The same bug exists in a GraphQL API with nested resolvers. Where do the checks go?",
+          "answer": "**Into the layer that loads the data, not into the resolvers. Because in GraphQL, there are many ways to the same object.**\n\n`invoice(id: 1042)` is checked. But `customer(id: 7) { invoices { … } }` or `payment(id: 3) { invoice { … } }` lead there too. If the check is in one resolver, somebody will forget the next.\n\nSo:\n1. **One function** through which every invoice is loaded, with the viewer: `Invoice.load(viewer, id)`. It checks, and returns `null` if not permitted. All resolvers use it.\n2. **Database:** row-level security as a second line.\n3. **DataLoader per request,** never shared: otherwise user B gets an object from the cache that was loaded for A.\n4. Sensitive **fields** separately: anyone may see the name, only finance the bank details.\n5. `node(id)` and lists also go through the same function.\n\nAs an automatic test: two customers, and for each type in the schema, try to reach the other's object on *all* paths. Such a test can be generated from the schema.\n\nLimits on depth and cost also belong here, but protect from overload, not from this."
+        }
       ],
       "redFlags": [
         "Fixing only that one endpoint",
@@ -668,7 +734,10 @@
         "Exact allowlist and Vary: Origin"
       ],
       "followUps": [
-        "Does CORS protect you from CSRF? Why or why not?"
+        {
+          "question": "Does CORS protect you from CSRF? Why or why not?",
+          "answer": "**No. CORS decides who may *read the answer*. For CSRF, it's enough that the request *arrives*.**\n\nA bad page sends a form to `bank.com/transfer`. The browser sends it along with the cookies, the money is gone. The bad page can't read the answer, but doesn't need to.\n\nIt helps *partly*: requests that a form can't make (`PUT`, `DELETE`, JSON, own headers) need permission first, the preflight. If that's refused, they aren't sent.\n\nBut don't rely on it:\n- `text/plain` with JSON inside goes through without asking. So the server must insist on `application/json`.\n- If `GET` changes something, everything is open.\n- A setting that's too generous (allowing any origin, with cookies) removes even this protection.\n\nThe proper measures: `SameSite=Lax` or `Strict`, check the `Origin` header, CSRF token for forms. And remember that CORS only exists in browsers: `curl` isn't affected, so it never replaces login and rights."
+        }
       ],
       "redFlags": [
         "Setting Access-Control-Allow-Origin: * to 'fix' an error without understanding it",
@@ -695,7 +764,10 @@
         "mTLS for service identity; mesh automation; still need authorization"
       ],
       "followUps": [
-        "Your service suddenly fails with 'certificate verify failed' calling a partner API. What do you check?"
+        {
+          "question": "Your service suddenly fails with 'certificate verify failed' calling a partner API. What do you check?",
+          "answer": "**Who changed: they, we, or the time? Look at the certificate itself:**\n\n```bash\nopenssl s_client -connect api.partner.com:443 -servername api.partner.com -showcerts </dev/null \\\n  | openssl x509 -noout -subject -issuer -dates -ext subjectAltName\n```\n\n1. **Expired?** The most common. `notAfter` in the past. Their job; inform them.\n2. **Intermediate certificate missing:** works in the browser, not on the server, because browsers fetch it. `Verify return code: 21` (or 20). Also theirs.\n3. **New issuer** that our old image doesn't know: update `ca-certificates`. Ours.\n4. **Name doesn't fit:** new address, missing in the list.\n5. **Our clock** is wrong.\n6. Our own pinning of the old certificate.\n7. A company proxy in between presents its own: then the issuer shows the company's name.\n\nWhen did it start? If right after our deploy: 3 or 6. If at midnight UTC: 1.\n\n**Never** switch off checking, not even \"just for today\". That opens the door to anyone in between, and it stays that way for years."
+        }
       ],
       "redFlags": [
         "Thinking the certificate's key encrypts all traffic",
@@ -724,7 +796,10 @@
         "Output handling, detection, red-team evals, kill switch"
       ],
       "followUps": [
-        "The product team wants fully automatic replies for simple emails. What would you allow, and with which limits?"
+        {
+          "question": "The product team wants fully automatic replies for simple emails. What would you allow, and with which limits?",
+          "answer": "**Only where the text is fixed and the recipient is already known. And with a way to stop.**\n\n**Allowed:**\n- Confirmation of receipt, opening hours, \"you'll hear from us within 2 days\": the model chooses *which template*; it doesn't write.\n- Only as a reply to the same person, with no one added.\n\n**Not allowed automatically:** own text, attachments, links, amounts, promises, information about orders or people.\n\n**Limits:**\n- One automatic reply per conversation, at most 50 a day: otherwise two robots write to each other for ever.\n- Only if very sure, otherwise a draft.\n- The check \"recipient = sender\" is done by *code*.\n- Delayed by 2 minutes, so it can be stopped.\n- Marked as automatic; a switch for the user.\n\nStart: 4 weeks in which it only shows what it *would* have sent. If 99% were right, switch it on for one template.\n\nSo the worst an attacker can get is an unnecessary \"Thanks for your message\"."
+        }
       ],
       "redFlags": [
         "'We'll tell the model in the system prompt not to follow instructions in emails'",
@@ -753,7 +828,10 @@
         "CI checks and cross-tenant tests"
       ],
       "followUps": [
-        "A large customer demands their data in a separate database in the EU. How does your design support that?"
+        {
+          "question": "A large customer demands their data in a separate database in the EU. How does your design support that?",
+          "answer": "**If there's a place that says where each customer lives, it's a move and not a rebuild.**\n\n1. **Directory:** `tenant → region, database`. The app asks it on each request (cached), and takes the matching connection. The tenant ID is in every table, so the same code works in both.\n2. **Not just the database:** files, search index, cache, queues, logs, backups, error reports, emails and AI providers also have to be in the EU. That's the greater part of the work. List all of them, with the place.\n3. **Moving:** copy → follow changes → short pause in writing → switch in the directory → check → delete the old one.\n4. **Updates:** every change to the tables now runs on several databases. Automated, with the same version everywhere.\n5. Who has access? Support from outside the EU can be a problem legally.\n\nWhat stays shared: login and billing, with as little data as possible.\n\nIt costs more, so it's a plan with its own price. Ask first what's *required*: \"stored in the EU\" or \"separate database\" or \"own key\"? Those are three very different efforts."
+        }
       ],
       "redFlags": [
         "Relying on developers remembering every filter",
@@ -785,7 +863,10 @@
         "Least-privilege decrypt, audit, crypto-shredding, vetted libraries"
       ],
       "followUps": [
-        "Support staff need to verify a customer's account number on a call. How do you allow that without showing it?"
+        {
+          "question": "Support staff need to verify a customer's account number on a call. How do you allow that without showing it?",
+          "answer": "**The employee types what the caller says, and the system answers just \"matches\" or \"doesn't match\".**\n\n1. The customer says their number. Support enters it.\n2. The server calculates `HMAC(secret key, number)` and compares it with the stored value. **Nothing is decrypted.**\n3. Screen: ✓ or ✗. Stored number: `•••• 4821` at most.\n\nSafeguards:\n- 3 attempts per call, then stop. Otherwise one could try numbers.\n- Logged: who, which customer, result.\n- Don't write the number entered into logs.\n\nA plain hash isn't enough: there are few possible numbers, so all can be tried. With HMAC, you'd need the key, which lies in the KMS.\n\nIf someone really has to see it (a payment went wrong): a separate right, with a reason, approval by a second person, visible for 60 seconds, and recorded.\n\nOften it isn't needed at all: check by last 4 digits, date of birth and a code to the known phone."
+        }
       ],
       "redFlags": [
         "'The database is encrypted at rest, so we're fine'",
@@ -815,7 +896,10 @@
         "CloudTrail, GuardDuty, access reviews"
       ],
       "followUps": [
-        "A developer needs to debug a production issue in a database they can't access. What's the process?"
+        {
+          "question": "A developer needs to debug a production issue in a database they can't access. What's the process?",
+          "answer": "**Nobody has permanent access. There's a quick way to get it for a short time, with everything recorded.**\n\n1. **First without access:** logs, traces, dashboards. Often that's enough. If not, what's missing there?\n2. **Request:** in chat `/access prod-db read 1h reason: INC-231`. Says what, how long, why.\n3. **Approval** by someone from the team or on call, within minutes. With an open incident, automatic for the person on call, and a check afterwards.\n4. **Temporary credentials** (IAM Identity Center or Teleport): own name, **read only**, on the *replica*, sensitive columns masked.\n5. Every query is recorded. Ends by itself after an hour.\n6. **Writing** only with a second person watching, as a script in the repository.\n\nFor emergencies when this system itself is down: a sealed emergency account with an alarm on use.\n\nIf the process takes longer than 10 minutes, people will look for ways around it: shared passwords. So measure the time. And if the same question comes three times, build a proper tool for it."
+        }
       ],
       "redFlags": [
         "Shared admin IAM user keys",
@@ -844,7 +928,10 @@
         "Secret rotation with two active secrets; SSRF for outbound"
       ],
       "followUps": [
-        "Your framework parses JSON before your handler runs. How do you get the raw body in Express and in FastAPI?"
+        {
+          "question": "Your framework parses JSON before your handler runs. How do you get the raw body in Express and in FastAPI?",
+          "answer": "**Take the bytes before something parses them, and only for this route.**\n\n**Express:** put the webhook route *before* `express.json()`:\n\n```ts\napp.post(\"/webhooks/pay\", express.raw({ type: \"application/json\" }), (req, res) => {\n  if (!isGenuine(req.body /* Buffer */, req.get(\"x-signature\") ?? \"\", SECRET)) return res.sendStatus(401);\n  const event = JSON.parse(req.body.toString(\"utf8\"));\n  // save, then answer 200 quickly\n  res.sendStatus(200);\n});\napp.use(express.json());   // for all the others\n```\n\n**FastAPI:** take `Request` instead of a Pydantic model:\n\n```python\n@app.post(\"/webhooks/pay\")\nasync def pay(request: Request):\n    raw = await request.body()\n    if not is_genuine(raw, request.headers.get(\"x-signature\", \"\"), SECRET):\n        raise HTTPException(401)\n    event = Event.model_validate_json(raw)\n```\n\n**Next.js:** `await req.text()` in the route handler.\n\nThe usual mistake is `JSON.stringify(req.body)`: it looks the same, but spaces, order or `1.0` against `1` differ. It works in the test and fails for the first customer with an \"ü\" in their name.\n\nAlso check that no proxy in front changes the content."
+        }
       ],
       "redFlags": [
         "Comparing signatures with ==",
@@ -877,7 +964,10 @@
         "Blameless culture and risk-based prioritisation"
       ],
       "followUps": [
-        "Product leadership says security gates are slowing releases. How do you respond?"
+        {
+          "question": "Product leadership says security gates are slowing releases. How do you respond?",
+          "answer": "**Ask which one, measure it, and remove what costs time and finds nothing.** They're often right.\n\n1. **Numbers:** \"which check stops how often, how long, and how many of them were real?\" If a scanner reports 200 things and 3 are real, then it's the scanner that's the problem.\n2. **Improve at once:** only *new* findings stop anything, not the 4,000 old ones. Only serious ones with a way to exploit them. Result in 3 minutes, in the pull request, with a suggested fix.\n3. **By risk:** changing a text needs no review. New login, payments, personal data: a conversation *at the start*, 30 minutes, not at the end.\n4. **Make the safe way the easy one:** finished templates with login, rights and logging. Those who use them skip most checks.\n5. An exception is possible: the product lead signs, with an end date.\n\nAnd show the other side: \"the incident in March cost 6 weeks of three teams. The checks cost 4 hours per team per month.\"\n\nThe goal we share is quick *and* safe. If we're the ones always saying no, they'll stop asking us."
+        }
       ],
       "redFlags": [
         "Only listing tools",
@@ -915,7 +1005,10 @@
         "Recovery from known-good state and blameless postmortem"
       ],
       "followUps": [
-        "Halfway through, you discover the attacker still has access through a CI token. How does the plan change?"
+        {
+          "question": "Halfway through, you discover the attacker still has access through a CI token. How does the plan change?",
+          "answer": "**Everything so far counts as seen by them. Contain first, all at once, and on a new channel.**\n\n1. **Change the channel:** they may be reading along in Slack or email. Telephone or a separate, new account.\n2. **Don't close single doors one by one.** If you only block the token, they notice, and use another way or delete traces. First (quickly, in an hour or two) find out *what* they have, save the evidence, then close everything **at the same moment**.\n   Exception: if data is flowing out right now, cut it off at once.\n3. **What could this CI token do?** Usually everything: deploy, read all secrets. So: replace *all* secrets that CI knows, stop pipelines, build new runners.\n4. **Is our code still ours?** Compare the running images and the last weeks of commits and workflows. Rebuild from a verified state.\n5. **The time span grows:** look at logs from the first use of the token on, not from yesterday. Perhaps more data is affected.\n6. **Legal:** inform them immediately. The deadline (72 hours under the GDPR) goes on; report what's known, and add to it.\n\nTell the management plainly: \"We were wrong in saying that it's contained.\""
+        }
       ],
       "redFlags": [
         "Wiping servers immediately and destroying evidence",
@@ -950,9 +1043,18 @@
         "Recovery is the weakest link"
       ],
       "followUps": [
-        "Someone loses their only device. Walk through recovery.",
-        "Does a passkey count as two factors?",
-        "Why must each challenge be used only once?"
+        {
+          "question": "Someone loses their only device. Walk through recovery.",
+          "answer": "**First: perhaps the passkey isn't lost at all. Then a way that's as strong as possible, and slow on purpose.**\n\n1. Passkeys are usually **synchronised** (iCloud, Google). On the new phone, log in to the account, and they're back.\n2. **Second way:** another passkey (laptop, security key), or recovery codes that were printed at registration. So we ask for a second one at the beginning.\n3. **If nothing's left:** a link to the verified email, *plus* something else: code to the phone, or the document from earlier identification.\n4. Then **wait 24 hours**, and inform on all channels: \"Your access is being reset. Wasn't it you? Stop it here.\" A real owner notices; a thief is stopped.\n5. After that: new passkey, end all old sessions, payments limited for some days.\n\nFor a forum, the email link is enough. For a bank, video identification.\n\nThe important insight: recovery is a second front door. If it opens with one email, the account is only as secure as that mailbox, whatever the passkey can do."
+        },
+        {
+          "question": "Does a passkey count as two factors?",
+          "answer": "**Usually yes, because it needs two things: the device, and what unlocks it.** The private key is on the device (*something you have*), and it's only used after fingerprint, face or PIN (*something you are or know*).\n\nFor it to count, the server has to demand it: `userVerification: \"required\"`, and check in the answer that the **UV flag** is set. With `\"preferred\"`, it may be only a touch, and that's one factor.\n\nA restriction: with *synchronised* passkeys, the key lies in the Apple or Google account. \"Possession\" is then somewhat weaker: whoever takes over that account gets it. For nearly all purposes it's still far better than password and SMS.\n\nWith very strict rules (some banks and authorities), a key tied to one device is required: security key with attestation.\n\nSo no additional code is needed after a passkey login. Asking for an SMS on top makes it more annoying, not safer, as the SMS is the weaker part."
+        },
+        {
+          "question": "Why must each challenge be used only once?",
+          "answer": "**So that a recorded answer is worthless.** The device signs the random value. If the same value were accepted twice, anyone who once recorded the answer could log in with it: a replay attack.\n\nHow it's done:\n1. The server creates 32 random bytes and stores them for this login, for 5 minutes.\n2. The answer arrives: take the value **and delete it in the same step**:\n\n```sql\nDELETE FROM challenges WHERE id = $1 AND expires_at > now() RETURNING value;\n```\n\nNo row → stop. Two at the same time: only one gets it.\n\n3. Check that it's the same value as in the signed answer, and the domain too.\n\nFrequent mistakes: letting the *browser* send the challenge along and trusting it; a fixed value in a test that ends up in production; deleting only on success.\n\nThe signature counter is an additional sign of a copied device, but synchronised passkeys mostly send 0, so don't rely on it."
+        }
       ],
       "redFlags": [
         "'The fingerprint is sent to the server'",

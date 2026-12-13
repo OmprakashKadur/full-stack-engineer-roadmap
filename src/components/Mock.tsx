@@ -81,7 +81,7 @@ function MockSession({
       run: {
         questions: picked,
         followUps: picked.map((q) =>
-          q.followUps?.length ? q.followUps[Math.floor(Math.random() * q.followUps.length)] : null,
+          q.followUps?.length ? q.followUps[Math.floor(Math.random() * q.followUps.length)].question : null,
         ),
         index: 0,
         step: "answer",
@@ -159,7 +159,7 @@ function MockSession({
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_20rem]">
       <div className="space-y-6">
-        <fieldset>
+        <fieldset className="min-w-0">
           <legend className="mb-2 font-display text-lg font-semibold">Role</legend>
           <div className="flex flex-wrap gap-2">
             {tracks.map((t) => (
@@ -169,7 +169,7 @@ function MockSession({
             ))}
           </div>
         </fieldset>
-        <fieldset>
+        <fieldset className="min-w-0">
           <legend className="mb-2 font-display text-lg font-semibold">Level you&apos;re interviewing for</legend>
           <div className="flex flex-wrap gap-2">
             {LEVELS.map((l) => (
@@ -182,7 +182,7 @@ function MockSession({
             Questions come from this level{level !== "junior" ? " and the one below, as in a real loop" : ""}.
           </p>
         </fieldset>
-        <fieldset>
+        <fieldset className="min-w-0">
           <legend className="mb-2 font-display text-lg font-semibold">Format</legend>
           <div className="grid gap-3 sm:grid-cols-3">
             {FORMATS.map((f) => (
@@ -309,7 +309,7 @@ function Interview({
   const followUp = run.followUps[run.index];
 
   return (
-    <div className="space-y-5">
+    <div className="min-w-0 space-y-5">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-ink-soft">
         <span>
           Question {run.index + 1} of {run.questions.length}
@@ -444,7 +444,7 @@ function SelfScore({
               </details>
               {!g.skipped ? (
                 <div className="grid gap-5 md:grid-cols-2">
-                  <fieldset>
+                  <fieldset className="min-w-0">
                     <legend className="mb-1.5 font-display font-semibold">Key points you covered</legend>
                     <ul className="space-y-1.5">
                       {q.keyPoints.map((k, ki) => (
@@ -462,9 +462,9 @@ function SelfScore({
                       ))}
                     </ul>
                   </fieldset>
-                  <div className="space-y-5">
+                  <div className="min-w-0 space-y-5">
                     {q.redFlags?.length ? (
-                      <fieldset>
+                      <fieldset className="min-w-0">
                         <legend className="mb-1.5 font-display font-semibold text-correct">Red flags you hit</legend>
                         <ul className="space-y-1.5">
                           {q.redFlags.map((f, fi) => (
@@ -484,7 +484,7 @@ function SelfScore({
                       </fieldset>
                     ) : null}
                     {followUp ? (
-                      <fieldset>
+                      <fieldset className="min-w-0">
                         <legend className="mb-1.5 font-display font-semibold">Follow-up: {followUp}</legend>
                         <div className="flex flex-wrap gap-2">
                           {(
@@ -504,6 +504,16 @@ function SelfScore({
                             </Choice>
                           ))}
                         </div>
+                        <details className="mt-2 rounded-md border border-rule-soft px-3 py-2">
+                          <summary className="cursor-pointer text-sm">A good answer to the follow-up</summary>
+                          <div className="mt-2">
+                            <WithAnswer q={q}>
+                              {(full) => (
+                                <Markdown>{full.followUps?.find((f) => f.question === followUp)?.answer ?? ""}</Markdown>
+                              )}
+                            </WithAnswer>
+                          </div>
+                        </details>
                       </fieldset>
                     ) : null}
                   </div>

@@ -18,9 +18,18 @@
         "Correct output order for a mixed example"
       ],
       "followUps": [
-        "Where does requestAnimationFrame fit?",
-        "How does Node's event loop differ (phases, process.nextTick)?",
-        "How would you break up a 500 ms CPU task so the UI stays responsive?"
+        {
+          "question": "Where does requestAnimationFrame fit?",
+          "answer": "**Just before the browser paints.** One round looks like this: run one task, empty all microtasks, and then, if it's time for a new frame (about every 16 ms at 60 Hz), run the `requestAnimationFrame` callbacks, work out styles and layout, and paint.\n\nSo it's the right place for visual changes: you run once per frame, with time left before it's shown. `setTimeout(fn, 16)` isn't in step with the screen and sometimes misses a frame.\n\nIt pauses in background tabs. To run something *after* the paint, use `setTimeout` inside the `requestAnimationFrame` callback."
+        },
+        {
+          "question": "How does Node's event loop differ (phases, process.nextTick)?",
+          "answer": "**Node has no screen, so no painting; it has phases for I/O instead:** timers → poll (files, network) → check (`setImmediate`) → close.\n\nBetween callbacks, Node empties two queues: first `process.nextTick`, then promises. Browsers only have the promise one.\n\n```js\nsetTimeout(() => console.log(\"timeout\"));\nPromise.resolve().then(() => console.log(\"promise\"));\nprocess.nextTick(() => console.log(\"tick\"));\n// CommonJS: tick, promise, timeout\n```\n\nIn an ES module the top level itself already runs as a promise job, so `promise` comes before `tick`. A nice detail to know, but never write code that depends on it."
+        },
+        {
+          "question": "How would you break up a 500 ms CPU task so the UI stays responsive?",
+          "answer": "**Either pause regularly, or move it elsewhere.**\n\n1. **Pause:** work for a few milliseconds, then let the browser handle clicks.\n\n```js\nfor (const item of items) {\n  work(item);\n  if (performance.now() - start > 8) {\n    await (globalThis.scheduler?.yield?.() ?? new Promise((r) => setTimeout(r)));\n    start = performance.now();\n  }\n}\n```\n\n`await Promise.resolve()` does **not** help: microtasks run before the browser gets a turn.\n\n2. **Web Worker:** best for pure calculation, since the page stays completely free. It can't touch the page, and copying large data costs time.\n3. **Do less:** only what's visible, or on the server. In React, `startTransition` lets typing interrupt a heavy render."
+        }
       ],
       "redFlags": [
         "Saying JS is multi-threaded",
@@ -56,8 +65,14 @@
         "var vs let in loops"
       ],
       "followUps": [
-        "How do closures relate to memory leaks?",
-        "Implement a once() function."
+        {
+          "question": "How do closures relate to memory leaks?",
+          "answer": "**A closure keeps the variables it uses alive, as long as the function itself is reachable.**\n\n```js\nfunction attach() {\n  const big = new Array(1e6).fill(\"x\");\n  window.addEventListener(\"resize\", () => console.log(big.length));\n}\n```\n\nEach call leaves another million items in memory, because the listener is never removed. The same happens with timers, subscriptions and caches.\n\nThe closure isn't the problem; the forgotten reference is. So clean up: `removeEventListener` (or an `AbortController` signal), `clearInterval`, and return a cleanup function from `useEffect`. To find leaks, take two heap snapshots in DevTools and compare them."
+        },
+        {
+          "question": "Implement a once() function.",
+          "answer": "```js\nfunction once(fn) {\n  let called = false, result;\n  return function (...args) {\n    if (!called) {\n      called = true;\n      result = fn.apply(this, args);\n    }\n    return result;\n  };\n}\n```\n\n`called` and `result` live in the closure, and nobody outside can change them. Later calls return the first result.\n\nPoints to mention: I use a separate `called` flag, because the result may really be `undefined`. `apply(this, …)` keeps `this` working for methods. If `fn` throws, this version counts as called; set the flag afterwards if you want to allow another try."
+        }
       ],
       "redFlags": [
         "Defining closure as 'a function inside a function' with no mention of captured scope"
@@ -82,8 +97,14 @@
         "Right use cases"
       ],
       "followUps": [
-        "Add leading/trailing options and cancel()",
-        "How would you debounce inside a React component without recreating it each render?"
+        {
+          "question": "Add leading/trailing options and cancel()",
+          "answer": "```js\nfunction debounce(fn, wait, { leading = false, trailing = true } = {}) {\n  let timer, lastArgs, lastThis;\n  function debounced(...args) {\n    lastArgs = args; lastThis = this;\n    const first = timer === undefined;\n    clearTimeout(timer);\n    timer = setTimeout(() => {\n      timer = undefined;\n      if (trailing && lastArgs) fn.apply(lastThis, lastArgs);\n      lastArgs = undefined;\n    }, wait);\n    if (first && leading) { fn.apply(this, args); lastArgs = undefined; }\n  }\n  debounced.cancel = () => { clearTimeout(timer); timer = lastArgs = undefined; };\n  return debounced;\n}\n```\n\n- **Leading:** act at once, then ignore the rest (a \"Pay\" button). **Trailing:** act after the last one (search).\n- With both, a single call must not run twice; that's why `lastArgs` is cleared.\n- Call `cancel()` when the component disappears."
+        },
+        {
+          "question": "How would you debounce inside a React component without recreating it each render?",
+          "answer": "**Creating it in the body makes a new timer at each render, so nothing is ever held back.** Keep one, and let it call the newest function:\n\n```jsx\nfunction useDebouncedCallback(fn, wait) {\n  const latest = useRef(fn);\n  useEffect(() => { latest.current = fn; });\n  const debounced = useMemo(() => debounce((...a) => latest.current(...a), wait), [wait]);\n  useEffect(() => () => debounced.cancel(), [debounced]);\n  return debounced;\n}\n```\n\nThe ref avoids old values; the cleanup avoids running after the component has gone.\n\nOften it's simpler to delay the *value*: keep the input immediate, and fetch in an effect which waits 300 ms and cancels on change. `useDeferredValue` is something else: it makes rendering less urgent, but it doesn't reduce requests."
+        }
       ],
       "redFlags": [
         "Mixing up the two",
@@ -111,9 +132,18 @@
         "Key change resets state"
       ],
       "followUps": [
-        "When does React.memo help and when is it useless?",
-        "What does the React Compiler change about manual memoization?",
-        "What is concurrent rendering / useTransition?"
+        {
+          "question": "When does React.memo help and when is it useless?",
+          "answer": "**It helps when a component is slow, gets the same props, and its parent renders often.** All three.\n\nIt's useless when props are new every time:\n\n```jsx\n<Row style={{ color: \"red\" }} onClick={() => select(id)} />   // new object and function each time\n```\n\nThe comparison then always says \"different\", and you've paid for nothing. `children` are also new each time. It doesn't stop renders caused by the component's own state or by context either.\n\nBefore using it, try moving the state down to where it's needed, or passing the slow part in as `children`. Measure with the Profiler. And with the React Compiler you seldom need it."
+        },
+        {
+          "question": "What does the React Compiler change about manual memoization?",
+          "answer": "**You mostly stop writing it.** At build time, the compiler finds out which values depend on which, and adds the remembering itself: inside components, for JSX, objects and functions, even after an early return, where hooks can't go.\n\n- `useMemo`, `useCallback` and `memo` become rare. Existing ones keep working.\n- You still need them when you want *control*, for example a stable value as an effect's dependency.\n- It only works on components that **follow the rules**: no changing props or state directly, no reading refs while rendering. It skips those it can't be sure about, and the ESLint plugin tells you which.\n\nIt doesn't fix a slow calculation that really has new input, or a list of 10,000 rows."
+        },
+        {
+          "question": "What is concurrent rendering / useTransition?",
+          "answer": "**React can pause a render for something more urgent.** Earlier, once started, it went through to the end.\n\n```jsx\nconst [isPending, startTransition] = useTransition();\nonChange={(e) => {\n  setText(e.target.value);                          // urgent: the letter appears\n  startTransition(() => setFilter(e.target.value)); // can wait: 5,000 rows\n}}\n```\n\nIf you type again, React throws away the unfinished list and starts with the new text. The old list stays visible, and `isPending` lets you fade it.\n\nIt doesn't make the work smaller, and it can't interrupt *one* slow component, only between components. It also doesn't replace debouncing for network calls."
+        }
       ],
       "redFlags": [
         "'React re-renders only when props change'",
@@ -148,8 +178,14 @@
         "Race conditions + cleanup"
       ],
       "followUps": [
-        "Why does StrictMode run effects twice in development?",
-        "useEffect vs useLayoutEffect?"
+        {
+          "question": "Why does StrictMode run effects twice in development?",
+          "answer": "**To show you a missing cleanup while you're still developing.** React mounts the component, unmounts it at once and mounts it again. If the effect is right, you notice nothing. If two chat connections appear, you forgot to close one.\n\nIt matters in real life, because components do leave and return: going back to a page, or features that keep hidden screens ready.\n\nDon't fight it with `if (ran.current) return`; that only hides the bug. Return a cleanup. If something must happen just once, such as \"pay\", it belongs in a click handler, not in an effect. In production it runs once."
+        },
+        {
+          "question": "useEffect vs useLayoutEffect?",
+          "answer": "**`useLayoutEffect` runs before the browser paints, `useEffect` usually after.**\n\nUse the layout one only if you must measure something and change it *before the user sees it*: the position of a tooltip, keeping the scroll position. With `useEffect` it would jump visibly.\n\nIt blocks painting, so slow work there makes the page feel stuck. Data loading, subscriptions and logging go into `useEffect`.\n\nOn the server neither runs. A component that depends on measuring will therefore look wrong until the JavaScript has loaded. There's also `useInsertionEffect`, which is only for style libraries."
+        }
       ],
       "redFlags": [
         "Using effects to mirror props into state",
@@ -175,9 +211,18 @@
         "Server Actions for mutations"
       ],
       "followUps": [
-        "How does streaming with Suspense improve TTFB/LCP?",
-        "How does caching/revalidation work in your Next.js version?",
-        "Can a Client Component import a Server Component?"
+        {
+          "question": "How does streaming with Suspense improve TTFB/LCP?",
+          "answer": "**The server sends what's ready instead of waiting for the slowest part.**\n\nWithout it, the page waits for all data, say 2 seconds. With it, the header, layout and a loading box leave the server at once; the slow part follows in the same response when it's done.\n\n- **TTFB** improves, because the first bytes don't wait for data.\n- **LCP** improves *if the main content is in the early part*. If you put the hero image inside the slow boundary, it gets worse.\n- JavaScript and CSS can begin loading earlier.\n\nChoose placeholders with the right size, or the layout jumps. One thing to remember: once streaming has begun, the status code is already sent, so it can't become a 404 or a redirect any more."
+        },
+        {
+          "question": "How does caching/revalidation work in your Next.js version?",
+          "answer": "**Say which version you mean, because it changed a lot.** In Next.js 16 with Cache Components:\n\n- Nothing is cached unless you ask. Data read during a request is dynamic, and must be inside `<Suspense>`.\n- Add `\"use cache\"` to a function or component to keep its result. `cacheLife(\"hours\")` says how long, and `cacheTag(\"product-7\")` gives it a name.\n- After a change: `updateTag` in a Server Action shows the user their own change at once; `revalidateTag` serves the old one while it refreshes in the background.\n\nIn versions 13 and 14, `fetch` was cached by *default*, which surprised everybody; 15 turned that off. When something is stale, first check the version, and then which layer: server, CDN or the browser's router."
+        },
+        {
+          "question": "Can a Client Component import a Server Component?",
+          "answer": "**Not by importing: an import makes it client code as well.** It would then go to the browser, and things such as database access would break.\n\nBut you can **pass it in**:\n\n```jsx\n// Server Component\n<Tabs>              {/* client: handles clicks */}\n  <ProductDetails /> {/* server: reads the database */}\n</Tabs>\n```\n\n`ProductDetails` has already run on the server; `Tabs` gets the finished result as `children` and only decides whether to show it.\n\nSo keep `\"use client\"` near the leaves. Add `import \"server-only\"` to files with secrets, so that a wrong import fails during the build."
+        }
       ],
       "redFlags": [
         "Thinking RSC is the same as SSR",
@@ -202,8 +247,14 @@
         "Field vs lab measurement"
       ],
       "followUps": [
-        "How do you find the long task causing bad INP?",
-        "How do fonts cause CLS?"
+        {
+          "question": "How do you find the long task causing bad INP?",
+          "answer": "1. **Real users first:** the `web-vitals` library with attribution tells you which element, and which part was slow: waiting, your code, or painting.\n2. **Repeat it** in DevTools, Performance panel, with the CPU slowed 4 to 6 times. Click, and look at the Interactions track.\n3. Tasks above 50 ms have a red corner. Open the slow one: the bottom-up view shows which function took the time.\n4. If it's a React render, switch to the React Profiler to see which components.\n\nThe delay is often caused by something *else* that was running when the user clicked, such as a tag-manager script. The Long Animation Frames API names the script for real users."
+        },
+        {
+          "question": "How do fonts cause CLS?",
+          "answer": "**The text is first shown in a fallback font, then the real one arrives with other widths.** Lines break elsewhere, and everything below moves.\n\n- **Make the fallback the same size:** `size-adjust`, `ascent-override` and so on in `@font-face`. `next/font` calculates these for you. The best fix.\n- **Load earlier:** `<link rel=\"preload\" as=\"font\" crossorigin>` for the one or two important files, hosted by yourself, WOFF2, and only the characters you need.\n- `font-display: optional` uses the font only if it's there almost immediately, so it never moves. `swap` shows text quickly but *causes* the jump.\n\nOr use system fonts: no file, no jump."
+        }
       ],
       "redFlags": [
         "Still citing FID as current",
@@ -237,8 +288,14 @@
         "Browser-enforced, fix server-side"
       ],
       "followUps": [
-        "How does CORS differ from CSRF protection?",
-        "What does SameSite cookie attribute do?"
+        {
+          "question": "How does CORS differ from CSRF protection?",
+          "answer": "**CORS lets other sites read; CSRF protection stops them from acting.**\n\n- **CORS** is about *reading*: may JavaScript from site A see the answer from site B? It loosens a rule of the browser.\n- **CSRF** is an attack: a bad page makes your browser *send* a request, with your cookies, to your bank. The attacker needn't see the answer.\n\nSo CORS doesn't prevent CSRF: a simple form can be sent to any site without asking. The preflight only helps for requests that a form can't make, such as JSON with `PUT`.\n\nAgainst CSRF, use `SameSite` cookies, check the `Origin` header, and tokens. If you log in with an `Authorization` header instead of cookies, CSRF doesn't apply."
+        },
+        {
+          "question": "What does SameSite cookie attribute do?",
+          "answer": "**It decides whether a cookie goes along when the request starts from another site.**\n\n- **`Strict`:** never. Safest, but someone who clicks a link in an email appears logged out.\n- **`Lax`:** only when the user *navigates* there with a normal link (GET). Not with POST, images or fetch. A good choice for logins, and the default in Chrome.\n- **`None`:** always; requires `Secure`. Needed for embedded widgets, and many browsers block those third-party cookies anyway.\n\n\"Site\" means the main domain: `app.example.com` and `api.example.com` are the **same site**, though not the same origin. So a hacked subdomain isn't stopped. And never change data with a GET, since Lax lets it through."
+        }
       ],
       "redFlags": [
         "Thinking CORS protects the API from all clients",
@@ -273,8 +330,14 @@
         "localStorage vs cookie trade-off"
       ],
       "followUps": [
-        "What is a stored vs reflected vs DOM-based XSS?",
-        "How do Server Actions protect against CSRF?"
+        {
+          "question": "What is a stored vs reflected vs DOM-based XSS?",
+          "answer": "**The difference is where the bad script comes from.**\n\n- **Stored:** saved in your database, for example in a comment. Everyone who opens the page is hit. The most dangerous.\n- **Reflected:** it's in the link. The server writes `?q=<script>…` straight into the page. The victim must click that link.\n- **DOM-based:** the server isn't involved. Your own JavaScript takes something from the URL and puts it into `innerHTML`.\n\nThe main defence is the same: escape on output, which React does for text. Then watch the exceptions: `dangerouslySetInnerHTML` (clean it with DOMPurify), `href={userInput}` with `javascript:`, and Markdown. A Content Security Policy limits the damage if something slips through."
+        },
+        {
+          "question": "How do Server Actions protect against CSRF?",
+          "answer": "**They accept POST only, and compare where the request came from.** Next.js checks that `Origin` matches the `Host` (or `X-Forwarded-Host`). If another site sends the form, they differ, and it refuses. `SameSite=Lax` cookies, the usual default, also don't travel with a POST from elsewhere.\n\nBehind a proxy with another host name you must list it in `serverActions.allowedOrigins`.\n\nWhat it doesn't do: **check who's calling.** An action is a public endpoint, even if its button is hidden. So inside each one, check the login, the permission for this item, and the input. People forget this most often."
+        }
       ],
       "redFlags": [
         "Confusing XSS and CSRF",
@@ -291,7 +354,7 @@
       "topic": "Frontend system design",
       "type": "design",
       "question": "Design the frontend for a news feed with infinite scroll, real-time updates and great performance.",
-      "answer": "**Requirements:** infinite feed, mixed post types (text, image, video), likes/comments, new-post notifications, works on slow mobile.\n\n**Data:** cursor-based pagination API (`?cursor=…&limit=20`); normalized client cache (posts by id) via TanStack Query or similar; optimistic updates for likes with rollback.\n\n**Rendering:** SSR/stream the first page for fast LCP; **virtualize** the list (render only visible + overscan) with dynamic height measurement; `IntersectionObserver` sentinel to fetch the next page; images lazy-loaded with reserved aspect ratio (CLS), responsive `srcset`; videos autoplay only when visible.\n\n**Real-time:** SSE/WebSocket for new items, but **don't insert above the viewport** — show a 'N new posts' pill to avoid layout shift; reconnect with backoff.\n\n**Perf/a11y:** code-split heavy post types; prefetch next page when idle; `role=feed` + `aria-busy`; keyboard navigation; preserve scroll position on back navigation.\n\n**Resilience:** offline/error states per item, retry, skeletons.",
+      "answer": "**In one sentence:** load little, draw only what's visible, and never move what the person is reading.\n\n**Requirements I'd clarify:** endless scrolling, text, pictures and videos, likes, new posts live, smooth on a cheap phone.\n\n**1. Data.** Fetch 20 posts with a *cursor*: `/feed?cursor=abc&limit=20`. Not page numbers: if three new posts arrive, page 2 would show three you've already seen. Store posts **once by ID**, and lists only as IDs. So a like changes the post everywhere it appears.\n\n**2. Drawing.** After 500 posts, the page would have 20,000 elements, and scrolling gets slow. So **virtualise**: only about 10 visible posts plus a few above and below are really there. As heights differ, each is measured and remembered. An invisible mark (`IntersectionObserver`) some screens before the end fetches the next page, so nobody waits.\n\n**3. The first picture quickly.** The server sends the first posts as finished HTML. The first picture has priority, all others load when they're nearly visible. Every picture has its space reserved (`aspect-ratio`), or the text jumps as you read.\n\n**4. New posts.** They arrive over SSE, but are **not** inserted above. Instead, a button says \"3 new posts\". Whoever's reading decides.\n\n**5. Liking** shows at once, and is sent in the background. If it fails: undo it, with a short message.\n\n**6. Coming back.** Open a post, press back: exactly the same place as before. This is forgotten often, and annoys people the most. So keep the list, heights and position.\n\n**7. For everyone.** `role=\"feed\"`, each post an `article`, reachable by keyboard, videos without sound and paused if somebody has switched off motion.\n\n**If something fails:** one broken post shows its own error, not a white page. Offline, the last posts stay readable.\n\n**Trade-off to name:** virtualising breaks the browser's search (Ctrl+F) and makes heights tricky. With under about 100 simple posts, `content-visibility: auto` in CSS is enough.",
       "keyPoints": [
         "Cursor pagination + normalized cache",
         "Virtualization",
@@ -301,8 +364,14 @@
         "Accessibility & scroll restoration"
       ],
       "followUps": [
-        "How do you measure and keep INP good on low-end Android?",
-        "How would you handle a post being deleted while in view?"
+        {
+          "question": "How do you measure and keep INP good on low-end Android?",
+          "answer": "**Collect from real cheap phones, and compare them separately.** The overall number is dominated by fast devices.\n\n- Send INP with `web-vitals`, together with device memory, number of cores and the element. Look at p75 for Android below 4 GB.\n- **Draw less:** virtualise, so there are about 15 posts in the page, not 300.\n- **Load less code:** comments, emoji picker and video player only when they're opened.\n- **React at once:** show the like first, send it later, and do logging after the paint.\n- Nothing heavy in scroll handlers; use `IntersectionObserver`.\n\nKeep one real low-end phone in the team, and a limit on JavaScript size in CI. It creeps up otherwise."
+        },
+        {
+          "question": "How would you handle a post being deleted while in view?",
+          "answer": "**Don't let it vanish under someone's finger.** The list would jump, and they'd tap the wrong thing.\n\n1. The event says \"post 7 deleted\". Mark it in the store; don't remove it.\n2. If it's **on screen**, replace it with \"This post was deleted\", at the same height.\n3. If it's **off screen**, remove it. If it was above, correct the scroll position.\n4. If the user is writing a comment on it, keep their text and say that it can't be sent.\n\nAny action on it gets a 404 or 410 from the server; treat that as the same event, since the message may be late or lost. If it was removed for legal or safety reasons, hide the content *at once*, even on screen."
+        }
       ],
       "redFlags": [
         "Rendering thousands of DOM nodes",
@@ -319,7 +388,7 @@
       "topic": "Architecture",
       "type": "scenario",
       "question": "Your React app's bundle is 3 MB and the dashboard feels slow. Walk through how you'd fix it.",
-      "answer": "1. **Measure first:** bundle analyzer to find the largest modules; Performance panel and RUM for LCP/INP; React Profiler for slow renders.\n2. **Ship less JS:** move non-interactive UI to Server Components; route- and component-level code splitting (`dynamic import`) for charts, editors, maps; replace heavy deps (moment → date-fns/Intl, lodash → per-function or native); fix barrel imports defeating tree-shaking.\n3. **Load smarter:** preload critical chunks, defer third-party scripts, HTTP caching with hashed filenames, compression (brotli).\n4. **Render less:** virtualize large tables; colocate state so updates don't re-render the whole dashboard; memoize expensive children (or rely on the React Compiler); `useTransition` for filters.\n5. **Data:** remove request waterfalls (parallel fetch, server-side fetching), cache with stale-while-revalidate.\n6. **Guard it:** bundle-size budget in CI, performance regression alerts.\n\nReport before/after numbers — that's what interviewers want.",
+      "answer": "**In one sentence:** first find out *what's* slow: loading, calculating or waiting for data. Three different illnesses with three different medicines.\n\n**1. Measure (an hour).** Open the Performance panel with the CPU slowed down four times, and look at the timeline:\n- Long time until anything appears → too much code, or a slow server.\n- Visible, but doesn't react → JavaScript is blocking.\n- Spinning circles one after another → data.\n\nThen the bundle analyser: which libraries are the large rectangles? And look at real users' numbers, not just my laptop.\n\n**2. Send less code.** 3 MB is under 1 MB compressed, but a cheap phone has to *read and run* all 3 MB: several seconds.\n- Load charts, editor and map only when they're shown: `lazy(() => import(\"./Chart\"))`. Often half of it.\n- One page shouldn't bring along the code of all the others.\n- Replace heavy ones: `moment` with all its languages → `Intl`, or `date-fns`.\n- What isn't interactive can stay on the server (Server Components).\n- Look for the same library in two versions.\n\n**3. Draw less.** The React Profiler shows what's redrawn without need.\n- A table with 5,000 rows → virtualise.\n- Keep state where it's used. If the search field's text is stored at the very top, each letter redraws the whole dashboard.\n- Heavy filters in `useTransition`, so typing stays smooth.\n\n**4. Fetch better.** Five requests one after another at 200 ms are a second; at the same time, 200 ms. Show old data at once and refresh in the background.\n\n**5. Keep it that way.** A limit in CI: \"start page at most 250 KB\". Otherwise it's back in half a year.\n\n**Order by effect:** usually splitting code and the data chain bring the most, in a few days. `useMemo` everywhere brings almost nothing.\n\n**How to finish the story:** with numbers. *Example to adapt:* \"3 MB → 400 KB at the start, usable after 2.1 rather than 7.8 seconds on a mid-range phone.\" Use your own: if they're invented, the next question shows it.",
       "keyPoints": [
         "Measure before optimizing",
         "Server Components / code splitting",
@@ -328,8 +397,14 @@
         "Budgets in CI to prevent regression"
       ],
       "followUps": [
-        "What's the trade-off of too many small chunks?",
-        "How do you find which component re-renders the most?"
+        {
+          "question": "What's the trade-off of too many small chunks?",
+          "answer": "**Many small files have costs of their own.**\n\n- **Chains:** A loads, then discovers it needs B, which needs C. Each step is another round trip, and that hurts on mobile networks.\n- **Worse compression:** one 100 KB file compresses better than fifty of 2 KB.\n- **Flickering:** a loading circle for each little part.\n- More chance that one fails after a deploy, because old files are gone.\n\nSo split by **page**, and then just the heavy things people rarely open: charts, editors, maps. Rather not below about 20 KB. Preload the likely next page when the pointer is over the link, and avoid chains with `modulepreload`, which good bundlers add themselves."
+        },
+        {
+          "question": "How do you find which component re-renders the most?",
+          "answer": "**React DevTools, Profiler tab.** Switch on \"Record why each component rendered\", press record, do the slow thing, stop.\n\n- The **flame graph** shows one update: grey didn't render, yellow was slow.\n- **Ranked** sorts by time.\n- Click a component to see how often it rendered and *why*: \"props changed: onSelect\", \"context changed\".\n\n\"Highlight updates\" in the settings draws a border round whatever renders, which is a fast first impression: type one letter, and if the whole page flashes, you've found it.\n\nUse a **profiling build** for true numbers, since development is several times slower. And many renders aren't a problem in themselves; 200 quick ones can be fine."
+        }
       ],
       "redFlags": [
         "Jumping straight to memo everywhere",
@@ -354,8 +429,14 @@
         "Error handling for non-OK responses"
       ],
       "followUps": [
-        "Write a user-defined type guard without a library",
-        "What does `satisfies` do?"
+        {
+          "question": "Write a user-defined type guard without a library",
+          "answer": "```ts\ntype User = { id: string; email: string };\n\nfunction isUser(x: unknown): x is User {\n  return (\n    typeof x === \"object\" && x !== null &&\n    \"id\" in x && typeof x.id === \"string\" &&\n    \"email\" in x && typeof x.email === \"string\"\n  );\n}\n```\n\n`x is User` tells TypeScript: when this returns true, treat it as a `User`.\n\nRemember `x !== null`, because `typeof null` is `\"object\"`. The danger is that TypeScript **believes you**: if you forget a field, or the type gets a new one, it doesn't complain. That's why I prefer a schema library, where type and check come from one definition, for anything bigger than this."
+        },
+        {
+          "question": "What does `satisfies` do?",
+          "answer": "**It checks a value against a type without losing the exact type.**\n\n```ts\ntype Color = string | [number, number, number];\n\nconst a: Record<string, Color> = { red: [255, 0, 0] };\na.red.map;        // error: might be a string\na.blue;           // no error, though it doesn't exist\n\nconst b = { red: [255, 0, 0] } satisfies Record<string, Color>;\nb.red.map;        // fine: TypeScript knows it's a tuple\nb.blue;           // error\n```\n\nWith `: Type`, the variable *becomes* that wide type. With `satisfies`, mistakes are still found (such as a wrong value), but it remembers what you wrote. It suits configuration objects, routes and themes. `as` is different: it silences the compiler and checks almost nothing."
+        }
       ],
       "redFlags": [
         "Casting `as User` and calling it type-safe"
@@ -380,8 +461,14 @@
         "Portal fix for modals"
       ],
       "followUps": [
-        "How do you center a div both ways (3 ways)?",
-        "What are container queries?"
+        {
+          "question": "How do you center a div both ways (3 ways)?",
+          "answer": "```css\n/* 1. Grid: the shortest */\n.parent { display: grid; place-items: center; }\n\n/* 2. Flexbox */\n.parent { display: flex; justify-content: center; align-items: center; }\n\n/* 3. Absolute: laid over something else */\n.parent { position: relative; }\n.child  { position: absolute; inset: 0; margin: auto; width: fit-content; height: fit-content; }\n```\n\nThe parent needs a height (`min-height: 100dvh` for the whole screen), or there's nothing to centre in vertically.\n\nFor the third, `top: 50%; left: 50%; transform: translate(-50%, -50%)` is the older way. To centre a block only sideways, `margin-inline: auto` with a width is enough."
+        },
+        {
+          "question": "What are container queries?",
+          "answer": "**Styles that depend on the size of the parent, not the window.** The same card may be in a wide main column or a narrow sidebar.\n\n```css\n.card-wrapper { container-type: inline-size; }\n\n@container (min-width: 400px) {\n  .card { display: flex; }\n}\n```\n\nNow the card decides for itself, wherever you put it. That makes it a truly reusable component.\n\nAn element can't ask about *its own* size, so you need that wrapper. There are units as well: `cqi` is 1% of the container's width. Keep media queries for the overall page layout and for preferences such as `prefers-reduced-motion`. All modern browsers support it."
+        }
       ],
       "redFlags": [
         "'Grid is newer so always use grid'"
@@ -415,7 +502,10 @@
         "Function declaration vs expression hoisting"
       ],
       "followUps": [
-        "How do you make an object truly immutable?"
+        {
+          "question": "How do you make an object truly immutable?",
+          "answer": "`const` doesn't do it: the *variable* can't be changed, but the object can.\n\n`Object.freeze(obj)` blocks changes, but **only on the first level**:\n\n```js\nfunction deepFreeze(o) {\n  Object.freeze(o);\n  for (const v of Object.values(o))\n    if (v && typeof v === \"object\" && !Object.isFrozen(v)) deepFreeze(v);\n  return o;\n}\n```\n\nIn strict mode (and modules) a change throws an error; otherwise it's silently ignored. It doesn't work for the contents of a `Map`, `Set` or `Date`.\n\nIn daily work I rarely freeze. TypeScript's `readonly` or `as const` find mistakes while writing, at no cost at runtime, and updates make a copy: `{ ...user, name }`. Immer makes that easier for deep data."
+        }
       ],
       "redFlags": [
         "'let and const aren't hoisted'"
@@ -448,7 +538,10 @@
         "Lost-this callback bug and fixes"
       ],
       "followUps": [
-        "What does bind return, and can you re-bind it?"
+        {
+          "question": "What does bind return, and can you re-bind it?",
+          "answer": "**A new function whose `this` is fixed, and no, you can't change it afterwards.**\n\n```js\nfunction who() { return this.name; }\nconst asha = who.bind({ name: \"Asha\" });\n\nasha.bind({ name: \"Ben\" })();   // \"Asha\"\nasha.call({ name: \"Ben\" });     // \"Asha\"\nnew asha();                     // the exception: `new` creates its own `this`\n```\n\nA second `bind` can still add arguments, just not another `this`: `add.bind(null, 1)` gives a function with the first one filled in.\n\nEach call to `bind` returns a **different** function, so `removeEventListener(\"click\", this.f.bind(this))` removes nothing. Keep the bound one in a variable."
+        }
       ],
       "redFlags": [
         "'this refers to the function itself'"
@@ -472,7 +565,10 @@
         "Nullish coalescing vs OR"
       ],
       "followUps": [
-        "What does Object.is do differently from ===?"
+        {
+          "question": "What does Object.is do differently from ===?",
+          "answer": "**Only in two cases:**\n\n```js\nNaN === NaN            // false\nObject.is(NaN, NaN)    // true\n\n0 === -0               // true\nObject.is(0, -0)       // false\n```\n\nEverything else is the same, so two different objects with the same content are still not equal.\n\nWhere you meet it: **React** uses `Object.is` to decide whether state or a dependency has changed. That's why changing an array in place doesn't cause a render (same object), while `NaN` in state doesn't cause an endless loop.\n\n`includes` finds `NaN`, but `indexOf` doesn't. For a simple check, use `Number.isNaN(x)`."
+        }
       ],
       "redFlags": [
         "Saying [] is falsy"
@@ -498,7 +594,10 @@
         "Manual + automated testing"
       ],
       "followUps": [
-        "How do you build an accessible modal?"
+        {
+          "question": "How do you build an accessible modal?",
+          "answer": "**Use the native `<dialog>` with `showModal()`,** which does most of it: focus moves in, Escape closes, the page behind can't be used, and it lies above everything else.\n\nYou still add:\n- **A name:** `aria-labelledby` pointing to its title.\n- **Where focus starts:** the first field, or the *Cancel* button if it's a dangerous action.\n- **Focus goes back** to the button that opened it. Browsers do this, but check it if that button has disappeared.\n- A visible close button, and no scrolling behind it.\n\nDoing it yourself needs `role=\"dialog\"`, `aria-modal=\"true\"`, a focus trap, and `inert` on the rest. Then test with a keyboard and a screen reader."
+        }
       ],
       "redFlags": [
         "'Add aria-label to everything'"
@@ -524,8 +623,14 @@
         "Worker-pool concurrency limit"
       ],
       "followUps": [
-        "Implement allSettled and any",
-        "How do you cancel remaining work on first failure?"
+        {
+          "question": "Implement allSettled and any",
+          "answer": "```js\nconst allSettled = (ps) =>\n  Promise.all([...ps].map((p) =>\n    Promise.resolve(p).then(\n      (value) => ({ status: \"fulfilled\", value }),\n      (reason) => ({ status: \"rejected\", reason }),\n    )));\n\nconst any = (ps) =>\n  new Promise((resolve, reject) => {\n    const list = [...ps], errors = new Array(list.length);\n    let left = list.length;\n    if (!left) return reject(new AggregateError([], \"All promises were rejected\"));\n    list.forEach((p, i) =>\n      Promise.resolve(p).then(resolve, (e) => {\n        errors[i] = e;\n        if (--left === 0) reject(new AggregateError(errors, \"All promises were rejected\"));\n      }));\n  });\n```\n\n`allSettled` never fails, so it suits \"do all of them and show which failed\". `any` gives the first *success*; `race` gives the first to finish, even if it's an error."
+        },
+        {
+          "question": "How do you cancel remaining work on first failure?",
+          "answer": "**A promise can't be stopped, so tell the work itself to stop,** with an `AbortController`:\n\n```js\nconst controller = new AbortController();\ntry {\n  await Promise.all(urls.map((u) => fetch(u, { signal: controller.signal })));\n} catch (err) {\n  controller.abort();   // end the ones still running\n  throw err;\n}\n```\n\n`Promise.all` fails at the first error, but the other requests carry on in the background and use up bandwidth. `abort()` really ends them.\n\nWith limited concurrency, the workers also check `signal.aborted` before they take the next item. To combine it with a time limit: `AbortSignal.any([controller.signal, AbortSignal.timeout(5000)])`. Your own functions must look at the signal too."
+        }
       ],
       "redFlags": [
         "Pushing results in completion order",
@@ -568,7 +673,10 @@
         "Stores with selectors for complex client state"
       ],
       "followUps": [
-        "Why can a single big context hurt performance?"
+        {
+          "question": "Why can a single big context hurt performance?",
+          "answer": "**Every component that reads the context renders again when *anything* in it changes,** even if it only uses the part that stayed the same. `memo` doesn't help, since the change doesn't come through props.\n\nWith `{ user, theme, cart, notifications }` in one context, each new notification renders the entire header, menu and cart.\n\n- **Split** it by how often things change: user and theme, separate from cart.\n- Separate **value and setters** into two contexts: components that only *change* it never render again.\n- `useMemo` the value object, or it's new at every render of the provider.\n- For data that changes often, use a store with **selectors**, such as Zustand."
+        }
       ],
       "redFlags": [
         "Everything in Redux, including API data"
@@ -593,7 +701,10 @@
         "Sync storage blocks the main thread"
       ],
       "followUps": [
-        "How does a service worker enable offline support?"
+        {
+          "question": "How does a service worker enable offline support?",
+          "answer": "**It's a script between the page and the network, and it works even when the tab is closed.** At installation it saves the basic files. Later each request passes through it, and it can answer from its cache:\n\n```js\nself.addEventListener(\"fetch\", (e) => {\n  if (e.request.method !== \"GET\") return;\n  e.respondWith(caches.match(e.request).then((hit) => hit ?? fetch(e.request)));\n});\n```\n\nFiles with a hash in their name: from the cache first. Pages: network first, then the cache, then an \"offline\" page. Data goes into IndexedDB.\n\nThings to know: it needs HTTPS, controls the page only from the next load, and can't read `localStorage`. A bad one keeps serving old files, so plan how to replace it."
+        }
       ],
       "redFlags": [
         "JWT in localStorage as best practice"
@@ -627,7 +738,10 @@
         "Determinism and flakiness discipline"
       ],
       "followUps": [
-        "How do you test a component that uses Server Components or Server Actions?"
+        {
+          "question": "How do you test a component that uses Server Components or Server Actions?",
+          "answer": "**Test the logic as plain functions, and the whole with a browser.**\n\n- **Server Action:** it's an async function. Call it with a `FormData` and fake dependencies; check the result and that it refuses people without permission. Keep the actual work in a separate function, so you don't need Next.js at all.\n- **Async Server Component:** test tools support it poorly, so move its logic out, and test the parts below it by giving them props.\n- **Client parts:** Testing Library as always, with the action replaced by a fake.\n- **Together:** Playwright against a production build with a test database. Streaming, forms without JavaScript and refreshed data can only be checked there.\n\nSo the balance moves somewhat from component tests to end-to-end tests."
+        }
       ],
       "redFlags": [
         "100% coverage as the goal",
@@ -644,7 +758,7 @@
       "topic": "Next.js",
       "type": "debugging",
       "question": "You see hydration mismatch errors in production. What causes them and how do you fix them?",
-      "answer": "Hydration expects the client's first render to produce exactly the HTML the server sent. A mismatch means server and client rendered differently, and React may throw away and re-render that subtree (slower, and visually janky).\n\n**Common causes:**\n- Non-deterministic values in render: `Date.now()`, `Math.random()`, generated ids (use `useId`).\n- Locale or timezone formatting differs between server and browser.\n- Reading `window`, `localStorage` or media queries during render.\n- Invalid HTML nesting (`<div>` inside `<p>`, nested `<a>`), which the browser 'fixes' differently.\n- Browser extensions injecting attributes (usually harmless; often on `<html>`/`<body>`).\n- Conditional rendering on `typeof window`.\n\n**Fixes:** make the first render deterministic; move browser-only values into `useEffect` (render a placeholder first) or a client-only component; format dates with an explicit timezone/locale; fix the HTML nesting; use `suppressHydrationWarning` only for a single intentional text node like a timestamp.",
+      "answer": "**In one sentence:** the server draws the page, the browser draws it once more and compares; if the two pictures differ, React complains.\n\n**Why at all?** The server sends finished HTML, so you see something quickly. Then React \"hydrates\" it: it goes through the same components again and attaches click handlers to what's already there. This only works if both come to *exactly* the same result. If not, React throws the area away and redraws it: slower, and it flickers.\n\n**The usual causes**\n\n| Cause | Example |\n|---|---|\n| Different at each call | `Date.now()`, `Math.random()` |\n| Server is in a different place | `date.toLocaleString()`: UTC and English there, Berlin and German here |\n| Only exists in the browser | `localStorage`, `window.innerWidth` while drawing |\n| Wrong HTML | `<div>` in `<p>`: the browser \"corrects\" it before React sees it |\n| Not our fault | Browser extensions change the page |\n\n**The cure:** the *first* drawing must be the same everywhere. What only the browser knows comes afterwards.\n\n```tsx\nfunction Greeting() {\n  const [name, setName] = useState<string | null>(null);\n  useEffect(() => setName(localStorage.getItem(\"name\")), []);\n  return <p>Hello{name ? `, ${name}` : \"\"}</p>;      // first time: just \"Hello\" on both sides\n}\n```\n\n- For IDs: `useId()`.\n- For dates: fix the time zone and language, or send along the finished text.\n- For values that live outside React: `useSyncExternalStore`, with its own value for the server.\n- For light/dark: a tiny script in the `<head>` sets the class before anything is drawn. Otherwise it flashes.\n- `suppressHydrationWarning` only for a single text that's *deliberately* different, such as a time. It repairs nothing, it just hides it.\n\n**Finding it in production:** the message there is short. Reproduce it in development, where React shows both versions side by side, with the time zone set to another one. Send errors from `onRecoverableError` to your error tracking.\n\n**A common wrong turn:** `if (typeof window !== \"undefined\")` while drawing. That isn't the solution, it's the cause.",
       "keyPoints": [
         "What hydration does",
         "Non-determinism and browser-only APIs",
@@ -653,7 +767,10 @@
         "Deterministic first render, effects for client-only values"
       ],
       "followUps": [
-        "How does selective/streaming hydration change this?"
+        {
+          "question": "How does selective/streaming hydration change this?",
+          "answer": "**Each `<Suspense>` part becomes interactive on its own, so a mismatch does less damage.**\n\nBefore, React had to hydrate the whole page in one go: nothing worked until everything was done. Now it goes part by part, and if the user clicks something, **that part goes first**, with the click replayed.\n\nWhen a mismatch occurs, React throws away the server's HTML only up to the **nearest Suspense boundary** and renders that again in the browser. Without any boundary that's the entire page.\n\nSo put boundaries around risky parts, such as a widget with local times. It's still a bug to fix: the user sees a flash, and the server's work was wasted. `onRecoverableError` reports them from production."
+        }
       ],
       "redFlags": [
         "Disabling SSR for the whole page as the default fix"
@@ -678,8 +795,14 @@
         "Monorepo alternative"
       ],
       "followUps": [
-        "How do you avoid loading React twice?",
-        "How do micro-frontends share auth?"
+        {
+          "question": "How do you avoid loading React twice?",
+          "answer": "**Load it once, and let everyone use that copy.** With Module Federation:\n\n```js\nshared: {\n  react: { singleton: true, requiredVersion: \"^19.0.0\" },\n  \"react-dom\": { singleton: true, requiredVersion: \"^19.0.0\" },\n}\n```\n\n`singleton` matters: two copies don't just cost about 60 KB more. Hooks break with \"Invalid hook call\", and context doesn't cross from one to the other.\n\nAn alternative is an **import map** in the page, pointing `react` to one URL.\n\nThe price: everyone must be on compatible versions, so upgrading React becomes a joint project. If a team needs another major version, isolate it as a separate page or an iframe, and accept the double download."
+        },
+        {
+          "question": "How do micro-frontends share auth?",
+          "answer": "**The shell logs in, and the parts just ask it.**\n\n- Best: an **HttpOnly cookie** for the main domain. Every part's requests carry it automatically, and no JavaScript touches a token.\n- The shell offers a small, stable interface: `getUser()`, `onAuthChange()`, `logout()`. No part stores its own copy.\n- If the login has run out, **one** place refreshes it. Otherwise five parts do so at the same moment, and with rotating refresh tokens four of them fail.\n- Logging out in one tab informs the others through `BroadcastChannel`.\n\nEach part's backend still checks permissions itself. A malicious or broken part runs in the same page with the same rights, so this separates teams, not security zones."
+        }
       ],
       "redFlags": [
         "Recommending micro-frontends for a small team"
@@ -704,7 +827,7 @@
       "topic": "Architecture",
       "type": "design",
       "question": "How would you build and maintain a design system used by many product teams?",
-      "answer": "**Layers:**\n1. **Design tokens** (colour, spacing, typography, radius, motion) as the single source, exported to CSS variables, Tailwind config and native platforms. Supports theming and dark mode.\n2. **Primitives:** accessible, unstyled behaviour components (or a headless library) for dialog, menu, combobox, tabs.\n3. **Components:** styled, composable components with a stable API (prefer composition and slots over dozens of boolean props).\n4. **Patterns/templates:** forms, tables, empty states, page layouts.\n\n**Engineering practice:** monorepo package with semantic versioning and changelogs; Storybook as docs plus a playground; visual regression and a11y tests (axe) in CI; codemods for breaking changes; usage analytics to know what to deprecate.\n\n**Governance:** a core team plus a contribution model (RFCs), Figma ↔ code parity, and clear 'when to extend vs propose a new component'. Measure adoption and consistency.\n\nThe hard parts are API design and migration, not building the buttons.",
+      "answer": "**In one sentence:** the buttons are the easy part. The hard one is getting 30 teams to use them voluntarily, and being able to change them later without breaking anyone's work.\n\n**Built up from small to large**\n1. **Tokens:** names for decisions: `color-danger`, `space-4`. Stored once, and passed on to CSS, iOS, Android and Figma. Dark mode is then just a second set of values. Names say the *purpose* (`danger`), not the look (`red`).\n2. **Behaviour without looks:** dialog, menu, selection list. Keyboard, focus and screen reader are difficult; take a proven library such as Radix or React Aria.\n3. **Components** with our looks.\n4. **Patterns:** how does a form look, an empty page, an error?\n\n**The interface decides.** A bad sign is a component with 25 switches:\n\n```tsx\n<Card title=\"…\" icon=\"…\" showFooter footerAlign=\"right\" hasBadge />     // every wish a new prop\n\n<Card>\n  <Card.Header>…</Card.Header>                                          // teams put it together themselves\n  <Card.Footer>…</Card.Footer>\n</Card>\n```\n\n**Quality, automatically:** Storybook as documentation to try out, a picture comparison on every change (otherwise nobody notices 2 pixels), accessibility tests with axe, plus testing by hand with keyboard and screen reader.\n\n**Changing without breaking:** version numbers with meaning, a list of changes. For breaking ones: both variants in parallel, a script that converts the code (codemod), a date. And a search across all repositories: who still uses the old one?\n\n**Working together:** a small core team (3 or 4) and contributions from others, with a clear path: need the same thing in two teams? Then it belongs in. Only one? It stays there.\n\n**Beginning:** not with 60 components. Count what exists (\"we have 14 buttons\"), build the ten most used, with *one* real team.\n\n**Measuring success:** share of pages that use it, time for a new page, accessibility errors.\n\n**Trade-off to name:** strict makes it uniform, free makes it popular. I'm strict with tokens and accessibility, and free with composition.",
       "keyPoints": [
         "Tokens as source of truth",
         "Accessible primitives",
@@ -713,7 +836,10 @@
         "Governance and migration tooling"
       ],
       "followUps": [
-        "How do you roll out a breaking change to 30 apps?"
+        {
+          "question": "How do you roll out a breaking change to 30 apps?",
+          "answer": "**Bring the new one beside the old one, and do the work for them.**\n\n1. Release the new way **next to** the old, in a minor version. The old one prints a warning while developing.\n2. Write a **codemod** that changes the code automatically, and open the pull requests in all 30 apps yourself.\n3. Show how far each app is: \"22 of 30 moved\".\n4. Only then remove it, in the next major version, at most twice a year.\n\nVisual changes deserve the same care: new spacing may break 30 layouts, though no types changed. Screenshots of each app's main pages (visual regression) show that before release.\n\nMost breaking changes can be avoided: use tokens, and add a property rather than changing what one means."
+        }
       ],
       "redFlags": [
         "Components with 40 boolean props"
@@ -739,8 +865,14 @@
         "Per-user undo"
       ],
       "followUps": [
-        "How do you anchor a comment to text that keeps changing?",
-        "How do you scale the collaboration server?"
+        {
+          "question": "How do you anchor a comment to text that keeps changing?",
+          "answer": "**Not by position, but by attaching it to the characters themselves.** \"Characters 100 to 120\" is wrong as soon as someone types at the top.\n\n- In a **CRDT** such as Yjs, each character has a permanent ID. Store a *relative position*: \"before the character with ID 7f:31\". It moves along with the text.\n- With **OT**, shift the numbers through each change, as you do with cursors.\n- Or put a mark into the document itself, as ProseMirror can do. It's simple, but people with comment-only rights then need to change the document.\n\nDecide what happens if the text is deleted: keep the comment in the sidebar, with the original quote, marked \"text removed\". If it's split or pasted elsewhere, the comment stays with the original."
+        },
+        {
+          "question": "How do you scale the collaboration server?",
+          "answer": "**All people in one document go to the same server; different documents go anywhere.**\n\n- Route by document ID (consistent hashing, or a table). That server holds the document in memory and passes changes around.\n- **Save** every change to a log, and a snapshot now and then. If the server dies, another loads them, and the clients reconnect and send what's missing. With CRDTs, repeats and different orders do no harm.\n- **Cursors** aren't saved, and are sent at most about 10 times a second.\n- **500 readers:** give them a separate path that gets updates every second.\n\nA document is naturally a small unit, so this scales well. The hard case is one huge document, not many. Unload those that no one has open."
+        }
       ],
       "redFlags": [
         "Last-write-wins on the whole document",
@@ -767,8 +899,14 @@
         "Success metrics for devs and users"
       ],
       "followUps": [
-        "How do you get teams to adopt the platform without mandates?",
-        "How do you upgrade the framework across 20 apps?"
+        {
+          "question": "How do you get teams to adopt the platform without mandates?",
+          "answer": "**Make it the easiest way, not the rule.**\n\n1. **Solve something that hurts today.** Ask 5 teams. Perhaps it's slow CI, and not the thing you'd love to build.\n2. Work **with one team** until they're happy. Their story convinces others better than you can.\n3. Starting a new app takes 10 minutes, and includes login, logging, tests and deployment.\n4. Do the moving for them: codemods and pull requests.\n5. Publish simple numbers: teams using it ship in 2 days, others in 6.\n\nAllow leaving, with the rule that you then look after it yourself. If many leave at the same point, the platform is wrong there. A few things do need to be rules: security fixes and accessibility."
+        },
+        {
+          "question": "How do you upgrade the framework across 20 apps?",
+          "answer": "**Often and in small steps, led by one team.**\n\n1. The platform team upgrades **two** different apps first, and writes down each problem.\n2. What's repetitive becomes a codemod; what's shared is fixed in the shared packages, which support **both** versions for a while.\n3. A bot opens the pull request in every app, with test results and notes.\n4. In **waves**: 3 small ones, then 10, then the critical ones.\n5. A date after which the old version gets no support, and a list of who's where.\n\nWhat makes it possible is decent end-to-end tests in each app. Without them every upgrade is a gamble, so that's the first investment. Never be more than one major version behind."
+        }
       ],
       "redFlags": [
         "Only talking about component libraries",
@@ -794,7 +932,10 @@
         "Explicit end state and burn-down"
       ],
       "followUps": [
-        "How do you handle global Redux state that both apps need?"
+        {
+          "question": "How do you handle global Redux state that both apps need?",
+          "answer": "**Share as little as possible; then each app can manage its own.** Look at what's really in the store:\n\n- **Data from the server** (most of it): don't share. Both fetch it, with the same cache keys.\n- **Who's logged in:** comes from the cookie.\n- **Filters, selected items:** put them into the **URL**, which works for both.\n- **Cart or drafts:** on the server, or in `localStorage` with a `storage` event.\n\nWhat remains is usually tiny. If both run in the same page, offer a small neutral interface (`getCart()`, `subscribe()`) around the old store, so the new app doesn't know about Redux. When the last old page is gone, only the inside changes.\n\nGoing from the old app to the new one is a full page load, so memory is lost anyway."
+        }
       ],
       "redFlags": [
         "Freeze features for 6 months and rewrite"
@@ -819,7 +960,10 @@
         "Explains reasoning, not just the answer"
       ],
       "followUps": [
-        "How would you fix the var loop without changing it to let?"
+        {
+          "question": "How would you fix the var loop without changing it to let?",
+          "answer": "**Give each round its own variable, with a function:**\n\n```js\nfor (var i = 0; i < 3; i++) {\n  ((n) => setTimeout(() => console.log(n)))(i);   // 0 1 2\n}\n```\n\nCalling a function makes a new scope, and `n` is a copy of the value at that moment. That's how everyone did it before `let`.\n\nOthers: `setTimeout(console.log, 0, i)` passes the value now, because arguments are evaluated at once. `[0, 1, 2].forEach((n) => …)` gives each call its own `n`. `fn.bind(null, i)` works too.\n\nThe reason is always the same: closures remember the *variable*, not its value, and `var` has a single one for the whole function."
+        }
       ],
       "redFlags": [
         "Saying setTimeout 0 runs before promise callbacks",
@@ -857,7 +1001,10 @@
         "Practical optimisations"
       ],
       "followUps": [
-        "Why does animating `left` stutter while `transform: translateX` is smooth?"
+        {
+          "question": "Why does animating `left` stutter while `transform: translateX` is smooth?",
+          "answer": "**`left` changes the layout; `transform` only moves a finished picture.**\n\nWith `left`, for each frame the browser calculates positions, perhaps paints again, and then puts the layers together, all on the main thread. If your JavaScript is busy, the animation stops.\n\nAn animated `transform` usually gets its own layer, and the **compositor** (a separate thread, with the graphics card) just shows it elsewhere. No layout, no painting, and it stays smooth even when JavaScript is busy, provided it's a CSS animation or transition.\n\n`opacity` is equally cheap. `will-change: transform` prepares the layer in advance, but each one needs memory, so don't put it on everything."
+        }
       ],
       "redFlags": [
         "No mention of render-blocking CSS or parser-blocking scripts",
@@ -902,7 +1049,10 @@
         "useDeferredValue/startTransition"
       ],
       "followUps": [
-        "When does useMemo make things slower?"
+        {
+          "question": "When does useMemo make things slower?",
+          "answer": "**When remembering costs more than calculating.** For each render React keeps the old value and compares the dependencies.\n\n- **Cheap work:** `useMemo(() => a + b, [a, b])` is slower than `a + b`.\n- **Dependencies that are always new:** an object created in the component. It calculates every time *and* compares.\n- **The result goes to something that renders anyway,** because it isn't wrapped in `memo`.\n\nIt also uses memory and makes the code harder to read. It's worth it for something that really takes time (over about a millisecond: sorting thousands of items), or if the same object is needed by a `memo` component or an effect. Measure with `console.time`, and let the React Compiler handle it where you can."
+        }
       ],
       "redFlags": [
         "Wrapping every component in memo without measuring",
@@ -940,7 +1090,10 @@
         "Accessibility of virtualized grids"
       ],
       "followUps": [
-        "How do you keep 'select all' and bulk actions working when only a window is loaded?"
+        {
+          "question": "How do you keep 'select all' and bulk actions working when only a window is loaded?",
+          "answer": "**Store the *rule*, not a million IDs.**\n\n```ts\ntype Selection =\n  | { mode: \"some\"; ids: Set<string> }\n  | { mode: \"allExcept\"; ids: Set<string>; filter: Filter };\n```\n\n\"Select all\" gives `allExcept` with an empty set. Unticking a row adds its ID. A row is ticked if `!ids.has(id)`. The header shows the half-ticked state if the set isn't empty.\n\nThe action goes to the server as \"archive everything that matches this filter except these 3\". It runs as a background job with progress.\n\nTwo dangers: rows could be **added** between choosing and clicking, so confirm the number (\"1,000,412 items\") and perhaps fix the time. And make clear whether it's \"this page\" or \"all results\": Gmail asks precisely that."
+        }
       ],
       "redFlags": [
         "Rendering all rows and blaming React",
@@ -978,7 +1131,10 @@
         "Security note on storage"
       ],
       "followUps": [
-        "Why might the naive useState + useEffect version cause a hydration mismatch or a flash of the default value?"
+        {
+          "question": "Why might the naive useState + useEffect version cause a hydration mismatch or a flash of the default value?",
+          "answer": "**The server has no `localStorage`, so it renders the default.**\n\n- Reading storage in `useState(() => localStorage…)`: on the server this fails, or you check for `window` and return the default. In the browser the first render then says \"dark\" while the HTML says \"light\": **mismatch**.\n- Reading in `useEffect`: no mismatch, but the user sees light, then dark: **flash**.\n\n`useSyncExternalStore` is the clean way: `getServerSnapshot` returns the default for the server *and* the first browser render, and right afterwards it changes to the real value.\n\nA short flash remains. For a theme that isn't acceptable, so put a tiny script in the `<head>` that sets the class before the first paint, or use a cookie, which the server can read."
+        }
       ],
       "redFlags": [
         "Reading localStorage during render without guarding for the server",
@@ -1008,7 +1164,10 @@
         "Version awareness"
       ],
       "followUps": [
-        "A product's price updates in the admin but the public page shows the old one for an hour. Where do you look?"
+        {
+          "question": "A product's price updates in the admin but the public page shows the old one for an hour. Where do you look?",
+          "answer": "**Go through the layers from the database to the screen,** and see which is the last one with the right price.\n\n1. **Was the cache told?** Does the admin action call `revalidateTag(\"product-7\")` or `updateTag`, with *exactly* the tag that the page uses? If the price is changed by another system, nobody tells Next.js at all: add a webhook.\n2. **An hour** sounds like a setting: `cacheLife(\"hours\")` or `revalidate = 3600`.\n3. **CDN** in front, with its own rule. Look at the headers `x-nextjs-cache`, `age`, `cache-control`.\n4. **Several servers:** each has its own cache unless you set up a shared one.\n5. **Browser:** the router keeps visited pages for a while; a full reload shows whether that's it.\n\nDevelopment caches differently, so test with a production build."
+        }
       ],
       "redFlags": [
         "Fetching everything client-side in useEffect in an App Router app",
@@ -1035,7 +1194,10 @@
         "Runtime validation at boundaries"
       ],
       "followUps": [
-        "How would you type a generic `useFetch<T>` hook that validates with a zod schema?"
+        {
+          "question": "How would you type a generic `useFetch<T>` hook that validates with a zod schema?",
+          "answer": "```ts\ntype State<T> =\n  | { status: \"loading\" }\n  | { status: \"error\"; error: Error }\n  | { status: \"success\"; data: T };\n\nfunction useFetch<S extends z.ZodType>(url: string, schema: S): State<z.infer<S>> {\n  const [state, setState] = useState<State<z.infer<S>>>({ status: \"loading\" });\n  useEffect(() => {\n    const c = new AbortController();\n    setState({ status: \"loading\" });\n    fetch(url, { signal: c.signal })\n      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))\n      .then((json) => setState({ status: \"success\", data: schema.parse(json) }))\n      .catch((error) => { if (!c.signal.aborted) setState({ status: \"error\", error }); });\n    return () => c.abort();\n  }, [url, schema]);\n  return state;\n}\n```\n\nThe type comes **from the schema**, so nobody can claim `useFetch<User>` for something that isn't one. Define the schema outside the component, or it's new at each render and the effect never stops. In a real app, TanStack Query does this, with `schema.parse` in the `queryFn`."
+        }
       ],
       "redFlags": [
         "isLoading/isError/data all optional and independent",
@@ -1063,7 +1225,10 @@
         "Accessibility and notifications"
       ],
       "followUps": [
-        "The same user has the chat open in two tabs. How do you avoid duplicate sockets and keep both in sync?"
+        {
+          "question": "The same user has the chat open in two tabs. How do you avoid duplicate sockets and keep both in sync?",
+          "answer": "**One tab (or a shared worker) holds the connection, and passes on what arrives.**\n\n- **SharedWorker:** one script for all tabs of a site, with the only socket. The cleanest, but check the support on mobile browsers.\n- **Choose a leader:** with the Web Locks API, `navigator.locks.request(\"chat-socket\", …)`: one tab gets it and opens the socket. If it closes, the next gets the lock automatically.\n\nThe leader writes messages to IndexedDB and announces them through `BroadcastChannel`. The other tabs read from there.\n\nEvery message has an ID created by the sender, so duplicates are harmless. Show notifications from the leader only, and mark as read everywhere. Two sockets would also work, just wasteful: start with that if there's little time."
+        }
       ],
       "redFlags": [
         "Polling every second for new messages",
@@ -1102,7 +1267,10 @@
         "Re-parenting guard against cycles"
       ],
       "followUps": [
-        "How would you support selecting a manager and all their reports with tri-state checkboxes?"
+        {
+          "question": "How would you support selecting a manager and all their reports with tri-state checkboxes?",
+          "answer": "**Only store the leaves, and work out everything above.** A node is ticked if all below are, empty if none, and *indeterminate* otherwise.\n\n- Ticking a manager ticks all people below; unticking does the opposite.\n- After a change, go **up** from there and recalculate each parent.\n\nIn HTML, the third state can only be set from code: `ref={(el) => { if (el) el.indeterminate = some && !all; }}`. For a custom tree use `aria-checked=\"mixed\"`.\n\nThe difficulty is **children not loaded yet**: the browser doesn't know who they are. So store rules: \"Asha and everyone below, except Ben\". The server resolves them. And ask whether people who join the team later should be included; a rule includes them, a list of IDs doesn't."
+        }
       ],
       "redFlags": [
         "Deeply nested state updated by recursive cloning on every toggle",
@@ -1137,7 +1305,10 @@
         "Testing with keyboard, screen reader, axe"
       ],
       "followUps": [
-        "Why is `aria-hidden` on the rest of the page not enough to stop keyboard users leaving the modal?"
+        {
+          "question": "Why is `aria-hidden` on the rest of the page not enough to stop keyboard users leaving the modal?",
+          "answer": "**It only hides things from screen readers. The Tab key doesn't know about it.** A keyboard user would go on to links behind the dialog, where they can't see the focus; and a screen reader then stands on something that officially doesn't exist.\n\nUse **`inert`** on the rest of the page: no focus, no clicks, hidden from screen readers, all in one attribute.\n\n`<dialog>` opened with `showModal()` does that by itself. If you open it with `show()` or just the `open` attribute, it doesn't.\n\nA focus trap in JavaScript (catching Tab on the last element) is the older way, and has gaps: the browser's address bar, iframes, screen reader navigation."
+        }
       ],
       "redFlags": [
         "A div modal with no focus management",
@@ -1168,7 +1339,10 @@
         "Budgets and RUM monitoring"
       ],
       "followUps": [
-        "Marketing wants three more tag-manager scripts on the page. How do you respond?"
+        {
+          "question": "Marketing wants three more tag-manager scripts on the page. How do you respond?",
+          "answer": "**With their cost in numbers, and a fair process, not a plain no.**\n\n1. Measure each on a test page with a slowed CPU: \"The heatmap adds 180 ms to each click on a mid-range phone; last time INP went from 180 to 320 ms, conversions fell.\"\n2. Ask what they need to *learn*. Two of the three may collect the same thing, or an existing tool already can.\n3. Agree on a **budget**: a new one comes in if an old one goes.\n4. If it stays: load it after the page is usable, only on the pages that need it, or send the data from the server instead.\n5. Each gets an owner and an end date. Unused ones are removed every three months.\n\nThen show the numbers two weeks after it went live. It's their goal too: slow pages sell less."
+        }
       ],
       "redFlags": [
         "Optimising only the Lighthouse score",
@@ -1204,7 +1378,10 @@
         "Risks and validation spike"
       ],
       "followUps": [
-        "Six months later the dashboard team wants to switch frameworks. How do you evaluate the request?"
+        {
+          "question": "Six months later the dashboard team wants to switch frameworks. How do you evaluate the request?",
+          "answer": "**Ask which problem it solves, and count the whole price.**\n\n1. **What hurts?** Get examples. \"Builds take 8 minutes\" might be solved without changing anything.\n2. **Try it for two weeks** on one real screen, and compare: speed, size, time for a typical feature.\n3. **Costs:** rewriting; leaving the shared components, login and tooling; hiring; two things to keep secure.\n4. **What do the others lose?** Moving people between teams gets harder.\n\nIf the benefit is big and can be measured, do it step by step, starting with one route, and the team supports it itself. If it's mainly curiosity, say so kindly, and look for another place to try it.\n\nWrite down the decision with its reasons, so you don't start from zero in six months."
+        }
       ],
       "redFlags": [
         "One rendering mode for everything",
@@ -1232,7 +1409,10 @@
         "Kill switch and incident runbook"
       ],
       "followUps": [
-        "CSP reports show thousands of violations from browser extensions. How do you separate noise from real problems?"
+        {
+          "question": "CSP reports show thousands of violations from browser extensions. How do you separate noise from real problems?",
+          "answer": "**Remove what can't be yours, then count the rest by how many people it affects.**\n\n- Drop reports where `source-file` or `blocked-uri` starts with `chrome-extension:`, `moz-extension:` or `safari-web-extension:`. Some extensions look like `inline` or `eval`, so this isn't complete.\n- **Group** by rule, blocked host and page. A real problem occurs for *many users*, in all browsers, after a certain deploy. An extension shows up at random.\n- Compare with your list of known scripts. A new, unknown host on the **payment page** is worth an alarm at once, even with few reports.\n- Keep a sample only (1 in 10), or you'll drown.\n\nRun `Report-Only` until the remaining list is understood, and then enforce it page by page."
+        }
       ],
       "redFlags": [
         "Turning on a strict CSP in enforce mode on day one",
@@ -1265,7 +1445,10 @@
         "Keep specificity low"
       ],
       "followUps": [
-        "Why doesn't `z-index: 9999` put my dropdown above a modal?"
+        {
+          "question": "Why doesn't `z-index: 9999` put my dropdown above a modal?",
+          "answer": "**Because `z-index` only counts inside its own stacking context.** It's like floors in different buildings: floor 9999 of a small house is still lower than the tower on the hill.\n\nThe dropdown's parent has created a context, for example with `position: relative; z-index: 1`, or with `transform`, `opacity` below 1, `filter`, or `isolation: isolate`. The modal has `z-index: 10` at the top level. So 1 is compared with 10, and the 9999 never matters.\n\nFixes: raise the parent; move the dropdown to the end of the page (a portal); or best, use the browser's **top layer** (`popover` attribute, `<dialog>`), which is above everything. Agree on a few named levels for the rest."
+        }
       ],
       "redFlags": [
         "Fixing conflicts by adding !important everywhere",
@@ -1292,7 +1475,10 @@
         "Sensible default outside queries"
       ],
       "followUps": [
-        "What's the difference between auto-fill and auto-fit here?"
+        {
+          "question": "What's the difference between auto-fill and auto-fit here?",
+          "answer": "**They only differ when there are fewer items than places.**\n\n```css\ngrid-template-columns: repeat(auto-fill, minmax(200px, 1fr));\n```\n\nWith a width of 1,000 px and 2 cards:\n- **`auto-fill`** keeps the empty columns. The cards stay about 200 px wide, with free space on the right.\n- **`auto-fit`** closes them. The two cards stretch to 500 px each.\n\nWhen the row is full, they look the same.\n\nFor product lists I take `auto-fill`: a single search result shouldn't be as wide as the page. `auto-fit` suits a few items that should fill the row, such as three feature boxes. And write `minmax(min(200px, 100%), 1fr)` so that it can't overflow on narrow screens."
+        }
       ],
       "redFlags": [
         "Dozens of breakpoints per component",
@@ -1319,7 +1505,10 @@
         "Avoid testing implementation details"
       ],
       "followUps": [
-        "How would you test that a loading message appears and then disappears?"
+        {
+          "question": "How would you test that a loading message appears and then disappears?",
+          "answer": "**Control when the answer comes, so you can look in between.**\n\n```tsx\ntest(\"shows a loading message, then results\", async () => {\n  let finish!: (r: string[]) => void;\n  const search = vi.fn(() => new Promise<string[]>((r) => { finish = r; }));\n  render(<SearchBox search={search} />);\n\n  await userEvent.type(screen.getByRole(\"searchbox\"), \"tea\");\n  expect(await screen.findByText(/loading/i)).toBeInTheDocument();\n\n  finish([\"Green tea\"]);\n  expect(await screen.findByText(\"Green tea\")).toBeInTheDocument();\n  expect(screen.queryByText(/loading/i)).not.toBeInTheDocument();\n});\n```\n\nIf the fake answers at once, the message may never be seen, and the test is unreliable. Use `queryBy` to check that something is *absent*, since `getBy` would throw. `waitForElementToBeRemoved` is an alternative."
+        }
       ],
       "redFlags": [
         "Selecting by CSS class or test IDs everywhere",
@@ -1350,8 +1539,14 @@
         "Quarantine with owners; traces; flake-rate targets"
       ],
       "followUps": [
-        "A test fails only in CI, never locally. How do you debug it?",
-        "Which journeys would you keep as E2E tests for an online store?"
+        {
+          "question": "A test fails only in CI, never locally. How do you debug it?",
+          "answer": "**Look at what CI saw, then make your computer as slow as CI.**\n\n1. Switch on `trace: \"on-first-retry\"`, and open the trace: a picture of the page, the network and the console at each step. This solves most cases.\n2. Typical differences: **slower** machine (2 cores), other time zone or language, smaller window, missing fonts, an empty database, tests in parallel sharing one user.\n3. Repeat it locally: `--repeat-each=50 --workers=4`, with a slowed CPU, in the same Docker image as CI.\n4. Fix the cause: wait for something visible rather than for 2 seconds, and give each test its own data.\n\nMore retries hide it. Use them to keep others working, but count each one that only passed on the second try."
+        },
+        {
+          "question": "Which journeys would you keep as E2E tests for an online store?",
+          "answer": "**The ones that cost money if they break. About 8 to 12 in all.**\n\n1. Search → product → cart → **pay by card** (with the test gateway)\n2. Pay with the second most used method\n3. A guest buys without an account\n4. Card refused → the customer can try again\n5. Sign up, log in, reset the password\n6. Cancel or return an order\n7. The admin changes a price, and the shop shows it\n8. Product sold out during checkout\n\nAll the rest goes lower: filters, form messages and price rules are faster as component or unit tests. Before adding one, ask: \"Would we wake somebody at night for this?\" Run 2 or 3 of them against the live site every few minutes too."
+        }
       ],
       "redFlags": [
         "Adding retries until it goes green",
@@ -1379,8 +1574,14 @@
         "Module-level stores leak between users on the server"
       ],
       "followUps": [
-        "How would you split a context to reduce re-renders without adding a library?",
-        "How would you save part of the store to localStorage without a hydration error?"
+        {
+          "question": "How would you split a context to reduce re-renders without adding a library?",
+          "answer": "**One for the values, one for the actions; and one for each thing that changes separately.**\n\n```tsx\nconst CartState = createContext<Item[]>([]);\nconst CartActions = createContext<{ add: (i: Item) => void } | null>(null);\n\nfunction CartProvider({ children }: { children: React.ReactNode }) {\n  const [items, setItems] = useState<Item[]>([]);\n  const actions = useMemo(() => ({ add: (i: Item) => setItems((p) => [...p, i]) }), []);\n  return (\n    <CartActions value={actions}>\n      <CartState value={items}>{children}</CartState>\n    </CartActions>\n  );\n}\n```\n\nAn \"Add\" button reads just `CartActions`, which never changes, so it doesn't render when the cart does. (Before React 19, write `<CartActions.Provider>`.)\n\nThis helps when there are few contexts. If you'd need ten, or a list of 1,000 rows each reading its own piece, take a store with selectors."
+        },
+        {
+          "question": "How would you save part of the store to localStorage without a hydration error?",
+          "answer": "**Render the default first, and load the saved part after hydration.** With Zustand:\n\n```ts\nconst useStore = create(\n  persist<State>(\n    (set) => ({ theme: \"light\", setTheme: (theme) => set({ theme }) }),\n    { name: \"settings\", version: 1, skipHydration: true },\n  ),\n);\n// once, in a client component:\nuseEffect(() => { void useStore.persist.rehydrate(); }, []);\n```\n\nThe server and the first browser render both use `\"light\"`, so they match; then the saved value comes in.\n\n- `partialize` picks *what* is saved: settings yes, tokens and server data no.\n- `version` with `migrate` handles old shapes from last year, or the app could crash for returning users.\n- Storage may be full or blocked, so catch errors."
+        }
       ],
       "redFlags": [
         "Redux for everything, including API data",
@@ -1409,8 +1610,14 @@
         "Conflicts are the hard part"
       ],
       "followUps": [
-        "After a release, 2% of users report a blank page. Could the service worker be the cause?",
-        "How would you test offline behaviour in CI?"
+        {
+          "question": "After a release, 2% of users report a blank page. Could the service worker be the cause?",
+          "answer": "**Very likely: 2% after a release fits it well.** The old worker serves an old `index.html` that asks for `app.old.js`, which is no longer on the server. Or the server answers with the HTML page for it, and *that* is now in the cache as JavaScript.\n\nCheck: do the affected users have a controlling service worker? Does a hard reload help? Do you see \"Failed to load module script\" errors?\n\n**Now:** put the old files back. Release a worker that deletes the caches and takes over; browsers check for a new worker at navigation, so it spreads.\n\n**Later:** keep old files for some weeks, pages *network first*, never save an answer with the wrong type, and have a switch that turns the worker off."
+        },
+        {
+          "question": "How would you test offline behaviour in CI?",
+          "answer": "**Playwright can switch off the network:**\n\n```ts\ntest(\"works offline after the first visit\", async ({ page, context }) => {\n  await page.goto(\"/\");\n  await page.evaluate(() => navigator.serviceWorker.ready);\n  await page.reload();                       // now the worker controls the page\n  await context.setOffline(true);\n  await page.reload();\n  await expect(page.getByRole(\"heading\", { name: \"My notes\" })).toBeVisible();\n});\n```\n\nRun it with the production build, since dev servers usually have no worker. Test as well: make a change offline, go online, and see that it reaches the server **once**; a page you've never visited shows the offline page; and **updating**: install version 1, deploy version 2, check that nothing breaks. The last is the one people forget, and where it goes wrong."
+        }
       ],
       "redFlags": [
         "Cache first for HTML",
@@ -1439,8 +1646,14 @@
         "Pseudo-localisation and missing-key checks in CI"
       ],
       "followUps": [
-        "Users' own names and comments mix Arabic and English. What breaks?",
-        "How do you update a translation without redeploying?"
+        {
+          "question": "Users' own names and comments mix Arabic and English. What breaks?",
+          "answer": "**The order gets mixed up, because the browser guesses the direction from what's around it.** An Arabic name followed by \"(3)\" in an English sentence may show the number on the wrong side.\n\nPut each piece of user text in its own box: `<bdi>{name}</bdi>`, or `dir=\"auto\"` on inputs and comments. `dir=\"auto\"` looks at the first letter with a direction.\n\nIn plain text, such as notifications, use the invisible characters U+2068 and U+2069 around the name.\n\nAlso: phone numbers and codes always read left to right (`dir=\"ltr\"`). And the same trick can be misused: a special character can make `exe.gpj` look like a picture, so show such characters in file names."
+        },
+        {
+          "question": "How do you update a translation without redeploying?",
+          "answer": "**Load the texts from a server, with the built-in ones as a safety net.**\n\n1. Translators change it in a tool. Publishing creates a new file: `messages/hi.4f2a.json` on the CDN.\n2. The app reads a small list, cached for a minute, that says which file is current.\n3. If loading fails, or a text is missing, use the version from the build. Never show `cart.title`.\n\nCheck before publishing: are all placeholders there (`{name}`)? Are the plural forms valid? A wrong one crashes the page, and now there's no code review to catch it. Keep the old version for going back in a click.\n\nIf you deploy several times a day anyway, texts in the repository are simpler, and I'd begin with that."
+        }
       ],
       "redFlags": [
         "Joining translated fragments",
@@ -1468,8 +1681,14 @@
         "Never assemble Tailwind class names"
       ],
       "followUps": [
-        "How do you let a caller override one of your Button's classes?",
-        "How does dark mode work in each?"
+        {
+          "question": "How do you let a caller override one of your Button's classes?",
+          "answer": "**Put the caller's class last, and make sure that the last one wins.**\n\nIn **Tailwind**, the order in the `class` text doesn't count: `\"px-4 px-8\"` is decided by the order in the CSS file. So merge them: `tailwind-merge` removes the one that's overruled:\n\n```ts\nconst cn = (...c: ClassValue[]) => twMerge(clsx(c));\n<button className={cn(\"px-4 bg-blue-600\", className)} />\n```\n\nWith **CSS Modules**, the order of the files decides, which is fragile. Put the component's styles in `@layer components`, so anything outside a layer beats them.\n\nAsk first whether it should be possible. If people keep changing the padding, offer `size=\"lg\"`. Open `className` for layout (margins, width), and properties for looks."
+        },
+        {
+          "question": "How does dark mode work in each?",
+          "answer": "**The idea is the same: variables that change with the theme.**\n\n```css\n:root { --bg: white; --text: #111; }\n[data-theme=\"dark\"] { --bg: #111; --text: #eee; }\n```\n\n- **CSS Modules:** use `var(--bg)`. Done.\n- **Tailwind:** `dark:bg-black`, following the system or a class you set. Naming colours by role with variables (`bg-surface`) is better: one class, no `dark:` everywhere.\n- **CSS-in-JS at runtime:** a `ThemeProvider` renders all components again when switching, and the server doesn't know the theme. Variables are better there too.\n\nAvoid the white flash: set the attribute in a tiny script in the `<head>`, before the first paint. Add `color-scheme: dark`, so scroll bars and form fields follow."
+        }
       ],
       "redFlags": [
         "Not knowing what problem scoping solves",

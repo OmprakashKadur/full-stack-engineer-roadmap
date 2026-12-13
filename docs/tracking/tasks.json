@@ -716,6 +716,46 @@
       "status": "done",
       "done": "2026-12-11",
       "note": "9 tags from 4 LeetCode posts (eBay, Meta/Apple, Okta, C3.ai): 226 -> 231 questions tagged. DevOps 11 -> 13; FDE stays at 7/26 because no new first-hand report matched an FDE question. Skipped: Medium (blocks automated reading, and the accounts post many companies), prep guides, and a post whose author said GPT wrote it."
+    },
+    {
+      "id": "T-150",
+      "phase": 1,
+      "stream": "content",
+      "title": "Answer every follow-up question",
+      "priority": "P1",
+      "status": "done",
+      "done": "2026-12-13",
+      "note": "All 788. Shown on question pages, in drills and in mock scoring. An answer is now required (schema and validator)."
+    },
+    {
+      "id": "T-151",
+      "phase": 1,
+      "stream": "content",
+      "title": "Rewrite thin senior and staff answers",
+      "priority": "P1",
+      "status": "done",
+      "done": "2026-12-13",
+      "note": "40 answers: plain idea first, then the why, a worked example with numbers, and the trade-off. Code and SQL in them was run where it could be run locally."
+    },
+    {
+      "id": "T-152",
+      "phase": 2,
+      "stream": "platform",
+      "title": "Step-by-step animations",
+      "priority": "P1",
+      "status": "done",
+      "done": "2026-12-13",
+      "note": "27 animations at /animations: 13 core basics, 11 systems, 3 AI. Each has a sentence per step, why it works, an answer to say in an interview and common mistakes. 62 questions link to one."
+    },
+    {
+      "id": "T-153",
+      "phase": 2,
+      "stream": "platform",
+      "title": "Fix mock scoring overflowing on phones",
+      "priority": "P2",
+      "status": "done",
+      "done": "2026-12-13",
+      "note": "Code in a follow-up answer stretched the page to 816 px on a 375 px screen. Fieldsets can now shrink."
     }
   ]
 }

@@ -19,7 +19,10 @@
         "dataclass default_factory"
       ],
       "followUps": [
-        "Is there ever a legitimate use of this behaviour?"
+        {
+          "question": "Is there ever a legitimate use of this behaviour?",
+          "answer": "**Rarely on purpose. The one known use is a small cache:**\n\n```python\ndef fib(n, _cache={0: 0, 1: 1}):\n    if n not in _cache:\n        _cache[n] = fib(n - 1) + fib(n - 2)\n    return _cache[n]\n```\n\nThe dictionary is made once, when `def` runs, and stays between calls. The underscore tells others not to pass it.\n\nI'd still write `@functools.cache`: it's clearer, can be emptied, and nobody mistakes it for a bug.\n\nA related trick uses the same rule with an *unchangeable* value: `lambda i=i: i` in a loop keeps the value of that moment. That's harmless, since nothing is modified.\n\nFor everything else: `items=None`, then `items = [] if items is None else items`. Linters report the other form (Ruff rule B006)."
+        }
       ],
       "redFlags": [
         "Not knowing why it happens"
@@ -44,7 +47,10 @@
         "collections helpers"
       ],
       "followUps": [
-        "Why must dict keys be hashable?"
+        {
+          "question": "Why must dict keys be hashable?",
+          "answer": "**Because the dictionary finds a key by its hash. If the hash could change, the key would get lost.**\n\n`hash(key)` decides which slot is used. If you could put in a list and change it later, its hash would be different, and Python would look in the wrong slot: the entry is there, but can't be found.\n\nSo the rule: equal objects must have the same hash, and it must stay the same for life. Strings, numbers and frozen dataclasses do. A tuple only if *everything inside* does: `(1, [2])` fails.\n\n```python\ngrid = {(0, 1): \"wall\"}                    # tuple instead of list\nseen = {frozenset({\"a\", \"b\"})}             # frozenset instead of set\n```\n\nIf you write `__eq__` in a class, Python removes `__hash__`. For keys, use `@dataclass(frozen=True)`. Note that `1`, `1.0` and `True` are the same key."
+        }
       ],
       "redFlags": [
         "Using a list for frequent membership checks"
@@ -69,7 +75,10 @@
         "yield from / itertools / async generators"
       ],
       "followUps": [
-        "Write a generator that paginates through an API"
+        {
+          "question": "Write a generator that paginates through an API",
+          "answer": "```python\ndef fetch_all(client, url, *, per_page=100):\n    cursor = None\n    while True:\n        params = {\"limit\": per_page}\n        if cursor:\n            params[\"cursor\"] = cursor\n        resp = client.get(url, params=params, timeout=10)\n        resp.raise_for_status()\n        page = resp.json()\n        yield from page[\"items\"]\n        cursor = page.get(\"next_cursor\")\n        if not cursor:\n            return\n```\n\nThe caller just writes `for user in fetch_all(...)`, and knows nothing about pages. The next page is only loaded when it's needed: whoever stops after 5 users makes one request.\n\nTwo things to know: errors occur **while looping**, not when you call the function. And if someone stops early, code after the loop doesn't run, so clean up with `try/finally` or `with`.\n\nFor unreliable APIs, add a retry per page, rather than starting from the beginning."
+        }
       ],
       "redFlags": [
         "Calling list() on a huge generator and losing the benefit"
@@ -96,7 +105,10 @@
         "Re-raise after final attempt"
       ],
       "followUps": [
-        "How would you add a total timeout across all attempts?"
+        {
+          "question": "How would you add a total timeout across all attempts?",
+          "answer": "**Set an end time before the first attempt, and check it before each wait:**\n\n```python\ndef retry_call(fn, *, times=5, base=0.2, total=10.0, exceptions=(ConnectionError, TimeoutError)):\n    deadline = time.monotonic() + total\n    for attempt in range(times):\n        try:\n            return fn()\n        except exceptions:\n            delay = base * 2**attempt + random.uniform(0, base)\n            if attempt == times - 1 or time.monotonic() + delay >= deadline:\n                raise\n            time.sleep(delay)\n```\n\nThis doesn't stop a *single* attempt that hangs. So also give the call itself what's left: `fn(timeout=deadline - time.monotonic())`.\n\nWith async it's simpler and stricter, since the running attempt is cancelled as well:\n\n```python\nasync with asyncio.timeout(10):\n    return await call_api()          # decorated with @retry\n```\n\nUse `monotonic()`, as the normal clock may be set back. And keep the total shorter than the timeout of whoever is calling *you*."
+        }
       ],
       "redFlags": [
         "Catching all exceptions including KeyboardInterrupt",
@@ -124,7 +136,10 @@
         "GIL is not thread safety"
       ],
       "followUps": [
-        "Why is `x += 1` not atomic even with the GIL?"
+        {
+          "question": "Why is `x += 1` not atomic even with the GIL?",
+          "answer": "**Because it's three steps, and the GIL may change threads between them:** read `x`, add 1, write `x`.\n\nThread A reads 5. Switch. B reads 5, writes 6. Back to A, which writes 6. Two additions, but only one counted.\n\nThe GIL protects Python's *own* data, so nothing crashes. It doesn't protect *your* logic.\n\n```python\nlock = threading.Lock()\nwith lock:\n    x += 1\n```\n\nIt's tricky, as you may not see the fault in a simple test: newer versions only switch at certain points, such as function calls and loop ends. So it works until someone changes `x += 1` to `x += get()`. Never rely on it, and even less with the free-threaded version of Python, which has no GIL.\n\nAlternatives: each thread counts for itself and you add up at the end, or a `queue.Queue`."
+        }
       ],
       "redFlags": [
         "'Python can't do concurrency'",
@@ -152,7 +167,10 @@
         "Batch API alternative"
       ],
       "followUps": [
-        "How would you limit by tokens per minute instead of requests?"
+        {
+          "question": "How would you limit by tokens per minute instead of requests?",
+          "answer": "**Keep an account of tokens that refills steadily, and take from it before each call:**\n\n```python\nclass TokenBudget:\n    def __init__(self, per_minute: int):\n        self.rate = per_minute / 60\n        self.capacity = per_minute\n        self.level = float(per_minute)\n        self.updated = time.monotonic()\n        self.lock = asyncio.Lock()\n\n    async def take(self, n: int) -> None:\n        if n > self.capacity:\n            raise ValueError(\"request is larger than the whole budget\")\n        async with self.lock:                  # the others wait in line\n            while True:\n                now = time.monotonic()\n                self.level = min(self.capacity, self.level + (now - self.updated) * self.rate)\n                self.updated = now\n                if self.level >= n:\n                    self.level -= n\n                    return\n                await asyncio.sleep((n - self.level) / self.rate)\n```\n\n`n` is an estimate: tokens of the prompt plus the maximum output. Afterwards, give back what wasn't used.\n\nKeep the `Semaphore` too, for the number at the same time. And still handle 429 with `Retry-After`, since other programs may share the limit. With several servers, the account belongs in Redis."
+        }
       ],
       "redFlags": [
         "Unbounded gather of 1,000 requests",
@@ -178,7 +196,10 @@
         "Common typing constructs"
       ],
       "followUps": [
-        "How do you get an LLM to return a Pydantic-validated object?"
+        {
+          "question": "How do you get an LLM to return a Pydantic-validated object?",
+          "answer": "**Give the model the schema, and check the answer against it.** Most providers accept one directly:\n\n```python\nclass Ticket(BaseModel):\n    category: Literal[\"billing\", \"bug\", \"other\"]\n    urgent: bool\n    summary: str = Field(max_length=200)\n\nschema = Ticket.model_json_schema()          # goes into the request\nticket = Ticket.model_validate_json(raw)     # checks what comes back\n```\n\nMany SDKs do both in one call and return a finished `Ticket`.\n\n- Descriptions in `Field(description=…)` are read by the model, so use them as instructions.\n- Allow \"don't know\": `due: date | None`. Otherwise it invents something to fill the field.\n- If checking fails, send the error back, at most twice (py-022).\n- Very strict rules, such as length limits, may not be supported by the provider; Pydantic still checks them.\n\nA correct form doesn't mean correct content: `category` may be valid and still be wrong."
+        }
       ],
       "redFlags": [
         "Believing type hints validate data at runtime"
@@ -204,7 +225,10 @@
         "Async variants and ExitStack"
       ],
       "followUps": [
-        "What does returning True from __exit__ do?"
+        {
+          "question": "What does returning True from __exit__ do?",
+          "answer": "**It swallows the error: the program goes on after the `with` block as if nothing had happened.**\n\n```python\nclass suppress:\n    def __init__(self, *types):\n        self.types = types\n    def __enter__(self):\n        return self\n    def __exit__(self, exc_type, exc, tb):\n        return exc_type is not None and issubclass(exc_type, self.types)\n\nwith suppress(FileNotFoundError):\n    os.remove(\"cache.tmp\")\nprint(\"goes on\")\n```\n\nIf it returns `None` or `False`, the error continues as normal. That's the usual case, so don't return anything.\n\nThe danger is an accidental `return True`: *every* error disappears, even typing mistakes. The rest of the block isn't carried out, of course.\n\nWith `@contextmanager`, you do it by catching the exception around `yield` and not raising it again. For this example there's already `contextlib.suppress`."
+        }
       ],
       "redFlags": [
         "Swallowing exceptions in the transaction manager"
@@ -230,7 +254,10 @@
         "CI integration"
       ],
       "followUps": [
-        "How do you keep a test database fast and isolated?"
+        {
+          "question": "How do you keep a test database fast and isolated?",
+          "answer": "**One database for the whole test run, and roll back after each test.**\n\n```python\n@pytest.fixture(scope=\"session\")\ndef engine():\n    with PostgresContainer(\"postgres:17\") as pg:\n        engine = create_engine(pg.get_connection_url())\n        Base.metadata.create_all(engine)\n        yield engine\n\n@pytest.fixture\ndef db(engine):\n    with engine.connect() as conn:\n        tx = conn.begin()\n        session = Session(bind=conn, join_transaction_mode=\"create_savepoint\")\n        yield session\n        session.close()\n        tx.rollback()\n```\n\nStarting takes seconds, but only once. Each test sees an empty database, and nothing is ever really saved. Thanks to `create_savepoint`, code that calls `commit()` works as well.\n\n- **The same database as in production**, not SQLite: types, locks and JSON behave differently.\n- In parallel (`pytest -n 4`): one database per worker.\n- Code that opens its *own* connection doesn't see the test's data. For that, empty the tables after the test."
+        }
       ],
       "redFlags": [
         "Tests that call the real LLM API and assert exact text"
@@ -256,7 +283,10 @@
         "Observability, health checks, graceful shutdown"
       ],
       "followUps": [
-        "Your FastAPI p99 spikes under load. What do you check first?"
+        {
+          "question": "Your FastAPI p99 spikes under load. What do you check first?",
+          "answer": "**What are the requests waiting for? Usually one of these, in this order:**\n\n1. **Something blocking in `async def`:** `requests`, `time.sleep`, a synchronous database driver, large JSON, password hashing. One such call stops *everybody* in that process. Sign: all endpoints get slow at once, even `/health`.\n2. **Database connections used up:** requests wait for a free one. Look at the waiting time of the pool.\n3. **The thread pool is full:** normal `def` endpoints share 40 threads per process.\n4. **A slow service behind it** without a timeout.\n5. **CPU at the limit:** too few processes, or the container is being throttled.\n\nHow to find it: a trace of a slow request shows where the time goes. `py-spy dump --pid …` shows what the process is doing right now. And measure the delay of the event loop: if it's above 50 ms, it's number 1.\n\nAdding machines only helps with 5, and makes 2 worse."
+        }
       ],
       "redFlags": [
         "requests.get inside async def endpoints",
@@ -274,7 +304,7 @@
       "topic": "Performance",
       "type": "scenario",
       "question": "A Python data-processing job takes 3 hours. How do you make it faster?",
-      "answer": "1. **Profile first:** `cProfile` + snakeviz for function-level hotspots, `py-spy` (sampling, works on running processes) for production, `line_profiler` for hot functions, `tracemalloc`/memray for memory.\n2. **Algorithmic fixes:** O(n²) loops → dicts/sets, avoid repeated work, cache (`functools.lru_cache`), batch DB queries instead of row-by-row.\n3. **Vectorise:** move loops into NumPy/pandas or Polars (columnar, multi-threaded, often much faster than pandas for large data).\n4. **I/O:** batch network calls, use async/threads for I/O-bound stages, stream instead of loading everything, faster formats (Parquet instead of CSV/JSON).\n5. **Parallelism for CPU-bound parts:** `ProcessPoolExecutor`/multiprocessing with large chunks to amortise pickling; or distributed (Dask/Ray/Spark) if data exceeds one machine.\n6. **Native speed:** Cython, Numba for numeric loops, or a Rust extension (PyO3) for the hottest kernel.\n7. Measure after each change; keep a benchmark.\n\nOften the biggest win is 2 or 4 (algorithm/I/O), not micro-optimisation.",
+      "answer": "**In one sentence:** measure where the three hours go, because it's nearly always *one* place, and it's hardly ever the one you suspect.\n\n**1. Measure.** With the running program, without changing anything:\n\n```bash\npy-spy record -o profile.svg --pid 4321 --duration 60\n```\n\nThe picture shows how much time each function takes. First question: is it **calculating** or **waiting**? (CPU at 100% or at 5%?) Different solutions follow from this. For trying things out: 1% of the data, so that a run takes 2 minutes rather than 3 hours.\n\n**2. The usual finds, most frequent first** (the gains are rough guides)\n\n| What you see | What to do | Typical gain |\n|---|---|---|\n| One query per row: 1M × 5 ms = 83 minutes | Fetch or write 5,000 at once | 50× and more |\n| `if x in some_list` in a loop | Make it a `set` | From hours to seconds |\n| Loop over rows of a DataFrame | Calculate whole columns | 50 to 100× |\n| Reading huge CSV files | Parquet, only the columns needed | 5 to 10× |\n| Waiting for an API one after another | 20 at once (`asyncio`, threads) | up to 20× |\n| Pure calculating, nothing left to simplify | Processes on all cores | up to the number of cores |\n\n```python\n# row by row: Python code for every single row\ndf[\"total\"] = df.apply(lambda r: r[\"price\"] * r[\"qty\"], axis=1)\n# whole columns: one calculation in C\ndf[\"total\"] = df[\"price\"] * df[\"qty\"]\n```\n\n**3. Memory is often the real reason.** If it runs out, the machine swaps, and everything gets many times slower. So read in portions, or use Polars in streaming mode, which also uses all cores by itself.\n\n**4. Processes, not threads, for calculating,** because of the GIL. Pass on *file names*, not data, as copying otherwise eats up the gain.\n\n**5. Only at the end:** Numba for number loops, or Rust for the one hot function. Or several machines (Spark, Ray), if the data really doesn't fit on one.\n\n**6. Make it restartable.** If it crashes after 2 hours 50: go on from the last portion. Sometimes this is worth more than speed.\n\n**Compare the result** with the old one after each change. Fast and wrong is worse than slow.\n\n**Maybe the best question:** does it need to process *everything* every night, or only what's new since yesterday? Then 3 hours become 3 minutes without any optimisation.",
       "keyPoints": [
         "Profile before optimising",
         "Algorithmic and batching wins",
@@ -285,7 +315,10 @@
         "Benchmark each step"
       ],
       "followUps": [
-        "When is Polars better than pandas?"
+        {
+          "question": "When is Polars better than pandas?",
+          "answer": "**From about 1 GB, when there's a lot of grouping and joining, or when memory runs out.**\n\n- **It uses all cores;** pandas mostly just one. Often 5 to 10 times faster.\n- **It plans ahead:** with `scan_parquet`, it looks at the whole chain, reads only the columns and rows needed, and only then starts.\n- **More data than memory:** `collect(engine=\"streaming\")`.\n- Clear rules: no index, strict types, and missing values stay missing (whole numbers don't turn into decimals).\n\n```python\n(pl.scan_parquet(\"orders/*.parquet\")\n   .filter(pl.col(\"country\") == \"IN\")\n   .group_by(\"product\").agg(pl.col(\"amount\").sum())\n   .collect())\n```\n\npandas remains sensible for small data, existing code, and libraries that expect it. Moving between them is easy: `df.to_pandas()`.\n\nIf it's really a query, DuckDB with SQL is just as fast and known to more people."
+        }
       ],
       "redFlags": [
         "Adding multiprocessing before profiling"
@@ -311,7 +344,10 @@
         "Async functions need an async wrapper"
       ],
       "followUps": [
-        "How would you let callers choose the log level, as in `@timed(level=logging.DEBUG)`?"
+        {
+          "question": "How would you let callers choose the log level, as in `@timed(level=logging.DEBUG)`?",
+          "answer": "**One more level around it. And make it work without brackets too:**\n\n```python\ndef timed(fn=None, *, level=logging.INFO):\n    def decorator(f):\n        @functools.wraps(f)\n        def wrapper(*args, **kwargs):\n            start = time.perf_counter()\n            try:\n                return f(*args, **kwargs)\n            finally:\n                log.log(level, \"%s took %.1f ms\", f.__name__, (time.perf_counter() - start) * 1000)\n        return wrapper\n    return decorator(fn) if fn is not None else decorator\n```\n\n- `@timed` → Python calls `timed(function)`, so `fn` is there and it's applied at once.\n- `@timed(level=logging.DEBUG)` → `fn` is `None`, so it returns the decorator, which Python then applies.\n\nThe `*` forces `level` to be named. Without it, someone might write `@timed(10)` and 10 would be taken for the function.\n\nIf you always write the brackets, you can leave out this trick."
+        }
       ],
       "redFlags": [
         "Forgetting to return the wrapped function's result",
@@ -349,7 +385,10 @@
         "is for identity/None, == for values; caching is an implementation detail"
       ],
       "followUps": [
-        "How does a dataclass with a list field behave when you copy it with `dataclasses.replace`?"
+        {
+          "question": "How does a dataclass with a list field behave when you copy it with `dataclasses.replace`?",
+          "answer": "**Both objects then share the same list,** because `replace` only copies the reference:\n\n```python\n@dataclass\nclass Order:\n    id: int\n    items: list[str] = field(default_factory=list)\n\na = Order(1, [\"tea\"])\nb = replace(a, id=2)\nb.items.append(\"milk\")\na.items                    # ['tea', 'milk']  (surprise)\n```\n\nIt's a shallow copy. Solutions:\n\n- Give it a new list: `replace(a, id=2, items=[*a.items])`.\n- Best: make the field unchangeable: `items: tuple[str, ...] = ()` with `frozen=True`. Then nothing can be shared by accident, and the object can be a dictionary key.\n- `copy.deepcopy(a)` copies everything, but is slow and often more than you want.\n\n`frozen=True` alone doesn't help: it stops `a.items = …`, but not `a.items.append(…)`."
+        }
       ],
       "redFlags": [
         "Using `is` to compare strings or numbers",
@@ -386,7 +425,10 @@
         "ExceptionGroup/except* and add_note"
       ],
       "followUps": [
-        "When is it OK to catch Exception broadly?"
+        {
+          "question": "When is it OK to catch Exception broadly?",
+          "answer": "**At the outer edge of the program, where otherwise everything would stop, and with a log entry.**\n\n- The main loop of a worker: one bad message mustn't end it.\n- The error handler of a web framework: return 500, and log.\n- Before giving up: clean up, then `raise` again.\n\n```python\nfor job in queue:\n    try:\n        handle(job)\n    except Exception:\n        log.exception(\"job %s failed\", job.id)   # with the full trace\n        job.mark_failed()\n```\n\nNot OK: `except Exception: pass` in the middle of the logic. It also hides typing mistakes, and you search for hours.\n\nNever `except:` without a type or `except BaseException`: that catches `KeyboardInterrupt` and `SystemExit` too, so the program can't be stopped. In async code, `CancelledError` must go through; it isn't an `Exception`, for this very reason."
+        }
       ],
       "redFlags": [
         "except: pass",
@@ -414,7 +456,10 @@
         "pyproject.toml declarations, lockfiles for apps, dev deps"
       ],
       "followUps": [
-        "Your Docker image builds differently on Monday than Friday with the same code. Why, and how do you fix it?"
+        {
+          "question": "Your Docker image builds differently on Monday than Friday with the same code. Why, and how do you fix it?",
+          "answer": "**Something wasn't fixed, and a newer version came out at the weekend.** Candidates:\n\n1. **Dependencies:** `requests>=2.0` takes the newest. And even with `fastapi==0.115` the packages *it* needs aren't fixed.\n2. **Base image:** `python:3.13-slim` is replaced regularly.\n3. **`apt-get install`** takes whatever is current.\n4. The build cache: on Monday it used old layers.\n\nSolution:\n\n```dockerfile\nFROM python:3.13.1-slim@sha256:<digest>\nCOPY pyproject.toml uv.lock ./\nRUN uv sync --frozen --no-dev\nCOPY . .\n```\n\nThe lock file lists *every* package with its exact version and checksum, and `--frozen` stops if it doesn't fit.\n\nBut fixed doesn't mean forgotten: a bot (Renovate, Dependabot) suggests updates each week as pull requests, with tests. So you get security fixes deliberately, and not by chance. And build the image **once**, then use the same one for testing and production."
+        }
       ],
       "redFlags": [
         "pip install into the system Python",
@@ -442,7 +487,10 @@
         "Complexity analysis"
       ],
       "followUps": [
-        "The input is a 30 GB log file. How does your solution change?"
+        {
+          "question": "The input is a 30 GB log file. How does your solution change?",
+          "answer": "**Read it line by line, and look at how many *different* words there are, not at the file size.**\n\n```python\ndef top_k(path, k):\n    counts = Counter()\n    with open(path, encoding=\"utf-8\", errors=\"replace\") as f:\n        for line in f:\n            counts.update(re.findall(r\"\\w+\", line.lower()))\n    return heapq.nsmallest(k, counts.items(), key=lambda kv: (-kv[1], kv[0]))\n```\n\nWith normal language, there are perhaps a few million different words: some hundred MB, so it fits.\n\nIn a *log* with IDs, nearly every word is different. Then:\n- **Split by hash:** write words into 100 files by `hash(word) % 100`. The same word always lands in the same file. Count each alone, keep its best k, and combine.\n- **Approximate** with constant memory: Count-Min Sketch or Space-Saving.\n\n**Faster:** split the file into parts at line ends, one process each, then add up the counters.\n\nBeware of a file without line breaks: `for line in f` would read it whole. Then read blocks of 1 MB."
+        }
       ],
       "redFlags": [
         "Manual dict counting with nested ifs",
@@ -469,7 +517,10 @@
         "Optional-argument and class-based variants"
       ],
       "followUps": [
-        "Make `@require_role` work on async endpoints as well."
+        {
+          "question": "Make `@require_role` work on async endpoints as well.",
+          "answer": "**Check whether the function is async, and return a matching wrapper:**\n\n```python\ndef require_role(role: str):\n    def check(user):\n        if role not in user.get(\"roles\", ()):\n            raise PermissionError(f\"{role} role required\")\n\n    def decorator(fn):\n        if inspect.iscoroutinefunction(fn):\n            @functools.wraps(fn)\n            async def wrapper(user, *args, **kwargs):\n                check(user)\n                return await fn(user, *args, **kwargs)\n        else:\n            @functools.wraps(fn)\n            def wrapper(user, *args, **kwargs):\n                check(user)\n                return fn(user, *args, **kwargs)\n        return wrapper\n    return decorator\n```\n\nThe rule itself is in `check`, so it exists only once.\n\nThe simple version would even *work* with async here, because it passes on the coroutine. But frameworks ask `iscoroutinefunction`, get \"no\", and run it in a thread. And anything that happens *after* the call, such as timing or catching errors, would be wrong.\n\nIn FastAPI, take `Depends(require_role(\"admin\"))` instead of a decorator."
+        }
       ],
       "redFlags": [
         "Calling the decorated function at decoration time",
@@ -514,7 +565,10 @@
         "itertools helpers incl. batched"
       ],
       "followUps": [
-        "Make `iter_items` async for an httpx-based client. What changes?"
+        {
+          "question": "Make `iter_items` async for an httpx-based client. What changes?",
+          "answer": "**`async def`, `await` at the request, and `yield from` is no longer allowed:**\n\n```python\nasync def aiter_items(client, url):\n    cursor = None\n    while True:\n        resp = await client.get(url, params={\"cursor\": cursor} if cursor else {})\n        resp.raise_for_status()\n        page = resp.json()\n        for item in page[\"items\"]:        # no `yield from` in async generators\n            yield item\n        cursor = page.get(\"next_cursor\")\n        if not cursor:\n            return\n\nasync for item in aiter_items(client, \"/users\"):\n    ...\n```\n\nYou use it with `async for`, or `[x async for x in …]`. `islice` and `list()` don't work with it.\n\nIf you leave the loop early, the generator isn't closed at once. If it holds something open, wrap it in `contextlib.aclosing(...)`.\n\nIt isn't faster for *one* list, as each page needs the cursor of the previous one. The gain: other tasks run during the waiting. You could already load the next page while the current one is being processed."
+        }
       ],
       "redFlags": [
         "Returning self from __iter__ on a container (only one loop works)",
@@ -551,7 +605,10 @@
         "Bounded caches and worker recycling"
       ],
       "followUps": [
-        "Memory grows only under load and drops at night. Is it a leak? How do you tell?"
+        {
+          "question": "Memory grows only under load and drops at night. Is it a leak? How do you tell?",
+          "answer": "**Not if it goes back to the same level each time. A leak shows as *rising lowest points*.**\n\nCompare the memory at 4 in the morning over a week: 400, 402, 399 MB is fine. 400, 450, 510 is a leak.\n\nOther explanations for growth under load:\n- **Many requests at once:** each holds its data. Normal.\n- **Python keeps memory:** after a peak, it often doesn't return everything to the system, as the blocks are partly used. It climbs to a plateau and stays there.\n- **Caches** that fill up, and are emptied at night.\n- Or the process is simply **restarted** at night! Check that first: it hides a leak.\n\nTo prove it: put the same load on a test system for an hour, and compare `tracemalloc` snapshots after 10 and 60 minutes. If the same line grows all the time, you have it. If `tracemalloc` shows nothing, but the process grows, it's in a C library.\n\nQuick relief: `--max-requests 5000` restarts the workers regularly."
+        }
       ],
       "redFlags": [
         "Calling gc.collect() in request handlers as a fix",
@@ -588,7 +645,10 @@
         "Unawaited coroutine warning; asyncio debug mode"
       ],
       "followUps": [
-        "A FastAPI endpoint is declared `async def` but uses the `requests` library. What happens under load, and what are two fixes?"
+        {
+          "question": "A FastAPI endpoint is declared `async def` but uses the `requests` library. What happens under load, and what are two fixes?",
+          "answer": "**`requests` blocks the event loop: while one request waits for 2 seconds, the whole process does nothing else.** 10 simultaneous users wait up to 20 seconds. CPU is near 0, and even `/health` doesn't answer.\n\n**Fix 1, the right one:** an async client, created once for all:\n\n```python\n@app.get(\"/price\")\nasync def price(request: Request):\n    r = await request.app.state.http.get(URL, timeout=5)     # httpx.AsyncClient\n    return r.json()\n```\n\n**Fix 2, the quick one:** remove `async`. FastAPI then runs the function in a thread:\n\n```python\n@app.get(\"/price\")\ndef price():\n    return requests.get(URL, timeout=5).json()\n```\n\nThis works up to about 40 at once per process, the size of the thread pool. In the middle of async code, `await asyncio.to_thread(requests.get, URL, timeout=5)` does the same.\n\nTo find such places: switch on asyncio's debug mode in tests; it reports anything that blocks for more than 100 ms. Ruff has rules for this too (`ASYNC`)."
+        }
       ],
       "redFlags": [
         "time.sleep inside async code",
@@ -625,7 +685,10 @@
         "Strict type checking in CI; runtime validation separate"
       ],
       "followUps": [
-        "How would you type an async version of `timed`?"
+        {
+          "question": "How would you type an async version of `timed`?",
+          "answer": "**The function returns an `Awaitable[R]`, and the wrapper awaits it:**\n\n```python\ndef timed_async[**P, R](fn: Callable[P, Awaitable[R]]) -> Callable[P, Coroutine[Any, Any, R]]:\n    @functools.wraps(fn)\n    async def wrapper(*args: P.args, **kwargs: P.kwargs) -> R:\n        start = time.perf_counter()\n        try:\n            return await fn(*args, **kwargs)\n        finally:\n            log.info(\"%s took %.3fs\", fn.__name__, time.perf_counter() - start)\n    return wrapper\n\n@timed_async\nasync def get_user(user_id: int) -> User: ...\n\nuser = await get_user(7)      # type: User\nget_user(\"7\")                 # error from the type checker\n```\n\nIt **accepts** `Awaitable` (generous) and **returns** `Coroutine` (exact), so that `asyncio.create_task` accepts the result too.\n\n`R` is the type *after* awaiting. A frequent mistake is to write `Callable[P, R]` and then `await`: the checker complains, as it doesn't know that `R` can be awaited.\n\nOne decorator for both needs `@overload` with two signatures. Two separate ones are easier to read."
+        }
       ],
       "redFlags": [
         "Typing decorators as Callable[..., Any]",
@@ -652,7 +715,10 @@
         "Validation vs correctness; evaluation and human review"
       ],
       "followUps": [
-        "The model sometimes returns amounts like '1,234.50'. Where do you handle that?"
+        {
+          "question": "The model sometimes returns amounts like '1,234.50'. Where do you handle that?",
+          "answer": "**Before the type check, in a validator with `mode=\"before\"`:**\n\n```python\ndef parse_amount(v):\n    if isinstance(v, str):\n        v = re.sub(r\"[^\\d.,-]\", \"\", v)            # remove currency signs and spaces\n        if re.fullmatch(r\"-?\\d{1,3}(,\\d{2,3})+(\\.\\d+)?|-?\\d+(\\.\\d+)?\", v):\n            return v.replace(\",\", \"\")             # 1,234.50 and 1,23,456.00\n        raise ValueError(f\"unclear amount: {v!r}\")\n    return v\n\nAmount = Annotated[Decimal, BeforeValidator(parse_amount), Field(gt=0, decimal_places=2)]\n```\n\nNow every field of type `Amount` accepts it. No extra call to the model for something that code can solve with certainty.\n\n**Careful with guessing:** `1.234,50` is European. `1,234` is 1234 in the US and 1.234 in Germany. So reject what isn't clear, rather than be wrong by a factor of 1,000.\n\nIn addition, say in the prompt: \"amounts as 1234.50, without separators\". And the check that the lines add up to the total catches whatever still gets through."
+        }
       ],
       "redFlags": [
         "json.loads and trusting the dict",
@@ -680,7 +746,10 @@
         "Prefer fakes and real integration dependencies over excessive mocks"
       ],
       "followUps": [
-        "How do you test a function that retries with exponential backoff without making the test slow?"
+        {
+          "question": "How do you test a function that retries with exponential backoff without making the test slow?",
+          "answer": "**Don't really wait: replace the sleep, and check how long it *would* have waited.**\n\n```python\ndef test_retries_with_backoff(mocker):\n    sleep = mocker.patch(\"app.client.time.sleep\")\n    mocker.patch(\"app.client.random.uniform\", return_value=0)\n    call = mocker.Mock(side_effect=[ConnectionError, ConnectionError, \"ok\"])\n\n    assert fetch(call, base=1) == \"ok\"\n    assert call.call_count == 3\n    assert [c.args[0] for c in sleep.call_args_list] == [1, 2]\n```\n\nThis also tests the *growing* waits, which a real wait would hardly show. Fixing the random part makes it predictable.\n\nCleaner without patching: pass it in: `def fetch(call, sleep=time.sleep)`.\n\nFor async: patch with `AsyncMock`. If the total time is limited too, use a false clock that `sleep` moves forward, or `time-machine`.\n\nAlso test: gives up after n attempts and raises the **last** error; doesn't repeat for a 400."
+        }
       ],
       "redFlags": [
         "Patching the definition module after a from-import",
@@ -707,7 +776,10 @@
         "TTL + LRU implementation with lock and eviction; cachetools"
       ],
       "followUps": [
-        "How do you invalidate one cached rate early when an admin updates it?"
+        {
+          "question": "How do you invalidate one cached rate early when an admin updates it?",
+          "answer": "**Give the wrapper a function that removes one entry:**\n\n```python\ndef invalidate(*args):\n    with lock:\n        store.pop(args, None)\nwrapper.invalidate = invalidate\n\nexchange_rate.invalidate(\"EUR\", \"INR\")\n```\n\nThere's a small gap: a thread that's just loading the *old* rate writes it back right afterwards. To be safe, keep a counter per key, and only save if it hasn't changed during loading.\n\nThe bigger problem: this only empties **this** process. With 8 workers on 3 machines, 23 others keep the old rate for up to 60 seconds. Options:\n\n- Accept it, as 60 seconds may be fine. Ask!\n- Send a message to all via Redis pub/sub: \"delete EUR/INR\". Messages can get lost, so the 60 seconds remain as a safety net.\n- Keep the rate in Redis only. One place, about 1 ms per access.\n\nWhen money is involved, store the rate that was used with the transaction."
+        }
       ],
       "redFlags": [
         "@cache on a function taking user ids",
@@ -734,7 +806,10 @@
         "Attribute lookup order"
       ],
       "followUps": [
-        "How does SQLAlchemy know that `User.email == 'x'` should build SQL instead of returning a bool?"
+        {
+          "question": "How does SQLAlchemy know that `User.email == 'x'` should build SQL instead of returning a bool?",
+          "answer": "**`User.email` isn't the value but a special object whose `==` is redefined.** Three pieces work together:\n\n1. **Descriptor:** `email` has a `__get__`. Called on an object (`user.email`), it returns the value. Called on the **class** (`User.email`), it returns an expression object.\n2. **Operators:** that object has its own `__eq__`, which doesn't compare but notes down: \"column email = this value\".\n3. A base class or metaclass collects the columns when the class is created.\n\n```python\nclass Column:\n    def __set_name__(self, owner, name): self.name = name\n    def __get__(self, obj, owner=None):\n        return self if obj is None else obj.__dict__[self.name]\n    def __set__(self, obj, value): obj.__dict__[self.name] = value\n    def __eq__(self, other): return (f\"{self.name} = ?\", [other])\n    __hash__ = object.__hash__\n\nclass User:\n    email = Column()\n\nUser.email == \"x\"          # ('email = ?', ['x'])\n```\n\nThe value stays separate from the text, which also prevents SQL injection. It explains why you must write `&` and not `and`: Python doesn't allow `and` to be redefined."
+        }
       ],
       "redFlags": [
         "Reaching for a metaclass when a decorator or __init_subclass__ is enough",
@@ -773,7 +848,10 @@
         "Capacity planning and saving the final result"
       ],
       "followUps": [
-        "Users on a corporate network see the whole answer appear at once at the end. What's happening?"
+        {
+          "question": "Users on a corporate network see the whole answer appear at once at the end. What's happening?",
+          "answer": "**Something in between collects the whole answer before passing it on:** the company's proxy, perhaps a virus scanner that wants to see everything first.\n\nCheck first that it isn't us: `curl -N` from outside. If it streams there, it's their network.\n\nWhat helps:\n1. **HTTPS throughout.** Simple proxies can't look inside and pass everything on. (Companies with their own certificate do look inside.)\n2. Headers: `Cache-Control: no-cache, no-transform`, and `X-Accel-Buffering: no` for nginx on our side.\n3. `Content-Type: text/event-stream`, as many proxies know it. No compression.\n4. Send about 2 KB of comment at the start, as some wait for a certain amount.\n\nIf nothing helps: **a fallback.** The browser measures: no first piece after 3 seconds? Then switch to asking every second: `GET /answers/42?after=120`. For this the answer has to be stored on the server, which is also useful for resuming after a lost connection.\n\nAnd show \"writing…\" at once, so that it doesn't look broken."
+        }
       ],
       "redFlags": [
         "Collecting the full response before returning it",
@@ -802,7 +880,10 @@
         "Splittable formats (Parquet) and process pools; measure memory/CPU"
       ],
       "followUps": [
-        "The job must also compute the median order value per country. What changes, given medians can't be summed across chunks?"
+        {
+          "question": "The job must also compute the median order value per country. What changes, given medians can't be summed across chunks?",
+          "answer": "**A median needs all values of a country together. Adding up parts no longer works.** Four ways:\n\n1. **DuckDB**, the simplest. It writes to disk if memory runs out:\n\n```sql\nSELECT country, median(amount) FROM read_csv('orders.csv.gz') GROUP BY country;\n```\n\n2. **Count instead of collect:** amounts are whole cents, and the same ones repeat. A `Counter` per country needs memory only for *different* values. Then walk through them in order until half is reached. Exact, and can be added up across parts.\n3. **Split into files by country**, then each by itself.\n4. **Approximate:** t-digest, or `approx_quantile` in DuckDB. Small, can be combined, error usually well under 1%.\n\nI'd take 1 for a one-time task. For daily figures, 2 or 4, since you can then combine days without reading everything again.\n\nNever take the median of the daily medians: that's a different number."
+        }
       ],
       "redFlags": [
         "Loading the whole file into pandas",
@@ -831,7 +912,10 @@
         "Fixes and load-test verification"
       ],
       "followUps": [
-        "Health checks should keep passing during a downstream outage. How do you design them?"
+        {
+          "question": "Health checks should keep passing during a downstream outage. How do you design them?",
+          "answer": "**Two different questions, with two endpoints:**\n\n- **Liveness** `/livez`: \"Is the process itself alive?\" Just returns 200, without touching database or other services. If it fails, the container is restarted.\n- **Readiness** `/readyz`: \"Should it get requests?\" Checks that it's finished starting and isn't shutting down.\n\nIf liveness checked the database, then an outage there would restart *all* containers, again and again, and afterwards everything starts cold at once. A small fault becomes a big one.\n\nAnd should readiness check the database? Careful: if it fails, *all* leave at the same time, and the user gets an empty 503 from the load balancer instead of a decent message. So only check what concerns this one container. For shared services: timeouts, circuit breaker, a reduced answer.\n\nIn an async app, `/livez` also shows whether the event loop is blocked. That's useful: it *should* fail then, but only after several attempts (`failureThreshold: 3`, timeout 5 s).\n\nReport the state of the dependencies to monitoring, not to Kubernetes."
+        }
       ],
       "redFlags": [
         "Adding more replicas without finding the cause",
@@ -859,7 +943,10 @@
         "Graceful shutdown, worker recycling, metrics"
       ],
       "followUps": [
-        "Your pods with 4 workers each use 6 GB of memory. How do you bring that down?"
+        {
+          "question": "Your pods with 4 workers each use 6 GB of memory. How do you bring that down?",
+          "answer": "**The 4 workers each hold the same things. Find out what, and have it only once.**\n\n1. **What is it?** Measure one worker after starting: 1.4 GB. How much of it are imports (pandas, torch: 300 to 800 MB), how much a model, how much caches?\n2. **Model out of the web process:** into its own service with one copy. The web part falls to 200 MB, and can be scaled separately. Usually the biggest gain.\n3. **Share:** Gunicorn with `--preload` loads before splitting, and the processes share the memory. It slowly loses its effect, since Python writes reference counts; `gc.freeze()` before the split helps. Don't open database connections or start threads before it.\n4. **Files with memory mapping** (`np.load(mmap_mode=\"r\")`, safetensors): all processes share one copy.\n5. Fewer workers: for an async app that mostly waits, 1 per pod and more pods is often better.\n6. Import heavy packages only where they're needed.\n\nIf it *grows* to 6 GB, it's something else: a leak or unlimited caches. `--max-requests` hides that for a while."
+        }
       ],
       "redFlags": [
         "Running inference directly in async handlers",
@@ -888,7 +975,10 @@
         "Version policy, dependency security, RFC for rewrites, outcome metrics"
       ],
       "followUps": [
-        "A team has already rewritten one service in Rust and it's 5× faster, but nobody else can maintain it. What do you do?"
+        {
+          "question": "A team has already rewritten one service in Rust and it's 5× faster, but nobody else can maintain it. What do you do?",
+          "answer": "**Recognise the success, then decide honestly: make it maintainable, or take it back.**\n\nFirst: was the speed *needed*? 5 times faster at 10 ms, inside a request of 2 seconds (the LLM), is noticed by nobody. If it saves $8,000 a month or makes a product possible, it's different.\n\n**If it stays:**\n- At least two more people learn it, with time set aside, not \"on the side\".\n- The usual things: CI, monitoring, instructions for emergencies, a deployment like all the others.\n- As small as possible: only the slow part in Rust, called from Python through PyO3.\n\n**If it isn't worth it:** move it back, perhaps with the good algorithm. Often half of the gain came from that.\n\nUntil then it's a risk: one person leaves or is ill, and nobody can repair it. Put that into the risk list.\n\nAnd no blame: there was no rule. So write one now: a new language needs a measured reason, two people, and a short written decision."
+        }
       ],
       "redFlags": [
         "Rewriting for performance without profiling",

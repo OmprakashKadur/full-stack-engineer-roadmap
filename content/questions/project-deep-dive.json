@@ -19,7 +19,10 @@
         "Time-boxed, invites follow-up"
       ],
       "followUps": [
-        "Which part would you redesign first?"
+        {
+          "question": "Which part would you redesign first?",
+          "answer": "**One part, with the reason, what you'd do instead, and why it was still right at the time.**\n\n*Example to adapt:*\n> \"The jobs. At the moment a timer in the web server starts them. With two servers it ran twice, so I added a lock. It works, but if the server restarts, the job is lost. I'd put them into a proper queue, with Postgres as the store, as we have it already: about two days. At the beginning there was one job a day, so a queue would have been too much. Now there are six.\"\n\nA good choice is a place that really *hurts*, not a matter of taste (\"I'd use another framework\").\n\nShow: what's the trigger (number, event)? What does it cost? What would you *leave*?\n\nAvoid \"all of it\", and \"nothing\": both show little thought. Have the second candidate ready, as they like to ask on."
+        }
       ],
       "redFlags": [
         "Listing technologies with no problem or outcome",
@@ -70,7 +73,10 @@
         "Honesty under follow-up"
       ],
       "followUps": [
-        "What would have happened if you weren't on the team?"
+        {
+          "question": "What would have happened if you weren't on the team?",
+          "answer": "**Be specific and modest: what would have been missing or later, and what others would have managed just as well.**\n\n*Example to adapt:*\n> \"It would have been finished, as we had good people. But two things would have been different. The separation of customers would only have been in the code, and not in the database as well: I brought that in, and it caught a real fault two months later. And the tests for the search: nobody had it on the list, and without them we wouldn't have noticed that a change made it 10% worse.\n>\n> The interface would have been just as good without me, perhaps better. That was Asha.\"\n\nWhy this works: you name **two provable contributions**, and you praise others by name. That makes your own claims believable.\n\nAvoid \"the project would have failed\", and also \"we did everything together\". They want to know what *you* can do."
+        }
       ],
       "redFlags": [
         "Only 'we'",
@@ -120,7 +126,10 @@
         "Conditions for revisiting"
       ],
       "followUps": [
-        "What benchmark did you run?"
+        {
+          "question": "What benchmark did you run?",
+          "answer": "**Say what you measured, on which data, and where the limits of the test are.** If you didn't measure, say so openly, and describe how you would.\n\n*Example to adapt:*\n> \"400,000 vectors with 1,536 dimensions, our real filters by customer, 200 real questions. I compared recall@10 with an exact search, and p95 with 20 simultaneous users. pgvector: 96% and 35 ms. The dedicated database: 97% and 12 ms. Our goal was under 100 ms, and the language model takes 2 seconds anyway. So the 23 ms didn't matter, but a second system to keep in sync did.\n>\n> What I didn't test: 50 million vectors. There the result could be different.\"\n\nIf there was none:\n> \"I didn't measure it; I decided by effort: we already had Postgres. Today I'd spend half a day to find the point at which it tips over.\"\n\nThat's a respectable answer. An invented number falls apart at the second question."
+        }
       ],
       "redFlags": [
         "'It's what I knew' or 'it's popular' as the only reason"
@@ -156,7 +165,10 @@
         "Prevention through tests/guards"
       ],
       "followUps": [
-        "How long did it take, and what would have found it faster?"
+        {
+          "question": "How long did it take, and what would have found it faster?",
+          "answer": "**The honest duration, where the time went, and *one* thing that would have shortened it.**\n\n*Example to adapt:*\n> \"Three days. One for believing it was the network, because the error message said 'timeout'. One for reproducing it: it only happened with more than 50 users. And then two hours for the actual cause: connections weren't returned to the pool after an error.\n>\n> What would have been quicker: a graph of 'connections in use'. You'd have seen at once that it only ever goes up. I added that afterwards, with an alarm at 80%. And I'd do a load test earlier: the fault can't be seen with one user.\"\n\nThe lesson they want to hear: you think about the **search**, not only about the repair. Good answers: missing metric, message that led you astray, assumption not checked, asked too late.\n\n\"Three days\" isn't embarrassing. \"An hour\" for the *hardest* bug sounds as if it wasn't hard."
+        }
       ],
       "redFlags": [
         "A trivial typo bug",
@@ -183,7 +195,10 @@
         "Specific numbers"
       ],
       "followUps": [
-        "What metric got worse, and what did you do?"
+        {
+          "question": "What metric got worse, and what did you do?",
+          "answer": "**Name it openly, and whether you accepted or repaired it. Every improvement costs something elsewhere.**\n\n*Example to adapt:*\n> \"The answers got better, from 71 to 84% right, but slower: p95 went from 2.1 to 3.8 seconds, because of the reranker. I tried two things. Fewer candidates, 100 → 40: down to 2.9 seconds with nearly the same quality. And showing the sources immediately while the answer is still being written: this doesn't make it faster, but people see something after 600 ms.\n>\n> Costs also rose, from 0.8 to 1.1 cents per question. We accepted that after talking to product.\"\n\nIt shows that you look at **several** numbers at the same time, not only the one that's supposed to improve.\n\nThink beforehand about your \"counter-metric\": speed against quality, conversions against complaints, fewer alarms against overlooked faults.\n\n\"Nothing got worse\" is almost always a sign that nobody looked."
+        }
       ],
       "redFlags": [
         "'Users liked it' with no data"
@@ -219,7 +234,10 @@
         "Honest gaps"
       ],
       "followUps": [
-        "What's one bug your tests didn't catch?"
+        {
+          "question": "What's one bug your tests didn't catch?",
+          "answer": "**A real one, why the tests couldn't see it, and what you added since.**\n\n*Example to adapt:*\n> \"A customer from Australia saw tasks on the wrong day. All my tests ran in UTC, like the server, so it was always right. The data was fine, only the display converted it twice.\n>\n> I added one test with the time zone set to Sydney, and CI now runs the whole suite once in another time zone. That found two more places right away.\"\n\nGood examples are faults of a **kind** that tests miss systematically: time zones, two users at once, large amounts of data, the old and new version together, someone else's interface that suddenly answers differently.\n\nThat's the point: not \"I forgot a case\", but \"my test environment was different from reality in *this* way\".\n\nAvoid \"I can't think of any\". Then the next question is how many users there were."
+        }
       ],
       "redFlags": [
         "'I tested it manually'"
@@ -244,7 +262,10 @@
         "Operational readiness"
       ],
       "followUps": [
-        "How would you reshard without downtime?"
+        {
+          "question": "How would you reshard without downtime?",
+          "answer": "**Double everything in the background, switch customer by customer, and be able to go back at any time.**\n\n1. **Directory:** a table says which customer is on which server. The app asks there rather than calculating it. (With `hash % 4`, nearly everything would move when a fifth is added.)\n2. Choose one customer: **copy** the data to the new server, while the old one goes on working.\n3. **Keep up to date:** changes since then follow through logical replication.\n4. **Compare** row counts and checksums.\n5. **Switch:** stop writing for this customer for a second or two, wait for the last changes, change the directory, go on.\n6. Watch for a week, then delete the old copy.\n\nSmall customers first, large ones at the end and at night.\n\nTo add honestly: \"In my project this wasn't necessary. Before splitting, I'd do: indexes, a larger machine, read replicas, moving old data out. That's usually enough for a factor of 10 to 20.\"\n\nSo it shows that you know the method *and* when you don't need it."
+        }
       ],
       "redFlags": [
         "'Add more servers' for everything",
@@ -271,7 +292,7 @@
       "topic": "Failures",
       "type": "scenario",
       "question": "If you started this project again, what would you do differently?",
-      "answer": "Pick 2–3 **substantive** changes, each with the lesson behind it. This shows judgement and growth.\n\nExample:\n1. 'I'd build the **eval set in week one**. I tuned prompts by feel for three weeks and later found two of my changes had made things worse.'\n2. 'I'd start with a **fixed workflow** instead of a free-form agent for the main Q&A path; the agent added latency and cost for little gain, so I eventually rewrote it as retrieve → answer, keeping the agent only for multi-step actions.'\n3. 'I'd put **tenant id in every key from day one** (cache, vector metadata, object storage paths). Retrofitting it caused the hardest bug of the project.'\n\nAvoid trivial answers ('better variable names') and avoid trashing the whole project.",
+      "answer": "**Pick two or three things that really had consequences, and tell each as: what I did → what it cost → what I'd do now.** They're checking whether you learn from experience, not whether you're humble.\n\n*Example to adapt:*\n\n> **1. Tests for quality in the first week.** \"I changed the prompts by feel for three weeks. When I finally had 80 test questions, I saw that two of my 'improvements' had made it worse. Today I'd write 30 questions first. That takes half a day.\"\n>\n> **2. The simple version first.** \"I'd built an agent that decides every step itself. It took 9 seconds. Most questions only needed 'search, then answer'. The rebuilt version takes 3 and costs a quarter. I'd begin with a fixed sequence, and only use an agent where the path really isn't known beforehand.\"\n>\n> **3. Customer ID everywhere from the beginning.** \"It was in the database but not in the cache key. In a test, customer B saw customer A's answer. Adding it later took a week. On day one, it's one line.\"\n\n**Why these are good:** each has a real consequence, a number, and a rule that applies to the *next* project too.\n\n**Also say what you'd keep.** \"I'd take Postgres for everything again. I was advised to use a separate vector database, and I've never missed it.\" It shows that you judge, rather than just find fault.\n\n**How to find yours:** look at your commits. What was changed three times? What took longest? What do you explain to newcomers with \"that's historical\"?\n\n**Avoid**\n- Trifles: \"better names\", \"more comments\".\n- Fashion: \"I'd use Rust\", without a problem that it solves.\n- Running everything down: then they wonder why you're showing it.\n- \"Nothing.\" Nobody believes it.\n\n**Expect the next question:** \"Why didn't you do that at the time?\" An honest answer is best: \"I was in a hurry, and I didn't know that tests were possible for this.\"",
       "keyPoints": [
         "Substantive changes",
         "Lesson behind each",
@@ -279,7 +300,10 @@
         "Balanced, not self-dismissive"
       ],
       "followUps": [
-        "Which of these would you push for at a new job on day one?"
+        {
+          "question": "Which of these would you push for at a new job on day one?",
+          "answer": "**The one that costs little and prevents much. And I'd *ask* first before bringing anything along.**\n\n*Example to adapt:*\n> \"Error tracking and structured logs with a request ID. It takes half a day, and without it every later problem takes three times as long. In my project I only had them after two months, and the first month was flying blind.\n>\n> But on day one I'd push for nothing. First I'd see what you have. If you already have it, good. If not, I'd ask why: perhaps there's a reason. After two or three weeks, I'd suggest it with an example from *your* daily work: 'this search took 3 hours last week, with X it would have been 10 minutes'.\"\n\nThis answers the question and shows that you don't come in as someone who knows better.\n\nWhat I wouldn't push for: another framework, another folder structure, a rewrite. They're matters of taste with a high price."
+        }
       ],
       "redFlags": [
         "'Nothing, it went perfectly'"
@@ -305,7 +329,7 @@
       "topic": "Scale & next steps",
       "type": "scenario",
       "question": "How would you hand this project to another team to run in production?",
-      "answer": "Operational readiness checklist:\n- **Docs:** architecture overview, ADRs for key decisions, local setup in one command, runbooks for each alert.\n- **Observability:** dashboards (RED metrics, LLM tokens/cost/latency), SLOs with burn-rate alerts routed to the new owners.\n- **Delivery:** CI/CD with tests and eval gates, one-click rollback, feature flags documented.\n- **Security:** secrets in a manager, least-privilege roles, dependency scanning, data retention policy.\n- **Ownership:** CODEOWNERS, on-call rotation, an escalation path to me for the first weeks.\n- **Knowledge transfer:** walkthrough sessions, pairing on the first incident or release, a list of known issues and tech debt with priorities.\n- **Exit criteria:** the new team ran a release and handled an alert without help.",
+      "answer": "**In one sentence:** it's handed over when the other team has released something *and* survived an alarm without me, not when the documents are finished.\n\n**First, two questions:** what could go wrong at 3 a.m., and what's only in my head? I deal with those first.\n\n**1. Make it safe before handing it over.** Don't explain traps, remove them: a job that mustn't be started twice should be made repeatable. That's better than any warning in the docs.\n\n**2. Write down little, but the right things**\n- One page: what does it do, for whom, a picture of the parts.\n- *Why* it is the way it is (short decision notes). The code shows the how.\n- For each alarm: what does it mean, what do I look at, what do I do?\n- A list of known weak points, honestly, with my assessment.\n\n**3. Seeing:** a dashboard with requests, errors and time; with AI also the costs and quality. Alarms go to *them*, only a few, and each with a runbook.\n\n**4. Releasing:** tests and quality check run by themselves, one command takes you back, all switches are documented.\n\n**5. Security:** no password belongs to me personally, rights only as needed, and how long is data kept?\n\n**6. Hand over in three steps**\n\n| Week | Who does it |\n|---|---|\n| 1 | I do it, they watch |\n| 2 | **They** do it, I watch |\n| 3 and 4 | They do it alone, I can be reached |\n\nIn week 2, I'd break something on purpose on staging. What they then can't find is what's missing in the documents.\n\n**7. End, with criteria:** one release and one alarm without my help, the names in `CODEOWNERS` and the on-call plan changed, then a date when I'm out. Otherwise, I'll still be the one who's asked a year later.\n\n*If it was a side project, say so honestly, and continue with \"this is how I'd do it, and this part already exists: …\".*\n\n**The sign of experience here** is to think of people and habits, not only of documents.",
       "keyPoints": [
         "Docs and ADRs",
         "Runbooks tied to alerts",
@@ -315,7 +339,10 @@
         "Explicit handover exit criteria"
       ],
       "followUps": [
-        "What's the riskiest part to hand over and why?"
+        {
+          "question": "What's the riskiest part to hand over and why?",
+          "answer": "**What's only in my head, and where a mistake can't be undone.**\n\n*Example to adapt:*\n> \"The job that closes accounts at month-end. Three reasons: it runs only once a month, so there's little practice. If it goes wrong halfway, the data is in an in-between state. And it has two special rules for old customers which are only explained by history.\n>\n> So I'd hand it over differently from the rest: the next run we do together, I explain. The one after that, *they* do it and I only watch. I'd write down what to do if it stops at each step. And before that, I'd change it so that it can simply be started again. That's better than any document.\"\n\nThe pattern: risk = **rare × hard to undo × undocumented**.\n\nA normal web service is easy by comparison: it runs every day, and you can roll back.\n\nIt's a good sign if you say that you'd *remove* the risk before handing it over, and don't just describe it."
+        }
       ],
       "redFlags": [
         "'They can read the code'"
@@ -331,7 +358,7 @@
       "topic": "Impact & metrics",
       "type": "scenario",
       "question": "Beyond the code, what impact did this project have on your team or organisation?",
-      "answer": "Staff-level signal: your work **changed how others work**.\n\nShow multiplier effects:\n- **Reusable assets:** 'The tenant-aware retrieval library and the eval harness became the default for two other teams, saving each several weeks.'\n- **Practices:** 'Eval gates in CI became a team standard; prompt regressions dropped to zero in the following quarter.'\n- **Decisions:** 'My cost analysis led leadership to adopt model routing across products, cutting LLM spend by about a third.'\n- **People:** 'I mentored two engineers who now own parts of the system.'\n- **Strategy:** 'The project proved the AI assistant concept, which became a funded roadmap item.'\n\nFor a side project, frame it as community impact (open-source users, a blog post that others referenced) or as what it changed in how you work.",
+      "answer": "**At staff level they ask: does anything work differently *without* you because of what you did?** Not what you built, but what others now do.\n\nLook for examples in five directions, and choose the two strongest:\n\n| Direction | The question | *Example to adapt* |\n|---|---|---|\n| **Reused** | Who uses something of yours? | \"Two other teams use our test tool. It took them 2 days instead of 3 weeks.\" |\n| **Habits** | What's done differently now? | \"No prompt is released without a test run. Beforehand, we had a quality fault about every two weeks, since then one in four months.\" |\n| **Decisions** | What was decided because of you? | \"My cost comparison led to simple questions going to a small model, in all products. Minus a third.\" |\n| **People** | Who can do more now? | \"Two colleagues took over the search. One now leads it.\" |\n| **Direction** | What became possible? | \"The prototype convinced management; it turned into a team of four.\" |\n\n**Telling it in four sentences:** the problem beyond my team → what I did → who changed something because of it → the number.\n\n**Be exact about your share.** \"I suggested it and built the first version. Asha introduced it in the other teams, and without her it would have stayed a tool for us.\" That sounds stronger than \"I introduced it company-wide\", because it survives a reference call.\n\n**If you have no number:** say how you know. \"Three teams asked me for it without my advertising it.\"\n\n**For a side project:** has anyone used it, reported an error, or read your article? Or honestly: \"It changed how I work: since then I write the tests first, and I brought this into my job.\" That's smaller, but true.\n\n**Avoid:** listing features, \"we\" without saying who, and numbers you can't explain.\n\n**Expect:** \"Who was against it?\" Influence without resistance hardly exists, so have that story ready too.",
       "keyPoints": [
         "Reusable assets adopted by others",
         "New practices/standards",
@@ -340,7 +367,10 @@
         "Measured organisational impact"
       ],
       "followUps": [
-        "Who disagreed with the direction and how did you handle it?"
+        {
+          "question": "Who disagreed with the direction and how did you handle it?",
+          "answer": "**A real objection, what you learned from it, and how it was decided.**\n\n*Example to adapt:*\n> \"Our support lead was against the AI assistant: 'In the end, we'll get all the angry customers.' That was a fair point, as I'd only looked at how many questions it solves. I spent an afternoon with the team. Then we changed two things: a button 'talk to a person' that's always visible, and when handing over, the summary comes along, so that nobody has to start from the beginning. We agreed on a number: satisfaction mustn't fall. After a month it was one point higher, and the support lead presented it to the management together with me.\"\n\nWhat they want to see:\n- You looked for the objection, rather than avoiding it.\n- It **changed the product**.\n- There was a criterion both agreed on.\n\nIf it wasn't resolved: \"Today they still see it critically, and watch the number for us. That does us good.\""
+        }
       ],
       "redFlags": [
         "Only describing your own code output"
@@ -381,7 +411,10 @@
         "Ownership marked in team projects"
       ],
       "followUps": [
-        "What happens in that flow if the database is slow for 30 seconds?"
+        {
+          "question": "What happens in that flow if the database is slow for 30 seconds?",
+          "answer": "**Go through it second by second: what waits, what fills up, what does the user see?**\n\n*Example to adapt:*\n> \"Normally a query takes 5 ms. If it's 30 seconds:\n>\n> 1. Each request holds one of 20 connections. After less than a second, all are in use.\n> 2. The others wait for one. I have a limit there: 2 seconds, then an error. Without it, the requests would pile up until memory runs out.\n> 3. The user sees 'please try again' after 2 seconds at most, and not an endless circle.\n> 4. Pages from the cache go on working. Creating tasks doesn't.\n> 5. The browser tries again, at growing intervals, or everything would arrive at once when it's back.\n> 6. The health check *doesn't* ask the database, so the servers aren't restarted as well.\n>\n> What was missing: a circuit breaker. At present everyone waits the 2 seconds. With one, they'd get an answer at once.\"\n\nWalking along the path is more convincing than a list of terms. If you don't know something, say: \"I haven't tested that, I assume…\", and name how you'd test it."
+        }
       ],
       "redFlags": [
         "A generic diagram that could be any app",
@@ -437,7 +470,10 @@
         "Hard-won lessons per key technology"
       ],
       "followUps": [
-        "You listed Kubernetes. What happens when a pod's readiness probe fails?"
+        {
+          "question": "You listed Kubernetes. What happens when a pod's readiness probe fails?",
+          "answer": "**The pod is taken out of the Service and gets no more requests. It's *not* restarted.**\n\nIn detail:\n1. The kubelet on the node asks the endpoint every few seconds. After three failures (default), the pod is \"not ready\".\n2. It disappears from the list of endpoints. The others take over the traffic.\n3. The container keeps running. As soon as the check succeeds again, it's back.\n\n**Restarting** is done by the *liveness* probe. Mixing those up is the mistake the question is aimed at.\n\nDuring a deploy: a new pod that never gets ready stops the rollout, and the old ones stay. That's what protects you from a broken version.\n\nIf *all* fail at the same time, for example because they all check the same database, the Service has nobody left, and users get a 503.\n\n*Then add your own case:*\n> \"In my project, readiness waited for the model to be loaded, 40 seconds. Before that, the first users after every deploy got errors.\"\n\nOnly list tools about which you can answer such a second question."
+        }
       ],
       "redFlags": [
         "Keyword-stuffed resume with shallow answers",
@@ -468,8 +504,14 @@
         "Honest about ownership"
       ],
       "followUps": [
-        "Why did you key the topic by order id and not by customer id?",
-        "Does your rate limiter fail open or closed when Redis is down?"
+        {
+          "question": "Why did you key the topic by order id and not by customer id?",
+          "answer": "**Because the order within one order matters, not across the customer's orders.** \"Created → paid → shipped\" must arrive in that sequence. Kafka only guarantees it *within a partition*, and the key decides the partition.\n\n**With the customer ID** it would be right as well, since all events of an order belong to the same customer. But:\n- One large customer with 40% of the orders would fill *one* partition, and the consumer there falls behind while the others are idle.\n- It guarantees more than needed, and costs parallel work.\n\n**When the customer would be right:** if events have to be in order across several orders, such as for a credit limit (\"the sum of all open orders\").\n\n*Then honestly:*\n> \"We had 6 partitions and no very large customer, so both would have worked. I chose it by asking: what's the smallest thing whose order matters?\"\n\nThis question is a good rule for any choice of key. Also mention that changing the number of partitions later sends the keys elsewhere, so start with enough."
+        },
+        {
+          "question": "Does your rate limiter fail open or closed when Redis is down?",
+          "answer": "**Decide it deliberately, per endpoint, and know what your code really does.**\n\n- **Fail open** (let everything through): customers notice nothing, but there's no protection. Right for the general API, since the limit is a precaution, and rejecting everybody would be worse than the danger.\n- **Fail closed** (reject everything): right where the limit *is* the protection: login attempts, sending SMS codes, expensive AI calls.\n\n*Example to adapt:*\n> \"The normal API fails open: if Redis doesn't answer within 50 ms, the request goes through, and a counter rises so that we see it. For login, I use a rough limit in the server's memory as a replacement: less exact, but not open.\"\n\nThe short time limit is the point that's often forgotten: if Redis isn't *down* but *slow*, each request otherwise waits for seconds, and the limiter itself brings the service down.\n\nIf you don't know what your code does, say so: \"I think the error leads to a 500, so accidentally closed. I'd have to check that.\" Then go and check it before the next interview."
+        }
       ],
       "redFlags": [
         "Can't explain why a consumer might see a message twice",
@@ -507,7 +549,10 @@
         "Preventive follow-ups and blameless postmortem"
       ],
       "followUps": [
-        "What would have caught it before production?"
+        {
+          "question": "What would have caught it before production?",
+          "answer": "**The most specific test or check that would have found precisely *this* fault. And whether you have it now.**\n\n*Example to adapt:*\n> \"A load test with realistic data. On staging we had 200 rows, in production 4 million. The query without an index took 1 ms there, and 8 seconds here. Nothing else would have shown it: the code was right, the tests green, the review had nothing to complain about.\n>\n> Now staging has a copy with the same size and invented names, and CI reports every query that reads a large table completely. And a canary with 5% would have kept the damage small: 5% instead of 100% of the customers. We introduced that too.\"\n\nTwo levels: what would have **found** it, and what would have **limited** it? The second is often more valuable, since you never find everything.\n\nAvoid \"more careful work\" or \"better reviews\". They're not measures. And be honest if the answer is \"probably nothing\": then it's about noticing sooner and going back faster."
+        }
       ],
       "redFlags": [
         "Blaming another person or team",
@@ -543,7 +588,10 @@
         "Migration approach and a fixed modelling mistake"
       ],
       "followUps": [
-        "A customer wants custom fields on tasks. How would you model them?"
+        {
+          "question": "A customer wants custom fields on tasks. How would you model them?",
+          "answer": "**With a JSONB column for the values, and a table that describes the fields.**\n\n```sql\nCREATE TABLE custom_fields (\n  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n  tenant_id bigint NOT NULL, key text NOT NULL, label text NOT NULL,\n  type text NOT NULL CHECK (type IN ('text', 'number', 'date', 'select')),\n  options jsonb,\n  UNIQUE (tenant_id, key)\n);\nALTER TABLE tasks ADD COLUMN custom jsonb NOT NULL DEFAULT '{}';\nCREATE INDEX ON tasks USING gin (custom jsonb_path_ops);\n```\n\n- The table says what exists, so the interface can build the form, and the server **checks** the type when saving.\n- Filtering: `WHERE tenant_id = $1 AND custom @> '{\"priority\": \"high\"}'` uses the index.\n\nCompared with the alternatives:\n- **A real column per field:** the table changes for each customer. No.\n- **One row per value** (EAV): flexible, but showing a list with five fields needs five joins.\n\nLimits: sorting by a number in JSONB is slower (`(custom->>'cost')::numeric`), and a renamed field must keep its `key`. Set a maximum of, say, 50 per customer.\n\nIf *everyone* wants the same field, it becomes a proper column."
+        }
       ],
       "redFlags": [
         "Can't name the main tables of your own project",
@@ -569,7 +617,10 @@
         "Honesty about actual usage"
       ],
       "followUps": [
-        "Show me how you'd load-test the login and search endpoints."
+        {
+          "question": "Show me how you'd load-test the login and search endpoints.",
+          "answer": "**With a short script, a goal fixed beforehand, and realistic data.**\n\n```js\nimport http from \"k6/http\";\nimport { check, sleep } from \"k6\";\n\nexport const options = {\n  scenarios: {\n    search: { executor: \"ramping-arrival-rate\", startRate: 5, timeUnit: \"1s\", preAllocatedVUs: 100,\n              stages: [{ target: 50, duration: \"2m\" }, { target: 50, duration: \"5m\" }], exec: \"search\" },\n    login:  { executor: \"constant-arrival-rate\", rate: 5, timeUnit: \"1s\", duration: \"7m\",\n              preAllocatedVUs: 20, exec: \"login\" },\n  },\n  thresholds: { \"http_req_duration{scenario:search}\": [\"p(95)<300\"], http_req_failed: [\"rate<0.01\"] },\n};\nconst words = [\"invoice\", \"bug\", \"login\", \"deploy\"];\nexport function search() {\n  const q = words[Math.floor(Math.random() * words.length)];\n  check(http.get(`${__ENV.URL}/api/search?q=${q}`), { ok: (r) => r.status === 200 });\n}\nexport function login() {\n  http.post(`${__ENV.URL}/api/login`, JSON.stringify({ email: `user${__VU}@test.dev`, password: __ENV.PW }),\n            { headers: { \"Content-Type\": \"application/json\" } });\n}\n```\n\nWhat I explain:\n- **Requests per second, not number of users:** otherwise the test slows down along with the server and hides the problem.\n- **Login separately and less:** checking a password takes 100 ms of CPU on purpose. 50 per second would fill 5 cores.\n- Fill the database with a million rows first, and use different search words, or you only test the cache.\n- Raise it until it breaks: *what* gave way first?\n\nNever run it against production or somebody else's service without permission."
+        }
       ],
       "redFlags": [
         "Claiming scale the project never had",
@@ -600,8 +651,14 @@
         "Cost and latency per query"
       ],
       "followUps": [
-        "How did you know the eval set represented real user questions?",
-        "What happens when a source document is deleted?"
+        {
+          "question": "How did you know the eval set represented real user questions?",
+          "answer": "**By taking them from users, not inventing them. And by comparing regularly whether it still fits.**\n\n*Example to adapt:*\n> \"The first version had 40 questions which I wrote myself. 90% right, and real users were still dissatisfied. I'd asked as someone who knows the documents. Real ones write 'vacation half day how??'.\n>\n> So I took 150 from the logs, at random but by group: frequent topics, rare ones, different languages, and those rated badly. I removed names. 20 of them have no answer in the documents; there 'not found' is right. The result fell to 71%. This was the more honest number, and fitted the feedback.\n>\n> Every month I exchange 15. And I compare: is the success rate in the test similar to thumbs up in reality? If they drift apart, the set is out of date.\"\n\nIf you had no real users:\n> \"I asked five people to ask questions *without* seeing the documents. It's no substitute, but better than my own.\"\n\nThat admission makes everything else more believable."
+        },
+        {
+          "question": "What happens when a source document is deleted?",
+          "answer": "**It has to disappear everywhere, quickly, and I have to be able to prove it.**\n\n*Example to adapt:*\n> \"A webhook puts a job into the queue. It deletes all chunks with this `document_id` from the index, plus the extracted text, the summary and the saved answers that cite it. That takes about a minute. As webhooks get lost, a job compares the list of sources with the index every night.\n>\n> When answering, I check for the top results whether the document still exists and whether this user may see it. This closes the minute in between.\n>\n> Old conversations that quote from it stay, but the link says 'no longer available'.\"\n\nTypical follow-up traps:\n- **Changed** documents: old chunks have to go too, not just new ones be added.\n- Rights withdrawn is the same as deleted, for this one user.\n- The semantic cache is what people forget.\n- Backups: expire after 30 days.\n\nIf your project didn't do that: \"It deleted only in the index. The cache kept it for up to an hour. That's a gap I'd close first.\""
+        }
       ],
       "redFlags": [
         "'It worked well in my testing' with no eval set",
@@ -637,7 +694,10 @@
         "Prepared for likely challenges"
       ],
       "followUps": [
-        "Name a decision in this project you now think was wrong."
+        {
+          "question": "Name a decision in this project you now think was wrong.",
+          "answer": "**A real one, with how you noticed, and without calling yourself stupid.**\n\n*Example to adapt:*\n> \"GraphQL. I wanted the flexibility, but there was only one client: our own website. In return, I got additional work for caching, for rights on every field, and for queries that were too deep. I noticed it when I spent two days on limiting the depth for a problem that REST wouldn't have had.\n>\n> At the time, my reason was 'perhaps there'll be a mobile app'. There wasn't one. Today I'd take simple REST endpoints, and only change if a second client with really different needs appears. I didn't rebuild it, as it works and the rebuild would bring users nothing.\"\n\nWhy this is strong: a clear cause (**built for an imagined future**), a moment at which you noticed, and a sober decision on whether repairing is worth it.\n\nChoose something with consequences, not trifles (\"I'd name the folder differently\"). And not something so basic that they doubt everything else, such as \"I had no tests at all\"."
+        }
       ],
       "redFlags": [
         "Getting defensive or dismissive",
@@ -684,7 +744,10 @@
         "Measures savings and states risk"
       ],
       "followUps": [
-        "Finance says AI costs grew 4× last quarter while users grew 1.5×. Where do you look first?"
+        {
+          "question": "Finance says AI costs grew 4× last quarter while users grew 1.5×. Where do you look first?",
+          "answer": "**At the usage per user: it has doubled or more. So: what makes each user more expensive?**\n\n4 ÷ 1.5 = about **2.7 times** per user.\n\nIn this order:\n1. **Split by function:** which one grew? Usually it's one, not all. This needs a label on each call.\n2. **More calls, or larger ones?** Requests per user × tokens per request × price. Look at each.\n3. Typical finds:\n   - Long conversations in which the *whole* history is sent along each time.\n   - An agent that needs 12 steps rather than 4, or goes round in circles.\n   - Repetitions because of errors or time limits.\n   - A change of model, or \"thinking\" that was switched on.\n   - The prompt cache no longer works since a certain deploy.\n   - 10 users who cause 60%, possibly by script.\n4. Put the curve beside the list of deploys: does it rise gradually or jump on one day?\n\n*Then the plan:* stop the largest one this week, a limit per user and an alarm at +20% per week.\n\nAnd ask: did the use also bring something? If it's a new function customers pay for, it isn't a problem."
+        }
       ],
       "redFlags": [
         "No idea what the system costs",
@@ -712,7 +775,10 @@
         "Organisational impact and outcomes"
       ],
       "followUps": [
-        "Which piece of debt did you decide never to pay off, and why?"
+        {
+          "question": "Which piece of debt did you decide never to pay off, and why?",
+          "answer": "**One that costs nothing as long as nobody touches it. And I can say what would change my mind.**\n\n*Example to adapt:*\n> \"The old PDF export. 800 lines without tests, written in 2019, nobody understands it completely. But: it's been running without a fault for four years, is changed once a year, and 30 customers use it. Rebuilding would cost three weeks and bring users nothing.\n>\n> What I did instead: one test that compares five example PDFs with the correct result, a comment at the top with the history, and a clear boundary, so that nothing else depends on its insides. That took a day.\n>\n> I'd rebuild it if we had to change it more than twice a quarter, or if its library got a security hole that nobody repairs.\"\n\nThe principle behind it: debt only costs interest **where you work**. So we look at which files are changed often *and* cause faults, and repair there.\n\nIt's a sign of experience not to want to tidy up everything, as long as you decided it deliberately and wrote it down."
+        }
       ],
       "redFlags": [
         "A purely technical story with no organisational context",

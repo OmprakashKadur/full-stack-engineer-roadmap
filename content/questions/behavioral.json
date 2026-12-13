@@ -19,7 +19,10 @@
         "Connects to this role"
       ],
       "followUps": [
-        "Why are you leaving your current role?"
+        {
+          "question": "Why are you leaving your current role?",
+          "answer": "**One or two sentences about what you're moving *towards*, then stop.** They're checking for drama, and whether you'd leave them for the same reason.\n\n*Example to adapt:*\n> \"I've learned a lot there, especially running a system with real customers. The product is stable now, and most of the work is maintenance. I'd like to build new things with AI in them, and that's what this team does.\"\n\nThe pattern: something good about the present + what's missing for your next step + why here.\n\nAvoid: complaining about your boss, salary as the first reason, \"I'm just looking around\".\n\nIf you were let go, say it briefly and calmly: \"My team was closed in March, 40 people. Since then I've…\" Nobody minds that. They mind if they find it out later."
+        }
       ],
       "redFlags": [
         "Life story from school",
@@ -69,8 +72,14 @@
         "Quantified impact"
       ],
       "followUps": [
-        "What would you do differently?",
-        "How did you communicate with non-engineers?"
+        {
+          "question": "What would you do differently?",
+          "answer": "**Name one thing in how you *worked*, and say that you've already changed it.** \"Nothing, really\" sounds as if you haven't learned from it; \"I'd have written no bug\" isn't an insight.\n\n*Example to adapt:*\n> \"I looked for the cause for 25 minutes while customers couldn't pay. Today I'd roll back after 5 minutes and look for the cause afterwards. I've since written that into our runbook: if a deploy was less than an hour ago, roll back first. In the next incident, we were back in 6 minutes.\"\n\nGood subjects: rolled back too late, asked for help too late, informed others too late, missing alarm, no test of the way back.\n\nWhat makes it convincing is the last sentence: proof that the change works."
+        },
+        {
+          "question": "How did you communicate with non-engineers?",
+          "answer": "**In their words: what's affected, what should they do, when's the next update? No technical detail unless asked.**\n\n*Example to adapt:*\n> \"After 10 minutes I wrote to support and sales: 'Since 14:05, about a third of card payments are failing. UPI works. Please ask customers to use UPI or try again after 15:00. Next message at 14:40.' At 14:40 I wrote, though there was nothing new: 'Still working on it, cause found, next one at 15:00.'\"\n\nWhy this is good:\n- The **effect** rather than the cause (\"connection pool exhausted\" helps nobody in support).\n- Something they can *do*.\n- A fixed time for the next one, and kept. Otherwise ten people ask you every five minutes.\n\nAfterwards, half a page for everybody: what happened, how many were affected, what we're changing. Say \"I don't know yet\" if that's how it is; a wrong forecast costs more trust."
+        }
       ],
       "redFlags": [
         "Blaming others",
@@ -113,7 +122,10 @@
         "Outcome"
       ],
       "followUps": [
-        "What if you'd been wrong?"
+        {
+          "question": "What if you'd been wrong?",
+          "answer": "**Then it was good that we tested it and not just argued. Say what you'd have done, without drama.**\n\n*Example to adapt:*\n> \"That could easily have happened; I was perhaps 70% sure. That's why I suggested a two-week trial with criteria we'd fixed beforehand. If microservices had done better, I'd have said so in the meeting and written the migration plan myself. It has happened the other way round, too: I was against a monorepo, we tried it, and after a month I was the one recommending it to others.\"\n\nThey want to see that you care about the *result*, not about being right.\n\nIt's best to have a real case in which you *were* wrong. With that, this question is the easiest one in the interview.\n\nDon't answer: \"but I was right\". And don't give in too much either: having a reasoned opinion that turned out to be wrong isn't a mistake."
+        }
       ],
       "redFlags": [
         "'I was right and they were wrong' framing",
@@ -169,7 +181,10 @@
         "Measured outcome"
       ],
       "followUps": [
-        "How did you decide what NOT to build?"
+        {
+          "question": "How did you decide what NOT to build?",
+          "answer": "**By the question: what's the smallest thing that shows us whether the idea works? Everything else goes on a list, visible to all.**\n\n*Example to adapt:*\n> \"The request was 'a dashboard for our sellers'. I asked five sellers what they do first thing in the morning. Four of them check which orders are late. So version 1 was only that: one list, no charts. I wrote down what's not included: export, comparisons, mobile view. Product agreed in writing. After three weeks, two of the eight omitted things had been asked for. The other six nobody missed.\"\n\nWhat's good about it:\n- The decision rests on *users*, not on what's easy.\n- It was **agreed**, not simply left out.\n- The number at the end shows it was right.\n\nAdd what would have changed your mind: \"if one customer couldn't have worked without export, it would have been in.\""
+        }
       ],
       "redFlags": [
         "Waiting for a PM to define everything"
@@ -203,7 +218,10 @@
         "Measured impact"
       ],
       "followUps": [
-        "How did you balance it with your assigned work?"
+        {
+          "question": "How did you balance it with your assigned work?",
+          "answer": "**Small, agreed with my lead, and after my own work. I'd show that nothing was neglected.**\n\n*Example to adapt:*\n> \"I first noted for a week how much time the slow tests cost: 40 minutes per person per day. I showed my lead and asked for two Friday afternoons. My sprint work was finished in both weeks. When it turned out to need more, I didn't simply carry on, but suggested it as a normal task with the numbers. That was then planned for.\"\n\nWhat they want to hear:\n- You can tell \"useful\" from \"interesting\".\n- You **ask**, and don't disappear for two weeks into your own project.\n- You know when a side matter should become an official one.\n\nAvoid \"I did it at weekends\": it sounds diligent, but also as if you can't set priorities, and as if it wasn't important enough for anyone to make time."
+        }
       ],
       "redFlags": [
         "Hero story that ignored team priorities"
@@ -244,7 +262,10 @@
         "Paid back tech debt"
       ],
       "followUps": [
-        "Have you ever pushed back on a deadline?"
+        {
+          "question": "Have you ever pushed back on a deadline?",
+          "answer": "**Yes: with a reason, a number and a suggestion. Not simply \"that's too little time\".**\n\n*Example to adapt:*\n> \"We were supposed to launch payments in three weeks. I broke it down: five weeks, two of those for the tests with the bank, which we can't speed up. I went to the product manager on the same day, not in week three, with two options: in three weeks with card payments only, or in five weeks with everything. They chose the first. We delivered on time, and the rest followed two weeks later.\"\n\nThe pattern: **early** + **what exactly takes the time** + **what's possible by the date** + they decide.\n\nAlso mention if you gave in and it was right: \"Once there was a trade fair whose date couldn't be moved. We left out the settings page and wrote down what we had to catch up on.\"\n\nWarning signs for interviewers: always saying yes and then being late, or always saying no."
+        }
       ],
       "redFlags": [
         "Silently cutting tests"
@@ -276,7 +297,10 @@
         "Two-way fit"
       ],
       "followUps": [
-        "What do you know about our competitors?"
+        {
+          "question": "What do you know about our competitors?",
+          "answer": "**One or two names, and what *differentiates* them, in a friendly tone. This takes 20 minutes of preparation.**\n\n*Example to adapt:*\n> \"I'd mainly see A and B. A is strong with large companies, but takes weeks to set up. B is cheap and simple, but stops at about 50 users. You seem to be in between: I had your free version running in ten minutes. What I couldn't tell from outside: do you see AI as a feature or as a reason to switch?\"\n\nHow to prepare:\n- Try the product and one competitor yourself.\n- Read reviews (G2, app stores): what do people complain about?\n- Have **one** question you're really interested in.\n\nDon't run down competitors: perhaps the interviewer used to work there. And don't pretend to have insider knowledge. \"That's my impression from outside, is it right?\" is a strong sentence.\n\nIf you know nothing, say so, and what you do know about their customers."
+        }
       ],
       "redFlags": [
         "Generic answer that fits any company"
@@ -332,7 +356,10 @@
         "Lasting outcome"
       ],
       "followUps": [
-        "How do you give difficult feedback?"
+        {
+          "question": "How do you give difficult feedback?",
+          "answer": "**Soon, in private, about something specific, and with an offer. About the behaviour, not the person.**\n\n*Example to adapt:*\n> \"A colleague's reviews often just said 'wrong' or 'why??'. Two new people no longer dared to ask. I talked to them alone the same week: 'In Tuesday's review you wrote *why??*. Ravi then spent two hours trying to guess what you meant. I know you want good code. Could you add a sentence on what you'd expect?' They were surprised, and hadn't meant it like that. We agreed on a small rule: every comment with a suggestion. Two weeks later, Ravi told me that he liked being reviewed by them.\"\n\nThe pattern: **situation → what I saw → effect → question or request**. Then listen: perhaps there's a reason you don't know about.\n\nAvoid the \"sandwich\" (praise, criticism, praise): the point gets lost. And don't save things up for the yearly review."
+        }
       ],
       "redFlags": [
         "Taking over the task"
@@ -372,7 +399,10 @@
         "Not a core requirement of the role"
       ],
       "followUps": [
-        "What feedback have you received most often?"
+        {
+          "question": "What feedback have you received most often?",
+          "answer": "**Say something that *others* have really told you, and what you've done since. It should fit your answer about your weakness.**\n\n*Example to adapt:*\n> \"Twice I heard that I disappear: I work on a problem for three days, and nobody knows where I am. That was fair. Since then, I write two lines in the channel every day: what's done, what's blocking me. In the last review, my lead mentioned this as improved. I still notice that I forget it when I'm deep into something, so I've set a reminder.\"\n\nWhat makes it believable:\n- A real quote or a real occasion.\n- A **habit** you've changed, not \"I try to be more careful\".\n- You admit that it isn't completely solved.\n\nAlso have one *positive* that you hear often: \"people say that I explain things clearly\". Some ask precisely for that.\n\nAvoid disguised praise: \"I'm told I work too much.\""
+        }
       ],
       "redFlags": [
         "Humble-brag weakness",
@@ -413,7 +443,10 @@
         "Consistent story"
       ],
       "followUps": [
-        "What would make you stay?"
+        {
+          "question": "What would make you stay?",
+          "answer": "**Be honest and calm: name what's missing, and show that you've tried to change it.**\n\n*Example to adapt:*\n> \"If I could work on products with AI there. I suggested it twice and built a small prototype. They liked it, but for the next two years the focus is on stability, and I understand that. So it isn't about money or people. It's that the next step isn't available there.\"\n\nWhy they ask: would you accept a counter-offer from your employer? Are you only here to get a better salary?\n\nSo make clear that the reason **can't be solved by more money**. If money *is* one reason, say it second: \"and my pay is below the market, but that alone wouldn't be a reason.\"\n\nIf you've really decided, say so: \"I've thought about it for half a year. Nothing realistic would change it.\" It's calming for a company that's been turned down at the last moment before."
+        }
       ],
       "redFlags": [
         "Badmouthing your manager or company",
@@ -462,7 +495,10 @@
         "Honest about IC vs manager"
       ],
       "followUps": [
-        "What skills do you need to get there?"
+        {
+          "question": "What skills do you need to get there?",
+          "answer": "**Two or three concrete things, and for each, what you're already doing.** Otherwise the plan remains a wish.\n\n*Example to adapt:*\n> \"I'd like to be the person who designs systems for a whole team. For this I'm missing two things. First, experience with really large data: we have a thousand requests a minute, you have a hundred times that. That's one reason I'm here. Second, bringing people along: so I've led our design reviews for half a year and look after a junior colleague. What I'm doing on my own: I read one post-mortem a week and write down what I'd have done.\"\n\nThe pattern: goal → gap → **how this job helps to close it** → what's already in progress.\n\nIt shows that you know yourself, and it answers \"why here?\" at the same time.\n\nAvoid a list of ten technologies, or \"I'd need a course for that\"."
+        }
       ],
       "redFlags": [
         "'Running my own startup'",
@@ -497,7 +533,10 @@
         "Shared knowledge"
       ],
       "followUps": [
-        "How do you decide when you know enough to start building?"
+        {
+          "question": "How do you decide when you know enough to start building?",
+          "answer": "**When I can build the smallest thing that touches the greatest risk. Not when I've read everything.**\n\n*Example to adapt:*\n> \"I give myself one day: the official introduction, then one example that runs. After that I write down three questions that could sink the project. With Kafka it was: what happens when a consumer crashes? I built exactly that in two hours and pulled the plug. After that I knew enough to begin, and where I needed help. I had a colleague with experience look at the design for 30 minutes, which saved me a wrong choice of key.\"\n\nGood signs that you can start:\n- You can explain it to a colleague in two minutes.\n- You know how it *fails*, not only how it works.\n- You know what you **don't** know yet.\n\nAnd separate: decisions that are easily changed → start. Those that are hard to undo (data model, choice of provider) → a day longer."
+        }
       ],
       "redFlags": [
         "Vague 'I'm a fast learner' with no method"
@@ -539,7 +578,10 @@
         "Followed up"
       ],
       "followUps": [
-        "Tell me about feedback you disagreed with"
+        {
+          "question": "Tell me about feedback you disagreed with",
+          "answer": "**Show that you took it seriously, checked it, and then decided. Not that you gave in or were offended.**\n\n*Example to adapt:*\n> \"My lead told me I ask too many questions in planning, and it slows the team down. I disagreed at first, so I asked for two examples. I looked at them: one question had really prevented a mistake. The other three were things I could have cleared up beforehand. So it was half right. Since then I read the plan the day before and only bring what concerns everybody. I told my lead that too, including that I'd go on asking about risks. They thought that was fine.\"\n\nWhat counts:\n- You ask for **examples** instead of defending yourself.\n- You find the part that's true.\n- You say openly what you *don't* accept, with a reason.\n\nAvoid a story in which the other person was simply wrong and you turn out to be the winner."
+        }
       ],
       "redFlags": [
         "Feedback that was secretly a compliment",
@@ -588,7 +630,10 @@
         "Creative unblocking"
       ],
       "followUps": [
-        "What if your manager disagrees with your prioritisation?"
+        {
+          "question": "What if your manager disagrees with your prioritisation?",
+          "answer": "**First understand why, then say my view once clearly, then do what's decided.** My manager often knows something that I don't.\n\n*Example to adapt:*\n> \"I wanted to repair the payment errors first, my manager wanted the report for a customer. I asked: 'What happens if the report comes on Friday instead of Wednesday?' The contract was being signed on Thursday. I hadn't known. Then I said: 'Okay, report first. The payment fault costs us about 40 orders a day. Can Asha do a temporary fix in the meantime?' That's how we did it.\"\n\nThe pattern: question → share my information (with a number) → suggest a solution for **both** → carry it out.\n\nThe final word is theirs, and that's fine. I write down briefly what we decided and what's waiting because of it, so that nobody is surprised later.\n\nI'd only go further if it's about safety, customers' data or the law."
+        }
       ],
       "redFlags": [
         "Saying yes to everything and working nights",
@@ -644,7 +689,10 @@
         "Relationship improved"
       ],
       "followUps": [
-        "What if they hadn't changed?"
+        {
+          "question": "What if they hadn't changed?",
+          "answer": "**Then I'd have looked after the result in another way, and asked for help openly. Not gone behind their back.**\n\n*Example to adapt:*\n> \"I'd planned that beforehand. If the requirements had kept changing after two more weeks, I'd have said: 'I can't keep the date this way. I'd like to look at it together with your lead and mine; shall we both go?' *Together* is important: telling tales alone would have destroyed the relationship.\n>\n> Until then I'd have protected the team: changes only once a week, each with a price in days. That works even if the other person never changes.\"\n\nThey want to hear:\n- You know that you can't change other people, only the process.\n- You escalate **late enough** to have tried yourself, and **early enough** that the project doesn't suffer.\n- You speak of the other person with respect.\n\nAvoid \"I'd have gone to the boss\" as the first step, or \"I'd just have put up with it\"."
+        }
       ],
       "redFlags": [
         "Portraying the other person as the villain"
@@ -693,7 +741,10 @@
         "Organisational outcome"
       ],
       "followUps": [
-        "Who opposed it, and how did you handle them?"
+        {
+          "question": "Who opposed it, and how did you handle them?",
+          "answer": "**Name their reason, and treat it as a good one. Usually there's a real worry behind resistance.**\n\n*Example to adapt:*\n> \"Our most experienced backend developer was against it. I had coffee with them instead of arguing in the meeting. They'd been through a similar change three years before: it was left half finished, and *they* had to maintain both versions. So it wasn't the technology. I changed the plan: one service completely, including deleting the old one, before the next begins. And I asked them to check the criteria for 'finished'. In the end, they presented it to the other team.\"\n\nThe pattern:\n1. Talk alone, and ask: \"What would have to be true for you to support it?\"\n2. Put their worry **into the plan**.\n3. Give them a genuine role.\n\nAnd be honest if somebody remained unconvinced: \"One person still thinks it's unnecessary. We agreed to look at the numbers after three months.\""
+        }
       ],
       "redFlags": [
         "'I convinced them because I was right'",
@@ -735,7 +786,10 @@
         "No blame"
       ],
       "followUps": [
-        "How do you decide when to cut losses vs keep going?"
+        {
+          "question": "How do you decide when to cut losses vs keep going?",
+          "answer": "**I decide by what's still ahead, not by what's been spent. And I set the point *beforehand*.**\n\n*Example to adapt:*\n> \"After that experience I do this: at the start of something uncertain, I write down 'if X isn't achieved by date Y, we stop'. When the time comes, I ask: 'If we started today, knowing what we know, would we choose this?' If not, we end it.\n>\n> With the document database I asked this question too late: in month two it was clear that we'd need joins. I'd hoped it would sort itself out. Four months were lost because I was attached to my own decision.\"\n\nSigns that it's time to stop: the same problem keeps returning in a new form; the remaining time doesn't get shorter; only the one who started it still believes in it.\n\nSigns to go on: the obstacles are *known* and get fewer.\n\nIt also helps to ask somebody who wasn't involved."
+        }
       ],
       "redFlags": [
         "A decision that was someone else's fault",
@@ -761,7 +815,10 @@
         "Path to the original goal"
       ],
       "followUps": [
-        "Have you ever been overruled? What did you do?"
+        {
+          "question": "Have you ever been overruled? What did you do?",
+          "answer": "**Yes. I explained my view once more in writing, then carried it out properly, and prepared for the risk.**\n\n*Example to adapt:*\n> \"I was against launching before the load test. The management decided: the date stands, as a partner was announcing it. I said: 'Understood. I'd like three safeguards: we start with 10% of users, there's a switch for turning it off, and I'm here on launch evening.' That was approved. At 30% it became slow, we turned it back to 10%, repaired it and went on the next day. I didn't say 'I told you so', because the date really had been important: the partner brought 2,000 customers.\"\n\nWhat counts: you go along **without sabotage or sulking**, and you help make the decision a success.\n\nSay where your limit is, too: \"With customers' data or safety, I'd not go along, but take it one level higher.\""
+        }
       ],
       "redFlags": [
         "Saying no without an alternative",
@@ -789,7 +846,10 @@
         "Timed practice"
       ],
       "followUps": [
-        "Which of your stories covers 'Dive Deep', and what data did you look at?"
+        {
+          "question": "Which of your stories covers 'Dive Deep', and what data did you look at?",
+          "answer": "**Choose the story in which *you* looked at raw data and found something that the summary had hidden. Then tell it with numbers.**\n\n*Example to adapt:*\n> \"Our average response time was fine: 180 ms. But support had 12 complaints about slowness. I took the logs of those 12 customers: all of them had more than 5,000 products. For them it was 9 seconds. They were only 2% of the customers, so they disappeared in the average, but brought 30% of the revenue. I looked at the query plan: an index was missing that only matters with many products. After the change it was 300 ms. Since then our dashboard shows the slowest 1% and the ten largest customers separately.\"\n\nWhat *they* listen for: which data exactly? What did you expect, and what surprised you? How did you make sure that it's the cause and not a coincidence?\n\nMake a small table beforehand: 8 stories down the side, the principles across the top. Each story should fit 2 or 3 of them, and each principle should have 2 stories."
+        }
       ],
       "redFlags": [
         "Hypothetical answers ('I would…') instead of real examples",
@@ -824,7 +884,10 @@
         "Concrete change in behaviour"
       ],
       "followUps": [
-        "How do you estimate work now?"
+        {
+          "question": "How do you estimate work now?",
+          "answer": "**Break it down, give a range, and say it as soon as it changes.**\n\n*Example to adapt:*\n> \"I divide the work until no part takes longer than two days. What I can't divide, I don't understand yet, so I look at it for half a day first. Then I give a range: 'probably 8 days, up to 13 if the partner's interface behaves differently from what's documented'. I also compare with the past: our last three integrations took 11, 9 and 16 days.\n>\n> At a third of the time, I check: am I at a third of the work? If not, I say so *then*. In the past I only said it in the last week.\"\n\nAlso included: tests, review, deployment, meetings. Pure programming is often only half.\n\nInterviewers like an honest number: \"I'm usually about 20% too optimistic, so I allow for it.\"\n\nAvoid \"I just double everything\": it shows that you don't know where the uncertainty is."
+        }
       ],
       "redFlags": [
         "Blaming others or 'the requirements'",
@@ -874,7 +937,10 @@
         "Self-awareness about asking too late"
       ],
       "followUps": [
-        "What do you do when the person you asked doesn't know either?"
+        {
+          "question": "What do you do when the person you asked doesn't know either?",
+          "answer": "**Go on searching together, then ask more specifically or somewhere else. And keep others informed about the delay.**\n\n*Example to adapt:*\n> \"I asked our database expert, and they didn't know either. But we ruled out three things together in 15 minutes. I then made the smallest example that shows the fault, 20 lines. While doing that, I saw it only happens with a certain driver version. I opened an issue with the example there, and had an answer the next day. Meanwhile I used a workaround, and told my lead: 'Solution open, workaround runs, costs us 200 ms.'\"\n\nSteps in this order:\n1. Who else? Whoever last changed the code (`git blame`).\n2. Build a minimal example: solves half of all cases by itself.\n3. Ask in the project's forum or the provider's support, with that example.\n4. Is there a way **around** it?\n\nAfterwards write down the solution, so the next person finds it."
+        }
       ],
       "redFlags": [
         "Never asking for help on principle",
@@ -902,7 +968,10 @@
         "Uses answers to evaluate fit"
       ],
       "followUps": [
-        "What would make you decline an offer from us?"
+        {
+          "question": "What would make you decline an offer from us?",
+          "answer": "**Two or three honest points that concern the *work*, said in a friendly way. It shows that you choose too.**\n\n*Example to adapt:*\n> \"Two things would make me think. If I couldn't talk to users: I've seen how much gets built for nothing then. And if quality only came up after something had gone wrong. From what I've heard today, neither seems to be the case here, but I'd like to ask: when did somebody from engineering last talk to a customer?\"\n\nSuitable: no contact with users, permanent overtime as the normal case, no tests or reviews, a role that's different from what was discussed.\n\nBe careful with: salary (say it in the conversation about the offer), home office (if it really is a condition, then earlier: to the recruiter).\n\nNot: \"nothing, I'd take anything\". It weakens your position, also in negotiations.\n\nAsking it as a *question* at the end turns it into a conversation."
+        }
       ],
       "redFlags": [
         "No questions at all",
@@ -946,7 +1015,10 @@
         "Honest limitations"
       ],
       "followUps": [
-        "What would you not use AI for in our codebase?"
+        {
+          "question": "What would you not use AI for in our codebase?",
+          "answer": "**Where mistakes are expensive and hard to notice, and where our data would leave the house without permission.**\n\n*Example to adapt:*\n> \"I wouldn't use it without a close look for three things. First, rights and payments: the code often looks right and forgets one case. There I write the tests myself, before. Second, secrets and customers' data don't go into a tool that isn't approved. Third, deleting or migrating in production: it may suggest the command, I run it, first on a copy.\n>\n> I do use it gladly for tests, for code I don't know, for conversions, for the first draft. And I'd first ask what your rules are.\"\n\nThey want to see judgement: neither \"never\" nor \"for everything\".\n\nA good rule to mention: **I only hand in what I can explain line by line.** If I can't, then I haven't finished."
+        }
       ],
       "redFlags": [
         "'I use ChatGPT for everything' with no measurement",
@@ -982,7 +1054,10 @@
         "Calibrated trust in tools"
       ],
       "followUps": [
-        "How do you review a 500-line AI-generated pull request from a teammate?"
+        {
+          "question": "How do you review a 500-line AI-generated pull request from a teammate?",
+          "answer": "**Not line by line from the top. First: does it solve the right problem, and can it be smaller?**\n\n*Example to adapt:*\n> 1. I ask for the purpose and how it was tested, if that isn't written there.\n> 2. **Too large?** \"Could you split this into three?\" 500 lines can't be checked properly.\n> 3. First the **tests:** do they check behaviour, or only that the code does what it does?\n> 4. Then the dangerous places: rights, money, deleting, errors that are swallowed, several users at once.\n> 5. Typical for AI: functions that don't exist, rebuilding something we already have, unnecessary layers, comments that don't fit.\n> 6. I ask: \"Why this way?\" If they can't explain it, we sit down together.\n\nThe person who hands it in is responsible, whoever typed it. I'd say this kindly, and about the team's rule rather than the person.\n\nAs numbers: above 400 lines, reviewers find noticeably less. So a size limit for pull requests helps more than stricter reviewing."
+        }
       ],
       "redFlags": [
         "Blaming the tool",
@@ -1025,7 +1100,10 @@
         "Lasting detection improvement"
       ],
       "followUps": [
-        "What would you have done if you couldn't reproduce it?"
+        {
+          "question": "What would you have done if you couldn't reproduce it?",
+          "answer": "**Collect evidence where it happens, instead of guessing. And limit the damage meanwhile.**\n\n*Example to adapt:*\n> \"I'd have prepared for the next time. Additional log entries at exactly the two places I suspected, with the customer ID and the state before and after. An alarm as soon as it occurs, so I can look within minutes. I'd have compared the affected with the unaffected: what do they have in common? Same version, region, time?\n>\n> Meanwhile a safeguard: a check that detects the wrong state and repairs it, with a count of how often. And I'd have told support what to do if a customer calls.\"\n\nWhat they want to see: a plan for *more information*, no random changes (\"I'd try a restart\").\n\nAlso good: \"I'd have set a limit: after three days without a new trace, I'd ask someone else to look at it, as by then I only see what I expect.\""
+        }
       ],
       "redFlags": [
         "A story where the cause was guessed and never confirmed",
@@ -1067,7 +1145,10 @@
         "Reflection on outcome"
       ],
       "followUps": [
-        "When would you escalate instead of committing?"
+        {
+          "question": "When would you escalate instead of committing?",
+          "answer": "**When going along would harm people or break a rule, not just because I find it worse.**\n\n*Example to adapt:*\n> \"There are three cases for me: customers' data or safety is in danger; it's illegal or against a contract; or the one deciding lacks a piece of information that changes everything, and I can't get through to them.\n>\n> Otherwise: say it clearly once, then commit. Even if I'd do it differently. Most decisions can be corrected, and a team that argues for weeks loses more.\n>\n> When I escalate, I say so first: 'I think this is so risky that I'd like to bring in our security lead. Would you come along?' Never behind anyone's back.\"\n\nThe measure behind it: **can it be undone?** If so, go along and look at the numbers later. If not, argue longer.\n\nA short real case makes it strong, even one in which you *didn't* escalate and were right not to."
+        }
       ],
       "redFlags": [
         "Complying silently, then complaining",
@@ -1123,7 +1204,10 @@
         "Outcome and improvements for next time"
       ],
       "followUps": [
-        "Tell me about a time you moved too fast."
+        {
+          "question": "Tell me about a time you moved too fast.",
+          "answer": "**Name a real mistake, its consequence, and the rule you've followed since. Short, without excuses.**\n\n*Example to adapt:*\n> \"I wanted to speed up a page, and put a cache in front on a Friday, without asking anybody. I'd overlooked that the page shows customer-specific prices. For 20 minutes, some saw the prices of others. I noticed it myself, switched it off, and informed my lead and the sales team straight away. We called three customers.\n>\n> Since then: anything that touches customer data or prices isn't done quickly, however small it looks. I ask two questions first: 'Who sees what?' and 'How do I undo it?'\"\n\nWhat makes it good:\n- It's really a mistake, not \"I was too committed\".\n- You **reported it yourself**.\n- The rule is specific and sensible: not \"I'm always careful now\", but *where* speed is fine and where it isn't."
+        }
       ],
       "redFlags": [
         "Waiting for perfect data while impact grows",
@@ -1151,7 +1235,10 @@
         "Quantified outcomes and reflection"
       ],
       "followUps": [
-        "What did you do when a teammate's part fell behind?"
+        {
+          "question": "What did you do when a teammate's part fell behind?",
+          "answer": "**Asked early, without reproach, then changed the plan. A delay is a matter for the project, not for that person.**\n\n*Example to adapt:*\n> \"In week three I saw that Ben's part hadn't moved for four days. I asked him: 'What's blocking you?' The partner's interface worked differently from what was documented, and he'd wanted to solve it alone. We did three things: I made the call to the partner, as I knew someone there. We cut his part in two, and Asha took one. And I moved the piece that depended on it to the back. We lost two days instead of two weeks.\n>\n> What I changed: since then we ask 'what's uncertain?' at every short meeting, and not just 'what's finished?'\"\n\nThey're checking: do you notice it in time, do you *help*, do you stay fair? Avoid \"I did it myself at the weekend\": that's no leadership, and the other person learns nothing.\n\nIf it went on being a problem, I'd talk about it openly with them first, then with their lead."
+        }
       ],
       "redFlags": [
         "Describing only coding work in a leadership story",
@@ -1201,7 +1288,10 @@
         "Measured outcome"
       ],
       "followUps": [
-        "Tell me about a time simplifying turned out to be a mistake."
+        {
+          "question": "Tell me about a time simplifying turned out to be a mistake.",
+          "answer": "**A case in which something left out was really needed, how you noticed, and what you check today.**\n\n*Example to adapt:*\n> \"I left out the change history in our admin tool: 'nobody needs that'. Two months later a price was wrong, and nobody could say who'd changed it or when. Finance lost a day. Adding it later took a week instead of two days at the beginning, and the first two months are missing for ever.\n>\n> What I learned: functions can be added later. **Data that you didn't record can't.** So today I ask about everything I leave out: 'Can we add this later without a loss?' If not, it stays in, at least in its simplest form.\"\n\nThis distinction is the valuable part. Other examples of the same kind: time zone not stored, no version in an interface, access rights left for later.\n\nAvoid drawing the conclusion \"so now I build everything in\"."
+        }
       ],
       "redFlags": [
         "Cutting scope silently",
@@ -1229,7 +1319,10 @@
         "Audience-tailored communication"
       ],
       "followUps": [
-        "How do you rebuild trust after a second slip on the same project?"
+        {
+          "question": "How do you rebuild trust after a second slip on the same project?",
+          "answer": "**With smaller promises that I keep, and with more openness than is comfortable. Not with a large new promise.**\n\n*Example to adapt:*\n> \"After the second delay, I said: 'This is the second time, and I understand if you don't believe the third date. So I'm doing it differently.' There were three things:\n>\n> 1. What was wrong with my planning: I'd estimated the partner's part without asking them.\n> 2. Instead of one date in six weeks, something to *see* each Friday, however small.\n> 3. One list with the risks, which they could open at any time.\n>\n> Four Fridays in a row we delivered what had been announced. In the fifth week, the customer said we needn't have the meeting every time any more.\"\n\nThe core: trust comes back through **kept small promises**, and takes longer than losing it.\n\nImportant: name *your* part without pushing it onto others, and don't make the third date too tight out of a guilty conscience."
+        }
       ],
       "redFlags": [
         "Hiding the problem until the deadline",
@@ -1261,8 +1354,14 @@
         "Measured outcome and lessons"
       ],
       "followUps": [
-        "One team refused to adopt it. What did you do?",
-        "How did you decide this was worth your time over other work?"
+        {
+          "question": "One team refused to adopt it. What did you do?",
+          "answer": "**I asked why, and the reason was good. So I changed the solution, not only my arguments.**\n\n*Example to adapt:*\n> \"Four of five teams had switched. The payments team refused. I spent half a day with them: their service has to answer in 20 ms, and our library added 8. They were right. We made the slow part optional, they measured it themselves, 1 ms. Then they joined in.\n>\n> If that hadn't been possible, I'd have agreed an exception: they keep their own way, but send the same metrics so that everybody sees the same thing. With a date to look at it again.\"\n\nIt shows: an exception isn't a defeat as long as the *goal* is reached (here: visible errors everywhere).\n\nOnly if it's a matter of safety or law would I have said: \"this has to be, let's talk about when and with what help\", and brought in the two leads."
+        },
+        {
+          "question": "How did you decide this was worth your time over other work?",
+          "answer": "**I compared what it costs every week with what the solution costs, and asked what would be left undone.**\n\n*Example to adapt:*\n> \"I counted: in three months, 11 incidents in which teams searched for each other's errors, on average 4 hours for 3 people. That's about 130 hours a quarter. My estimate was 6 weeks of work for me, so it pays off after about two quarters, not counting the customers who were affected.\n>\n> Then I went to my lead: 'If I do this, the new search will come six weeks later. I think this is worth more; do you agree?' They did. If not, I'd have done a smaller version: just the two worst services.\"\n\nWhat counts:\n- A **number**, even if it's rough.\n- You name the price: what you *don't* do instead.\n- Somebody else agreed to it.\n\nAlso a good sign: you've turned something down for the same reason. Have an example ready."
+        }
       ],
       "redFlags": [
         "Mandating the change through a manager with no persuasion",
@@ -1299,7 +1398,10 @@
         "Grew other people's scope"
       ],
       "followUps": [
-        "Tell me about someone you mentored who didn't improve. What did you learn?"
+        {
+          "question": "Tell me about someone you mentored who didn't improve. What did you learn?",
+          "answer": "**Be honest about your own part, and about the end, even if it wasn't happy.**\n\n*Example to adapt:*\n> \"I looked after a colleague whose code kept coming back with the same problems. For two months I explained more and more, longer and longer. Nothing changed. Only then did I ask: 'What's hard about it for you?' It turned out that they didn't understand the purpose of the system, and were guessing. I'd been correcting details rather than explaining the whole.\n>\n> It then got better, but not enough for that role. We talked openly with the lead, and they moved to a team with testing, where they're good today.\n>\n> What I learned: ask after *two weeks*, not after two months. Agree a goal that both can check. And not every gap can be closed by mentoring.\"\n\nAvoid \"they weren't motivated\". The question is about *you*: what did you overlook, what do you do differently?"
+        }
       ],
       "redFlags": [
         "Mentoring described only as answering questions",
@@ -1342,7 +1444,10 @@
         "Kill criteria on future projects"
       ],
       "followUps": [
-        "What if leadership had disagreed and kept the project going?"
+        {
+          "question": "What if leadership had disagreed and kept the project going?",
+          "answer": "**Then I'd have helped to make it a success, with a point at which we'd look at it again.**\n\n*Example to adapt:*\n> \"I'd have asked: 'What do you see that I don't?' Perhaps there's a contract, or a promise to an investor. Then I'd have suggested: 'Good, we go on. Can we agree that we stop if fewer than 200 customers use it by the end of June?' So we'd have a decision in advance, when nobody is annoyed.\n>\n> And I'd have put real effort into it. I wouldn't secretly hope to be right: the team notices that, and then it's certain to fail.\"\n\nThe important points:\n- **Curiosity** before contradiction.\n- A measurable criterion with a date.\n- Full commitment afterwards.\n\nIf you don't believe in it at all and it goes on for a long time, it's honest to ask for a change to something else, rather than go on half-heartedly."
+        }
       ],
       "redFlags": [
         "Blaming others for the project failing",
@@ -1369,7 +1474,10 @@
         "Prevented outcome with evidence"
       ],
       "followUps": [
-        "What risk did you flag that turned out not to matter?"
+        {
+          "question": "What risk did you flag that turned out not to matter?",
+          "answer": "**Everyone who looks for risks is sometimes wrong. Show that you noticed it and adjusted your judgement.**\n\n*Example to adapt:*\n> \"I warned that our database wouldn't cope with the growth, and wanted to split it up. We spent three weeks preparing for that. Then growth was slower than planned, and a larger machine was enough for two years. The work was partly wasted.\n>\n> My mistake was: I'd calculated *when* it would be full, but assumed the sales plan, which is always optimistic. Today I calculate with the actual growth of the last six months, and name a trigger: 'at 60% fill level we start, that gives us four months.' So the preparation costs half a day, not three weeks.\"\n\nThat's the core: **watch a risk with a trigger instead of solving it at once.** It shows maturity.\n\nAlso say that it wasn't useless to raise it: the conversation was right, only the size of the reaction wasn't."
+        }
       ],
       "redFlags": [
         "Raising alarms without a plan or numbers",
