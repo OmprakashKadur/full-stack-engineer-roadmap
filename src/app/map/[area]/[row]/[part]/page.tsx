@@ -159,28 +159,38 @@ function Chapters({ rows, row, part }: { rows: RowLesson[]; row: string; part: s
   // Not Map.groupBy: it needs Node 21, and Next.js still allows Node 20.
   const chapters = new Map<RowLesson["topic"], RowLesson[]>();
   for (const r of rows) chapters.set(r.topic, [...(chapters.get(r.topic) ?? []), r]);
-  return [...chapters].map(([topic, inTopic]) => (
+  // Three levels, each drawn differently: a boxed chapter, its numbered topics, then indented sub-topics.
+  return [...chapters].map(([topic, inTopic], c) => (
     // Keyed on the page too, so the chapter being read opens after a move to it.
-    <details key={`${topic.id} ${row}`} open={inTopic.some((r) => r.row === row)}>
-      <summary className="cursor-pointer py-1 font-display font-semibold">
-        <span className="mr-2">
-          <Dot concepts={inTopic.map((r) => r.concept.id)} />
+    <details key={`${topic.id} ${row}`} open={inTopic.some((r) => r.row === row)} className="group">
+      <summary className="flex cursor-pointer list-none items-center gap-2.5 rounded-lg border border-rule bg-sheet px-3 py-2 hover:border-ink [&::-webkit-details-marker]:hidden">
+        <Dot concepts={inTopic.map((r) => r.concept.id)} />
+        <span className="min-w-0 flex-1">
+          <span className="block text-[0.7rem] font-bold tracking-wider text-learn uppercase">Chapter {c + 1}</span>
+          <span className="block font-display leading-snug font-bold break-words">{topic.title}</span>
         </span>
-        {topic.title}
+        <span aria-hidden className="text-ink-soft transition-transform group-open:rotate-90">
+          ›
+        </span>
       </summary>
-      <ul className="mb-2 space-y-0.5 border-l border-rule pl-2 text-[0.95rem]">
-        {inTopic.map((r) => (
-          <li key={r.row}>
+      <ul className="mt-1 mb-3 divide-y divide-rule-soft text-[0.95rem]">
+        {inTopic.map((r, i) => (
+          <li key={r.row} className="py-1">
             <Link
               href={partHref(r.area, r.row, r.parts[0].slug)}
               prefetch={false}
-              className={`flex items-baseline gap-2 rounded px-2 py-0.5 break-words ${r.row === row ? "font-bold" : "text-ink-soft hover:text-ink"}`}
+              className={`flex items-baseline gap-2 rounded px-2 py-1 leading-snug break-words ${
+                r.row === row ? "bg-rule-soft font-bold" : "hover:bg-rule-soft"
+              }`}
             >
               <Dot concepts={[r.concept.id]} />
+              <span className="shrink-0 font-mono text-xs text-ink-soft">
+                {c + 1}.{i + 1}
+              </span>
               <span className="min-w-0">{r.concept.title}</span>
             </Link>
             {r.row === row ? (
-              <ul className="ml-2 space-y-0.5">
+              <ul className="mt-1.5 ml-3.5 space-y-0.5 border-l-2 border-learn/50 pl-3 text-sm">
                 {r.parts.map((p) => (
                   <li key={p.slug}>
                     <PartLink concept={r.concept.id} part={p.slug} href={partHref(r.area, r.row, p.slug)} title={p.title} current={p.slug === part} />
