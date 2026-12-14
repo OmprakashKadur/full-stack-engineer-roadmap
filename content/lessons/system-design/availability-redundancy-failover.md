@@ -1,0 +1,5 @@
+## Availability
+
+## Redundancy
+
+## Failover

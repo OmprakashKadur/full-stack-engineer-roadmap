@@ -52,6 +52,9 @@ export default async function GuidePage({ params }: PageProps<"/guides/[slug]">)
   return (
     <div className="grid gap-10 lg:grid-cols-[13rem_1fr]">
       <nav aria-label="Guides" className="space-y-5 lg:sticky lg:top-24 lg:self-start">
+        <Link href="/resources" className="block px-2 font-display font-semibold hover:underline">
+          Resources
+        </Link>
         {GUIDE_GROUPS.map((group) => (
           <div key={group}>
             <h2 className="mb-1.5 font-display font-semibold">{group}</h2>

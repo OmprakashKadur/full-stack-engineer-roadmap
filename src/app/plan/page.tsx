@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CASE_STUDIES, getDsaList, getProjects, getWeeklyPlan } from "@/lib/content";
+import { CASE_STUDIES, getDsaList, getProjects, getTracks, getWeeklyPlan } from "@/lib/content";
 import { WeekCheck, WeekDone } from "@/components/ProgressWidgets";
 
 export const metadata: Metadata = {
@@ -32,6 +32,25 @@ export default function PlanPage() {
           </ul>
         ) : null}
       </header>
+      <section className="space-y-4">
+        <h2 className="font-display text-2xl font-bold">Pick your track</h2>
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {getTracks().map((t) => (
+            <Link
+              key={t.id}
+              href={`/tracks/${t.id}`}
+              className="group block rounded-xl border border-rule bg-sheet p-5 hover:border-ink"
+            >
+              <h3 className="font-display text-xl font-semibold group-hover:underline">{t.title}</h3>
+              <p className="mt-2 text-[0.95rem] text-ink-soft">{t.summary}</p>
+              <p className="mt-3 text-sm">
+                {t.phases.length} phases, from {t.phases[0].title.toLowerCase()} to{" "}
+                {t.phases[t.phases.length - 1].title.toLowerCase()}
+              </p>
+            </Link>
+          ))}
+        </div>
+      </section>
       <ol className="space-y-3">
         {plan.weeks.map((w) => (
           <li key={w.week} className="grid gap-3 rounded-xl border border-rule bg-sheet p-5 md:grid-cols-[7rem_1fr]">

@@ -1,18 +1,17 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
-import { Atkinson_Hyperlegible, Bricolage_Grotesque, JetBrains_Mono } from "next/font/google";
+import { Atkinson_Hyperlegible, JetBrains_Mono } from "next/font/google";
 import { SiteNav } from "@/components/SiteNav";
 import { SiteSearch } from "@/components/SiteSearch";
 import { OfflineSupport } from "@/components/OfflineSupport";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
-const bricolage = Bricolage_Grotesque({ variable: "--font-bricolage", subsets: ["latin"] });
 const atkinson = Atkinson_Hyperlegible({ variable: "--font-atkinson", subsets: ["latin"], weight: ["400", "700"] });
 const jetbrains = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin"], preload: false });
 
 const DESCRIPTION =
-  "Roadmaps, question banks, timed builds and projects for full stack, GenAI/agentic, DevOps and forward deployed engineering interviews.";
+  "A skill map, roadmaps, question banks, timed builds and projects for full stack, GenAI/agentic, DevOps and forward deployed engineering interviews.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -27,15 +26,15 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f2f5f9" },
-    { media: "(prefers-color-scheme: dark)", color: "#0f1626" },
+    { media: "(prefers-color-scheme: light)", color: "#f7f1e6" },
+    { media: "(prefers-color-scheme: dark)", color: "#1a1714" },
   ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${bricolage.variable} ${atkinson.variable} ${jetbrains.variable} antialiased`}>
-      <body className="ruled min-h-dvh">
+    <html lang="en" className={`${atkinson.variable} ${jetbrains.variable} antialiased`}>
+      <body className="min-h-dvh">
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:m-2 focus:bg-sheet focus:p-2">
           Skip to content
         </a>

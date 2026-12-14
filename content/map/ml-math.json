@@ -1,0 +1,106 @@
+{
+  "id": "ml-math",
+  "topics": [
+    {
+      "id": "ml-math.linear-algebra",
+      "title": "Linear Algebra",
+      "resource": {
+        "title": "3Blue1Brown: Essence of linear algebra",
+        "url": "https://www.3blue1brown.com/lessons/vectors/"
+      },
+      "concepts": [
+        {
+          "id": "ml-math.linear-algebra.vectors-matrices-operations",
+          "title": "Vectors, matrices, operations"
+        },
+        {
+          "id": "ml-math.linear-algebra.dot-product-matrix-multiplication",
+          "title": "Dot product, matrix multiplication"
+        },
+        {
+          "id": "ml-math.linear-algebra.norms-distance-metrics",
+          "title": "Norms, distance metrics"
+        },
+        {
+          "id": "ml-math.linear-algebra.eigenvalues-eigenvectors-svd-conceptual",
+          "title": "Eigenvalues/eigenvectors, SVD (conceptual)"
+        }
+      ]
+    },
+    {
+      "id": "ml-math.calculus",
+      "title": "Calculus",
+      "resource": {
+        "title": "3Blue1Brown: Essence of calculus",
+        "url": "https://www.3blue1brown.com/lessons/essence-of-calculus/"
+      },
+      "concepts": [
+        {
+          "id": "ml-math.calculus.derivatives-partial-derivatives",
+          "title": "Derivatives, partial derivatives"
+        },
+        {
+          "id": "ml-math.calculus.chain-rule-for-backprop",
+          "title": "Chain rule (for backprop)"
+        },
+        {
+          "id": "ml-math.calculus.gradients-gradient-descent",
+          "title": "Gradients, gradient descent",
+          "links": {
+            "questions": [
+              "ml-004"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ml-math.probability-statistics",
+      "title": "Probability & Statistics",
+      "resource": {
+        "title": "OpenIntro Statistics",
+        "url": "https://www.openintro.org/book/os/"
+      },
+      "concepts": [
+        {
+          "id": "ml-math.probability-statistics.probability-rules-bayes-theorem",
+          "title": "Probability rules, Bayes' theorem"
+        },
+        {
+          "id": "ml-math.probability-statistics.distributions-normal-binomial-poisson-etc",
+          "title": "Distributions (normal, binomial, Poisson, etc.)"
+        },
+        {
+          "id": "ml-math.probability-statistics.mean-variance-standard-deviation",
+          "title": "Mean, variance, standard deviation"
+        },
+        {
+          "id": "ml-math.probability-statistics.hypothesis-testing-p-values-confidence-intervals",
+          "title": "Hypothesis testing, p-values, confidence intervals"
+        },
+        {
+          "id": "ml-math.probability-statistics.correlation-vs-causation",
+          "title": "Correlation vs causation"
+        },
+        {
+          "id": "ml-math.probability-statistics.maximum-likelihood-conceptual",
+          "title": "Maximum likelihood (conceptual)"
+        }
+      ]
+    },
+    {
+      "id": "ml-math.information-theory-light",
+      "title": "Information Theory (light)",
+      "resource": {
+        "title": "colah: Visual information theory",
+        "url": "https://colah.github.io/posts/2015-09-Visual-Information/"
+      },
+      "concepts": [
+        {
+          "id": "ml-math.information-theory-light.entropy-cross-entropy-kl-divergence",
+          "title": "Entropy, cross-entropy, KL divergence"
+        }
+      ]
+    }
+  ]
+}

@@ -119,3 +119,33 @@ export type DsaProblem = {
   idea: string;
 };
 export type DsaList = { title: string; lastReviewed: string; notes?: string; patterns: DsaPattern[]; problems: DsaProblem[] };
+
+/** The skill map in content/map: index.json lists the areas, <area id>.json holds each one's topics. */
+export type Concept = {
+  id: string;
+  title: string;
+  links?: { questions?: string[]; animations?: string[]; guides?: string[]; ladder?: string[] };
+};
+export type Topic = {
+  id: string;
+  title: string;
+  resource?: { title: string; url: string };
+  /** Replaces the area's roles for this topic. */
+  roles?: string[];
+  concepts: Concept[];
+};
+export type AreaMeta = { id: string; title: string; group: string; roles: string[]; section?: "build" };
+export type MapIndex = { version: number; groups: { id: string; title: string }[]; areas: AreaMeta[] };
+
+export type LadderStep = {
+  id: string;
+  title: string;
+  size: string;
+  fullStack: string;
+  fde: string;
+  build: string;
+  concepts: string[];
+  doneWhen: string;
+  /** Related lab ids from projects.json. */
+  labs: string[];
+};

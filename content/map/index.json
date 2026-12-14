@@ -1,0 +1,349 @@
+{
+  "version": 1,
+  "groups": [
+    {
+      "id": "cs",
+      "title": "CS fundamentals"
+    },
+    {
+      "id": "frontend",
+      "title": "Frontend"
+    },
+    {
+      "id": "backend",
+      "title": "Backend & APIs"
+    },
+    {
+      "id": "databases",
+      "title": "Databases"
+    },
+    {
+      "id": "security",
+      "title": "Security"
+    },
+    {
+      "id": "devops-cloud",
+      "title": "DevOps & cloud"
+    },
+    {
+      "id": "system-design",
+      "title": "System design"
+    },
+    {
+      "id": "ml",
+      "title": "ML & deep learning"
+    },
+    {
+      "id": "llm",
+      "title": "LLM & agents"
+    },
+    {
+      "id": "fde",
+      "title": "FDE"
+    },
+    {
+      "id": "product",
+      "title": "Product & business"
+    }
+  ],
+  "areas": [
+    {
+      "id": "cs-fundamentals",
+      "title": "Computer Science Fundamentals",
+      "group": "cs",
+      "roles": [
+        "full-stack",
+        "genai",
+        "devops",
+        "fde"
+      ]
+    },
+    {
+      "id": "web",
+      "title": "How the Internet & Web Work",
+      "group": "cs",
+      "roles": [
+        "full-stack",
+        "devops",
+        "fde"
+      ]
+    },
+    {
+      "id": "tooling",
+      "title": "Developer Tooling & Workflow",
+      "group": "cs",
+      "roles": [
+        "full-stack",
+        "genai",
+        "devops",
+        "fde"
+      ]
+    },
+    {
+      "id": "html",
+      "title": "HTML",
+      "group": "frontend",
+      "roles": [
+        "full-stack"
+      ]
+    },
+    {
+      "id": "css",
+      "title": "CSS",
+      "group": "frontend",
+      "roles": [
+        "full-stack"
+      ]
+    },
+    {
+      "id": "javascript",
+      "title": "JavaScript (Core → Advanced)",
+      "group": "frontend",
+      "roles": [
+        "full-stack",
+        "genai",
+        "fde"
+      ]
+    },
+    {
+      "id": "typescript",
+      "title": "TypeScript",
+      "group": "frontend",
+      "roles": [
+        "full-stack",
+        "genai",
+        "fde"
+      ]
+    },
+    {
+      "id": "frontend-frameworks",
+      "title": "Frontend Frameworks & Ecosystem",
+      "group": "frontend",
+      "roles": [
+        "full-stack"
+      ]
+    },
+    {
+      "id": "frontend-quality",
+      "title": "Frontend Performance, Accessibility & SEO",
+      "group": "frontend",
+      "roles": [
+        "full-stack"
+      ]
+    },
+    {
+      "id": "mobile",
+      "title": "Mobile & Cross-Platform",
+      "group": "frontend",
+      "roles": []
+    },
+    {
+      "id": "backend",
+      "title": "Backend Fundamentals",
+      "group": "backend",
+      "roles": [
+        "full-stack",
+        "genai",
+        "devops",
+        "fde"
+      ]
+    },
+    {
+      "id": "apis",
+      "title": "APIs",
+      "group": "backend",
+      "roles": [
+        "full-stack",
+        "genai",
+        "fde"
+      ]
+    },
+    {
+      "id": "auth",
+      "title": "Authentication & Authorization",
+      "group": "backend",
+      "roles": [
+        "full-stack",
+        "fde"
+      ]
+    },
+    {
+      "id": "sql",
+      "title": "Databases — Relational (SQL)",
+      "group": "databases",
+      "roles": [
+        "full-stack",
+        "genai",
+        "fde"
+      ]
+    },
+    {
+      "id": "nosql",
+      "title": "Databases — NoSQL & Specialized",
+      "group": "databases",
+      "roles": [
+        "full-stack",
+        "genai"
+      ]
+    },
+    {
+      "id": "messaging",
+      "title": "Caching, Queues & Messaging",
+      "group": "backend",
+      "roles": [
+        "full-stack",
+        "devops"
+      ]
+    },
+    {
+      "id": "testing",
+      "title": "Testing & Quality",
+      "group": "backend",
+      "roles": [
+        "full-stack"
+      ]
+    },
+    {
+      "id": "security",
+      "title": "Security (AppSec)",
+      "group": "security",
+      "roles": [
+        "full-stack",
+        "genai",
+        "devops",
+        "fde"
+      ]
+    },
+    {
+      "id": "devops",
+      "title": "DevOps, Containers & CI/CD",
+      "group": "devops-cloud",
+      "roles": [
+        "full-stack",
+        "devops",
+        "fde"
+      ]
+    },
+    {
+      "id": "cloud",
+      "title": "Cloud & Infrastructure",
+      "group": "devops-cloud",
+      "roles": [
+        "full-stack",
+        "devops",
+        "fde"
+      ]
+    },
+    {
+      "id": "observability",
+      "title": "Observability & Reliability (SRE)",
+      "group": "devops-cloud",
+      "roles": [
+        "devops",
+        "fde"
+      ]
+    },
+    {
+      "id": "system-design",
+      "title": "System Design & Architecture",
+      "group": "system-design",
+      "roles": [
+        "full-stack",
+        "genai",
+        "devops",
+        "fde"
+      ]
+    },
+    {
+      "id": "data-engineering",
+      "title": "Data Engineering & Analytics",
+      "group": "databases",
+      "roles": [
+        "fde"
+      ]
+    },
+    {
+      "id": "ml-math",
+      "title": "Math for AI/ML",
+      "group": "ml",
+      "roles": [
+        "genai"
+      ]
+    },
+    {
+      "id": "ml",
+      "title": "Machine Learning Fundamentals",
+      "group": "ml",
+      "roles": [
+        "genai"
+      ]
+    },
+    {
+      "id": "deep-learning",
+      "title": "Deep Learning",
+      "group": "ml",
+      "roles": [
+        "genai"
+      ]
+    },
+    {
+      "id": "llm",
+      "title": "LLMs & Generative AI Engineering",
+      "group": "llm",
+      "roles": [
+        "genai",
+        "fde"
+      ]
+    },
+    {
+      "id": "agents",
+      "title": "AI Agents & Tooling",
+      "group": "llm",
+      "roles": [
+        "genai",
+        "fde"
+      ]
+    },
+    {
+      "id": "mlops",
+      "title": "MLOps / LLMOps",
+      "group": "llm",
+      "roles": [
+        "genai",
+        "devops"
+      ]
+    },
+    {
+      "id": "fde",
+      "title": "Forward Deployed Engineering (FDE)",
+      "group": "fde",
+      "roles": [
+        "fde"
+      ]
+    },
+    {
+      "id": "product",
+      "title": "Product, SaaS & Business Skills",
+      "group": "product",
+      "roles": []
+    },
+    {
+      "id": "soft-skills",
+      "title": "Soft Skills & Career",
+      "group": "product",
+      "roles": [
+        "full-stack",
+        "genai",
+        "devops",
+        "fde"
+      ]
+    },
+    {
+      "id": "capstones",
+      "title": "Capstone Projects (Proof of Mastery)",
+      "group": "product",
+      "roles": [],
+      "section": "build"
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+## Closures
+
+## Common closure traps

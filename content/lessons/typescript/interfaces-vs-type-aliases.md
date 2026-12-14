@@ -1,0 +1,1 @@
+## Interfaces vs type aliases

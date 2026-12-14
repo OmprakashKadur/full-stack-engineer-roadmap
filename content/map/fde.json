@@ -1,0 +1,392 @@
+{
+  "id": "fde",
+  "topics": [
+    {
+      "id": "fde.customer-discovery",
+      "title": "Customer Discovery",
+      "resource": {
+        "title": "GOV.UK Service Manual: how the discovery phase works",
+        "url": "https://www.gov.uk/service-manual/agile-delivery/how-the-discovery-phase-works"
+      },
+      "concepts": [
+        {
+          "id": "fde.customer-discovery.running-discovery-calls-stakeholder-interviews",
+          "title": "Running discovery calls & stakeholder interviews",
+          "links": {
+            "questions": [
+              "fde-004",
+              "fde-002"
+            ],
+            "ladder": [
+              "step-13"
+            ]
+          }
+        },
+        {
+          "id": "fde.customer-discovery.identifying-the-real-problem-behind-the-stated",
+          "title": "Identifying the real problem behind the stated request",
+          "links": {
+            "questions": [
+              "fde-004",
+              "fde-001"
+            ]
+          }
+        },
+        {
+          "id": "fde.customer-discovery.mapping-workflows-pain-points",
+          "title": "Mapping workflows & pain points",
+          "links": {
+            "questions": [
+              "fde-002"
+            ],
+            "ladder": [
+              "step-13"
+            ]
+          }
+        },
+        {
+          "id": "fde.customer-discovery.defining-success-metrics-with-the-customer",
+          "title": "Defining success metrics with the customer",
+          "links": {
+            "questions": [
+              "fde-005",
+              "fde-004"
+            ],
+            "ladder": [
+              "step-13"
+            ]
+          }
+        },
+        {
+          "id": "fde.customer-discovery.scoping-mvp-vs-full-solution",
+          "title": "Scoping: MVP vs full solution",
+          "links": {
+            "questions": [
+              "fde-002",
+              "fde-003",
+              "beh-029"
+            ],
+            "ladder": [
+              "step-13"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "fde.rapid-prototyping",
+      "title": "Rapid Prototyping",
+      "resource": {
+        "title": "Streamlit documentation",
+        "url": "https://docs.streamlit.io/"
+      },
+      "concepts": [
+        {
+          "id": "fde.rapid-prototyping.building-demos-pocs-in-days-not-weeks",
+          "title": "Building demos/POCs in days, not weeks",
+          "links": {
+            "questions": [
+              "fde-023",
+              "fde-024"
+            ]
+          }
+        },
+        {
+          "id": "fde.rapid-prototyping.using-ai-coding-tools-to-move-fast",
+          "title": "Using AI coding tools to move fast",
+          "links": {
+            "questions": [
+              "ai-058"
+            ],
+            "guides": [
+              "ai-assisted-coding"
+            ]
+          }
+        },
+        {
+          "id": "fde.rapid-prototyping.internal-tools-retool-streamlit-gradio",
+          "title": "Internal tools (Retool, Streamlit, Gradio)"
+        },
+        {
+          "id": "fde.rapid-prototyping.turning-a-poc-into-production-safely",
+          "title": "Turning a POC into production safely",
+          "links": {
+            "questions": [
+              "fde-024"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "fde.enterprise-integration",
+      "title": "Enterprise Integration",
+      "resource": {
+        "title": "Enterprise Integration Patterns",
+        "url": "https://www.enterpriseintegrationpatterns.com/"
+      },
+      "concepts": [
+        {
+          "id": "fde.enterprise-integration.integrating-with-crms-erps-salesforce-sap",
+          "title": "Integrating with CRMs/ERPs (Salesforce, SAP, HubSpot, NetSuite)",
+          "links": {
+            "questions": [
+              "fde-017",
+              "fde-018",
+              "fde-016"
+            ],
+            "ladder": [
+              "step-13"
+            ]
+          }
+        },
+        {
+          "id": "fde.enterprise-integration.enterprise-data-sources-sql-server-oracle",
+          "title": "Enterprise data sources (SQL Server, Oracle, Snowflake, SharePoint, Google Drive)",
+          "links": {
+            "questions": [
+              "fde-017",
+              "fde-022"
+            ]
+          }
+        },
+        {
+          "id": "fde.enterprise-integration.legacy-systems-soap-file-drops-sftp",
+          "title": "Legacy systems, SOAP, file drops, SFTP",
+          "links": {
+            "questions": [
+              "fde-017",
+              "fde-003"
+            ]
+          }
+        },
+        {
+          "id": "fde.enterprise-integration.sso-saml-scim-provisioning",
+          "title": "SSO/SAML/SCIM provisioning",
+          "links": {
+            "questions": [
+              "fde-020"
+            ],
+            "ladder": [
+              "step-09"
+            ]
+          }
+        },
+        {
+          "id": "fde.enterprise-integration.on-prem-vpc-and-air-gapped-deployments",
+          "title": "On-prem, VPC, and air-gapped deployments"
+        },
+        {
+          "id": "fde.enterprise-integration.working-within-client-security-reviews",
+          "title": "Working within client security reviews & procurement",
+          "links": {
+            "ladder": [
+              "step-09"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "fde.deploying-ai-for-customers",
+      "title": "Deploying AI for Customers",
+      "resource": {
+        "title": "AWS Well-Architected: Generative AI Lens",
+        "url": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html"
+      },
+      "concepts": [
+        {
+          "id": "fde.deploying-ai-for-customers.building-custom-rag-over-customer-data",
+          "title": "Building custom RAG over customer data",
+          "links": {
+            "questions": [
+              "fde-022"
+            ],
+            "guides": [
+              "case-rag-platform"
+            ]
+          }
+        },
+        {
+          "id": "fde.deploying-ai-for-customers.custom-agents-for-customer-workflows",
+          "title": "Custom agents for customer workflows",
+          "links": {
+            "questions": [
+              "fde-022"
+            ]
+          }
+        },
+        {
+          "id": "fde.deploying-ai-for-customers.evals-tailored-to-customer-use-cases",
+          "title": "Evals tailored to customer use cases",
+          "links": {
+            "questions": [
+              "fde-022",
+              "ai-006"
+            ]
+          }
+        },
+        {
+          "id": "fde.deploying-ai-for-customers.data-privacy-residency-governance",
+          "title": "Data privacy, residency & governance",
+          "links": {
+            "questions": [
+              "fde-021",
+              "fde-019",
+              "fde-008"
+            ]
+          }
+        },
+        {
+          "id": "fde.deploying-ai-for-customers.change-management-user-adoption",
+          "title": "Change management & user adoption",
+          "links": {
+            "questions": [
+              "fde-006"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "fde.communication",
+      "title": "Communication",
+      "resource": {
+        "title": "Google Technical Writing courses",
+        "url": "https://developers.google.com/tech-writing"
+      },
+      "concepts": [
+        {
+          "id": "fde.communication.explaining-technical-concepts-to-non-technical",
+          "title": "Explaining technical concepts to non-technical people",
+          "links": {
+            "questions": [
+              "fde-009"
+            ],
+            "ladder": [
+              "step-13"
+            ]
+          }
+        },
+        {
+          "id": "fde.communication.writing-clear-status-updates-proposals-sows",
+          "title": "Writing clear status updates, proposals, SOWs"
+        },
+        {
+          "id": "fde.communication.demos-presentations",
+          "title": "Demos & presentations",
+          "links": {
+            "questions": [
+              "fde-024"
+            ],
+            "ladder": [
+              "step-13"
+            ]
+          }
+        },
+        {
+          "id": "fde.communication.managing-expectations-saying-no-gracefully",
+          "title": "Managing expectations, saying no gracefully",
+          "links": {
+            "questions": [
+              "fde-007",
+              "fde-008",
+              "beh-018"
+            ]
+          }
+        },
+        {
+          "id": "fde.communication.handling-difficult-stakeholders",
+          "title": "Handling difficult stakeholders",
+          "links": {
+            "questions": [
+              "fde-006",
+              "beh-015"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "fde.feedback-loop-to-product",
+      "title": "Feedback Loop to Product",
+      "resource": {
+        "title": "Write the Docs: documentation guide",
+        "url": "https://www.writethedocs.org/guide/"
+      },
+      "concepts": [
+        {
+          "id": "fde.feedback-loop-to-product.capturing-field-insights",
+          "title": "Capturing field insights"
+        },
+        {
+          "id": "fde.feedback-loop-to-product.turning-one-off-solutions-into-reusable-product",
+          "title": "Turning one-off solutions into reusable product features",
+          "links": {
+            "questions": [
+              "fde-011",
+              "fde-025"
+            ]
+          }
+        },
+        {
+          "id": "fde.feedback-loop-to-product.writing-internal-docs-playbooks",
+          "title": "Writing internal docs & playbooks",
+          "links": {
+            "ladder": [
+              "step-13"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "fde.delivery-management",
+      "title": "Delivery Management",
+      "resource": {
+        "title": "GOV.UK Service Manual: agile delivery",
+        "url": "https://www.gov.uk/service-manual/agile-delivery"
+      },
+      "concepts": [
+        {
+          "id": "fde.delivery-management.project-planning-milestones",
+          "title": "Project planning, milestones",
+          "links": {
+            "questions": [
+              "beh-028",
+              "fde-005"
+            ]
+          }
+        },
+        {
+          "id": "fde.delivery-management.risk-identification",
+          "title": "Risk identification",
+          "links": {
+            "questions": [
+              "beh-028",
+              "beh-034",
+              "fde-005"
+            ],
+            "ladder": [
+              "step-13"
+            ]
+          }
+        },
+        {
+          "id": "fde.delivery-management.juggling-multiple-customers",
+          "title": "Juggling multiple customers"
+        },
+        {
+          "id": "fde.delivery-management.debugging-in-unfamiliar-environments-under",
+          "title": "Debugging in unfamiliar environments under pressure",
+          "links": {
+            "questions": [
+              "fde-010",
+              "fde-015"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

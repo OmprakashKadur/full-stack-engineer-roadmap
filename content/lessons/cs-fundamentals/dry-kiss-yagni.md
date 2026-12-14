@@ -1,0 +1,5 @@
+## DRY
+
+## KISS
+
+## YAGNI

@@ -1,0 +1,664 @@
+{
+  "id": "llm",
+  "topics": [
+    {
+      "id": "llm.how-llms-work",
+      "title": "How LLMs Work",
+      "resource": {
+        "title": "Hugging Face LLM Course",
+        "url": "https://huggingface.co/learn/llm-course/chapter1/1"
+      },
+      "concepts": [
+        {
+          "id": "llm.how-llms-work.tokenization-bpe-tokens-context-windows",
+          "title": "Tokenization (BPE), tokens & context windows",
+          "links": {
+            "questions": [
+              "ml-014",
+              "ai-001",
+              "ai-017"
+            ]
+          }
+        },
+        {
+          "id": "llm.how-llms-work.pretraining-instruction-tuning-rlhf-rlaif-dpo",
+          "title": "Pretraining, instruction tuning, RLHF/RLAIF/DPO"
+        },
+        {
+          "id": "llm.how-llms-work.sampling-temperature-top-p-top-k",
+          "title": "Sampling: temperature, top-p, top-k",
+          "links": {
+            "questions": [
+              "ml-017",
+              "ai-011"
+            ],
+            "ladder": [
+              "step-05"
+            ]
+          }
+        },
+        {
+          "id": "llm.how-llms-work.hallucinations-why-they-happen",
+          "title": "Hallucinations & why they happen",
+          "links": {
+            "questions": [
+              "ai-014"
+            ]
+          }
+        },
+        {
+          "id": "llm.how-llms-work.reasoning-extended-thinking-models",
+          "title": "Reasoning / extended-thinking models",
+          "links": {
+            "questions": [
+              "ai-059"
+            ]
+          }
+        },
+        {
+          "id": "llm.how-llms-work.multimodal-models-vision-audio",
+          "title": "Multimodal models (vision, audio)"
+        },
+        {
+          "id": "llm.how-llms-work.model-landscape-claude-gpt-gemini-llama-mistral",
+          "title": "Model landscape: Claude, GPT, Gemini, Llama, Mistral, Qwen, DeepSeek — strengths, pricing, licenses"
+        }
+      ]
+    },
+    {
+      "id": "llm.using-llm-apis",
+      "title": "Using LLM APIs",
+      "resource": {
+        "title": "Claude API documentation",
+        "url": "https://platform.claude.com/docs/en/home"
+      },
+      "concepts": [
+        {
+          "id": "llm.using-llm-apis.anthropic-openai-gemini-sdks",
+          "title": "Anthropic / OpenAI / Gemini SDKs",
+          "links": {
+            "ladder": [
+              "step-05"
+            ]
+          }
+        },
+        {
+          "id": "llm.using-llm-apis.messages-format-system-prompts",
+          "title": "Messages format, system prompts",
+          "links": {
+            "questions": [
+              "ai-015"
+            ],
+            "ladder": [
+              "step-05"
+            ]
+          }
+        },
+        {
+          "id": "llm.using-llm-apis.streaming-responses",
+          "title": "Streaming responses",
+          "links": {
+            "questions": [
+              "ai-021"
+            ],
+            "guides": [
+              "lab-ai-chat-cli"
+            ],
+            "ladder": [
+              "step-05"
+            ]
+          }
+        },
+        {
+          "id": "llm.using-llm-apis.structured-outputs-json-mode",
+          "title": "Structured outputs / JSON mode",
+          "links": {
+            "questions": [
+              "ai-011",
+              "ai-041"
+            ],
+            "guides": [
+              "lab-ai-chat-cli"
+            ],
+            "ladder": [
+              "step-05"
+            ]
+          }
+        },
+        {
+          "id": "llm.using-llm-apis.tool-use-function-calling",
+          "title": "Tool use / function calling",
+          "links": {
+            "questions": [
+              "ai-004",
+              "ai-018",
+              "ai-030"
+            ],
+            "animations": [
+              "agent-loop"
+            ],
+            "ladder": [
+              "step-08"
+            ]
+          }
+        },
+        {
+          "id": "llm.using-llm-apis.vision-file-inputs",
+          "title": "Vision & file inputs"
+        },
+        {
+          "id": "llm.using-llm-apis.prompt-caching-batching",
+          "title": "Prompt caching, batching"
+        },
+        {
+          "id": "llm.using-llm-apis.token-counting-cost-estimation",
+          "title": "Token counting & cost estimation",
+          "links": {
+            "questions": [
+              "ai-047"
+            ],
+            "guides": [
+              "lab-ai-chat-cli"
+            ],
+            "ladder": [
+              "step-05"
+            ]
+          }
+        },
+        {
+          "id": "llm.using-llm-apis.rate-limits-retries-fallbacks-across-providers",
+          "title": "Rate limits, retries, fallbacks across providers",
+          "links": {
+            "questions": [
+              "ai-031"
+            ],
+            "guides": [
+              "lab-ai-eval-gateway"
+            ],
+            "ladder": [
+              "step-05"
+            ]
+          }
+        },
+        {
+          "id": "llm.using-llm-apis.ai-gateways-vercel-ai-gateway-openrouter-litellm",
+          "title": "AI gateways (Vercel AI Gateway, OpenRouter, LiteLLM)",
+          "links": {
+            "questions": [
+              "ai-010"
+            ],
+            "guides": [
+              "lab-ai-eval-gateway"
+            ]
+          }
+        },
+        {
+          "id": "llm.using-llm-apis.vercel-ai-sdk-langchain-llamaindex-know-when-to",
+          "title": "Vercel AI SDK / LangChain / LlamaIndex (know when to use vs raw SDK)"
+        }
+      ]
+    },
+    {
+      "id": "llm.prompt-engineering",
+      "title": "Prompt Engineering",
+      "resource": {
+        "title": "Claude docs: prompt engineering",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview"
+      },
+      "concepts": [
+        {
+          "id": "llm.prompt-engineering.clear-instructions-roles-context",
+          "title": "Clear instructions, roles, context",
+          "links": {
+            "questions": [
+              "ai-015"
+            ],
+            "ladder": [
+              "step-05"
+            ]
+          }
+        },
+        {
+          "id": "llm.prompt-engineering.few-shot-examples",
+          "title": "Few-shot examples"
+        },
+        {
+          "id": "llm.prompt-engineering.chain-of-thought",
+          "title": "Chain-of-thought"
+        },
+        {
+          "id": "llm.prompt-engineering.xml-tags-structured-prompts",
+          "title": "XML tags / structured prompts",
+          "links": {
+            "questions": [
+              "ai-015"
+            ]
+          }
+        },
+        {
+          "id": "llm.prompt-engineering.output-formatting-constraints",
+          "title": "Output formatting & constraints",
+          "links": {
+            "questions": [
+              "ai-015",
+              "ai-011"
+            ]
+          }
+        },
+        {
+          "id": "llm.prompt-engineering.prompt-templates-versioning",
+          "title": "Prompt templates & versioning",
+          "links": {
+            "ladder": [
+              "step-07"
+            ]
+          }
+        },
+        {
+          "id": "llm.prompt-engineering.context-engineering-what-goes-in-the-window-and",
+          "title": "Context engineering (what goes in the window and why)",
+          "links": {
+            "questions": [
+              "ai-017",
+              "ai-012"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "llm.embeddings",
+      "title": "Embeddings",
+      "resource": {
+        "title": "Sentence Transformers documentation",
+        "url": "https://sbert.net/"
+      },
+      "concepts": [
+        {
+          "id": "llm.embeddings.what-embeddings-are-embedding-models",
+          "title": "What embeddings are, embedding models",
+          "links": {
+            "questions": [
+              "ml-015",
+              "ai-001"
+            ],
+            "animations": [
+              "rag"
+            ],
+            "ladder": [
+              "step-06"
+            ]
+          }
+        },
+        {
+          "id": "llm.embeddings.semantic-search-clustering-classification-with",
+          "title": "Semantic search, clustering, classification with embeddings"
+        },
+        {
+          "id": "llm.embeddings.dimensionality-normalization",
+          "title": "Dimensionality, normalization",
+          "links": {
+            "questions": [
+              "ml-015"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "llm.rag-retrieval-augmented-generation",
+      "title": "RAG (Retrieval-Augmented Generation)",
+      "resource": {
+        "title": "LlamaIndex: introduction to RAG",
+        "url": "https://developers.llamaindex.ai/python/framework/understanding/rag/"
+      },
+      "concepts": [
+        {
+          "id": "llm.rag-retrieval-augmented-generation.document-loading-parsing-pdf-html-docs-tables",
+          "title": "Document loading & parsing (PDF, HTML, docs, tables)",
+          "links": {
+            "ladder": [
+              "step-06"
+            ]
+          }
+        },
+        {
+          "id": "llm.rag-retrieval-augmented-generation.chunking-strategies-fixed-semantic-recursive-by",
+          "title": "Chunking strategies (fixed, semantic, recursive, by structure)",
+          "links": {
+            "questions": [
+              "ai-019"
+            ],
+            "guides": [
+              "lab-ai-rag-docs"
+            ],
+            "ladder": [
+              "step-06"
+            ]
+          }
+        },
+        {
+          "id": "llm.rag-retrieval-augmented-generation.indexing-into-vector-dbs",
+          "title": "Indexing into vector DBs",
+          "links": {
+            "questions": [
+              "ai-016",
+              "ai-002"
+            ],
+            "ladder": [
+              "step-06"
+            ]
+          }
+        },
+        {
+          "id": "llm.rag-retrieval-augmented-generation.retrieval-dense-sparse-bm25-hybrid",
+          "title": "Retrieval: dense, sparse (BM25), hybrid",
+          "links": {
+            "questions": [
+              "ai-029"
+            ],
+            "guides": [
+              "case-rag-platform",
+              "lab-ai-rag-docs"
+            ],
+            "ladder": [
+              "step-06"
+            ]
+          }
+        },
+        {
+          "id": "llm.rag-retrieval-augmented-generation.reranking-cross-encoders-cohere-rerank",
+          "title": "Reranking (cross-encoders, Cohere rerank)",
+          "links": {
+            "questions": [
+              "ai-029",
+              "ai-032"
+            ],
+            "ladder": [
+              "step-06"
+            ]
+          }
+        },
+        {
+          "id": "llm.rag-retrieval-augmented-generation.query-rewriting-hyde-multi-query",
+          "title": "Query rewriting, HyDE, multi-query"
+        },
+        {
+          "id": "llm.rag-retrieval-augmented-generation.contextual-retrieval",
+          "title": "Contextual retrieval"
+        },
+        {
+          "id": "llm.rag-retrieval-augmented-generation.citations-grounding",
+          "title": "Citations & grounding",
+          "links": {
+            "questions": [
+              "ai-032",
+              "ai-014"
+            ],
+            "animations": [
+              "rag"
+            ],
+            "ladder": [
+              "step-06"
+            ]
+          }
+        },
+        {
+          "id": "llm.rag-retrieval-augmented-generation.graphrag-awareness",
+          "title": "GraphRAG (awareness)",
+          "links": {
+            "questions": [
+              "ai-036"
+            ],
+            "ladder": [
+              "step-06"
+            ]
+          }
+        },
+        {
+          "id": "llm.rag-retrieval-augmented-generation.rag-evaluation-faithfulness-relevance-recall",
+          "title": "RAG evaluation (faithfulness, relevance, recall)",
+          "links": {
+            "questions": [
+              "ai-033"
+            ],
+            "guides": [
+              "lab-ai-rag-docs"
+            ],
+            "ladder": [
+              "step-07"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "llm.fine-tuning",
+      "title": "Fine-tuning",
+      "resource": {
+        "title": "Hugging Face PEFT documentation",
+        "url": "https://huggingface.co/docs/peft/index"
+      },
+      "concepts": [
+        {
+          "id": "llm.fine-tuning.when-to-fine-tune-vs-prompt-vs-rag",
+          "title": "When to fine-tune vs prompt vs RAG",
+          "links": {
+            "questions": [
+              "ai-009"
+            ]
+          }
+        },
+        {
+          "id": "llm.fine-tuning.full-fine-tuning-vs-peft-lora-qlora",
+          "title": "Full fine-tuning vs PEFT (LoRA, QLoRA)",
+          "links": {
+            "questions": [
+              "ml-007",
+              "ai-049"
+            ],
+            "ladder": [
+              "step-12"
+            ]
+          }
+        },
+        {
+          "id": "llm.fine-tuning.dataset-preparation",
+          "title": "Dataset preparation",
+          "links": {
+            "questions": [
+              "ai-026"
+            ]
+          }
+        },
+        {
+          "id": "llm.fine-tuning.distillation",
+          "title": "Distillation",
+          "links": {
+            "questions": [
+              "ai-026",
+              "ai-009"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "llm.open-source-local-models",
+      "title": "Open-Source / Local Models",
+      "resource": {
+        "title": "Ollama documentation",
+        "url": "https://docs.ollama.com/"
+      },
+      "concepts": [
+        {
+          "id": "llm.open-source-local-models.ollama-llama-cpp-vllm-tgi",
+          "title": "Ollama, llama.cpp, vLLM, TGI"
+        },
+        {
+          "id": "llm.open-source-local-models.quantization-gguf-4-bit-8-bit",
+          "title": "Quantization (GGUF, 4-bit/8-bit)"
+        },
+        {
+          "id": "llm.open-source-local-models.self-hosting-tradeoffs-cost-latency-privacy",
+          "title": "Self-hosting tradeoffs (cost, latency, privacy)",
+          "links": {
+            "questions": [
+              "ai-044",
+              "ml-011"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "llm.evals-critical",
+      "title": "Evals (critical)",
+      "resource": {
+        "title": "Promptfoo: introduction",
+        "url": "https://www.promptfoo.dev/docs/intro/"
+      },
+      "concepts": [
+        {
+          "id": "llm.evals-critical.building-eval-datasets",
+          "title": "Building eval datasets",
+          "links": {
+            "questions": [
+              "ai-006",
+              "ml-024"
+            ],
+            "ladder": [
+              "step-07"
+            ]
+          }
+        },
+        {
+          "id": "llm.evals-critical.automated-metrics-vs-human-review",
+          "title": "Automated metrics vs human review",
+          "links": {
+            "questions": [
+              "ai-006"
+            ],
+            "ladder": [
+              "step-07"
+            ]
+          }
+        },
+        {
+          "id": "llm.evals-critical.llm-as-judge",
+          "title": "LLM-as-judge",
+          "links": {
+            "questions": [
+              "ai-020"
+            ],
+            "ladder": [
+              "step-07"
+            ]
+          }
+        },
+        {
+          "id": "llm.evals-critical.regression-testing-prompts",
+          "title": "Regression testing prompts",
+          "links": {
+            "questions": [
+              "ai-006",
+              "ai-035"
+            ],
+            "guides": [
+              "lab-ai-eval-gateway"
+            ],
+            "ladder": [
+              "step-07"
+            ]
+          }
+        },
+        {
+          "id": "llm.evals-critical.tools-promptfoo-braintrust-langsmith-langfuse",
+          "title": "Tools: promptfoo, Braintrust, LangSmith, Langfuse",
+          "links": {
+            "ladder": [
+              "step-07"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "llm.other-genai-modalities",
+      "title": "Other GenAI Modalities",
+      "resource": {
+        "title": "OpenAI API documentation",
+        "url": "https://developers.openai.com/api/docs"
+      },
+      "concepts": [
+        {
+          "id": "llm.other-genai-modalities.image-generation-diffusion-apis",
+          "title": "Image generation (diffusion APIs)"
+        },
+        {
+          "id": "llm.other-genai-modalities.speech-to-text-whisper-text-to-speech",
+          "title": "Speech-to-text (Whisper), text-to-speech",
+          "links": {
+            "ladder": [
+              "step-11"
+            ]
+          }
+        },
+        {
+          "id": "llm.other-genai-modalities.voice-agents-realtime-apis",
+          "title": "Voice agents (realtime APIs)",
+          "links": {
+            "ladder": [
+              "step-11"
+            ]
+          }
+        },
+        {
+          "id": "llm.other-genai-modalities.ocr-document-ai",
+          "title": "OCR & document AI",
+          "links": {
+            "questions": [
+              "ai-055",
+              "ai-056"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "llm.responsible-ai",
+      "title": "Responsible AI",
+      "resource": {
+        "title": "NIST AI Risk Management Framework",
+        "url": "https://www.nist.gov/itl/ai-risk-management-framework"
+      },
+      "concepts": [
+        {
+          "id": "llm.responsible-ai.bias-fairness-safety",
+          "title": "Bias, fairness, safety"
+        },
+        {
+          "id": "llm.responsible-ai.guardrails-content-moderation",
+          "title": "Guardrails & content moderation",
+          "links": {
+            "questions": [
+              "ai-025"
+            ],
+            "ladder": [
+              "step-12"
+            ]
+          }
+        },
+        {
+          "id": "llm.responsible-ai.privacy-data-retention-with-ai-vendors",
+          "title": "Privacy & data retention with AI vendors",
+          "links": {
+            "questions": [
+              "ai-045"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

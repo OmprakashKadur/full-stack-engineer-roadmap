@@ -1,0 +1,180 @@
+{
+  "id": "css",
+  "topics": [
+    {
+      "id": "css.fundamentals",
+      "title": "Fundamentals",
+      "resource": {
+        "title": "web.dev: Learn CSS",
+        "url": "https://web.dev/learn/css"
+      },
+      "concepts": [
+        {
+          "id": "css.fundamentals.selectors-specificity-cascade-inheritance",
+          "title": "Selectors, specificity, cascade, inheritance"
+        },
+        {
+          "id": "css.fundamentals.box-model-box-sizing",
+          "title": "Box model, box-sizing",
+          "links": {
+            "questions": [
+              "fe-041"
+            ]
+          }
+        },
+        {
+          "id": "css.fundamentals.units-px-em-rem-vw-vh-dvh-ch-fr",
+          "title": "Units (px, em, rem, %, vw/vh, dvh, ch, fr)"
+        },
+        {
+          "id": "css.fundamentals.colors-hex-rgb-hsl-oklch-opacity",
+          "title": "Colors (hex, rgb, hsl, oklch), opacity"
+        },
+        {
+          "id": "css.fundamentals.typography-font-loading-line-height-web-fonts",
+          "title": "Typography (font loading, line-height, web fonts)"
+        },
+        {
+          "id": "css.fundamentals.display-position-static-relative-absolute-fixed",
+          "title": "Display, position (static, relative, absolute, fixed, sticky), z-index & stacking context"
+        }
+      ]
+    },
+    {
+      "id": "css.layout",
+      "title": "Layout",
+      "resource": {
+        "title": "MDN: CSS layout",
+        "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout"
+      },
+      "concepts": [
+        {
+          "id": "css.layout.flexbox-fully",
+          "title": "Flexbox (fully)"
+        },
+        {
+          "id": "css.layout.css-grid-fully-including-areas-auto-fit-minmax",
+          "title": "CSS Grid (fully, including areas & auto-fit/minmax)"
+        },
+        {
+          "id": "css.layout.responsive-design-media-queries-mobile-first",
+          "title": "Responsive design, media queries, mobile-first"
+        },
+        {
+          "id": "css.layout.container-queries",
+          "title": "Container queries",
+          "links": {
+            "questions": [
+              "fe-042"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "css.modern-css",
+      "title": "Modern CSS",
+      "resource": {
+        "title": "MDN: CSS reference",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/CSS"
+      },
+      "concepts": [
+        {
+          "id": "css.modern-css.custom-properties-css-variables",
+          "title": "Custom properties (CSS variables)"
+        },
+        {
+          "id": "css.modern-css.has-is-where-nesting",
+          "title": ":has(), :is(), :where(), nesting"
+        },
+        {
+          "id": "css.modern-css.clamp-min-max-calc",
+          "title": "clamp(), min(), max(), calc()"
+        },
+        {
+          "id": "css.modern-css.logical-properties",
+          "title": "Logical properties"
+        },
+        {
+          "id": "css.modern-css.cascade-layers-layer",
+          "title": "Cascade layers (@layer)"
+        }
+      ]
+    },
+    {
+      "id": "css.motion-effects",
+      "title": "Motion & Effects",
+      "resource": {
+        "title": "MDN: using CSS animations",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Animations/Using"
+      },
+      "concepts": [
+        {
+          "id": "css.motion-effects.transitions-transforms-keyframe-animations",
+          "title": "Transitions, transforms, keyframe animations"
+        },
+        {
+          "id": "css.motion-effects.view-transitions-api",
+          "title": "View Transitions API"
+        },
+        {
+          "id": "css.motion-effects.prefers-reduced-motion-prefers-color-scheme-dark",
+          "title": "prefers-reduced-motion, prefers-color-scheme (dark mode)"
+        }
+      ]
+    },
+    {
+      "id": "css.css-architecture-tools",
+      "title": "CSS Architecture & Tools",
+      "resource": {
+        "title": "Tailwind CSS docs",
+        "url": "https://tailwindcss.com/docs"
+      },
+      "concepts": [
+        {
+          "id": "css.css-architecture-tools.bem-naming-conventions",
+          "title": "BEM / naming conventions"
+        },
+        {
+          "id": "css.css-architecture-tools.css-modules",
+          "title": "CSS Modules",
+          "links": {
+            "questions": [
+              "fe-048"
+            ]
+          }
+        },
+        {
+          "id": "css.css-architecture-tools.tailwind-css-deeply",
+          "title": "Tailwind CSS (deeply)"
+        },
+        {
+          "id": "css.css-architecture-tools.sass-scss-awareness",
+          "title": "Sass/SCSS (awareness)"
+        },
+        {
+          "id": "css.css-architecture-tools.css-in-js-styled-components-emotion-awareness",
+          "title": "CSS-in-JS (styled-components, Emotion — awareness)",
+          "links": {
+            "questions": [
+              "fe-048"
+            ]
+          }
+        },
+        {
+          "id": "css.css-architecture-tools.component-libraries-shadcn-ui-radix-mui-chakra",
+          "title": "Component libraries: shadcn/ui, Radix, MUI, Chakra"
+        },
+        {
+          "id": "css.css-architecture-tools.design-tokens-design-systems",
+          "title": "Design tokens & design systems",
+          "links": {
+            "questions": [
+              "fe-024"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

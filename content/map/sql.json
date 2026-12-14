@@ -1,0 +1,399 @@
+{
+  "id": "sql",
+  "topics": [
+    {
+      "id": "sql.sql-basics",
+      "title": "SQL Basics",
+      "resource": {
+        "title": "PostgreSQL tutorial",
+        "url": "https://www.postgresql.org/docs/current/tutorial.html"
+      },
+      "concepts": [
+        {
+          "id": "sql.sql-basics.select-where-order-by-limit",
+          "title": "SELECT, WHERE, ORDER BY, LIMIT",
+          "links": {
+            "questions": [
+              "sql-001",
+              "sql-002"
+            ]
+          }
+        },
+        {
+          "id": "sql.sql-basics.insert-update-delete",
+          "title": "INSERT, UPDATE, DELETE"
+        },
+        {
+          "id": "sql.sql-basics.joins-inner-left-right-full-self-cross",
+          "title": "JOINs (inner, left, right, full, self, cross)",
+          "links": {
+            "questions": [
+              "be-013",
+              "sql-013",
+              "sql-020"
+            ],
+            "ladder": [
+              "step-02"
+            ]
+          }
+        },
+        {
+          "id": "sql.sql-basics.group-by-having-aggregate-functions",
+          "title": "GROUP BY, HAVING, aggregate functions",
+          "links": {
+            "questions": [
+              "sql-002"
+            ]
+          }
+        },
+        {
+          "id": "sql.sql-basics.subqueries-ctes-with-recursive-ctes",
+          "title": "Subqueries, CTEs (WITH), recursive CTEs",
+          "links": {
+            "questions": [
+              "sql-015",
+              "sql-008"
+            ]
+          }
+        },
+        {
+          "id": "sql.sql-basics.window-functions-row-number-rank-lag-lead",
+          "title": "Window functions (ROW_NUMBER, RANK, LAG/LEAD, running totals)",
+          "links": {
+            "questions": [
+              "sql-004",
+              "sql-005",
+              "sql-006"
+            ]
+          }
+        },
+        {
+          "id": "sql.sql-basics.union-intersect-except",
+          "title": "UNION, INTERSECT, EXCEPT"
+        },
+        {
+          "id": "sql.sql-basics.case-coalesce-null-handling",
+          "title": "CASE, COALESCE, NULL handling",
+          "links": {
+            "questions": [
+              "sql-014",
+              "sql-020",
+              "sql-011"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "sql.data-modeling",
+      "title": "Data Modeling",
+      "resource": {
+        "title": "Microsoft: Database design basics",
+        "url": "https://support.microsoft.com/en-us/access/database-design-basics"
+      },
+      "concepts": [
+        {
+          "id": "sql.data-modeling.er-diagrams",
+          "title": "ER diagrams"
+        },
+        {
+          "id": "sql.data-modeling.primary-keys-foreign-keys-constraints",
+          "title": "Primary keys, foreign keys, constraints",
+          "links": {
+            "questions": [
+              "cs-017",
+              "sql-010"
+            ],
+            "ladder": [
+              "step-02"
+            ]
+          }
+        },
+        {
+          "id": "sql.data-modeling.normalization-1nf-2nf-3nf-bcnf-when-to",
+          "title": "Normalization (1NF, 2NF, 3NF, BCNF) & when to denormalize",
+          "links": {
+            "ladder": [
+              "step-02"
+            ]
+          }
+        },
+        {
+          "id": "sql.data-modeling.one-to-one-one-to-many-many-to-many",
+          "title": "One-to-one, one-to-many, many-to-many"
+        },
+        {
+          "id": "sql.data-modeling.uuid-vs-auto-increment-ids",
+          "title": "UUID vs auto-increment IDs",
+          "links": {
+            "questions": [
+              "sd-018"
+            ]
+          }
+        },
+        {
+          "id": "sql.data-modeling.soft-deletes-audit-columns-timestamps",
+          "title": "Soft deletes, audit columns, timestamps"
+        }
+      ]
+    },
+    {
+      "id": "sql.transactions-concurrency",
+      "title": "Transactions & Concurrency",
+      "resource": {
+        "title": "PostgreSQL: Concurrency control",
+        "url": "https://www.postgresql.org/docs/current/mvcc.html"
+      },
+      "concepts": [
+        {
+          "id": "sql.transactions-concurrency.acid",
+          "title": "ACID",
+          "links": {
+            "questions": [
+              "cs-016",
+              "be-014"
+            ],
+            "ladder": [
+              "step-02"
+            ]
+          }
+        },
+        {
+          "id": "sql.transactions-concurrency.isolation-levels-read-uncommitted-serializable",
+          "title": "Isolation levels (read uncommitted → serializable), anomalies",
+          "links": {
+            "questions": [
+              "cs-018",
+              "be-004"
+            ],
+            "ladder": [
+              "step-02"
+            ]
+          }
+        },
+        {
+          "id": "sql.transactions-concurrency.locking-row-table-optimistic-vs-pessimistic",
+          "title": "Locking (row/table), optimistic vs pessimistic locking"
+        },
+        {
+          "id": "sql.transactions-concurrency.deadlocks",
+          "title": "Deadlocks",
+          "links": {
+            "questions": [
+              "conc-006",
+              "cs-002"
+            ],
+            "animations": [
+              "deadlock"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "sql.performance",
+      "title": "Performance",
+      "resource": {
+        "title": "Use The Index, Luke",
+        "url": "https://use-the-index-luke.com/"
+      },
+      "concepts": [
+        {
+          "id": "sql.performance.indexes-b-tree-hash-gin-gist-composite-partial",
+          "title": "Indexes (B-tree, hash, GIN, GiST, composite, partial, covering)",
+          "links": {
+            "ladder": [
+              "step-02"
+            ]
+          }
+        },
+        {
+          "id": "sql.performance.explain-explain-analyze-query-plans",
+          "title": "EXPLAIN / EXPLAIN ANALYZE, query plans",
+          "links": {
+            "questions": [
+              "sql-009",
+              "sql-024"
+            ]
+          }
+        },
+        {
+          "id": "sql.performance.n-1-queries",
+          "title": "N+1 queries",
+          "links": {
+            "questions": [
+              "be-005",
+              "be-043"
+            ]
+          }
+        },
+        {
+          "id": "sql.performance.connection-pooling-pgbouncer",
+          "title": "Connection pooling (PgBouncer)",
+          "links": {
+            "questions": [
+              "be-044"
+            ]
+          }
+        },
+        {
+          "id": "sql.performance.partitioning",
+          "title": "Partitioning",
+          "links": {
+            "questions": [
+              "sql-032"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "sql.postgresql-deep",
+      "title": "PostgreSQL (deep)",
+      "resource": {
+        "title": "PostgreSQL documentation",
+        "url": "https://www.postgresql.org/docs/current/"
+      },
+      "concepts": [
+        {
+          "id": "sql.postgresql-deep.jsonb-arrays-enums",
+          "title": "JSONB, arrays, enums"
+        },
+        {
+          "id": "sql.postgresql-deep.full-text-search",
+          "title": "Full-text search"
+        },
+        {
+          "id": "sql.postgresql-deep.extensions-pgvector-postgis-pg-trgm",
+          "title": "Extensions (pgvector, PostGIS, pg_trgm)"
+        },
+        {
+          "id": "sql.postgresql-deep.views-materialized-views",
+          "title": "Views, materialized views"
+        },
+        {
+          "id": "sql.postgresql-deep.stored-procedures-functions-triggers",
+          "title": "Stored procedures, functions, triggers"
+        },
+        {
+          "id": "sql.postgresql-deep.row-level-security",
+          "title": "Row-level security",
+          "links": {
+            "questions": [
+              "sec-025"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "sql.other-sql-dbs-awareness",
+      "title": "Other SQL DBs (awareness)",
+      "resource": {
+        "title": "MySQL tutorial",
+        "url": "https://dev.mysql.com/doc/refman/8.4/en/tutorial.html"
+      },
+      "concepts": [
+        {
+          "id": "sql.other-sql-dbs-awareness.mysql-mariadb",
+          "title": "MySQL / MariaDB"
+        },
+        {
+          "id": "sql.other-sql-dbs-awareness.sqlite-libsql-turso",
+          "title": "SQLite (& libSQL/Turso)"
+        },
+        {
+          "id": "sql.other-sql-dbs-awareness.sql-server-oracle-enterprise-fde-relevance",
+          "title": "SQL Server, Oracle (enterprise — FDE relevance)"
+        }
+      ]
+    },
+    {
+      "id": "sql.orms-query-builders",
+      "title": "ORMs & Query Builders",
+      "resource": {
+        "title": "Prisma ORM documentation",
+        "url": "https://www.prisma.io/docs/orm"
+      },
+      "concepts": [
+        {
+          "id": "sql.orms-query-builders.prisma-drizzle-typeorm-kysely-node",
+          "title": "Prisma, Drizzle, TypeORM, Kysely (Node)"
+        },
+        {
+          "id": "sql.orms-query-builders.sqlalchemy-django-orm-python",
+          "title": "SQLAlchemy, Django ORM (Python)"
+        },
+        {
+          "id": "sql.orms-query-builders.migrations-schema-versioning",
+          "title": "Migrations & schema versioning",
+          "links": {
+            "ladder": [
+              "step-02"
+            ]
+          }
+        },
+        {
+          "id": "sql.orms-query-builders.when-to-drop-to-raw-sql",
+          "title": "When to drop to raw SQL"
+        }
+      ]
+    },
+    {
+      "id": "sql.operations",
+      "title": "Operations",
+      "resource": {
+        "title": "PostgreSQL: High availability and replication",
+        "url": "https://www.postgresql.org/docs/current/high-availability.html"
+      },
+      "concepts": [
+        {
+          "id": "sql.operations.backups-point-in-time-recovery",
+          "title": "Backups & point-in-time recovery",
+          "links": {
+            "questions": [
+              "ops-038",
+              "cs-027"
+            ]
+          }
+        },
+        {
+          "id": "sql.operations.replication-primary-replica-read-replicas",
+          "title": "Replication (primary/replica), read replicas",
+          "links": {
+            "questions": [
+              "be-038",
+              "cs-031"
+            ],
+            "ladder": [
+              "step-02"
+            ]
+          }
+        },
+        {
+          "id": "sql.operations.sharding",
+          "title": "Sharding",
+          "links": {
+            "questions": [
+              "sd-008",
+              "sd-040"
+            ]
+          }
+        },
+        {
+          "id": "sql.operations.zero-downtime-migrations",
+          "title": "Zero-downtime migrations",
+          "links": {
+            "questions": [
+              "be-018"
+            ]
+          }
+        },
+        {
+          "id": "sql.operations.managed-dbs-supabase-neon-rds-planetscale",
+          "title": "Managed DBs (Supabase, Neon, RDS, PlanetScale)"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+## CASE
+
+## COALESCE
+
+## NULL handling

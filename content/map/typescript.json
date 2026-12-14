@@ -1,0 +1,115 @@
+{
+  "id": "typescript",
+  "topics": [
+    {
+      "id": "typescript.basics",
+      "title": "Basics",
+      "resource": {
+        "title": "TypeScript Handbook: everyday types",
+        "url": "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html"
+      },
+      "concepts": [
+        {
+          "id": "typescript.basics.primitive-types-arrays-tuples-enums",
+          "title": "Primitive types, arrays, tuples, enums"
+        },
+        {
+          "id": "typescript.basics.interfaces-vs-type-aliases",
+          "title": "Interfaces vs type aliases"
+        },
+        {
+          "id": "typescript.basics.union-intersection-literal-types",
+          "title": "Union, intersection, literal types"
+        },
+        {
+          "id": "typescript.basics.any-vs-unknown-vs-never-vs-void",
+          "title": "any vs unknown vs never vs void"
+        },
+        {
+          "id": "typescript.basics.type-inference-type-assertions",
+          "title": "Type inference, type assertions"
+        }
+      ]
+    },
+    {
+      "id": "typescript.intermediate",
+      "title": "Intermediate",
+      "resource": {
+        "title": "TypeScript Handbook: creating types from types",
+        "url": "https://www.typescriptlang.org/docs/handbook/2/types-from-types.html"
+      },
+      "concepts": [
+        {
+          "id": "typescript.intermediate.generics-functions-classes-constraints",
+          "title": "Generics (functions, classes, constraints)"
+        },
+        {
+          "id": "typescript.intermediate.type-narrowing-type-guards-discriminated-unions",
+          "title": "Type narrowing & type guards, discriminated unions"
+        },
+        {
+          "id": "typescript.intermediate.utility-types-partial-required-pick-omit-record",
+          "title": "Utility types (Partial, Required, Pick, Omit, Record, ReturnType, Awaited, etc.)"
+        },
+        {
+          "id": "typescript.intermediate.keyof-typeof-indexed-access-types",
+          "title": "keyof, typeof, indexed access types"
+        }
+      ]
+    },
+    {
+      "id": "typescript.advanced",
+      "title": "Advanced",
+      "resource": {
+        "title": "TypeScript Handbook",
+        "url": "https://www.typescriptlang.org/docs/handbook/intro.html"
+      },
+      "concepts": [
+        {
+          "id": "typescript.advanced.conditional-types-infer",
+          "title": "Conditional types, infer"
+        },
+        {
+          "id": "typescript.advanced.mapped-types-template-literal-types",
+          "title": "Mapped types, template literal types"
+        },
+        {
+          "id": "typescript.advanced.declaration-files-d-ts-module-augmentation",
+          "title": "Declaration files (.d.ts), module augmentation"
+        },
+        {
+          "id": "typescript.advanced.tsconfig-options-strict-mode-etc",
+          "title": "tsconfig options (strict mode etc.)"
+        }
+      ]
+    },
+    {
+      "id": "typescript.runtime-validation",
+      "title": "Runtime Validation",
+      "resource": {
+        "title": "Zod docs",
+        "url": "https://zod.dev/"
+      },
+      "concepts": [
+        {
+          "id": "typescript.runtime-validation.zod-valibot-arktype",
+          "title": "Zod / Valibot / ArkType",
+          "links": {
+            "ladder": [
+              "step-01"
+            ]
+          }
+        },
+        {
+          "id": "typescript.runtime-validation.type-safe-end-to-end-trpc-schema-first-apis",
+          "title": "Type-safe end-to-end (tRPC, schema-first APIs)",
+          "links": {
+            "ladder": [
+              "step-01"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

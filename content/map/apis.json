@@ -1,0 +1,216 @@
+{
+  "id": "apis",
+  "topics": [
+    {
+      "id": "apis.rest",
+      "title": "REST",
+      "resource": {
+        "title": "Microsoft: Web API design best practices",
+        "url": "https://learn.microsoft.com/en-us/azure/architecture/best-practices/api-design"
+      },
+      "concepts": [
+        {
+          "id": "apis.rest.resource-naming-http-verbs-status-codes",
+          "title": "Resource naming, HTTP verbs, status codes",
+          "links": {
+            "questions": [
+              "be-012",
+              "sd-025"
+            ],
+            "ladder": [
+              "step-01"
+            ]
+          }
+        },
+        {
+          "id": "apis.rest.versioning-strategies",
+          "title": "Versioning strategies",
+          "links": {
+            "questions": [
+              "be-025",
+              "sd-025"
+            ]
+          }
+        },
+        {
+          "id": "apis.rest.filtering-sorting-pagination",
+          "title": "Filtering, sorting, pagination",
+          "links": {
+            "ladder": [
+              "step-02"
+            ]
+          }
+        },
+        {
+          "id": "apis.rest.hateoas-awareness",
+          "title": "HATEOAS (awareness)"
+        },
+        {
+          "id": "apis.rest.openapi-swagger",
+          "title": "OpenAPI / Swagger"
+        }
+      ]
+    },
+    {
+      "id": "apis.graphql",
+      "title": "GraphQL",
+      "resource": {
+        "title": "GraphQL: Learn",
+        "url": "https://graphql.org/learn/"
+      },
+      "concepts": [
+        {
+          "id": "apis.graphql.schema-queries-mutations-subscriptions",
+          "title": "Schema, queries, mutations, subscriptions",
+          "links": {
+            "ladder": [
+              "step-04"
+            ]
+          }
+        },
+        {
+          "id": "apis.graphql.resolvers-n-1-problem-dataloader",
+          "title": "Resolvers, N+1 problem, DataLoader",
+          "links": {
+            "questions": [
+              "be-043"
+            ],
+            "ladder": [
+              "step-04"
+            ]
+          }
+        },
+        {
+          "id": "apis.graphql.apollo-urql-awareness",
+          "title": "Apollo / urql (awareness)",
+          "links": {
+            "ladder": [
+              "step-04"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "apis.other-api-styles",
+      "title": "Other API Styles",
+      "resource": {
+        "title": "gRPC: Introduction",
+        "url": "https://grpc.io/docs/what-is-grpc/introduction/"
+      },
+      "concepts": [
+        {
+          "id": "apis.other-api-styles.grpc-protocol-buffers",
+          "title": "gRPC & Protocol Buffers"
+        },
+        {
+          "id": "apis.other-api-styles.trpc",
+          "title": "tRPC"
+        },
+        {
+          "id": "apis.other-api-styles.websockets-socket-io-apis",
+          "title": "WebSockets / Socket.io APIs",
+          "links": {
+            "ladder": [
+              "step-04"
+            ]
+          }
+        },
+        {
+          "id": "apis.other-api-styles.soap-legacy-awareness-common-in-enterprise-fde",
+          "title": "SOAP (legacy awareness — common in enterprise/FDE)"
+        }
+      ]
+    },
+    {
+      "id": "apis.api-design-quality",
+      "title": "API Design Quality",
+      "resource": {
+        "title": "Zalando RESTful API guidelines",
+        "url": "https://opensource.zalando.com/restful-api-guidelines/"
+      },
+      "concepts": [
+        {
+          "id": "apis.api-design-quality.idempotency-keys",
+          "title": "Idempotency keys",
+          "links": {
+            "questions": [
+              "be-002",
+              "be-037"
+            ],
+            "ladder": [
+              "step-03"
+            ]
+          }
+        },
+        {
+          "id": "apis.api-design-quality.consistent-error-formats",
+          "title": "Consistent error formats",
+          "links": {
+            "questions": [
+              "be-012",
+              "sd-025"
+            ],
+            "ladder": [
+              "step-01"
+            ]
+          }
+        },
+        {
+          "id": "apis.api-design-quality.backward-compatibility-deprecation",
+          "title": "Backward compatibility, deprecation",
+          "links": {
+            "questions": [
+              "be-025"
+            ]
+          }
+        },
+        {
+          "id": "apis.api-design-quality.api-gateways",
+          "title": "API gateways",
+          "links": {
+            "questions": [
+              "be-025"
+            ]
+          }
+        },
+        {
+          "id": "apis.api-design-quality.sdk-design-for-your-api",
+          "title": "SDK design for your API"
+        }
+      ]
+    },
+    {
+      "id": "apis.consuming-apis",
+      "title": "Consuming APIs",
+      "resource": {
+        "title": "Everything curl",
+        "url": "https://everything.curl.dev/"
+      },
+      "concepts": [
+        {
+          "id": "apis.consuming-apis.reading-third-party-docs-fast",
+          "title": "Reading third-party docs fast"
+        },
+        {
+          "id": "apis.consuming-apis.handling-rate-limits-retries-with-exponential",
+          "title": "Handling rate limits, retries with exponential backoff",
+          "links": {
+            "questions": [
+              "conc-016",
+              "mc-018"
+            ],
+            "ladder": [
+              "step-05",
+              "step-09"
+            ]
+          }
+        },
+        {
+          "id": "apis.consuming-apis.postman-insomnia-curl-httpie",
+          "title": "Postman / Insomnia / curl / HTTPie"
+        }
+      ]
+    }
+  ]
+}

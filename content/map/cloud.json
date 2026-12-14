@@ -1,0 +1,199 @@
+{
+  "id": "cloud",
+  "topics": [
+    {
+      "id": "cloud.cloud-concepts",
+      "title": "Cloud Concepts",
+      "resource": {
+        "title": "Microsoft Learn: Describe cloud concepts",
+        "url": "https://learn.microsoft.com/en-us/training/paths/microsoft-azure-fundamentals-describe-cloud-concepts/"
+      },
+      "concepts": [
+        {
+          "id": "cloud.cloud-concepts.iaas-paas-saas-faas",
+          "title": "IaaS, PaaS, SaaS, FaaS"
+        },
+        {
+          "id": "cloud.cloud-concepts.regions-availability-zones",
+          "title": "Regions, availability zones"
+        },
+        {
+          "id": "cloud.cloud-concepts.shared-responsibility-model",
+          "title": "Shared responsibility model"
+        },
+        {
+          "id": "cloud.cloud-concepts.cost-management-finops-basics",
+          "title": "Cost management & FinOps basics",
+          "links": {
+            "questions": [
+              "ops-025"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "cloud.aws-most-common-or-azure-gcp-equivalent",
+      "title": "AWS (most common) — or Azure/GCP equivalent",
+      "resource": {
+        "title": "AWS: Getting started",
+        "url": "https://aws.amazon.com/getting-started/"
+      },
+      "concepts": [
+        {
+          "id": "cloud.aws-most-common-or-azure-gcp-equivalent.iam-users-roles-policies",
+          "title": "IAM (users, roles, policies)",
+          "links": {
+            "questions": [
+              "ops-041"
+            ],
+            "ladder": [
+              "step-02"
+            ]
+          }
+        },
+        {
+          "id": "cloud.aws-most-common-or-azure-gcp-equivalent.ec2-lambda-ecs-fargate-eks",
+          "title": "EC2, Lambda, ECS/Fargate, EKS",
+          "links": {
+            "ladder": [
+              "step-02"
+            ]
+          }
+        },
+        {
+          "id": "cloud.aws-most-common-or-azure-gcp-equivalent.s3-cloudfront",
+          "title": "S3, CloudFront",
+          "links": {
+            "questions": [
+              "ops-042"
+            ],
+            "ladder": [
+              "step-02"
+            ]
+          }
+        },
+        {
+          "id": "cloud.aws-most-common-or-azure-gcp-equivalent.rds-dynamodb-elasticache",
+          "title": "RDS, DynamoDB, ElastiCache",
+          "links": {
+            "ladder": [
+              "step-02"
+            ]
+          }
+        },
+        {
+          "id": "cloud.aws-most-common-or-azure-gcp-equivalent.vpc-subnets-security-groups-nat-gateways",
+          "title": "VPC, subnets, security groups, NAT gateways",
+          "links": {
+            "questions": [
+              "ops-010",
+              "cs-025"
+            ]
+          }
+        },
+        {
+          "id": "cloud.aws-most-common-or-azure-gcp-equivalent.sqs-sns-eventbridge",
+          "title": "SQS, SNS, EventBridge"
+        },
+        {
+          "id": "cloud.aws-most-common-or-azure-gcp-equivalent.route-53-acm",
+          "title": "Route 53, ACM"
+        },
+        {
+          "id": "cloud.aws-most-common-or-azure-gcp-equivalent.cloudwatch",
+          "title": "CloudWatch"
+        },
+        {
+          "id": "cloud.aws-most-common-or-azure-gcp-equivalent.bedrock-sagemaker-ai",
+          "title": "Bedrock / SageMaker (AI)",
+          "links": {
+            "ladder": [
+              "step-13"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "cloud.azure-gcp-awareness-enterprise-clients-use-them",
+      "title": "Azure & GCP (awareness — enterprise clients use them)",
+      "resource": {
+        "title": "Google Cloud: Compare AWS and Azure services",
+        "url": "https://docs.cloud.google.com/docs/get-started/aws-azure-gcp-service-comparison"
+      },
+      "concepts": [
+        {
+          "id": "cloud.azure-gcp-awareness-enterprise-clients-use-them.azure-openai-azure-ad-entra-id",
+          "title": "Azure OpenAI, Azure AD/Entra ID",
+          "links": {
+            "ladder": [
+              "step-09",
+              "step-13"
+            ]
+          }
+        },
+        {
+          "id": "cloud.azure-gcp-awareness-enterprise-clients-use-them.gcp-vertex-ai-cloud-run-bigquery",
+          "title": "GCP Vertex AI, Cloud Run, BigQuery"
+        }
+      ]
+    },
+    {
+      "id": "cloud.developer-platforms",
+      "title": "Developer Platforms",
+      "resource": {
+        "title": "Cloudflare developer docs",
+        "url": "https://developers.cloudflare.com/"
+      },
+      "concepts": [
+        {
+          "id": "cloud.developer-platforms.vercel-netlify-cloudflare-workers-r2-d1-kv",
+          "title": "Vercel, Netlify, Cloudflare (Workers, R2, D1, KV)"
+        },
+        {
+          "id": "cloud.developer-platforms.railway-render-fly-io",
+          "title": "Railway, Render, Fly.io"
+        },
+        {
+          "id": "cloud.developer-platforms.supabase-firebase",
+          "title": "Supabase, Firebase"
+        }
+      ]
+    },
+    {
+      "id": "cloud.networking-in-cloud",
+      "title": "Networking in Cloud",
+      "resource": {
+        "title": "AWS: What is Amazon VPC?",
+        "url": "https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html"
+      },
+      "concepts": [
+        {
+          "id": "cloud.networking-in-cloud.load-balancers-api-gateways",
+          "title": "Load balancers, API gateways",
+          "links": {
+            "questions": [
+              "sd-011",
+              "be-025"
+            ]
+          }
+        },
+        {
+          "id": "cloud.networking-in-cloud.private-networking-vpns-peering",
+          "title": "Private networking, VPNs, peering"
+        },
+        {
+          "id": "cloud.networking-in-cloud.dns-certificates-management",
+          "title": "DNS & certificates management",
+          "links": {
+            "questions": [
+              "ops-015",
+              "sec-023"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,168 @@
+{
+  "id": "ml",
+  "topics": [
+    {
+      "id": "ml.core-concepts",
+      "title": "Core Concepts",
+      "resource": {
+        "title": "Google: Machine Learning Crash Course",
+        "url": "https://developers.google.com/machine-learning/crash-course"
+      },
+      "concepts": [
+        {
+          "id": "ml.core-concepts.supervised-unsupervised-self-supervised",
+          "title": "Supervised, unsupervised, self-supervised, reinforcement learning",
+          "links": {
+            "questions": [
+              "ml-001"
+            ]
+          }
+        },
+        {
+          "id": "ml.core-concepts.features-labels-training-validation-test-splits",
+          "title": "Features, labels, training/validation/test splits"
+        },
+        {
+          "id": "ml.core-concepts.overfitting-vs-underfitting-bias-variance",
+          "title": "Overfitting vs underfitting, bias-variance tradeoff",
+          "links": {
+            "questions": [
+              "ml-002",
+              "ml-012"
+            ]
+          }
+        },
+        {
+          "id": "ml.core-concepts.regularization-l1-l2-dropout",
+          "title": "Regularization (L1, L2, dropout)",
+          "links": {
+            "questions": [
+              "ml-013"
+            ]
+          }
+        },
+        {
+          "id": "ml.core-concepts.cross-validation",
+          "title": "Cross-validation"
+        },
+        {
+          "id": "ml.core-concepts.feature-engineering-scaling",
+          "title": "Feature engineering & scaling"
+        },
+        {
+          "id": "ml.core-concepts.data-leakage",
+          "title": "Data leakage",
+          "links": {
+            "questions": [
+              "ml-021"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ml.algorithms",
+      "title": "Algorithms",
+      "resource": {
+        "title": "scikit-learn User Guide",
+        "url": "https://scikit-learn.org/stable/user_guide.html"
+      },
+      "concepts": [
+        {
+          "id": "ml.algorithms.linear-logistic-regression",
+          "title": "Linear & logistic regression"
+        },
+        {
+          "id": "ml.algorithms.decision-trees-random-forests",
+          "title": "Decision trees, random forests"
+        },
+        {
+          "id": "ml.algorithms.gradient-boosting-xgboost-lightgbm-catboost",
+          "title": "Gradient boosting (XGBoost, LightGBM, CatBoost)"
+        },
+        {
+          "id": "ml.algorithms.svms",
+          "title": "SVMs"
+        },
+        {
+          "id": "ml.algorithms.k-nn",
+          "title": "k-NN"
+        },
+        {
+          "id": "ml.algorithms.k-means-dbscan-hierarchical-clustering",
+          "title": "k-means, DBSCAN, hierarchical clustering"
+        },
+        {
+          "id": "ml.algorithms.pca-t-sne-umap",
+          "title": "PCA, t-SNE, UMAP"
+        },
+        {
+          "id": "ml.algorithms.naive-bayes",
+          "title": "Naive Bayes"
+        }
+      ]
+    },
+    {
+      "id": "ml.evaluation",
+      "title": "Evaluation",
+      "resource": {
+        "title": "scikit-learn: Metrics and scoring",
+        "url": "https://scikit-learn.org/stable/modules/model_evaluation.html"
+      },
+      "concepts": [
+        {
+          "id": "ml.evaluation.accuracy-precision-recall-f1",
+          "title": "Accuracy, precision, recall, F1",
+          "links": {
+            "questions": [
+              "ml-003"
+            ]
+          }
+        },
+        {
+          "id": "ml.evaluation.roc-auc-pr-curves",
+          "title": "ROC-AUC, PR curves",
+          "links": {
+            "questions": [
+              "ml-020"
+            ]
+          }
+        },
+        {
+          "id": "ml.evaluation.confusion-matrix",
+          "title": "Confusion matrix"
+        },
+        {
+          "id": "ml.evaluation.mse-mae-r",
+          "title": "MSE, MAE, R²"
+        },
+        {
+          "id": "ml.evaluation.ranking-metrics-ndcg-mrr-useful-for-search-rag",
+          "title": "Ranking metrics (NDCG, MRR) — useful for search/RAG"
+        }
+      ]
+    },
+    {
+      "id": "ml.tools",
+      "title": "Tools",
+      "resource": {
+        "title": "Python Data Science Handbook",
+        "url": "https://jakevdp.github.io/PythonDataScienceHandbook/"
+      },
+      "concepts": [
+        {
+          "id": "ml.tools.numpy-pandas-scikit-learn",
+          "title": "NumPy, Pandas, scikit-learn"
+        },
+        {
+          "id": "ml.tools.matplotlib-seaborn-plotly",
+          "title": "Matplotlib / Seaborn / Plotly"
+        },
+        {
+          "id": "ml.tools.jupyter-notebooks",
+          "title": "Jupyter notebooks"
+        }
+      ]
+    }
+  ]
+}

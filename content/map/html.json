@@ -1,0 +1,118 @@
+{
+  "id": "html",
+  "topics": [
+    {
+      "id": "html.core-html",
+      "title": "Core HTML",
+      "resource": {
+        "title": "MDN: structuring content with HTML",
+        "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content"
+      },
+      "concepts": [
+        {
+          "id": "html.core-html.document-structure-doctype-head-vs-body",
+          "title": "Document structure, doctype, head vs body"
+        },
+        {
+          "id": "html.core-html.meta-tags-charset-viewport-description-open",
+          "title": "Meta tags (charset, viewport, description, Open Graph, Twitter cards)"
+        },
+        {
+          "id": "html.core-html.text-elements-lists-links-images",
+          "title": "Text elements, lists, links, images"
+        },
+        {
+          "id": "html.core-html.tables",
+          "title": "Tables"
+        },
+        {
+          "id": "html.core-html.semantic-html-header-nav-main-article-section",
+          "title": "Semantic HTML (header, nav, main, article, section, aside, footer)"
+        }
+      ]
+    },
+    {
+      "id": "html.forms",
+      "title": "Forms",
+      "resource": {
+        "title": "web.dev: Learn Forms",
+        "url": "https://web.dev/learn/forms"
+      },
+      "concepts": [
+        {
+          "id": "html.forms.input-types-labels-fieldsets",
+          "title": "Input types, labels, fieldsets"
+        },
+        {
+          "id": "html.forms.built-in-validation-attributes",
+          "title": "Built-in validation attributes"
+        },
+        {
+          "id": "html.forms.form-submission-enctype-file-uploads",
+          "title": "Form submission, enctype, file uploads"
+        }
+      ]
+    },
+    {
+      "id": "html.media-embeds",
+      "title": "Media & Embeds",
+      "resource": {
+        "title": "MDN: HTML video and audio",
+        "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/HTML_video_and_audio"
+      },
+      "concepts": [
+        {
+          "id": "html.media-embeds.img-srcset-sizes-loading-lazy-picture",
+          "title": "img (srcset, sizes, loading=\"lazy\"), picture"
+        },
+        {
+          "id": "html.media-embeds.audio-video-iframe",
+          "title": "audio, video, iframe"
+        },
+        {
+          "id": "html.media-embeds.svg-basics-canvas-basics",
+          "title": "SVG basics, canvas basics"
+        }
+      ]
+    },
+    {
+      "id": "html.accessibility-in-html",
+      "title": "Accessibility in HTML",
+      "resource": {
+        "title": "web.dev: Learn Accessibility",
+        "url": "https://web.dev/learn/accessibility"
+      },
+      "concepts": [
+        {
+          "id": "html.accessibility-in-html.alt-text-landmarks-heading-hierarchy",
+          "title": "Alt text, landmarks, heading hierarchy"
+        },
+        {
+          "id": "html.accessibility-in-html.aria-roles-attributes-and-when-not-to-use-them",
+          "title": "ARIA roles & attributes (and when NOT to use them)",
+          "links": {
+            "questions": [
+              "fe-017",
+              "fe-037",
+              "mc-010"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "html.web-components-awareness",
+      "title": "Web Components (awareness)",
+      "resource": {
+        "title": "MDN: Web Components",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/Web_components"
+      },
+      "concepts": [
+        {
+          "id": "html.web-components-awareness.custom-elements-shadow-dom-templates-slots",
+          "title": "Custom elements, Shadow DOM, templates & slots"
+        }
+      ]
+    }
+  ]
+}

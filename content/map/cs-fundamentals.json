@@ -1,0 +1,470 @@
+{
+  "id": "cs-fundamentals",
+  "topics": [
+    {
+      "id": "cs-fundamentals.programming-basics",
+      "title": "Programming Basics",
+      "resource": {
+        "title": "CS50x: introduction to computer science",
+        "url": "https://cs50.harvard.edu/x/"
+      },
+      "concepts": [
+        {
+          "id": "cs-fundamentals.programming-basics.variables-types-operators-control-flow",
+          "title": "Variables, types, operators, control flow"
+        },
+        {
+          "id": "cs-fundamentals.programming-basics.functions-scope-recursion",
+          "title": "Functions, scope, recursion"
+        },
+        {
+          "id": "cs-fundamentals.programming-basics.pass-by-value-vs-reference",
+          "title": "Pass by value vs reference"
+        },
+        {
+          "id": "cs-fundamentals.programming-basics.memory-stack-vs-heap-garbage-collection-memory",
+          "title": "Memory: stack vs heap, garbage collection, memory leaks",
+          "links": {
+            "questions": [
+              "cs-024",
+              "cs-010"
+            ]
+          }
+        },
+        {
+          "id": "cs-fundamentals.programming-basics.compiled-vs-interpreted-vs-jit",
+          "title": "Compiled vs interpreted vs JIT",
+          "links": {
+            "questions": [
+              "cs-026"
+            ]
+          }
+        },
+        {
+          "id": "cs-fundamentals.programming-basics.static-vs-dynamic-typing-strong-vs-weak-typing",
+          "title": "Static vs dynamic typing, strong vs weak typing"
+        }
+      ]
+    },
+    {
+      "id": "cs-fundamentals.programming-paradigms",
+      "title": "Programming Paradigms",
+      "resource": {
+        "title": "Wikipedia: programming paradigm",
+        "url": "https://en.wikipedia.org/wiki/Programming_paradigm"
+      },
+      "concepts": [
+        {
+          "id": "cs-fundamentals.programming-paradigms.procedural",
+          "title": "Procedural"
+        },
+        {
+          "id": "cs-fundamentals.programming-paradigms.object-oriented-classes-objects-inheritance",
+          "title": "Object-Oriented (classes, objects, inheritance, polymorphism, encapsulation, abstraction)",
+          "links": {
+            "questions": [
+              "lld-016"
+            ]
+          }
+        },
+        {
+          "id": "cs-fundamentals.programming-paradigms.functional-pure-functions-immutability-higher",
+          "title": "Functional (pure functions, immutability, higher-order functions, currying, composition)"
+        },
+        {
+          "id": "cs-fundamentals.programming-paradigms.event-driven-reactive-programming",
+          "title": "Event-driven & reactive programming"
+        },
+        {
+          "id": "cs-fundamentals.programming-paradigms.declarative-vs-imperative",
+          "title": "Declarative vs imperative"
+        }
+      ]
+    },
+    {
+      "id": "cs-fundamentals.data-structures",
+      "title": "Data Structures",
+      "resource": {
+        "title": "Open Data Structures",
+        "url": "https://opendatastructures.org/"
+      },
+      "concepts": [
+        {
+          "id": "cs-fundamentals.data-structures.arrays-dynamic-arrays",
+          "title": "Arrays, dynamic arrays"
+        },
+        {
+          "id": "cs-fundamentals.data-structures.strings-string-manipulation",
+          "title": "Strings & string manipulation",
+          "links": {
+            "questions": [
+              "dsa-011",
+              "dsa-021"
+            ]
+          }
+        },
+        {
+          "id": "cs-fundamentals.data-structures.linked-lists-singly-doubly-circular",
+          "title": "Linked lists (singly, doubly, circular)"
+        },
+        {
+          "id": "cs-fundamentals.data-structures.stacks-queues-deques",
+          "title": "Stacks, queues, deques"
+        },
+        {
+          "id": "cs-fundamentals.data-structures.hash-tables-hash-maps-sets-collisions-load",
+          "title": "Hash tables / hash maps / sets (collisions, load factor)",
+          "links": {
+            "questions": [
+              "dsa-001",
+              "py-002"
+            ],
+            "animations": [
+              "hash-map"
+            ]
+          }
+        },
+        {
+          "id": "cs-fundamentals.data-structures.trees-binary-bst-avl-red-black-b-trees-b-trees",
+          "title": "Trees (binary, BST, AVL, red-black, B-trees, B+ trees)"
+        },
+        {
+          "id": "cs-fundamentals.data-structures.heaps-priority-queues",
+          "title": "Heaps / priority queues",
+          "links": {
+            "questions": [
+              "dsa-004",
+              "dsa-017",
+              "dsa-018"
+            ]
+          }
+        },
+        {
+          "id": "cs-fundamentals.data-structures.tries",
+          "title": "Tries",
+          "links": {
+            "questions": [
+              "dsa-026"
+            ]
+          }
+        },
+        {
+          "id": "cs-fundamentals.data-structures.graphs-adjacency-list-matrix-directed-undirected",
+          "title": "Graphs (adjacency list/matrix, directed/undirected, weighted)"
+        },
+        {
+          "id": "cs-fundamentals.data-structures.union-find-disjoint-set",
+          "title": "Union-Find (disjoint set)",
+          "links": {
+            "questions": [
+              "dsa-035"
+            ]
+          }
+        },
+        {
+          "id": "cs-fundamentals.data-structures.segment-trees-fenwick-trees-bonus",
+          "title": "Segment trees / Fenwick trees (bonus)"
+        },
+        {
+          "id": "cs-fundamentals.data-structures.bloom-filters-lru-cache",
+          "title": "Bloom filters, LRU cache"
+        }
+      ]
+    },
+    {
+      "id": "cs-fundamentals.algorithms",
+      "title": "Algorithms",
+      "resource": {
+        "title": "Algorithms, 4th edition (Princeton)",
+        "url": "https://algs4.cs.princeton.edu/home/"
+      },
+      "concepts": [
+        {
+          "id": "cs-fundamentals.algorithms.big-o-big-big-time-space-complexity",
+          "title": "Big-O, Big-Θ, Big-Ω; time & space complexity"
+        },
+        {
+          "id": "cs-fundamentals.algorithms.sorting-bubble-insertion-selection-merge-quick",
+          "title": "Sorting (bubble, insertion, selection, merge, quick, heap, counting, radix)"
+        },
+        {
+          "id": "cs-fundamentals.algorithms.searching-linear-binary-search-variants",
+          "title": "Searching (linear, binary search & variants)"
+        },
+        {
+          "id": "cs-fundamentals.algorithms.two-pointers-sliding-window-prefix-sums",
+          "title": "Two pointers, sliding window, prefix sums",
+          "links": {
+            "questions": [
+              "dsa-022",
+              "dsa-002",
+              "dsa-031"
+            ],
+            "animations": [
+              "sliding-window"
+            ]
+          }
+        },
+        {
+          "id": "cs-fundamentals.algorithms.recursion-backtracking",
+          "title": "Recursion & backtracking",
+          "links": {
+            "questions": [
+              "dsa-015"
+            ],
+            "animations": [
+              "recursion"
+            ]
+          }
+        },
+        {
+          "id": "cs-fundamentals.algorithms.divide-and-conquer",
+          "title": "Divide and conquer"
+        },
+        {
+          "id": "cs-fundamentals.algorithms.greedy-algorithms",
+          "title": "Greedy algorithms",
+          "links": {
+            "questions": [
+              "dsa-027"
+            ]
+          }
+        },
+        {
+          "id": "cs-fundamentals.algorithms.dynamic-programming-memoization-tabulation",
+          "title": "Dynamic programming (memoization, tabulation, classic patterns)"
+        },
+        {
+          "id": "cs-fundamentals.algorithms.graph-algorithms-bfs-dfs-dijkstra-bellman-ford-a",
+          "title": "Graph algorithms (BFS, DFS, Dijkstra, Bellman-Ford, A*, Floyd-Warshall, topological sort, MST: Kruskal/Prim)"
+        },
+        {
+          "id": "cs-fundamentals.algorithms.bit-manipulation",
+          "title": "Bit manipulation",
+          "links": {
+            "questions": [
+              "dsa-025"
+            ]
+          }
+        },
+        {
+          "id": "cs-fundamentals.algorithms.string-algorithms-kmp-rabin-karp-basics",
+          "title": "String algorithms (KMP, Rabin-Karp basics)"
+        }
+      ]
+    },
+    {
+      "id": "cs-fundamentals.operating-systems",
+      "title": "Operating Systems",
+      "resource": {
+        "title": "Operating Systems: Three Easy Pieces",
+        "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/"
+      },
+      "concepts": [
+        {
+          "id": "cs-fundamentals.operating-systems.processes-vs-threads",
+          "title": "Processes vs threads",
+          "links": {
+            "questions": [
+              "cs-001",
+              "conc-011"
+            ]
+          }
+        },
+        {
+          "id": "cs-fundamentals.operating-systems.concurrency-vs-parallelism",
+          "title": "Concurrency vs parallelism",
+          "links": {
+            "questions": [
+              "conc-002"
+            ]
+          }
+        },
+        {
+          "id": "cs-fundamentals.operating-systems.scheduling-basics",
+          "title": "Scheduling basics",
+          "links": {
+            "questions": [
+              "cs-007",
+              "cs-013"
+            ]
+          }
+        },
+        {
+          "id": "cs-fundamentals.operating-systems.race-conditions-deadlocks-mutexes-semaphores",
+          "title": "Race conditions, deadlocks, mutexes, semaphores",
+          "links": {
+            "questions": [
+              "conc-001",
+              "cs-002",
+              "cs-014"
+            ],
+            "animations": [
+              "race-condition",
+              "deadlock"
+            ]
+          }
+        },
+        {
+          "id": "cs-fundamentals.operating-systems.virtual-memory-paging",
+          "title": "Virtual memory, paging",
+          "links": {
+            "questions": [
+              "cs-003",
+              "cs-019"
+            ]
+          }
+        },
+        {
+          "id": "cs-fundamentals.operating-systems.file-systems-file-descriptors-i-o",
+          "title": "File systems, file descriptors, I/O",
+          "links": {
+            "questions": [
+              "ops-030",
+              "cs-028"
+            ]
+          }
+        },
+        {
+          "id": "cs-fundamentals.operating-systems.signals-system-calls",
+          "title": "Signals, system calls",
+          "links": {
+            "questions": [
+              "cs-006",
+              "ops-031"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "cs-fundamentals.computer-networks",
+      "title": "Computer Networks",
+      "resource": {
+        "title": "Beej's Guide to Network Programming",
+        "url": "https://beej.us/guide/bgnet/"
+      },
+      "concepts": [
+        {
+          "id": "cs-fundamentals.computer-networks.osi-tcp-ip-models",
+          "title": "OSI & TCP/IP models",
+          "links": {
+            "questions": [
+              "cs-015"
+            ]
+          }
+        },
+        {
+          "id": "cs-fundamentals.computer-networks.ip-addressing-subnets-cidr-nat",
+          "title": "IP addressing, subnets, CIDR, NAT",
+          "links": {
+            "questions": [
+              "cs-025"
+            ]
+          }
+        },
+        {
+          "id": "cs-fundamentals.computer-networks.tcp-vs-udp-3-way-handshake-congestion-control",
+          "title": "TCP vs UDP, 3-way handshake, congestion control basics",
+          "links": {
+            "questions": [
+              "cs-004",
+              "cs-021",
+              "cs-022"
+            ],
+            "animations": [
+              "tcp"
+            ]
+          }
+        },
+        {
+          "id": "cs-fundamentals.computer-networks.ports-sockets",
+          "title": "Ports & sockets"
+        },
+        {
+          "id": "cs-fundamentals.computer-networks.dns-dhcp-arp",
+          "title": "DNS, DHCP, ARP"
+        },
+        {
+          "id": "cs-fundamentals.computer-networks.routing-basics-load-balancing-l4-vs-l7",
+          "title": "Routing basics, load balancing (L4 vs L7)"
+        }
+      ]
+    },
+    {
+      "id": "cs-fundamentals.computer-architecture-light",
+      "title": "Computer Architecture (light)",
+      "resource": {
+        "title": "Computer Systems: A Programmer's Perspective",
+        "url": "https://csapp.cs.cmu.edu/"
+      },
+      "concepts": [
+        {
+          "id": "cs-fundamentals.computer-architecture-light.cpu-cores-caches-l1-l2-l3-ram-disk",
+          "title": "CPU, cores, caches (L1/L2/L3), RAM, disk"
+        },
+        {
+          "id": "cs-fundamentals.computer-architecture-light.binary-hex-two-s-complement-floating-point-ieee",
+          "title": "Binary, hex, two's complement, floating point (IEEE 754)"
+        },
+        {
+          "id": "cs-fundamentals.computer-architecture-light.character-encoding-ascii-unicode-utf-8",
+          "title": "Character encoding (ASCII, Unicode, UTF-8)"
+        }
+      ]
+    },
+    {
+      "id": "cs-fundamentals.design-principles",
+      "title": "Design Principles",
+      "resource": {
+        "title": "Refactoring.Guru: design patterns",
+        "url": "https://refactoring.guru/design-patterns"
+      },
+      "concepts": [
+        {
+          "id": "cs-fundamentals.design-principles.solid",
+          "title": "SOLID",
+          "links": {
+            "questions": [
+              "lld-002"
+            ]
+          }
+        },
+        {
+          "id": "cs-fundamentals.design-principles.dry-kiss-yagni",
+          "title": "DRY, KISS, YAGNI",
+          "links": {
+            "questions": [
+              "lld-021"
+            ]
+          }
+        },
+        {
+          "id": "cs-fundamentals.design-principles.separation-of-concerns-coupling-cohesion",
+          "title": "Separation of concerns, coupling & cohesion"
+        },
+        {
+          "id": "cs-fundamentals.design-principles.composition-over-inheritance",
+          "title": "Composition over inheritance",
+          "links": {
+            "questions": [
+              "lld-003"
+            ]
+          }
+        },
+        {
+          "id": "cs-fundamentals.design-principles.design-patterns-singleton-factory-builder",
+          "title": "Design patterns: Singleton, Factory, Builder, Adapter, Decorator, Facade, Proxy, Observer, Strategy, Command, Pub/Sub, Dependency Injection, Repository, MVC/MVVM"
+        },
+        {
+          "id": "cs-fundamentals.design-principles.clean-code-refactoring",
+          "title": "Clean code & refactoring"
+        },
+        {
+          "id": "cs-fundamentals.design-principles.code-smells-technical-debt",
+          "title": "Code smells & technical debt"
+        }
+      ]
+    }
+  ]
+}

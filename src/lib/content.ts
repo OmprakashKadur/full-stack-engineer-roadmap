@@ -2,7 +2,8 @@ import "server-only";
 import fs from "node:fs";
 import path from "node:path";
 import { animationForQuestion } from "./animations";
-import type { Bank, BankMeta, DsaList, Project, Resource, Track, Week } from "./types";
+import type { AreaMeta, Bank, BankMeta, DsaList, LadderStep, MapIndex, Project, Resource, Topic, Track, Week } from "./types";
+import type { MapArea } from "@/components/SkillMap";
 
 // Content is read with fs.readFileSync, which completes during prerender,
 // so every page built from it lands in the static shell.
@@ -70,6 +71,11 @@ export function getProjects(): Project[] {
   return readJson<{ projects: Project[] }>("projects/projects.json").projects;
 }
 
+/** The 13 builds in content/projects/ladder.json, smallest first. */
+export function getLadder(): LadderStep[] {
+  return readJson<{ steps: LadderStep[] }>("projects/ladder.json").steps;
+}
+
 export function getResources(): { lastReviewed: string; resources: Resource[] } {
   return readJson("resources/resources.json");
 }
@@ -80,6 +86,35 @@ export function getDsaList(): DsaList {
 
 export function getWeeklyPlan(): { plan: string; hoursPerWeek: string | number; notes: string[] | string; weeks: Week[] } {
   return readJson("roadmap/weekly-plan.json");
+}
+
+export function getMapIndex(): MapIndex {
+  return readJson("map/index.json");
+}
+
+/** A skill map area with its topics. Only ids listed in the index are read. */
+export function getArea(id: string): (AreaMeta & { topics: Topic[] }) | undefined {
+  const meta = getMapIndex().areas.find((a) => a.id === id);
+  if (!meta) return undefined;
+  return { ...meta, topics: readJson<{ topics: Topic[] }>(`map/${id}.json`).topics };
+}
+
+/** Every area, including the "build" section, in index order. */
+export function getAllAreas(): (AreaMeta & { topics: Topic[] })[] {
+  return getMapIndex().areas.map((a) => getArea(a.id)!);
+}
+
+/** Areas with just their concept ids, for progress counts. The "build" section has no area page: it is shown on /projects. */
+export function getMapAreas(): MapArea[] {
+  return getAllAreas()
+    .filter((a) => a.section !== "build")
+    .map(({ id, title, group, roles, topics }) => ({
+      id,
+      title,
+      group,
+      roles,
+      topics: topics.map((t) => ({ roles: t.roles, ids: t.concepts.map((c) => c.id) })),
+    }));
 }
 
 export type GuideGroup = "Roadmap" | "Interview" | "Markets" | "Case studies" | "Labs";

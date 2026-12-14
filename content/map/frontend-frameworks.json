@@ -1,0 +1,338 @@
+{
+  "id": "frontend-frameworks",
+  "topics": [
+    {
+      "id": "frontend-frameworks.react-deep",
+      "title": "React (deep)",
+      "resource": {
+        "title": "react.dev: Learn React",
+        "url": "https://react.dev/learn"
+      },
+      "concepts": [
+        {
+          "id": "frontend-frameworks.react-deep.jsx-components-props-children",
+          "title": "JSX, components, props, children",
+          "links": {
+            "ladder": [
+              "step-02"
+            ]
+          }
+        },
+        {
+          "id": "frontend-frameworks.react-deep.state-usestate-usereducer",
+          "title": "State, useState, useReducer",
+          "links": {
+            "ladder": [
+              "step-02"
+            ]
+          }
+        },
+        {
+          "id": "frontend-frameworks.react-deep.useeffect-and-when-you-don-t-need-it",
+          "title": "useEffect (and when you DON'T need it)",
+          "links": {
+            "questions": [
+              "fe-005"
+            ],
+            "ladder": [
+              "step-02"
+            ]
+          }
+        },
+        {
+          "id": "frontend-frameworks.react-deep.useref-usememo-usecallback-usecontext-useid",
+          "title": "useRef, useMemo, useCallback, useContext, useId, useTransition, useDeferredValue",
+          "links": {
+            "ladder": [
+              "step-02"
+            ]
+          }
+        },
+        {
+          "id": "frontend-frameworks.react-deep.custom-hooks",
+          "title": "Custom hooks",
+          "links": {
+            "questions": [
+              "fe-032"
+            ],
+            "ladder": [
+              "step-02"
+            ]
+          }
+        },
+        {
+          "id": "frontend-frameworks.react-deep.controlled-vs-uncontrolled-components",
+          "title": "Controlled vs uncontrolled components"
+        },
+        {
+          "id": "frontend-frameworks.react-deep.lists-keys-reconciliation-virtual-dom",
+          "title": "Lists & keys, reconciliation, virtual DOM",
+          "links": {
+            "questions": [
+              "fe-004"
+            ],
+            "animations": [
+              "react-rendering"
+            ]
+          }
+        },
+        {
+          "id": "frontend-frameworks.react-deep.context-api-prop-drilling",
+          "title": "Context API, prop drilling"
+        },
+        {
+          "id": "frontend-frameworks.react-deep.error-boundaries-suspense",
+          "title": "Error boundaries, Suspense"
+        },
+        {
+          "id": "frontend-frameworks.react-deep.portals-forwardref-ref-as-prop",
+          "title": "Portals, forwardRef / ref as prop"
+        },
+        {
+          "id": "frontend-frameworks.react-deep.react-server-components-server-actions",
+          "title": "React Server Components, Server Actions",
+          "links": {
+            "questions": [
+              "fe-006",
+              "fe-033"
+            ]
+          }
+        },
+        {
+          "id": "frontend-frameworks.react-deep.react-compiler-awareness",
+          "title": "React Compiler (awareness)"
+        }
+      ]
+    },
+    {
+      "id": "frontend-frameworks.meta-frameworks",
+      "title": "Meta-Frameworks",
+      "resource": {
+        "title": "Next.js Docs",
+        "url": "https://nextjs.org/docs"
+      },
+      "concepts": [
+        {
+          "id": "frontend-frameworks.meta-frameworks.next-js-app-router-layouts-routing-server-client",
+          "title": "Next.js (App Router, layouts, routing, server/client components, data fetching, caching, middleware/proxy, route handlers, ISR/SSG/SSR)"
+        },
+        {
+          "id": "frontend-frameworks.meta-frameworks.remix-react-router-v7-awareness",
+          "title": "Remix / React Router v7 (awareness)"
+        },
+        {
+          "id": "frontend-frameworks.meta-frameworks.astro-content-sites",
+          "title": "Astro (content sites)"
+        },
+        {
+          "id": "frontend-frameworks.meta-frameworks.other-ecosystems-awareness-vue-nuxt-svelte",
+          "title": "Other ecosystems (awareness): Vue/Nuxt, Svelte/SvelteKit, Angular, Solid"
+        }
+      ]
+    },
+    {
+      "id": "frontend-frameworks.rendering-strategies",
+      "title": "Rendering Strategies",
+      "resource": {
+        "title": "web.dev: rendering on the web",
+        "url": "https://web.dev/articles/rendering-on-the-web"
+      },
+      "concepts": [
+        {
+          "id": "frontend-frameworks.rendering-strategies.csr-ssr-ssg-isr-streaming-partial-prerendering",
+          "title": "CSR, SSR, SSG, ISR, streaming, partial prerendering"
+        },
+        {
+          "id": "frontend-frameworks.rendering-strategies.hydration-islands-architecture",
+          "title": "Hydration, islands architecture"
+        },
+        {
+          "id": "frontend-frameworks.rendering-strategies.edge-rendering",
+          "title": "Edge rendering"
+        }
+      ]
+    },
+    {
+      "id": "frontend-frameworks.state-management",
+      "title": "State Management",
+      "resource": {
+        "title": "react.dev: managing state",
+        "url": "https://react.dev/learn/managing-state"
+      },
+      "concepts": [
+        {
+          "id": "frontend-frameworks.state-management.local-vs-global-vs-server-state",
+          "title": "Local vs global vs server state",
+          "links": {
+            "questions": [
+              "fe-019"
+            ],
+            "ladder": [
+              "step-04"
+            ]
+          }
+        },
+        {
+          "id": "frontend-frameworks.state-management.zustand-redux-toolkit-jotai-awareness-of",
+          "title": "Zustand, Redux Toolkit, Jotai (awareness of tradeoffs)",
+          "links": {
+            "ladder": [
+              "step-04"
+            ]
+          }
+        },
+        {
+          "id": "frontend-frameworks.state-management.tanstack-query-swr-server-state-caching",
+          "title": "TanStack Query / SWR (server state, caching, invalidation)",
+          "links": {
+            "ladder": [
+              "step-02",
+              "step-04"
+            ]
+          }
+        },
+        {
+          "id": "frontend-frameworks.state-management.url-as-state",
+          "title": "URL as state"
+        }
+      ]
+    },
+    {
+      "id": "frontend-frameworks.forms",
+      "title": "Forms",
+      "resource": {
+        "title": "React Hook Form: get started",
+        "url": "https://react-hook-form.com/get-started"
+      },
+      "concepts": [
+        {
+          "id": "frontend-frameworks.forms.react-hook-form-zod",
+          "title": "React Hook Form + Zod",
+          "links": {
+            "ladder": [
+              "step-02"
+            ]
+          }
+        },
+        {
+          "id": "frontend-frameworks.forms.validation-ux-optimistic-updates",
+          "title": "Validation UX, optimistic updates",
+          "links": {
+            "ladder": [
+              "step-04"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "frontend-frameworks.routing",
+      "title": "Routing",
+      "resource": {
+        "title": "React Router docs",
+        "url": "https://reactrouter.com/home"
+      },
+      "concepts": [
+        {
+          "id": "frontend-frameworks.routing.client-side-routing-nested-routes-dynamic-routes",
+          "title": "Client-side routing, nested routes, dynamic routes, protected routes"
+        }
+      ]
+    },
+    {
+      "id": "frontend-frameworks.build-tools-bundlers",
+      "title": "Build Tools & Bundlers",
+      "resource": {
+        "title": "Vite guide",
+        "url": "https://vite.dev/guide/"
+      },
+      "concepts": [
+        {
+          "id": "frontend-frameworks.build-tools-bundlers.vite-webpack-awareness-turbopack-esbuild-rollup",
+          "title": "Vite, Webpack (awareness), Turbopack, esbuild, Rollup"
+        },
+        {
+          "id": "frontend-frameworks.build-tools-bundlers.babel-swc-transpilation",
+          "title": "Babel/SWC transpilation"
+        },
+        {
+          "id": "frontend-frameworks.build-tools-bundlers.code-splitting-lazy-loading-tree-shaking",
+          "title": "Code splitting, lazy loading, tree shaking",
+          "links": {
+            "ladder": [
+              "step-04"
+            ]
+          }
+        },
+        {
+          "id": "frontend-frameworks.build-tools-bundlers.environment-variables-in-frontend",
+          "title": "Environment variables in frontend"
+        }
+      ]
+    },
+    {
+      "id": "frontend-frameworks.data-visualization",
+      "title": "Data Visualization",
+      "resource": {
+        "title": "D3: getting started",
+        "url": "https://d3js.org/getting-started"
+      },
+      "concepts": [
+        {
+          "id": "frontend-frameworks.data-visualization.recharts-chart-js-d3-basics",
+          "title": "Recharts / Chart.js / D3 basics"
+        }
+      ]
+    },
+    {
+      "id": "frontend-frameworks.animations",
+      "title": "Animations",
+      "resource": {
+        "title": "Motion docs",
+        "url": "https://motion.dev/docs"
+      },
+      "concepts": [
+        {
+          "id": "frontend-frameworks.animations.framer-motion-motion-gsap-awareness",
+          "title": "Framer Motion / Motion, GSAP (awareness)"
+        }
+      ]
+    },
+    {
+      "id": "frontend-frameworks.ai-ux-on-the-frontend",
+      "title": "AI UX on the Frontend",
+      "resource": {
+        "title": "Vercel AI SDK docs",
+        "url": "https://ai-sdk.dev/docs"
+      },
+      "concepts": [
+        {
+          "id": "frontend-frameworks.ai-ux-on-the-frontend.streaming-text-uis-chat-interfaces",
+          "title": "Streaming text UIs (chat interfaces)",
+          "links": {
+            "questions": [
+              "mc-024",
+              "ai-021"
+            ],
+            "ladder": [
+              "step-05"
+            ]
+          }
+        },
+        {
+          "id": "frontend-frameworks.ai-ux-on-the-frontend.vercel-ai-sdk-ui-hooks-usechat-etc",
+          "title": "Vercel AI SDK UI hooks (useChat etc.)",
+          "links": {
+            "ladder": [
+              "step-05"
+            ]
+          }
+        },
+        {
+          "id": "frontend-frameworks.ai-ux-on-the-frontend.generative-ui-patterns-loading-thinking-states",
+          "title": "Generative UI patterns, loading/thinking states"
+        }
+      ]
+    }
+  ]
+}

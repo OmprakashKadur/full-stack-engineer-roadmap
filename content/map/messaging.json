@@ -1,0 +1,167 @@
+{
+  "id": "messaging",
+  "topics": [
+    {
+      "id": "messaging.caching",
+      "title": "Caching",
+      "resource": {
+        "title": "AWS: Caching best practices",
+        "url": "https://aws.amazon.com/caching/best-practices/"
+      },
+      "concepts": [
+        {
+          "id": "messaging.caching.cache-layers-browser-cdn-app-db",
+          "title": "Cache layers (browser, CDN, app, DB)",
+          "links": {
+            "questions": [
+              "sd-013"
+            ],
+            "ladder": [
+              "step-02"
+            ]
+          }
+        },
+        {
+          "id": "messaging.caching.cache-aside-write-through-write-back",
+          "title": "Cache-aside, write-through, write-back"
+        },
+        {
+          "id": "messaging.caching.eviction-policies-lru-lfu-ttl",
+          "title": "Eviction policies (LRU, LFU, TTL)",
+          "links": {
+            "questions": [
+              "lld-014"
+            ],
+            "animations": [
+              "lru-cache"
+            ]
+          }
+        },
+        {
+          "id": "messaging.caching.cache-invalidation-stampede-prevention",
+          "title": "Cache invalidation & stampede prevention",
+          "links": {
+            "questions": [
+              "be-007",
+              "conc-022"
+            ],
+            "animations": [
+              "cache-stampede"
+            ]
+          }
+        },
+        {
+          "id": "messaging.caching.redis-memcached-as-cache",
+          "title": "Redis/Memcached as cache",
+          "links": {
+            "ladder": [
+              "step-03"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "messaging.message-queues-streams",
+      "title": "Message Queues & Streams",
+      "resource": {
+        "title": "RabbitMQ tutorials",
+        "url": "https://www.rabbitmq.com/tutorials"
+      },
+      "concepts": [
+        {
+          "id": "messaging.message-queues-streams.why-async-processing",
+          "title": "Why async processing",
+          "links": {
+            "questions": [
+              "sd-026"
+            ],
+            "ladder": [
+              "step-03"
+            ]
+          }
+        },
+        {
+          "id": "messaging.message-queues-streams.rabbitmq-sqs-bullmq-celery",
+          "title": "RabbitMQ, SQS, BullMQ, Celery",
+          "links": {
+            "ladder": [
+              "step-03"
+            ]
+          }
+        },
+        {
+          "id": "messaging.message-queues-streams.kafka-topics-partitions-consumer-groups-offsets",
+          "title": "Kafka (topics, partitions, consumer groups, offsets)",
+          "links": {
+            "questions": [
+              "be-030"
+            ],
+            "animations": [
+              "kafka"
+            ]
+          }
+        },
+        {
+          "id": "messaging.message-queues-streams.pub-sub-patterns",
+          "title": "Pub/Sub patterns",
+          "links": {
+            "questions": [
+              "be-017",
+              "lld-005"
+            ]
+          }
+        },
+        {
+          "id": "messaging.message-queues-streams.at-least-once-vs-exactly-once-idempotent",
+          "title": "At-least-once vs exactly-once, idempotent consumers",
+          "links": {
+            "questions": [
+              "sd-026",
+              "be-032"
+            ]
+          }
+        },
+        {
+          "id": "messaging.message-queues-streams.dead-letter-queues-retries",
+          "title": "Dead letter queues, retries",
+          "links": {
+            "questions": [
+              "be-030",
+              "mc-005"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "messaging.workflow-orchestration",
+      "title": "Workflow Orchestration",
+      "resource": {
+        "title": "Temporal documentation",
+        "url": "https://docs.temporal.io/"
+      },
+      "concepts": [
+        {
+          "id": "messaging.workflow-orchestration.durable-workflows-temporal-inngest-vercel",
+          "title": "Durable workflows (Temporal, Inngest, Vercel Workflow)",
+          "links": {
+            "questions": [
+              "ai-053",
+              "ai-037"
+            ]
+          }
+        },
+        {
+          "id": "messaging.workflow-orchestration.sagas-for-distributed-transactions",
+          "title": "Sagas for distributed transactions",
+          "links": {
+            "questions": [
+              "be-039"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

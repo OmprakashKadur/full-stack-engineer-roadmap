@@ -1,0 +1,203 @@
+{
+  "id": "soft-skills",
+  "topics": [
+    {
+      "id": "soft-skills.communication",
+      "title": "Communication",
+      "resource": {
+        "title": "Google Technical Writing courses",
+        "url": "https://developers.google.com/tech-writing"
+      },
+      "concepts": [
+        {
+          "id": "soft-skills.communication.clear-technical-writing",
+          "title": "Clear technical writing"
+        },
+        {
+          "id": "soft-skills.communication.asking-good-questions",
+          "title": "Asking good questions",
+          "links": {
+            "questions": [
+              "beh-021"
+            ]
+          }
+        },
+        {
+          "id": "soft-skills.communication.giving-receiving-feedback",
+          "title": "Giving & receiving feedback",
+          "links": {
+            "questions": [
+              "beh-008",
+              "beh-013"
+            ]
+          }
+        },
+        {
+          "id": "soft-skills.communication.presenting-demoing",
+          "title": "Presenting & demoing",
+          "links": {
+            "questions": [
+              "fde-024"
+            ],
+            "ladder": [
+              "step-13"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "soft-skills.work-habits",
+      "title": "Work Habits",
+      "resource": {
+        "title": "Software Engineering at Google (free online)",
+        "url": "https://abseil.io/resources/swe-book"
+      },
+      "concepts": [
+        {
+          "id": "soft-skills.work-habits.estimation-planning",
+          "title": "Estimation & planning",
+          "links": {
+            "questions": [
+              "beh-020",
+              "beh-028"
+            ]
+          }
+        },
+        {
+          "id": "soft-skills.work-habits.breaking-down-large-problems",
+          "title": "Breaking down large problems",
+          "links": {
+            "questions": [
+              "fde-002",
+              "fde-003"
+            ]
+          }
+        },
+        {
+          "id": "soft-skills.work-habits.reading-other-people-s-code-large-codebases",
+          "title": "Reading other people's code / large codebases",
+          "links": {
+            "questions": [
+              "fde-015",
+              "fde-014"
+            ]
+          }
+        },
+        {
+          "id": "soft-skills.work-habits.learning-new-tech-quickly-docs-first",
+          "title": "Learning new tech quickly (docs-first)",
+          "links": {
+            "questions": [
+              "beh-012",
+              "fde-012"
+            ]
+          }
+        },
+        {
+          "id": "soft-skills.work-habits.time-management-deep-work",
+          "title": "Time management, deep work"
+        }
+      ]
+    },
+    {
+      "id": "soft-skills.collaboration",
+      "title": "Collaboration",
+      "resource": {
+        "title": "Atlassian: agile guides",
+        "url": "https://www.atlassian.com/agile"
+      },
+      "concepts": [
+        {
+          "id": "soft-skills.collaboration.agile-scrum-kanban",
+          "title": "Agile, Scrum, Kanban"
+        },
+        {
+          "id": "soft-skills.collaboration.working-with-designers-pms-sales",
+          "title": "Working with designers, PMs, sales"
+        },
+        {
+          "id": "soft-skills.collaboration.mentoring",
+          "title": "Mentoring",
+          "links": {
+            "questions": [
+              "beh-008",
+              "beh-032"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "soft-skills.career",
+      "title": "Career",
+      "resource": {
+        "title": "Tech Interview Handbook",
+        "url": "https://www.techinterviewhandbook.org/"
+      },
+      "concepts": [
+        {
+          "id": "soft-skills.career.portfolio-github-presence",
+          "title": "Portfolio & GitHub presence",
+          "links": {
+            "guides": [
+              "resume"
+            ]
+          }
+        },
+        {
+          "id": "soft-skills.career.resume-linkedin-naukri-optimization",
+          "title": "Resume & LinkedIn/Naukri optimization"
+        },
+        {
+          "id": "soft-skills.career.dsa-interview-prep-leetcode-patterns",
+          "title": "DSA interview prep (LeetCode patterns)",
+          "links": {
+            "questions": [
+              "dsa-002",
+              "dsa-022",
+              "dsa-031"
+            ],
+            "guides": [
+              "online-assessment"
+            ]
+          }
+        },
+        {
+          "id": "soft-skills.career.system-design-interview-prep",
+          "title": "System design interview prep",
+          "links": {
+            "questions": [
+              "sd-024"
+            ]
+          }
+        },
+        {
+          "id": "soft-skills.career.behavioral-interviews-star-method",
+          "title": "Behavioral interviews (STAR method)",
+          "links": {
+            "questions": [
+              "beh-019"
+            ],
+            "guides": [
+              "behavioral"
+            ]
+          }
+        },
+        {
+          "id": "soft-skills.career.salary-negotiation",
+          "title": "Salary negotiation",
+          "links": {
+            "guides": [
+              "negotiation"
+            ]
+          }
+        },
+        {
+          "id": "soft-skills.career.building-in-public-personal-brand",
+          "title": "Building in public & personal brand"
+        }
+      ]
+    }
+  ]
+}

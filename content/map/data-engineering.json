@@ -1,0 +1,171 @@
+{
+  "id": "data-engineering",
+  "topics": [
+    {
+      "id": "data-engineering.data-pipelines",
+      "title": "Data Pipelines",
+      "resource": {
+        "title": "Data Engineering Zoomcamp",
+        "url": "https://github.com/DataTalksClub/data-engineering-zoomcamp"
+      },
+      "concepts": [
+        {
+          "id": "data-engineering.data-pipelines.etl-vs-elt",
+          "title": "ETL vs ELT",
+          "links": {
+            "ladder": [
+              "step-10"
+            ]
+          }
+        },
+        {
+          "id": "data-engineering.data-pipelines.batch-vs-streaming",
+          "title": "Batch vs streaming"
+        },
+        {
+          "id": "data-engineering.data-pipelines.airflow-dagster-prefect",
+          "title": "Airflow / Dagster / Prefect",
+          "links": {
+            "ladder": [
+              "step-10"
+            ]
+          }
+        },
+        {
+          "id": "data-engineering.data-pipelines.dbt",
+          "title": "dbt"
+        }
+      ]
+    },
+    {
+      "id": "data-engineering.data-storage",
+      "title": "Data Storage",
+      "resource": {
+        "title": "Databricks: What is a lakehouse?",
+        "url": "https://www.databricks.com/blog/what-is-data-lakehouse"
+      },
+      "concepts": [
+        {
+          "id": "data-engineering.data-storage.data-warehouses-vs-data-lakes-vs-lakehouses",
+          "title": "Data warehouses vs data lakes vs lakehouses",
+          "links": {
+            "ladder": [
+              "step-10"
+            ]
+          }
+        },
+        {
+          "id": "data-engineering.data-storage.parquet-avro-iceberg-delta-lake",
+          "title": "Parquet, Avro, Iceberg, Delta Lake"
+        }
+      ]
+    },
+    {
+      "id": "data-engineering.data-processing",
+      "title": "Data Processing",
+      "resource": {
+        "title": "pandas: 10 minutes to pandas",
+        "url": "https://pandas.pydata.org/docs/user_guide/10min.html"
+      },
+      "concepts": [
+        {
+          "id": "data-engineering.data-processing.pandas-polars",
+          "title": "Pandas / Polars",
+          "links": {
+            "ladder": [
+              "step-10"
+            ]
+          }
+        },
+        {
+          "id": "data-engineering.data-processing.spark-awareness",
+          "title": "Spark (awareness)"
+        },
+        {
+          "id": "data-engineering.data-processing.sql-for-analytics",
+          "title": "SQL for analytics",
+          "links": {
+            "questions": [
+              "sql-005",
+              "sql-006",
+              "sql-018",
+              "sql-021"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "data-engineering.product-analytics",
+      "title": "Product Analytics",
+      "resource": {
+        "title": "PostHog: Product analytics",
+        "url": "https://posthog.com/docs/product-analytics"
+      },
+      "concepts": [
+        {
+          "id": "data-engineering.product-analytics.event-tracking-posthog-mixpanel-ga4",
+          "title": "Event tracking (PostHog, Mixpanel, GA4)"
+        },
+        {
+          "id": "data-engineering.product-analytics.funnels-cohorts-retention",
+          "title": "Funnels, cohorts, retention"
+        },
+        {
+          "id": "data-engineering.product-analytics.a-b-testing-basics-statistical-significance",
+          "title": "A/B testing basics & statistical significance"
+        },
+        {
+          "id": "data-engineering.product-analytics.bi-tools-metabase-looker-power-bi",
+          "title": "BI tools (Metabase, Looker, Power BI)"
+        }
+      ]
+    },
+    {
+      "id": "data-engineering.data-integration-fde-critical",
+      "title": "Data Integration (FDE-critical)",
+      "resource": {
+        "title": "pandas: IO tools (CSV, Excel)",
+        "url": "https://pandas.pydata.org/docs/user_guide/io.html"
+      },
+      "concepts": [
+        {
+          "id": "data-engineering.data-integration-fde-critical.connecting-to-messy-enterprise-data-sources",
+          "title": "Connecting to messy enterprise data sources",
+          "links": {
+            "questions": [
+              "fde-003",
+              "fde-017"
+            ],
+            "ladder": [
+              "step-10"
+            ]
+          }
+        },
+        {
+          "id": "data-engineering.data-integration-fde-critical.csv-excel-wrangling-data-cleaning",
+          "title": "CSV/Excel wrangling, data cleaning",
+          "links": {
+            "ladder": [
+              "step-10"
+            ]
+          }
+        },
+        {
+          "id": "data-engineering.data-integration-fde-critical.data-quality-checks-schema-mapping",
+          "title": "Data quality checks, schema mapping",
+          "links": {
+            "questions": [
+              "fde-016",
+              "fde-003",
+              "fde-018"
+            ],
+            "ladder": [
+              "step-10"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

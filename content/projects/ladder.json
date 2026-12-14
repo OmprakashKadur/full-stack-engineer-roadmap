@@ -1,0 +1,244 @@
+{
+  "steps": [
+    {
+      "id": "step-01",
+      "title": "Auth + API starter",
+      "size": "2–3 days",
+      "fullStack": "Core",
+      "fde": "Core",
+      "build": "a FastAPI (or NestJS) API with sign-up, login and roles, plus a small React login screen and a typed API client.",
+      "concepts": [
+        "Password hashing, JWT access + refresh tokens, role-based access",
+        "REST basics: resources, status codes, error format",
+        "TypeScript types shared between front end and API; Zod/Pydantic validation",
+        "Unit tests with pytest or Jest"
+      ],
+      "doneWhen": "protected routes reject expired tokens and the wrong role, and tests prove it",
+      "labs": []
+    },
+    {
+      "id": "step-02",
+      "title": "Job tracker SaaS, shipped to production",
+      "size": "2 weeks",
+      "fullStack": "Core",
+      "fde": "Core",
+      "build": "extend project 1 into a Next.js + PostgreSQL app where users track job applications through stages, then deploy it with CI/CD.",
+      "concepts": [
+        "React: hooks, forms, TanStack Query, component design",
+        "PostgreSQL: schema design, joins, indexes, transactions, migrations",
+        "Pagination, filtering, search",
+        "Docker, GitHub Actions, AWS (EC2/ECS, RDS, S3, IAM), secrets",
+        "Logging, health checks, error tracking (Sentry)",
+        "System design basics: caching, scaling reads, monolith vs microservices"
+      ],
+      "doneWhen": "every push to main deploys automatically, and you can explain the architecture in 5 minutes",
+      "labs": [
+        "fs-saas",
+        "ops-pipeline"
+      ]
+    },
+    {
+      "id": "step-03",
+      "title": "Orders, payments and webhooks",
+      "size": "1–2 weeks",
+      "fullStack": "Core",
+      "fde": "Useful",
+      "build": "add a small store to the app: products, cart, orders, Razorpay or Stripe test-mode payments, order emails and an admin view.",
+      "concepts": [
+        "Webhooks: signature checks, idempotency keys, retries",
+        "Background jobs and queues (BullMQ or Celery); Redis caching and rate limiting",
+        "Third-party integrations: timeouts, retries, circuit breakers",
+        "Order state machine and transactional consistency"
+      ],
+      "doneWhen": "replaying the same webhook twice never double-charges or double-ships",
+      "labs": []
+    },
+    {
+      "id": "step-04",
+      "title": "Real-time team dashboard",
+      "size": "1 week",
+      "fullStack": "Core",
+      "fde": "Useful",
+      "build": "a live board where several users see updates instantly.",
+      "concepts": [
+        "WebSockets vs Server-Sent Events",
+        "GraphQL with Apollo: schema, resolvers, subscriptions, the N+1 problem",
+        "Redux Toolkit vs server-state libraries; optimistic updates",
+        "Front-end performance (code splitting, memoisation, Core Web Vitals); Storybook components"
+      ],
+      "doneWhen": "two browser windows stay in sync, and the README reports a Lighthouse score above 90",
+      "labs": []
+    },
+    {
+      "id": "step-05",
+      "title": "Streaming AI assistant with structured outputs",
+      "size": "1 week",
+      "fullStack": "Rising",
+      "fde": "Core",
+      "build": "add an assistant to the job tracker that answers questions about the user's pipeline, pulls details out of pasted job descriptions as structured JSON, and drafts follow-up emails, streamed token by token.",
+      "concepts": [
+        "LLM APIs (OpenAI, Claude, Gemini): system prompts, context windows, temperature",
+        "Streaming over SSE; Vercel AI SDK; stop and retry in the UI",
+        "Structured outputs with Pydantic or Zod; repairing invalid JSON",
+        "Prompt engineering and comparing prompts side by side",
+        "Retries with backoff, timeouts, rate limits, falling back to another model; cost and token tracking",
+        "Human review before any AI action is saved"
+      ],
+      "doneWhen": "bad model output never crashes the app, and each request's cost is logged",
+      "labs": [
+        "ai-chat-cli"
+      ]
+    },
+    {
+      "id": "step-06",
+      "title": "Document Q&A with citations, built on RAG",
+      "size": "1–2 weeks",
+      "fullStack": "Rising",
+      "fde": "Core",
+      "build": "users upload PDFs and web pages, ask questions, and get answers that cite the source passage. Each user sees only their own documents.",
+      "concepts": [
+        "Parsing and cleaning PDF and HTML; chunking with overlap; metadata",
+        "Embeddings; pgvector first, then Pinecone or ChromaDB",
+        "Hybrid search (keyword + vector), reranking, top-k tuning",
+        "Cited answers and \"I don't know\" handling",
+        "Permission-aware, multi-tenant retrieval; Graph RAG at concept level"
+      ],
+      "doneWhen": "20 test questions return the right source at least 80% of the time",
+      "labs": [
+        "ai-rag-docs"
+      ]
+    },
+    {
+      "id": "step-07",
+      "title": "Evals and tracing harness",
+      "size": "1 week",
+      "fullStack": "Useful",
+      "fde": "Core",
+      "build": "a test bench for projects 5 and 6: a fixed question set, automatic scoring, and a dashboard that compares prompts and models.",
+      "concepts": [
+        "Golden datasets; regression tests for prompts",
+        "Metrics: accuracy, faithfulness/hallucination, relevance, latency, cost",
+        "LLM-as-judge and its limits; human spot checks",
+        "Tracing with Langfuse or OpenTelemetry; prompt versioning",
+        "Evals in CI, so a prompt change that worsens quality fails the build"
+      ],
+      "doneWhen": "a pull request that worsens answer quality is flagged automatically",
+      "labs": [
+        "ai-eval-gateway"
+      ]
+    },
+    {
+      "id": "step-08",
+      "title": "Tool-using agent with human approval",
+      "size": "2 weeks",
+      "fullStack": "Useful",
+      "fde": "Core",
+      "build": "a job-hunt agent that searches saved postings, drafts tailored cover notes, schedules follow-ups in Google Calendar and updates the tracker. Every write waits for approval.",
+      "concepts": [
+        "Tool/function calling: schemas, argument validation, returning errors to the model",
+        "LangGraph state graphs first, then Claude Agent SDK or OpenAI Agents SDK; CrewAI at concept level",
+        "Short-term state vs long-term memory",
+        "Human-in-the-loop steps; guarding against prompt injection from tool results",
+        "Multi-agent patterns (planner/worker, supervisor) and when not to use them",
+        "Automating workflows with n8n as a no-code comparison"
+      ],
+      "doneWhen": "the agent completes a 5-step task end to end, and every write waits for a click",
+      "labs": [
+        "ai-agent-ops"
+      ]
+    },
+    {
+      "id": "step-09",
+      "title": "MCP connector with SSO and permissions",
+      "size": "2 weeks",
+      "fullStack": "Useful",
+      "fde": "Core",
+      "build": "an MCP server that brings Jira (or GitHub Issues) and Google Drive into the project 6 search and the project 8 agent. Each user sees only what the source system allows them to see.",
+      "concepts": [
+        "MCP: tools, resources, transports; connecting it to Claude or another client",
+        "OAuth 2.0 / OIDC flows; SAML and Entra/Azure AD at concept level; least-privilege scopes",
+        "Token storage and refresh; keeping secrets and personal data out of logs",
+        "API reliability: pagination, bounded retries, rate limits, incremental sync, webhooks",
+        "Integration, security and performance tests; audit logs; a one-page security review"
+      ],
+      "doneWhen": "a test proves that a user without access to a document never sees it in an answer",
+      "labs": [
+        "ai-agent-ops"
+      ]
+    },
+    {
+      "id": "step-10",
+      "title": "Data migration and reconciliation tool",
+      "size": "2 weeks",
+      "fullStack": "Useful",
+      "fde": "Core (data FDE)",
+      "build": "move a workspace (CSV or Notion export) into another tool's API, with field mapping, a dry run, resumable runs and a reconciliation report.",
+      "concepts": [
+        "Source inventory, sampling, mapping fields, users and permissions",
+        "Idempotent, resumable loads; checkpointing; handling partial failure",
+        "ETL with Python, Pandas and SQL; data-quality checks",
+        "Reconciliation with counts, checksums and a diff report",
+        "Snowflake or Databricks basics (free tiers); scheduling with cron or Airflow"
+      ],
+      "doneWhen": "re-running a half-finished migration creates no duplicates, and the report proves 100% of records moved",
+      "labs": []
+    },
+    {
+      "id": "step-11",
+      "title": "Voice agent",
+      "size": "1–2 weeks",
+      "fullStack": "Optional",
+      "fde": "Core (voice FDE)",
+      "build": "a phone or browser voice agent that books appointments in English and Hindi.",
+      "concepts": [
+        "Speech-to-text and text-to-speech (Deepgram, ElevenLabs, OpenAI)",
+        "Real-time media with LiveKit or WebRTC; latency budgets; handling interruptions (barge-in)",
+        "Telephony basics: SIP; Twilio, Plivo or Exotel sandbox numbers",
+        "Multilingual prompt and conversation design; measuring call success"
+      ],
+      "doneWhen": "replies start in under 1.5 seconds, and a full booking works on a real call",
+      "labs": []
+    },
+    {
+      "id": "step-12",
+      "title": "Ops agent on Kubernetes",
+      "size": "2 weeks",
+      "fullStack": "Optional",
+      "fde": "Core (infra FDE)",
+      "build": "deploy the project 8 agent to Kubernetes with Terraform, then add an agent that reads alerts and logs, suggests a root cause and opens a ticket after approval.",
+      "concepts": [
+        "Kubernetes: deployments, services, config, secrets, autoscaling",
+        "Terraform: providers, state, modules",
+        "Observability with Prometheus, Grafana and OpenTelemetry; alert design",
+        "LLMOps and governance: guardrails, access control, audit logs, cost limits",
+        "Advanced, optional: serving a model with vLLM; LoRA fine-tuning when prompting isn't enough"
+      ],
+      "doneWhen": "one command builds the whole environment, and the agent's root cause is right on 3 test incidents",
+      "labs": [
+        "ops-k8s",
+        "ops-terraform",
+        "ops-observability"
+      ]
+    },
+    {
+      "id": "step-13",
+      "title": "Real customer pilot, the capstone",
+      "size": "3–4 weeks",
+      "fullStack": "Strong plus",
+      "fde": "Core",
+      "build": "find one real small business (a clinic, coaching centre, shop or CA firm). Run discovery and scope a pilot, then build a WhatsApp or web assistant over their data using pieces from projects 5–9. Connect it to their CRM or to n8n, deploy it, measure use for 2 weeks, and hand it over.",
+      "concepts": [
+        "Discovery: stakeholder interviews, mapping the current process, success metrics",
+        "A one-page solution design and a pilot scope with risks",
+        "WhatsApp Cloud API or web chat; CRM integration (HubSpot or Zoho free tier)",
+        "Deployment on a cloud AI platform (AWS Bedrock or Azure OpenAI); monitoring and alerts",
+        "A 10-minute demo, handling objections, explaining limits without jargon",
+        "Handover: runbook, documentation, feedback for version 2"
+      ],
+      "doneWhen": "the business has used it for 2 weeks, and a case study with before/after numbers is published",
+      "labs": [
+        "fde-pilot"
+      ]
+    }
+  ]
+}

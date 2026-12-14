@@ -1,0 +1,208 @@
+{
+  "id": "tooling",
+  "topics": [
+    {
+      "id": "tooling.terminal-shell",
+      "title": "Terminal & Shell",
+      "resource": {
+        "title": "The Missing Semester of Your CS Education (MIT)",
+        "url": "https://missing.csail.mit.edu/"
+      },
+      "concepts": [
+        {
+          "id": "tooling.terminal-shell.navigation-file-ops-permissions-chmod-chown",
+          "title": "Navigation, file ops, permissions (chmod/chown)"
+        },
+        {
+          "id": "tooling.terminal-shell.pipes-redirection-grep-sed-awk-find-xargs",
+          "title": "Pipes, redirection, grep, sed, awk, find, xargs"
+        },
+        {
+          "id": "tooling.terminal-shell.environment-variables-path",
+          "title": "Environment variables, PATH"
+        },
+        {
+          "id": "tooling.terminal-shell.bash-scripting-basics",
+          "title": "Bash scripting basics"
+        },
+        {
+          "id": "tooling.terminal-shell.ssh-ssh-keys-scp-rsync",
+          "title": "SSH, SSH keys, scp/rsync"
+        },
+        {
+          "id": "tooling.terminal-shell.process-management-ps-top-htop-kill",
+          "title": "Process management (ps, top/htop, kill)"
+        }
+      ]
+    },
+    {
+      "id": "tooling.git-version-control",
+      "title": "Git & Version Control",
+      "resource": {
+        "title": "Pro Git book",
+        "url": "https://git-scm.com/book/en/v2"
+      },
+      "concepts": [
+        {
+          "id": "tooling.git-version-control.init-add-commit-push-pull-fetch-clone",
+          "title": "init, add, commit, push, pull, fetch, clone"
+        },
+        {
+          "id": "tooling.git-version-control.branching-merging-rebasing-and-when-to-use-which",
+          "title": "Branching, merging, rebasing (and when to use which)",
+          "links": {
+            "questions": [
+              "ops-013"
+            ]
+          }
+        },
+        {
+          "id": "tooling.git-version-control.resolving-merge-conflicts",
+          "title": "Resolving merge conflicts"
+        },
+        {
+          "id": "tooling.git-version-control.stash-cherry-pick-reset-soft-mixed-hard-revert",
+          "title": "Stash, cherry-pick, reset (soft/mixed/hard), revert"
+        },
+        {
+          "id": "tooling.git-version-control.reflog-bisect",
+          "title": "reflog, bisect"
+        },
+        {
+          "id": "tooling.git-version-control.gitignore-tags-releases",
+          "title": ".gitignore, tags, releases"
+        },
+        {
+          "id": "tooling.git-version-control.branching-strategies-git-flow-trunk-based-github",
+          "title": "Branching strategies (Git Flow, trunk-based, GitHub Flow)"
+        },
+        {
+          "id": "tooling.git-version-control.conventional-commits-semantic-versioning",
+          "title": "Conventional commits, semantic versioning"
+        }
+      ]
+    },
+    {
+      "id": "tooling.github-gitlab",
+      "title": "GitHub / GitLab",
+      "resource": {
+        "title": "GitHub Docs: get started",
+        "url": "https://docs.github.com/en/get-started"
+      },
+      "concepts": [
+        {
+          "id": "tooling.github-gitlab.pull-requests-code-review-etiquette",
+          "title": "Pull requests, code review etiquette"
+        },
+        {
+          "id": "tooling.github-gitlab.issues-projects-milestones",
+          "title": "Issues, projects, milestones"
+        },
+        {
+          "id": "tooling.github-gitlab.github-actions-basics",
+          "title": "GitHub Actions basics",
+          "links": {
+            "ladder": [
+              "step-02"
+            ]
+          }
+        },
+        {
+          "id": "tooling.github-gitlab.open-source-contribution-flow-fork-pr",
+          "title": "Open-source contribution flow (fork → PR)"
+        }
+      ]
+    },
+    {
+      "id": "tooling.editors-productivity",
+      "title": "Editors & Productivity",
+      "resource": {
+        "title": "Visual Studio Code docs",
+        "url": "https://code.visualstudio.com/docs"
+      },
+      "concepts": [
+        {
+          "id": "tooling.editors-productivity.vs-code-cursor-mastery-shortcuts-debugger",
+          "title": "VS Code / Cursor mastery (shortcuts, debugger, extensions)"
+        },
+        {
+          "id": "tooling.editors-productivity.ai-coding-assistants-claude-code-copilot-etc",
+          "title": "AI coding assistants (Claude Code, Copilot, etc.) — prompting, reviewing AI code",
+          "links": {
+            "questions": [
+              "ai-058"
+            ],
+            "guides": [
+              "ai-assisted-coding"
+            ]
+          }
+        },
+        {
+          "id": "tooling.editors-productivity.linters-formatters-eslint-prettier-biome-ruff",
+          "title": "Linters & formatters (ESLint, Prettier, Biome, Ruff, Black)"
+        },
+        {
+          "id": "tooling.editors-productivity.debugging-breakpoints-watch-call-stack-devtools",
+          "title": "Debugging (breakpoints, watch, call stack, DevTools)"
+        }
+      ]
+    },
+    {
+      "id": "tooling.package-management",
+      "title": "Package Management",
+      "resource": {
+        "title": "npm Docs",
+        "url": "https://docs.npmjs.com/"
+      },
+      "concepts": [
+        {
+          "id": "tooling.package-management.npm-pnpm-yarn-bun",
+          "title": "npm, pnpm, yarn, bun"
+        },
+        {
+          "id": "tooling.package-management.pip-uv-poetry-virtualenvs",
+          "title": "pip, uv, poetry, virtualenvs"
+        },
+        {
+          "id": "tooling.package-management.lockfiles-semver-ranges-dependency-hell",
+          "title": "Lockfiles, semver ranges, dependency hell"
+        },
+        {
+          "id": "tooling.package-management.monorepos-turborepo-nx-pnpm-workspaces",
+          "title": "Monorepos (Turborepo, Nx, pnpm workspaces)"
+        }
+      ]
+    },
+    {
+      "id": "tooling.documentation",
+      "title": "Documentation",
+      "resource": {
+        "title": "Write the Docs guide",
+        "url": "https://www.writethedocs.org/guide/"
+      },
+      "concepts": [
+        {
+          "id": "tooling.documentation.writing-good-readmes",
+          "title": "Writing good READMEs",
+          "links": {
+            "guides": [
+              "take-home"
+            ]
+          }
+        },
+        {
+          "id": "tooling.documentation.markdown-mermaid-diagrams",
+          "title": "Markdown, Mermaid diagrams"
+        },
+        {
+          "id": "tooling.documentation.adrs-architecture-decision-records",
+          "title": "ADRs (Architecture Decision Records)"
+        },
+        {
+          "id": "tooling.documentation.api-docs-openapi-swagger",
+          "title": "API docs (OpenAPI/Swagger)"
+        }
+      ]
+    }
+  ]
+}

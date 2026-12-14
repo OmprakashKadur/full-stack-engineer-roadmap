@@ -756,6 +756,15 @@
       "status": "done",
       "done": "2026-12-13",
       "note": "Code in a follow-up answer stretched the page to 816 px on a 375 px screen. Fieldsets can now shrink."
+    },
+    {
+      "id": "T-154",
+      "phase": 2,
+      "stream": "platform",
+      "title": "Skill map redesign (design doc)",
+      "priority": "P1",
+      "status": "done",
+      "note": "docs/superpowers/specs/2026-12-14-skill-map-design.md and 2026-12-14-lesson-pages-design.md. Released 2026-12-14; lesson text is still to be written."
     }
   ]
 }

@@ -34,10 +34,14 @@ export type Progress = {
   mocks: MockRecord[];
   /** DSA problem slug → epoch ms when marked solved. */
   solved: Record<string, number>;
+  /** Skill map concept id, or "concept#sub-topic" for one lesson page, → epoch ms when ticked. */
+  skills: Record<string, number>;
+  /** Skill map ladder step id → where the learner is with it. */
+  ladder: Record<string, "doing" | "done">;
 };
 
 const KEY = "progress:v1";
-const EMPTY: Progress = { cards: {}, weeks: {}, projects: {}, mocks: [], solved: {} };
+const EMPTY: Progress = { cards: {}, weeks: {}, projects: {}, mocks: [], solved: {}, skills: {}, ladder: {} };
 const MAX_MOCKS = 50;
 const DAY = 24 * 60 * 60 * 1000;
 export const INTERVAL_DAYS = [0, 1, 3, 7, 16, 35];
@@ -57,6 +61,8 @@ function read(): Progress {
       projects: parsed.projects ?? {},
       mocks: Array.isArray(parsed.mocks) ? parsed.mocks : [],
       solved: parsed.solved ?? {},
+      skills: parsed.skills ?? {},
+      ladder: parsed.ladder ?? {},
     };
   } catch {
     cache = EMPTY;
@@ -168,6 +174,40 @@ export function toggleSolved(slug: string, now = Date.now()) {
   write({ ...p, solved });
 }
 
+export function toggleSkill(id: string, now = Date.now()) {
+  const p = read();
+  const skills = { ...p.skills };
+  if (Object.hasOwn(skills, id)) {
+    // Unticking a row also clears its sub-topics.
+    for (const key of Object.keys(skills)) if (key === id || key.startsWith(`${id}#`)) delete skills[key];
+  } else skills[id] = now;
+  write({ ...p, skills });
+}
+
+/** Ticks or unticks one sub-topic. The row itself is ticked while all its sub-topics are. */
+export function togglePart(concept: string, part: string, parts: string[], now = Date.now()) {
+  const p = read();
+  const skills = { ...p.skills };
+  const key = (slug: string) => `${concept}#${slug}`;
+  if (Object.hasOwn(skills, concept) || Object.hasOwn(skills, key(part))) {
+    if (Object.hasOwn(skills, concept)) for (const slug of parts) skills[key(slug)] = skills[concept];
+    delete skills[concept];
+    delete skills[key(part)];
+  } else {
+    skills[key(part)] = now;
+    if (parts.every((slug) => Object.hasOwn(skills, key(slug)))) skills[concept] = now;
+  }
+  write({ ...p, skills });
+}
+
+export function setLadderStatus(id: string, status: "doing" | "done" | null) {
+  const p = read();
+  const ladder = { ...p.ladder };
+  if (status) ladder[id] = status;
+  else delete ladder[id];
+  write({ ...p, ladder });
+}
+
 /** Saves a finished mock, newest first, keeping the last MAX_MOCKS. */
 export function saveMock(record: MockRecord) {
   const p = read();
@@ -220,5 +260,8 @@ export function importProgress(json: string) {
     projects: parsed.projects ?? {},
     mocks: Array.isArray(parsed.mocks) ? parsed.mocks : [],
     solved: parsed.solved ?? {},
+    // Exports made before the skill map have neither: keep what is here.
+    skills: parsed.skills ?? read().skills,
+    ladder: parsed.ladder ?? read().ladder,
   });
 }

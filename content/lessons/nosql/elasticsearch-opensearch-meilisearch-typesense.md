@@ -1,0 +1,5 @@
+## Elasticsearch / OpenSearch
+
+## Meilisearch
+
+## Typesense

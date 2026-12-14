@@ -1,0 +1,1 @@
+## SSR/SSG for SEO

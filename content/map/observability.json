@@ -1,0 +1,161 @@
+{
+  "id": "observability",
+  "topics": [
+    {
+      "id": "observability.three-pillars",
+      "title": "Three Pillars",
+      "resource": {
+        "title": "OpenTelemetry: Signals",
+        "url": "https://opentelemetry.io/docs/concepts/signals/"
+      },
+      "concepts": [
+        {
+          "id": "observability.three-pillars.logs-structured-logging-log-levels-aggregation",
+          "title": "Logs (structured logging, log levels, aggregation)",
+          "links": {
+            "ladder": [
+              "step-02"
+            ]
+          }
+        },
+        {
+          "id": "observability.three-pillars.metrics-counters-gauges-histograms-red-use",
+          "title": "Metrics (counters, gauges, histograms; RED & USE methods)",
+          "links": {
+            "questions": [
+              "ops-034",
+              "be-035"
+            ],
+            "ladder": [
+              "step-12"
+            ]
+          }
+        },
+        {
+          "id": "observability.three-pillars.traces-distributed-tracing-opentelemetry",
+          "title": "Traces (distributed tracing, OpenTelemetry)",
+          "links": {
+            "questions": [
+              "ops-034",
+              "ops-052"
+            ],
+            "ladder": [
+              "step-07",
+              "step-12"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "observability.tools",
+      "title": "Tools",
+      "resource": {
+        "title": "Grafana fundamentals",
+        "url": "https://grafana.com/tutorials/grafana-fundamentals/"
+      },
+      "concepts": [
+        {
+          "id": "observability.tools.sentry-error-tracking",
+          "title": "Sentry (error tracking)",
+          "links": {
+            "ladder": [
+              "step-02"
+            ]
+          }
+        },
+        {
+          "id": "observability.tools.prometheus-grafana",
+          "title": "Prometheus + Grafana",
+          "links": {
+            "ladder": [
+              "step-12"
+            ]
+          }
+        },
+        {
+          "id": "observability.tools.datadog-new-relic-awareness",
+          "title": "Datadog / New Relic (awareness)"
+        },
+        {
+          "id": "observability.tools.elk-loki",
+          "title": "ELK / Loki"
+        },
+        {
+          "id": "observability.tools.uptime-monitoring",
+          "title": "Uptime monitoring"
+        }
+      ]
+    },
+    {
+      "id": "observability.reliability",
+      "title": "Reliability",
+      "resource": {
+        "title": "Google SRE Books",
+        "url": "https://sre.google/books/"
+      },
+      "concepts": [
+        {
+          "id": "observability.reliability.slis-slos-slas-error-budgets",
+          "title": "SLIs, SLOs, SLAs, error budgets",
+          "links": {
+            "questions": [
+              "ops-008",
+              "ops-050"
+            ]
+          }
+        },
+        {
+          "id": "observability.reliability.alerting-without-alert-fatigue",
+          "title": "Alerting without alert fatigue",
+          "links": {
+            "questions": [
+              "ops-050",
+              "ops-049"
+            ],
+            "ladder": [
+              "step-12"
+            ]
+          }
+        },
+        {
+          "id": "observability.reliability.incident-response-on-call-runbooks",
+          "title": "Incident response, on-call, runbooks",
+          "links": {
+            "questions": [
+              "ops-009",
+              "ops-046",
+              "ops-050"
+            ],
+            "guides": [
+              "lab-ops-observability"
+            ]
+          }
+        },
+        {
+          "id": "observability.reliability.blameless-postmortems",
+          "title": "Blameless postmortems",
+          "links": {
+            "questions": [
+              "ops-045"
+            ]
+          }
+        },
+        {
+          "id": "observability.reliability.disaster-recovery-rto-rpo",
+          "title": "Disaster recovery, RTO/RPO",
+          "links": {
+            "questions": [
+              "ops-038",
+              "be-040"
+            ]
+          }
+        },
+        {
+          "id": "observability.reliability.chaos-engineering-awareness",
+          "title": "Chaos engineering (awareness)"
+        }
+      ]
+    }
+  ]
+}

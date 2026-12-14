@@ -1,0 +1,267 @@
+{
+  "id": "devops",
+  "topics": [
+    {
+      "id": "devops.linux-server-admin",
+      "title": "Linux Server Admin",
+      "resource": {
+        "title": "Ubuntu Server documentation",
+        "url": "https://ubuntu.com/server/docs/"
+      },
+      "concepts": [
+        {
+          "id": "devops.linux-server-admin.users-groups-permissions",
+          "title": "Users, groups, permissions",
+          "links": {
+            "questions": [
+              "ops-014"
+            ],
+            "guides": [
+              "lab-ops-vm-nginx"
+            ]
+          }
+        },
+        {
+          "id": "devops.linux-server-admin.systemd-services-logs-journalctl",
+          "title": "systemd services, logs (journalctl)",
+          "links": {
+            "guides": [
+              "lab-ops-vm-nginx"
+            ]
+          }
+        },
+        {
+          "id": "devops.linux-server-admin.firewalls-ufw-iptables-ssh-hardening",
+          "title": "Firewalls (ufw/iptables), SSH hardening"
+        },
+        {
+          "id": "devops.linux-server-admin.package-management-apt-yum",
+          "title": "Package management (apt/yum)"
+        }
+      ]
+    },
+    {
+      "id": "devops.docker",
+      "title": "Docker",
+      "concepts": [
+        {
+          "id": "devops.docker.images-containers-layers",
+          "title": "Images, containers, layers",
+          "links": {
+            "questions": [
+              "ops-026",
+              "ops-002"
+            ],
+            "ladder": [
+              "step-02"
+            ]
+          }
+        },
+        {
+          "id": "devops.docker.dockerfile-best-practices-multi-stage-builds",
+          "title": "Dockerfile best practices, multi-stage builds",
+          "links": {
+            "questions": [
+              "ops-003"
+            ],
+            "ladder": [
+              "step-02"
+            ]
+          }
+        },
+        {
+          "id": "devops.docker.volumes-networks",
+          "title": "Volumes, networks",
+          "links": {
+            "questions": [
+              "ops-026",
+              "ops-020"
+            ]
+          }
+        },
+        {
+          "id": "devops.docker.docker-compose",
+          "title": "Docker Compose",
+          "links": {
+            "questions": [
+              "ops-020"
+            ]
+          }
+        },
+        {
+          "id": "devops.docker.image-size-security-scanning",
+          "title": "Image size & security scanning",
+          "links": {
+            "questions": [
+              "ops-003",
+              "ops-036"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "devops.kubernetes",
+      "title": "Kubernetes",
+      "resource": {
+        "title": "Kubernetes: Concepts",
+        "url": "https://kubernetes.io/docs/concepts/"
+      },
+      "concepts": [
+        {
+          "id": "devops.kubernetes.pods-deployments-services-ingress",
+          "title": "Pods, Deployments, Services, Ingress",
+          "links": {
+            "questions": [
+              "ops-017",
+              "ops-032"
+            ],
+            "ladder": [
+              "step-12"
+            ]
+          }
+        },
+        {
+          "id": "devops.kubernetes.configmaps-secrets",
+          "title": "ConfigMaps, Secrets",
+          "links": {
+            "ladder": [
+              "step-12"
+            ]
+          }
+        },
+        {
+          "id": "devops.kubernetes.scaling-hpa-rolling-updates",
+          "title": "Scaling (HPA), rolling updates",
+          "links": {
+            "questions": [
+              "ops-037",
+              "ops-019"
+            ],
+            "animations": [
+              "canary-deployment"
+            ],
+            "ladder": [
+              "step-12"
+            ]
+          }
+        },
+        {
+          "id": "devops.kubernetes.helm-charts",
+          "title": "Helm charts",
+          "links": {
+            "questions": [
+              "ops-051"
+            ]
+          }
+        },
+        {
+          "id": "devops.kubernetes.kubectl-fluency",
+          "title": "kubectl fluency",
+          "links": {
+            "questions": [
+              "ops-004"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "devops.ci-cd",
+      "title": "CI/CD",
+      "resource": {
+        "title": "GitLab Docs: Get started with CI/CD",
+        "url": "https://docs.gitlab.com/ci/"
+      },
+      "concepts": [
+        {
+          "id": "devops.ci-cd.github-actions-gitlab-ci-pipelines",
+          "title": "GitHub Actions / GitLab CI pipelines",
+          "links": {
+            "ladder": [
+              "step-02"
+            ]
+          }
+        },
+        {
+          "id": "devops.ci-cd.build-test-lint-deploy-stages",
+          "title": "Build → test → lint → deploy stages",
+          "links": {
+            "questions": [
+              "ops-006",
+              "ops-016"
+            ]
+          }
+        },
+        {
+          "id": "devops.ci-cd.preview-deployments",
+          "title": "Preview deployments"
+        },
+        {
+          "id": "devops.ci-cd.deployment-strategies-blue-green-canary-rolling",
+          "title": "Deployment strategies (blue-green, canary, rolling)",
+          "links": {
+            "questions": [
+              "ops-019",
+              "ops-044"
+            ],
+            "animations": [
+              "canary-deployment"
+            ]
+          }
+        },
+        {
+          "id": "devops.ci-cd.rollbacks",
+          "title": "Rollbacks",
+          "links": {
+            "questions": [
+              "ops-009",
+              "ops-044"
+            ]
+          }
+        },
+        {
+          "id": "devops.ci-cd.feature-flags",
+          "title": "Feature flags",
+          "links": {
+            "questions": [
+              "ops-044"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "devops.infrastructure-as-code",
+      "title": "Infrastructure as Code",
+      "resource": {
+        "title": "OpenTofu documentation",
+        "url": "https://opentofu.org/docs/"
+      },
+      "concepts": [
+        {
+          "id": "devops.infrastructure-as-code.terraform-opentofu",
+          "title": "Terraform / OpenTofu",
+          "links": {
+            "ladder": [
+              "step-12"
+            ]
+          }
+        },
+        {
+          "id": "devops.infrastructure-as-code.pulumi-aws-cdk-awareness",
+          "title": "Pulumi / AWS CDK (awareness)"
+        },
+        {
+          "id": "devops.infrastructure-as-code.ansible-awareness",
+          "title": "Ansible (awareness)",
+          "links": {
+            "questions": [
+              "ops-055"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

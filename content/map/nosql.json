@@ -1,0 +1,202 @@
+{
+  "id": "nosql",
+  "topics": [
+    {
+      "id": "nosql.concepts",
+      "title": "Concepts",
+      "resource": {
+        "title": "AWS: ACID and BASE compared",
+        "url": "https://aws.amazon.com/compare/the-difference-between-acid-and-base-database/"
+      },
+      "concepts": [
+        {
+          "id": "nosql.concepts.cap-theorem-pacelc",
+          "title": "CAP theorem, PACELC",
+          "links": {
+            "questions": [
+              "sd-007"
+            ]
+          }
+        },
+        {
+          "id": "nosql.concepts.base-vs-acid",
+          "title": "BASE vs ACID"
+        },
+        {
+          "id": "nosql.concepts.eventual-consistency",
+          "title": "Eventual consistency",
+          "links": {
+            "questions": [
+              "cs-031"
+            ]
+          }
+        },
+        {
+          "id": "nosql.concepts.when-to-choose-sql-vs-nosql",
+          "title": "When to choose SQL vs NoSQL",
+          "links": {
+            "questions": [
+              "be-016",
+              "cs-020"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "nosql.document-dbs",
+      "title": "Document DBs",
+      "resource": {
+        "title": "MongoDB: Data modeling",
+        "url": "https://www.mongodb.com/docs/manual/data-modeling/"
+      },
+      "concepts": [
+        {
+          "id": "nosql.document-dbs.mongodb-schema-design-aggregation-pipeline",
+          "title": "MongoDB (schema design, aggregation pipeline, indexes)"
+        },
+        {
+          "id": "nosql.document-dbs.firestore-dynamodb-single-table-design-partition",
+          "title": "Firestore / DynamoDB (single-table design, partition keys)"
+        }
+      ]
+    },
+    {
+      "id": "nosql.key-value",
+      "title": "Key-Value",
+      "resource": {
+        "title": "Redis: Data types",
+        "url": "https://redis.io/docs/latest/develop/data-types/"
+      },
+      "concepts": [
+        {
+          "id": "nosql.key-value.redis-strings-hashes-lists-sets-sorted-sets",
+          "title": "Redis (strings, hashes, lists, sets, sorted sets, streams, TTL, pub/sub)"
+        }
+      ]
+    },
+    {
+      "id": "nosql.wide-column",
+      "title": "Wide-Column",
+      "resource": {
+        "title": "Apache Cassandra documentation",
+        "url": "https://cassandra.apache.org/doc/latest/"
+      },
+      "concepts": [
+        {
+          "id": "nosql.wide-column.cassandra-scylladb-awareness",
+          "title": "Cassandra / ScyllaDB (awareness)",
+          "links": {
+            "questions": [
+              "cs-020",
+              "be-016"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "nosql.graph-dbs",
+      "title": "Graph DBs",
+      "resource": {
+        "title": "Neo4j: Getting started",
+        "url": "https://neo4j.com/docs/getting-started/"
+      },
+      "concepts": [
+        {
+          "id": "nosql.graph-dbs.neo4j-cypher-basics",
+          "title": "Neo4j, Cypher basics"
+        }
+      ]
+    },
+    {
+      "id": "nosql.search-engines",
+      "title": "Search Engines",
+      "resource": {
+        "title": "Elastic: Search",
+        "url": "https://www.elastic.co/docs/solutions/search"
+      },
+      "concepts": [
+        {
+          "id": "nosql.search-engines.elasticsearch-opensearch-meilisearch-typesense",
+          "title": "Elasticsearch / OpenSearch, Meilisearch, Typesense"
+        },
+        {
+          "id": "nosql.search-engines.inverted-index-bm25-relevance-tuning",
+          "title": "Inverted index, BM25, relevance tuning"
+        }
+      ]
+    },
+    {
+      "id": "nosql.vector-databases-ai-critical",
+      "title": "Vector Databases (AI-critical)",
+      "resource": {
+        "title": "pgvector",
+        "url": "https://github.com/pgvector/pgvector"
+      },
+      "concepts": [
+        {
+          "id": "nosql.vector-databases-ai-critical.embeddings-storage-similarity-search-cosine-dot",
+          "title": "Embeddings storage & similarity search (cosine, dot, euclidean)",
+          "links": {
+            "ladder": [
+              "step-06"
+            ]
+          }
+        },
+        {
+          "id": "nosql.vector-databases-ai-critical.ann-indexes-hnsw-ivf",
+          "title": "ANN indexes (HNSW, IVF)"
+        },
+        {
+          "id": "nosql.vector-databases-ai-critical.pgvector-pinecone-weaviate-qdrant-chroma-milvus",
+          "title": "pgvector, Pinecone, Weaviate, Qdrant, Chroma, Milvus",
+          "links": {
+            "ladder": [
+              "step-06"
+            ]
+          }
+        },
+        {
+          "id": "nosql.vector-databases-ai-critical.hybrid-search-vector-keyword-metadata-filtering",
+          "title": "Hybrid search (vector + keyword), metadata filtering",
+          "links": {
+            "questions": [
+              "ai-029"
+            ],
+            "ladder": [
+              "step-06"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "nosql.time-series-analytical",
+      "title": "Time-Series & Analytical",
+      "resource": {
+        "title": "ClickHouse: Introduction",
+        "url": "https://clickhouse.com/docs/get-started/about/intro"
+      },
+      "concepts": [
+        {
+          "id": "nosql.time-series-analytical.timescaledb-influxdb",
+          "title": "TimescaleDB, InfluxDB"
+        },
+        {
+          "id": "nosql.time-series-analytical.columnar-clickhouse-duckdb-bigquery-snowflake",
+          "title": "Columnar: ClickHouse, DuckDB, BigQuery, Snowflake",
+          "links": {
+            "ladder": [
+              "step-10"
+            ]
+          }
+        },
+        {
+          "id": "nosql.time-series-analytical.oltp-vs-olap",
+          "title": "OLTP vs OLAP"
+        }
+      ]
+    }
+  ]
+}

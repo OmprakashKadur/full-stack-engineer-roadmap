@@ -1,0 +1,3 @@
+## Batch norm
+
+## Layer norm

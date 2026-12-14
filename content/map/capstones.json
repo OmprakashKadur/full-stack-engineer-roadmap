@@ -1,0 +1,179 @@
+{
+  "id": "capstones",
+  "topics": [
+    {
+      "id": "capstones.frontend",
+      "title": "Frontend",
+      "concepts": [
+        {
+          "id": "capstones.frontend.responsive-accessible-marketing-site-with-95",
+          "title": "Responsive, accessible marketing site with 95+ Lighthouse scores"
+        },
+        {
+          "id": "capstones.frontend.complex-dashboard-with-charts-filters-url-state",
+          "title": "Complex dashboard with charts, filters, URL state, dark mode",
+          "links": {
+            "ladder": [
+              "step-04"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "capstones.full-stack",
+      "title": "Full-Stack",
+      "concepts": [
+        {
+          "id": "capstones.full-stack.saas-with-auth-teams-roles-stripe-subscriptions",
+          "title": "SaaS with auth, teams/roles, Stripe subscriptions, emails, admin panel",
+          "links": {
+            "ladder": [
+              "step-01",
+              "step-02",
+              "step-03"
+            ]
+          }
+        },
+        {
+          "id": "capstones.full-stack.real-time-collaborative-app-chat-or-whiteboard",
+          "title": "Real-time collaborative app (chat or whiteboard) with WebSockets",
+          "links": {
+            "ladder": [
+              "step-04"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "capstones.backend-systems",
+      "title": "Backend / Systems",
+      "concepts": [
+        {
+          "id": "capstones.backend-systems.public-rest-graphql-api-with-docs-rate-limiting",
+          "title": "Public REST/GraphQL API with docs, rate limiting, API keys",
+          "links": {
+            "ladder": [
+              "step-01",
+              "step-03"
+            ]
+          }
+        },
+        {
+          "id": "capstones.backend-systems.background-job-system-with-queues-retries-dlq",
+          "title": "Background job system with queues, retries, DLQ",
+          "links": {
+            "ladder": [
+              "step-03"
+            ]
+          }
+        },
+        {
+          "id": "capstones.backend-systems.dockerized-app-deployed-with-ci-cd-iac",
+          "title": "Dockerized app deployed with CI/CD, IaC, monitoring & alerts",
+          "links": {
+            "ladder": [
+              "step-02",
+              "step-12"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "capstones.data",
+      "title": "Data",
+      "concepts": [
+        {
+          "id": "capstones.data.data-pipeline-analytics-dashboard",
+          "title": "Data pipeline + analytics dashboard",
+          "links": {
+            "ladder": [
+              "step-10"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "capstones.ai",
+      "title": "AI",
+      "concepts": [
+        {
+          "id": "capstones.ai.rag-chatbot-over-real-documents-with-citations",
+          "title": "RAG chatbot over real documents with citations + eval suite",
+          "links": {
+            "ladder": [
+              "step-06",
+              "step-07"
+            ]
+          }
+        },
+        {
+          "id": "capstones.ai.ai-agent-with-tools-mcp-server-that-automates-a",
+          "title": "AI agent with tools (MCP server) that automates a real workflow",
+          "links": {
+            "ladder": [
+              "step-08",
+              "step-09"
+            ]
+          }
+        },
+        {
+          "id": "capstones.ai.fine-tuned-small-model-for-a-narrow-task",
+          "title": "Fine-tuned small model for a narrow task, compared vs prompting",
+          "links": {
+            "ladder": [
+              "step-12"
+            ]
+          }
+        },
+        {
+          "id": "capstones.ai.voice-or-multimodal-ai-app",
+          "title": "Voice or multimodal AI app",
+          "links": {
+            "ladder": [
+              "step-11"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "capstones.fde-simulation",
+      "title": "FDE Simulation",
+      "concepts": [
+        {
+          "id": "capstones.fde-simulation.pick-a-real-business-or-friend-s-company-run",
+          "title": "Pick a real business (or friend's company), run discovery, build & deploy an AI solution on their data, measure impact, write a case study",
+          "links": {
+            "ladder": [
+              "step-13"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "capstones.mobile",
+      "title": "Mobile",
+      "concepts": [
+        {
+          "id": "capstones.mobile.cross-platform-app-published-to-play-store-app",
+          "title": "Cross-platform app published to Play Store / App Store"
+        }
+      ]
+    },
+    {
+      "id": "capstones.browser-extension",
+      "title": "Browser Extension",
+      "concepts": [
+        {
+          "id": "capstones.browser-extension.published-chrome-extension-with-paid",
+          "title": "Published Chrome extension with paid subscription"
+        }
+      ]
+    }
+  ]
+}

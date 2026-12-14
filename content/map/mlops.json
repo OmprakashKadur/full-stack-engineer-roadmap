@@ -1,0 +1,168 @@
+{
+  "id": "mlops",
+  "topics": [
+    {
+      "id": "mlops.model-lifecycle",
+      "title": "Model Lifecycle",
+      "resource": {
+        "title": "MLflow documentation",
+        "url": "https://mlflow.org/docs/latest/"
+      },
+      "concepts": [
+        {
+          "id": "mlops.model-lifecycle.experiment-tracking-mlflow-weights-biases",
+          "title": "Experiment tracking (MLflow, Weights & Biases)"
+        },
+        {
+          "id": "mlops.model-lifecycle.model-registry-versioning",
+          "title": "Model registry & versioning"
+        },
+        {
+          "id": "mlops.model-lifecycle.data-versioning-dvc",
+          "title": "Data versioning (DVC)"
+        }
+      ]
+    },
+    {
+      "id": "mlops.deployment-serving",
+      "title": "Deployment & Serving",
+      "resource": {
+        "title": "vLLM documentation",
+        "url": "https://docs.vllm.ai/en/latest/"
+      },
+      "concepts": [
+        {
+          "id": "mlops.deployment-serving.model-serving-fastapi-bentoml-triton-vllm",
+          "title": "Model serving (FastAPI, BentoML, Triton, vLLM)",
+          "links": {
+            "questions": [
+              "ai-044",
+              "ml-026",
+              "ops-012"
+            ]
+          }
+        },
+        {
+          "id": "mlops.deployment-serving.batch-vs-real-time-inference",
+          "title": "Batch vs real-time inference"
+        },
+        {
+          "id": "mlops.deployment-serving.gpu-infrastructure-modal-replicate-runpod-cloud",
+          "title": "GPU infrastructure (Modal, Replicate, RunPod, cloud GPUs)",
+          "links": {
+            "questions": [
+              "ops-012"
+            ]
+          }
+        },
+        {
+          "id": "mlops.deployment-serving.autoscaling-inference",
+          "title": "Autoscaling inference",
+          "links": {
+            "questions": [
+              "ops-012"
+            ],
+            "ladder": [
+              "step-12"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "mlops.production-llm-apps",
+      "title": "Production LLM Apps",
+      "resource": {
+        "title": "Langfuse documentation",
+        "url": "https://langfuse.com/docs"
+      },
+      "concepts": [
+        {
+          "id": "mlops.production-llm-apps.prompt-management-versioning",
+          "title": "Prompt management & versioning",
+          "links": {
+            "questions": [
+              "ai-035",
+              "ml-030",
+              "sd-023"
+            ],
+            "ladder": [
+              "step-07"
+            ]
+          }
+        },
+        {
+          "id": "mlops.production-llm-apps.observability-langfuse-langsmith-helicone",
+          "title": "Observability (Langfuse, LangSmith, Helicone)",
+          "links": {
+            "ladder": [
+              "step-07"
+            ]
+          }
+        },
+        {
+          "id": "mlops.production-llm-apps.cost-tracking-per-user-feature",
+          "title": "Cost tracking per user/feature",
+          "links": {
+            "questions": [
+              "ai-010",
+              "ai-031",
+              "sd-035"
+            ],
+            "guides": [
+              "lab-ai-eval-gateway"
+            ],
+            "ladder": [
+              "step-05"
+            ]
+          }
+        },
+        {
+          "id": "mlops.production-llm-apps.caching-llm-responses-exact-semantic",
+          "title": "Caching LLM responses (exact & semantic)",
+          "links": {
+            "questions": [
+              "ai-008",
+              "ai-047"
+            ]
+          }
+        },
+        {
+          "id": "mlops.production-llm-apps.fallbacks-graceful-degradation",
+          "title": "Fallbacks & graceful degradation",
+          "links": {
+            "questions": [
+              "ai-031",
+              "ai-010"
+            ],
+            "guides": [
+              "lab-ai-eval-gateway"
+            ],
+            "ladder": [
+              "step-05"
+            ]
+          }
+        },
+        {
+          "id": "mlops.production-llm-apps.monitoring-drift-quality-over-time",
+          "title": "Monitoring drift & quality over time",
+          "links": {
+            "questions": [
+              "ml-027",
+              "ai-035"
+            ]
+          }
+        },
+        {
+          "id": "mlops.production-llm-apps.feedback-loops-thumbs-up-down-evals",
+          "title": "Feedback loops (thumbs up/down → evals)",
+          "links": {
+            "questions": [
+              "ai-006"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

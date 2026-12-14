@@ -1,0 +1,302 @@
+{
+  "id": "javascript",
+  "topics": [
+    {
+      "id": "javascript.basics",
+      "title": "Basics",
+      "resource": {
+        "title": "javascript.info: first steps",
+        "url": "https://javascript.info/first-steps"
+      },
+      "concepts": [
+        {
+          "id": "javascript.basics.var-let-const-hoisting-tdz",
+          "title": "var / let / const, hoisting, TDZ",
+          "links": {
+            "questions": [
+              "fe-014"
+            ]
+          }
+        },
+        {
+          "id": "javascript.basics.primitive-types-vs-objects",
+          "title": "Primitive types vs objects"
+        },
+        {
+          "id": "javascript.basics.type-coercion-vs-truthy-falsy",
+          "title": "Type coercion, == vs ===, truthy/falsy",
+          "links": {
+            "questions": [
+              "fe-016"
+            ]
+          }
+        },
+        {
+          "id": "javascript.basics.operators-optional-chaining-nullish-coalescing",
+          "title": "Operators, optional chaining (?.), nullish coalescing (??)"
+        },
+        {
+          "id": "javascript.basics.template-literals-destructuring-spread-rest",
+          "title": "Template literals, destructuring, spread/rest"
+        }
+      ]
+    },
+    {
+      "id": "javascript.functions",
+      "title": "Functions",
+      "resource": {
+        "title": "javascript.info: advanced working with functions",
+        "url": "https://javascript.info/advanced-functions"
+      },
+      "concepts": [
+        {
+          "id": "javascript.functions.declarations-vs-expressions-vs-arrow-functions",
+          "title": "Declarations vs expressions vs arrow functions",
+          "links": {
+            "questions": [
+              "fe-014",
+              "fe-015"
+            ]
+          }
+        },
+        {
+          "id": "javascript.functions.this-binding-rules-call-apply-bind",
+          "title": "`this` binding rules, call/apply/bind",
+          "links": {
+            "questions": [
+              "fe-015"
+            ]
+          }
+        },
+        {
+          "id": "javascript.functions.closures",
+          "title": "Closures",
+          "links": {
+            "questions": [
+              "fe-002",
+              "fe-028"
+            ]
+          }
+        },
+        {
+          "id": "javascript.functions.higher-order-functions-callbacks",
+          "title": "Higher-order functions, callbacks"
+        },
+        {
+          "id": "javascript.functions.iife-currying-debounce-throttle",
+          "title": "IIFE, currying, debounce, throttle"
+        }
+      ]
+    },
+    {
+      "id": "javascript.objects-arrays",
+      "title": "Objects & Arrays",
+      "resource": {
+        "title": "javascript.info: data types",
+        "url": "https://javascript.info/data-types"
+      },
+      "concepts": [
+        {
+          "id": "javascript.objects-arrays.object-methods-keys-values-entries-assign-freeze",
+          "title": "Object methods (keys, values, entries, assign, freeze)"
+        },
+        {
+          "id": "javascript.objects-arrays.array-methods-map-filter-reduce-find-some-every",
+          "title": "Array methods (map, filter, reduce, find, some, every, flat, sort, toSorted)"
+        },
+        {
+          "id": "javascript.objects-arrays.shallow-vs-deep-copy-structuredclone",
+          "title": "Shallow vs deep copy, structuredClone"
+        },
+        {
+          "id": "javascript.objects-arrays.map-set-weakmap-weakset",
+          "title": "Map, Set, WeakMap, WeakSet"
+        }
+      ]
+    },
+    {
+      "id": "javascript.prototypes-classes",
+      "title": "Prototypes & Classes",
+      "resource": {
+        "title": "javascript.info: prototypes and inheritance",
+        "url": "https://javascript.info/prototypes"
+      },
+      "concepts": [
+        {
+          "id": "javascript.prototypes-classes.prototype-chain-prototypal-inheritance",
+          "title": "Prototype chain, prototypal inheritance"
+        },
+        {
+          "id": "javascript.prototypes-classes.es6-classes-getters-setters-static-private",
+          "title": "ES6 classes, getters/setters, static, private fields (#)"
+        }
+      ]
+    },
+    {
+      "id": "javascript.asynchronous-js",
+      "title": "Asynchronous JS",
+      "resource": {
+        "title": "javascript.info: promises and async/await",
+        "url": "https://javascript.info/async"
+      },
+      "concepts": [
+        {
+          "id": "javascript.asynchronous-js.event-loop-call-stack-task-queue-microtask-queue",
+          "title": "Event loop, call stack, task queue, microtask queue",
+          "links": {
+            "questions": [
+              "fe-001",
+              "conc-019"
+            ],
+            "animations": [
+              "event-loop"
+            ]
+          }
+        },
+        {
+          "id": "javascript.asynchronous-js.callbacks-promises-async-await",
+          "title": "Callbacks → Promises → async/await",
+          "links": {
+            "questions": [
+              "be-029"
+            ]
+          }
+        },
+        {
+          "id": "javascript.asynchronous-js.promise-all-allsettled-race-any",
+          "title": "Promise.all, allSettled, race, any"
+        },
+        {
+          "id": "javascript.asynchronous-js.error-handling-in-async-code",
+          "title": "Error handling in async code",
+          "links": {
+            "questions": [
+              "be-029"
+            ]
+          }
+        },
+        {
+          "id": "javascript.asynchronous-js.abortcontroller-timeouts-retries",
+          "title": "AbortController, timeouts, retries",
+          "links": {
+            "questions": [
+              "conc-024",
+              "conc-016"
+            ],
+            "guides": [
+              "lab-fs-utils"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "javascript.modules",
+      "title": "Modules",
+      "resource": {
+        "title": "javascript.info: modules",
+        "url": "https://javascript.info/modules"
+      },
+      "concepts": [
+        {
+          "id": "javascript.modules.es-modules-vs-commonjs",
+          "title": "ES Modules vs CommonJS"
+        },
+        {
+          "id": "javascript.modules.dynamic-imports-tree-shaking",
+          "title": "Dynamic imports, tree shaking"
+        }
+      ]
+    },
+    {
+      "id": "javascript.browser-apis-dom",
+      "title": "Browser APIs / DOM",
+      "resource": {
+        "title": "MDN: Web APIs",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API"
+      },
+      "concepts": [
+        {
+          "id": "javascript.browser-apis-dom.dom-selection-manipulation",
+          "title": "DOM selection & manipulation"
+        },
+        {
+          "id": "javascript.browser-apis-dom.events-bubbling-capturing-delegation",
+          "title": "Events, bubbling, capturing, delegation"
+        },
+        {
+          "id": "javascript.browser-apis-dom.fetch-api-formdata-url-urlsearchparams",
+          "title": "Fetch API, FormData, URL/URLSearchParams"
+        },
+        {
+          "id": "javascript.browser-apis-dom.web-storage-indexeddb",
+          "title": "Web Storage, IndexedDB",
+          "links": {
+            "questions": [
+              "fe-020"
+            ]
+          }
+        },
+        {
+          "id": "javascript.browser-apis-dom.intersectionobserver-mutationobserver",
+          "title": "IntersectionObserver, MutationObserver, ResizeObserver"
+        },
+        {
+          "id": "javascript.browser-apis-dom.web-workers-service-workers",
+          "title": "Web Workers, Service Workers"
+        },
+        {
+          "id": "javascript.browser-apis-dom.clipboard-notifications-geolocation-file-apis",
+          "title": "Clipboard, Notifications, Geolocation, File APIs"
+        },
+        {
+          "id": "javascript.browser-apis-dom.chrome-extension-apis-manifest-v3-content",
+          "title": "Chrome Extension APIs (manifest v3, content scripts, background service workers, messaging, storage)"
+        }
+      ]
+    },
+    {
+      "id": "javascript.advanced",
+      "title": "Advanced",
+      "resource": {
+        "title": "MDN: JavaScript Guide",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide"
+      },
+      "concepts": [
+        {
+          "id": "javascript.advanced.iterators-generators",
+          "title": "Iterators & generators"
+        },
+        {
+          "id": "javascript.advanced.symbols-proxy-reflect",
+          "title": "Symbols, Proxy, Reflect"
+        },
+        {
+          "id": "javascript.advanced.memory-management-leaks-in-js",
+          "title": "Memory management & leaks in JS",
+          "links": {
+            "questions": [
+              "cs-010"
+            ]
+          }
+        },
+        {
+          "id": "javascript.advanced.regular-expressions",
+          "title": "Regular expressions"
+        },
+        {
+          "id": "javascript.advanced.error-types-custom-errors",
+          "title": "Error types, custom errors"
+        },
+        {
+          "id": "javascript.advanced.immutability-patterns",
+          "title": "Immutability patterns"
+        },
+        {
+          "id": "javascript.advanced.functional-programming-in-js",
+          "title": "Functional programming in JS"
+        }
+      ]
+    }
+  ]
+}

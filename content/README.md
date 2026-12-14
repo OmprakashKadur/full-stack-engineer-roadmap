@@ -8,6 +8,8 @@ Start here → **[roadmap/strategy.md](roadmap/strategy.md)**
 | `roadmap/full-stack.md`, `gen-ai-agentic.md`, `devops.md` | Deep track guides, phase by phase | md |
 | `roadmap/tracks.json` | Tracks → phases → topics, milestones, linked projects & question banks | json |
 | `roadmap/weekly-plan.json` | 24-week schedule (DSA pattern, tasks, deliverable, design problem per week) | json |
+| `map/index.json`, `map/<area>.json` | Skill map: 11 groups, 33 areas → topics → concepts, copied from `docs/sources/checklist.md`; links added by hand | json |
+| `lessons/<area>/<row>.md` | Lesson pages for one map row: each `##` heading is a page, with a note and a `Q:` and `A:` line. Short notes do not count as lesson coverage | md |
 | `questions/*.json` | Interview Q&A banks: model answer, key points, follow-ups, red flags | json |
 | `projects/projects.json` | Hands-on projects with objective acceptance criteria | json |
 | `resources/resources.json` | Curated resources, each with a one-line "why" | json |

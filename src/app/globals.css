@@ -1,36 +1,37 @@
 @import "tailwindcss";
 
 /*
-  Engineering-notebook palette: cool ruled paper, navy ink,
-  a highlighter for what you know, a correction red for red flags.
+  Warm paper palette: cream page, brown-black ink, terracotta links,
+  a highlighter for what you know, a crimson for red flags.
 */
 :root {
-  --paper: #f2f5f9;
-  --sheet: #fbfcfe;
-  --ink: #1a2847;
-  --ink-soft: #4a5876;
-  --rule: #c8d3e4;
-  --rule-soft: #e1e8f2;
-  --marker: #ffe45c;
-  --marker-ink: #3b3200;
-  --correct: #c2412d;
-  --learn: #3767c9;
-  --ok: #1f7a4d;
+  --paper: #f7f1e6;
+  --sheet: #fffaf1;
+  --ink: #2a241d;
+  --ink-soft: #6f6558;
+  --rule: #e4d9c6;
+  --rule-soft: #eee5d3;
+  --marker: #f2d06b;
+  --marker-ink: #382a00;
+  --correct: #a8263c;
+  --learn: #a8481b;
+  --ok: #3f7040;
+  --serif: Georgia, "Iowan Old Style", "Times New Roman", serif;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --paper: #0f1626;
-    --sheet: #152036;
-    --ink: #e4eaf5;
-    --ink-soft: #9aa8c2;
-    --rule: #2c3b5a;
-    --rule-soft: #1f2b45;
-    --marker: #e8cf3a;
-    --marker-ink: #1d1800;
-    --correct: #f07a62;
-    --learn: #7ea4f0;
-    --ok: #5cc58f;
+    --paper: #1a1714;
+    --sheet: #24201c;
+    --ink: #f1e9dd;
+    --ink-soft: #b0a596;
+    --rule: #3a342d;
+    --rule-soft: #2e2923;
+    --marker: #e3bd5b;
+    --marker-ink: #1f1600;
+    --correct: #f2808c;
+    --learn: #e58a5c;
+    --ok: #8fc489;
   }
 }
 
@@ -46,7 +47,7 @@
   --color-correct: var(--correct);
   --color-learn: var(--learn);
   --color-ok: var(--ok);
-  --font-display: var(--font-bricolage);
+  --font-display: var(--serif);
   --font-sans: var(--font-atkinson);
   --font-mono: var(--font-jetbrains);
 }
@@ -60,12 +61,6 @@ body {
   font-family: var(--font-atkinson), system-ui, sans-serif;
   font-size: 1.0625rem;
   line-height: 1.6;
-}
-
-/* Faint ruled-paper grid on the page background only. */
-.ruled {
-  background-image: linear-gradient(var(--rule-soft) 1px, transparent 1px);
-  background-size: 100% 2rem;
 }
 
 /* The one loud element: a highlighter swipe. */
@@ -100,7 +95,7 @@ body {
 .prose-notes h1,
 .prose-notes h2,
 .prose-notes h3 {
-  font-family: var(--font-bricolage);
+  font-family: var(--serif);
   line-height: 1.2;
   margin-top: 1.6em;
 }
@@ -110,11 +105,11 @@ body {
 }
 .prose-notes h2 {
   font-size: 1.45rem;
-  font-weight: 650;
+  font-weight: 700;
 }
 .prose-notes h3 {
   font-size: 1.15rem;
-  font-weight: 650;
+  font-weight: 700;
 }
 .prose-notes ul,
 .prose-notes ol {
@@ -157,7 +152,7 @@ body {
 }
 @media (prefers-color-scheme: dark) {
   .prose-notes pre {
-    background: #0a101d;
+    background: #110f0d;
     color: var(--ink);
     border: 1px solid var(--rule);
   }

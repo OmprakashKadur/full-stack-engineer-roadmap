@@ -2,25 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-
-const LINKS = [
-  { href: "/drill", label: "Drill" },
-  { href: "/mock", label: "Mock interview" },
-  { href: "/questions", label: "Questions" },
-  { href: "/animations", label: "Animations" },
-  { href: "/plan", label: "24-week plan" },
-  { href: "/tracks/full-stack", label: "Tracks", match: "/tracks" },
-  { href: "/projects", label: "Projects" },
-  { href: "/guides/strategy", label: "Guides", match: "/guides" },
-  { href: "/resources", label: "Resources" },
-];
+import { NAV, activeSection } from "@/lib/nav";
 
 export function SiteNav() {
-  const pathname = usePathname();
+  const section = activeSection(usePathname());
   return (
     <nav aria-label="Main" className="-mx-1 flex items-center gap-1 overflow-x-auto px-1 pb-1 lg:flex-wrap lg:overflow-visible lg:pb-0">
-      {LINKS.map((l) => {
-        const active = pathname.startsWith(l.match ?? l.href);
+      {NAV.map((l) => {
+        const active = l.label === section;
         return (
           <Link
             key={l.href}

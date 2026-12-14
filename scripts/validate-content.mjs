@@ -2,7 +2,9 @@
 // Content quality gate.
 //  1. Every JSON file is validated against its JSON Schema (ajv, draft 2020-12).
 //  2. Registry rules (content/questions/index.json): every bank listed, id prefixes, allowed topics, askedAt values.
-//  3. Cross-references: tracks → guides/projects/banks, projects/resources/registry → tracks.
+//  3. Cross-references: tracks → guides/projects/banks, projects/resources/registry → tracks,
+//     build ladder → lab (project) ids.
+//     Skill map (content/map): index ↔ area files, unique parent-prefixed ids, known groups and roles.
 //  4. --stats prints counts, gaps vs per-bank targets, Python coverage and questions due for review (warnings, not errors).
 // Usage: node scripts/validate-content.mjs [--stats]
 import { readFileSync, readdirSync, existsSync } from "node:fs";
@@ -117,6 +119,10 @@ for (const p of projects?.projects ?? []) {
 for (const id of projectIds)
   if (!existsSync(join(content, "projects/labs", `${id}.md`))) err("projects/projects.json", `${id}: lab "projects/labs/${id}.md" not found`);
 
+const ladder = load("projects/ladder.json", "ladder");
+for (const s of ladder?.steps ?? [])
+  for (const l of s.labs ?? []) if (!projectIds.has(l)) err("projects/ladder.json", `${s.id}: unknown lab "${l}"`);
+
 const tracks = load("roadmap/tracks.json", "track");
 const trackIds = new Set((tracks?.tracks ?? []).map((t) => t.id));
 for (const t of tracks?.tracks ?? []) {
@@ -169,6 +175,41 @@ for (const w of plan?.weeks ?? []) {
   for (const l of w.labs ?? []) if (!projectIds.has(l)) err("roadmap/weekly-plan.json", `${where}: unknown lab "${l}"`);
   for (const pt of w.problemPatterns ?? []) if (!dsaPatternIds.has(pt)) err("roadmap/weekly-plan.json", `${where}: unknown problem pattern "${pt}"`);
   if (w.caseStudy && !existsSync(join(content, "case-studies", `${w.caseStudy}.md`))) err("roadmap/weekly-plan.json", `${where}: case study "${w.caseStudy}" not found`);
+}
+
+// ---------- Skill map ----------
+// content/map/index.json lists the areas; each has a content/map/<area>.json, and no other file is there.
+const mapIndex = load("map/index.json", "map-index");
+const groupIds = new Set((mapIndex?.groups ?? []).map((g) => g.id));
+const mapIds = new Set();
+const mapId = (file, id, parent) => {
+  if (mapIds.has(id)) err(file, `${id}: duplicate id`);
+  mapIds.add(id);
+  if (parent && !id?.startsWith(`${parent}.`)) err(file, `${id}: id must start with "${parent}."`);
+};
+for (const g of mapIndex?.groups ?? []) if (mapIndex.groups.filter((o) => o.id === g.id).length > 1) err("map/index.json", `group ${g.id}: duplicate id`);
+const checkRoles = (file, owner, list) => {
+  for (const r of list ?? []) if (!trackIds.has(r)) err(file, `${owner}: unknown role "${r}"`); // role ids are the track ids
+};
+const areaFiles = readdirSync(join(content, "map")).filter((f) => f.endsWith(".json") && f !== "index.json");
+for (const a of mapIndex?.areas ?? []) {
+  mapId("map/index.json", a.id);
+  if (!groupIds.has(a.group)) err("map/index.json", `${a.id}: unknown group "${a.group}"`);
+  checkRoles("map/index.json", a.id, a.roles);
+  if (!areaFiles.includes(`${a.id}.json`)) err("map/index.json", `area "${a.id}" listed but content/map/${a.id}.json is missing`);
+}
+for (const f of areaFiles) {
+  const rel = `map/${f}`;
+  const area = load(rel, "map");
+  if (!area) continue;
+  const id = f.replace(/\.json$/, "");
+  if (area.id !== id) err(rel, `id "${area.id}" must match filename "${id}"`);
+  if (!mapIndex?.areas?.some((a) => a.id === id)) err(rel, `area "${id}" is not listed in map/index.json`);
+  for (const t of area.topics ?? []) {
+    mapId(rel, t.id, id);
+    checkRoles(rel, t.id, t.roles);
+    for (const c of t.concepts ?? []) mapId(rel, c.id, t.id);
+  }
 }
 
 // ---------- docs/ task tracker ----------

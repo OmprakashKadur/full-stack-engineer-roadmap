@@ -1,0 +1,159 @@
+{
+  "id": "testing",
+  "topics": [
+    {
+      "id": "testing.testing-concepts",
+      "title": "Testing Concepts",
+      "resource": {
+        "title": "The practical test pyramid",
+        "url": "https://martinfowler.com/articles/practical-test-pyramid.html"
+      },
+      "concepts": [
+        {
+          "id": "testing.testing-concepts.testing-pyramid-trophy",
+          "title": "Testing pyramid / trophy"
+        },
+        {
+          "id": "testing.testing-concepts.unit-integration-end-to-end-contract-tests",
+          "title": "Unit, integration, end-to-end, contract tests"
+        },
+        {
+          "id": "testing.testing-concepts.mocks-stubs-spies-fakes",
+          "title": "Mocks, stubs, spies, fakes"
+        },
+        {
+          "id": "testing.testing-concepts.tdd-bdd",
+          "title": "TDD & BDD"
+        },
+        {
+          "id": "testing.testing-concepts.code-coverage-and-its-limits",
+          "title": "Code coverage (and its limits)"
+        }
+      ]
+    },
+    {
+      "id": "testing.tools",
+      "title": "Tools",
+      "resource": {
+        "title": "Vitest: Getting started",
+        "url": "https://vitest.dev/guide/"
+      },
+      "concepts": [
+        {
+          "id": "testing.tools.jest-vitest",
+          "title": "Jest / Vitest",
+          "links": {
+            "ladder": [
+              "step-01"
+            ]
+          }
+        },
+        {
+          "id": "testing.tools.react-testing-library",
+          "title": "React Testing Library",
+          "links": {
+            "questions": [
+              "fe-043"
+            ]
+          }
+        },
+        {
+          "id": "testing.tools.playwright-cypress-e2e",
+          "title": "Playwright / Cypress (E2E)"
+        },
+        {
+          "id": "testing.tools.pytest",
+          "title": "Pytest",
+          "links": {
+            "questions": [
+              "py-009",
+              "py-023"
+            ],
+            "ladder": [
+              "step-01"
+            ]
+          }
+        },
+        {
+          "id": "testing.tools.supertest-api-testing",
+          "title": "Supertest / API testing"
+        },
+        {
+          "id": "testing.tools.msw-mock-service-worker",
+          "title": "MSW (mock service worker)"
+        }
+      ]
+    },
+    {
+      "id": "testing.other-testing",
+      "title": "Other Testing",
+      "resource": {
+        "title": "Grafana k6 documentation",
+        "url": "https://grafana.com/docs/k6/latest/"
+      },
+      "concepts": [
+        {
+          "id": "testing.other-testing.load-performance-testing-k6-locust-artillery",
+          "title": "Load & performance testing (k6, Locust, Artillery)",
+          "links": {
+            "ladder": [
+              "step-09"
+            ]
+          }
+        },
+        {
+          "id": "testing.other-testing.visual-regression-testing",
+          "title": "Visual regression testing"
+        },
+        {
+          "id": "testing.other-testing.accessibility-testing-axe",
+          "title": "Accessibility testing (axe)"
+        },
+        {
+          "id": "testing.other-testing.snapshot-testing",
+          "title": "Snapshot testing"
+        },
+        {
+          "id": "testing.other-testing.testing-llm-outputs-evals-see-ai-section",
+          "title": "Testing LLM outputs (evals — see AI section)",
+          "links": {
+            "questions": [
+              "ai-006",
+              "ai-020"
+            ],
+            "ladder": [
+              "step-07"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "testing.code-quality",
+      "title": "Code Quality",
+      "resource": {
+        "title": "Husky: Get started",
+        "url": "https://typicode.github.io/husky/get-started.html"
+      },
+      "concepts": [
+        {
+          "id": "testing.code-quality.code-review-practice",
+          "title": "Code review practice",
+          "links": {
+            "guides": [
+              "code-review"
+            ]
+          }
+        },
+        {
+          "id": "testing.code-quality.static-analysis-type-checking",
+          "title": "Static analysis, type checking"
+        },
+        {
+          "id": "testing.code-quality.pre-commit-hooks-husky-lint-staged",
+          "title": "Pre-commit hooks (Husky, lint-staged)"
+        }
+      ]
+    }
+  ]
+}

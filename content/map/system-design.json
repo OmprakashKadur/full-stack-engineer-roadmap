@@ -1,0 +1,470 @@
+{
+  "id": "system-design",
+  "topics": [
+    {
+      "id": "system-design.core-concepts",
+      "title": "Core Concepts",
+      "resource": {
+        "title": "System Design Primer",
+        "url": "https://github.com/donnemartin/system-design-primer"
+      },
+      "concepts": [
+        {
+          "id": "system-design.core-concepts.scalability-vertical-vs-horizontal",
+          "title": "Scalability: vertical vs horizontal",
+          "links": {
+            "questions": [
+              "sd-012"
+            ]
+          }
+        },
+        {
+          "id": "system-design.core-concepts.latency-vs-throughput",
+          "title": "Latency vs throughput"
+        },
+        {
+          "id": "system-design.core-concepts.availability-redundancy-failover",
+          "title": "Availability, redundancy, failover",
+          "links": {
+            "questions": [
+              "sd-027",
+              "be-040"
+            ]
+          }
+        },
+        {
+          "id": "system-design.core-concepts.consistency-models",
+          "title": "Consistency models",
+          "links": {
+            "questions": [
+              "cs-031",
+              "sd-007"
+            ]
+          }
+        },
+        {
+          "id": "system-design.core-concepts.stateless-services",
+          "title": "Stateless services",
+          "links": {
+            "questions": [
+              "sd-012"
+            ]
+          }
+        },
+        {
+          "id": "system-design.core-concepts.back-of-the-envelope-estimation",
+          "title": "Back-of-the-envelope estimation",
+          "links": {
+            "questions": [
+              "sd-014"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "system-design.building-blocks",
+      "title": "Building Blocks",
+      "concepts": [
+        {
+          "id": "system-design.building-blocks.load-balancers",
+          "title": "Load balancers",
+          "links": {
+            "questions": [
+              "sd-011"
+            ]
+          }
+        },
+        {
+          "id": "system-design.building-blocks.caches-cdns",
+          "title": "Caches, CDNs",
+          "links": {
+            "questions": [
+              "sd-013",
+              "sd-033"
+            ],
+            "ladder": [
+              "step-02"
+            ]
+          }
+        },
+        {
+          "id": "system-design.building-blocks.databases-replication-sharding-partitioning",
+          "title": "Databases: replication, sharding, partitioning",
+          "links": {
+            "questions": [
+              "sd-008"
+            ],
+            "ladder": [
+              "step-02"
+            ]
+          }
+        },
+        {
+          "id": "system-design.building-blocks.message-queues",
+          "title": "Message queues",
+          "links": {
+            "questions": [
+              "sd-026",
+              "be-017"
+            ],
+            "ladder": [
+              "step-03"
+            ]
+          }
+        },
+        {
+          "id": "system-design.building-blocks.object-storage",
+          "title": "Object storage",
+          "links": {
+            "questions": [
+              "ops-042",
+              "sd-017"
+            ],
+            "ladder": [
+              "step-02"
+            ]
+          }
+        },
+        {
+          "id": "system-design.building-blocks.consistent-hashing",
+          "title": "Consistent hashing",
+          "links": {
+            "questions": [
+              "sd-015"
+            ],
+            "animations": [
+              "consistent-hashing"
+            ]
+          }
+        },
+        {
+          "id": "system-design.building-blocks.rate-limiters",
+          "title": "Rate limiters",
+          "links": {
+            "questions": [
+              "sd-002"
+            ],
+            "animations": [
+              "token-bucket"
+            ],
+            "guides": [
+              "case-rate-limiter"
+            ],
+            "ladder": [
+              "step-03"
+            ]
+          }
+        },
+        {
+          "id": "system-design.building-blocks.unique-id-generation",
+          "title": "Unique ID generation",
+          "links": {
+            "questions": [
+              "sd-018"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "system-design.architecture-styles",
+      "title": "Architecture Styles",
+      "resource": {
+        "title": "Azure Architecture Center: Cloud design patterns",
+        "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/"
+      },
+      "concepts": [
+        {
+          "id": "system-design.architecture-styles.monolith-vs-modular-monolith-vs-microservices",
+          "title": "Monolith vs modular monolith vs microservices",
+          "links": {
+            "questions": [
+              "be-019",
+              "lld-015"
+            ],
+            "ladder": [
+              "step-02"
+            ]
+          }
+        },
+        {
+          "id": "system-design.architecture-styles.event-driven-architecture",
+          "title": "Event-driven architecture",
+          "links": {
+            "questions": [
+              "sd-026",
+              "be-017"
+            ]
+          }
+        },
+        {
+          "id": "system-design.architecture-styles.serverless-architecture",
+          "title": "Serverless architecture",
+          "links": {
+            "questions": [
+              "be-048"
+            ]
+          }
+        },
+        {
+          "id": "system-design.architecture-styles.cqrs-event-sourcing",
+          "title": "CQRS & event sourcing"
+        },
+        {
+          "id": "system-design.architecture-styles.hexagonal-clean-onion-architecture",
+          "title": "Hexagonal / clean / onion architecture"
+        },
+        {
+          "id": "system-design.architecture-styles.domain-driven-design-bounded-contexts-aggregates",
+          "title": "Domain-Driven Design (bounded contexts, aggregates)",
+          "links": {
+            "questions": [
+              "lld-039"
+            ]
+          }
+        },
+        {
+          "id": "system-design.architecture-styles.service-mesh-awareness",
+          "title": "Service mesh (awareness)",
+          "links": {
+            "questions": [
+              "ops-053"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "system-design.distributed-systems",
+      "title": "Distributed Systems",
+      "resource": {
+        "title": "Martin Fowler: Patterns of Distributed Systems",
+        "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/"
+      },
+      "concepts": [
+        {
+          "id": "system-design.distributed-systems.consensus-raft-paxos-conceptual",
+          "title": "Consensus (Raft/Paxos — conceptual)",
+          "links": {
+            "questions": [
+              "conc-010"
+            ],
+            "animations": [
+              "raft"
+            ]
+          }
+        },
+        {
+          "id": "system-design.distributed-systems.leader-election",
+          "title": "Leader election",
+          "links": {
+            "questions": [
+              "conc-010"
+            ],
+            "animations": [
+              "raft"
+            ]
+          }
+        },
+        {
+          "id": "system-design.distributed-systems.distributed-transactions-2pc-sagas",
+          "title": "Distributed transactions, 2PC, sagas"
+        },
+        {
+          "id": "system-design.distributed-systems.circuit-breakers-bulkheads-retries-timeouts",
+          "title": "Circuit breakers, bulkheads, retries, timeouts",
+          "links": {
+            "questions": [
+              "be-011",
+              "sd-034"
+            ],
+            "animations": [
+              "circuit-breaker"
+            ],
+            "ladder": [
+              "step-03"
+            ]
+          }
+        },
+        {
+          "id": "system-design.distributed-systems.idempotency",
+          "title": "Idempotency",
+          "links": {
+            "questions": [
+              "be-002",
+              "sd-026"
+            ],
+            "ladder": [
+              "step-03",
+              "step-10"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "system-design.classic-design-problems-practice",
+      "title": "Classic Design Problems (practice)",
+      "concepts": [
+        {
+          "id": "system-design.classic-design-problems-practice.url-shortener",
+          "title": "URL shortener",
+          "links": {
+            "questions": [
+              "sd-001"
+            ],
+            "guides": [
+              "case-url-shortener"
+            ]
+          }
+        },
+        {
+          "id": "system-design.classic-design-problems-practice.rate-limiter",
+          "title": "Rate limiter",
+          "links": {
+            "questions": [
+              "sd-002"
+            ],
+            "animations": [
+              "token-bucket"
+            ],
+            "guides": [
+              "case-rate-limiter"
+            ]
+          }
+        },
+        {
+          "id": "system-design.classic-design-problems-practice.chat-app-whatsapp",
+          "title": "Chat app (WhatsApp)",
+          "links": {
+            "questions": [
+              "sd-003"
+            ],
+            "guides": [
+              "case-chat"
+            ]
+          }
+        },
+        {
+          "id": "system-design.classic-design-problems-practice.news-feed-twitter-x",
+          "title": "News feed (Twitter/X)",
+          "links": {
+            "questions": [
+              "sd-004"
+            ],
+            "guides": [
+              "case-news-feed"
+            ]
+          }
+        },
+        {
+          "id": "system-design.classic-design-problems-practice.notification-system",
+          "title": "Notification system",
+          "links": {
+            "questions": [
+              "sd-006"
+            ],
+            "guides": [
+              "case-notifications"
+            ]
+          }
+        },
+        {
+          "id": "system-design.classic-design-problems-practice.file-storage-dropbox",
+          "title": "File storage (Dropbox)",
+          "links": {
+            "questions": [
+              "sd-017"
+            ]
+          }
+        },
+        {
+          "id": "system-design.classic-design-problems-practice.video-streaming-youtube",
+          "title": "Video streaming (YouTube)",
+          "links": {
+            "questions": [
+              "sd-019"
+            ]
+          }
+        },
+        {
+          "id": "system-design.classic-design-problems-practice.ride-sharing-uber",
+          "title": "Ride sharing (Uber)",
+          "links": {
+            "questions": [
+              "sd-038"
+            ],
+            "guides": [
+              "case-ride-hailing"
+            ]
+          }
+        },
+        {
+          "id": "system-design.classic-design-problems-practice.search-autocomplete",
+          "title": "Search autocomplete",
+          "links": {
+            "questions": [
+              "sd-016"
+            ]
+          }
+        },
+        {
+          "id": "system-design.classic-design-problems-practice.payment-system",
+          "title": "Payment system",
+          "links": {
+            "questions": [
+              "sd-037"
+            ],
+            "guides": [
+              "case-payments"
+            ],
+            "ladder": [
+              "step-03"
+            ]
+          }
+        },
+        {
+          "id": "system-design.classic-design-problems-practice.rag-llm-powered-system-at-scale",
+          "title": "RAG / LLM-powered system at scale",
+          "links": {
+            "questions": [
+              "sd-005"
+            ],
+            "guides": [
+              "case-rag-platform"
+            ],
+            "ladder": [
+              "step-06"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "system-design.low-level-design-lld",
+      "title": "Low-Level Design (LLD)",
+      "resource": {
+        "title": "Wikipedia: Class diagram",
+        "url": "https://en.wikipedia.org/wiki/Class_diagram"
+      },
+      "concepts": [
+        {
+          "id": "system-design.low-level-design-lld.class-design-uml-basics",
+          "title": "Class design, UML basics"
+        },
+        {
+          "id": "system-design.low-level-design-lld.parking-lot-elevator-library-system-etc",
+          "title": "Parking lot, elevator, library system, etc.",
+          "links": {
+            "questions": [
+              "lld-006",
+              "lld-009",
+              "lld-020"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

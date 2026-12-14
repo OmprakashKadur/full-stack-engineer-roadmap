@@ -1,4 +1,4 @@
-/** The app icon: a navy notebook page with ruled lines and a tick. Shared by icon.tsx and apple-icon.tsx. */
+/** The app icon: a warm paper notebook page with ruled lines and a tick. Shared by icon.tsx and apple-icon.tsx. */
 export function IconArt({ size, rounded }: { size: number; rounded: boolean }) {
   const u = size / 16;
   return (
@@ -11,7 +11,7 @@ export function IconArt({ size, rounded }: { size: number; rounded: boolean }) {
         justifyContent: "center",
         gap: u * 1.4,
         padding: `0 ${u * 3.6}px`,
-        background: "#1a2847",
+        background: "#2a241d",
         borderRadius: rounded ? u * 3.5 : 0,
       }}
     >
@@ -22,11 +22,11 @@ export function IconArt({ size, rounded }: { size: number; rounded: boolean }) {
               width: u * 2,
               height: u * 2,
               borderRadius: u * 0.5,
-              background: i < 2 ? "#7ea4f0" : "transparent",
-              border: i < 2 ? "none" : `${u * 0.4}px solid #7ea4f0`,
+              background: i < 2 ? "#e58a5c" : "transparent",
+              border: i < 2 ? "none" : `${u * 0.4}px solid #e58a5c`,
             }}
           />
-          <div style={{ flex: 1, height: u * 0.9, borderRadius: u, background: "#e4eaf5", opacity: i < 2 ? 1 : 0.55 }} />
+          <div style={{ flex: 1, height: u * 0.9, borderRadius: u, background: "#f1e9dd", opacity: i < 2 ? 1 : 0.55 }} />
         </div>
       ))}
     </div>

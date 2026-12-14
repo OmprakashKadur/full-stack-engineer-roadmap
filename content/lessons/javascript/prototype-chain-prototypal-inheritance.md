@@ -1,0 +1,3 @@
+## Prototype chain
+
+## Prototypal inheritance

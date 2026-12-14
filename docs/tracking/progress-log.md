@@ -2,7 +2,23 @@
 
 Newest first. One entry per working session: what changed, why, and what's next.
 
-## 2026-12-13 (latest): Answers for every follow-up, and animations (T-150 to T-153)
+## 2026-12-14 (latest): Skill map released (T-154)
+
+- **Built:** links from the map to existing content, a card grid per area, a chapter menu with a page per sub-topic (1,576 pages, 18 with short notes, the rest "Coming soon"), done circles, a new breadcrumb and the warm paper theme.
+- **Coverage:** 342 of 786 concepts (capstones excluded) have a lesson on the site. Short notes and empty pages do not count.
+- **Checks:** 262 tests, content validator, lint, build, all 167 outside links, independent review of the branch.
+- **Next:** write the lesson text; search does not yet cover the short notes; the build output is large (about 350 MB) mostly because every page carries the chapter menu.
+
+## 2026-12-14: Skill map redesign designed (T-154)
+
+- **Asked:** bring the mastery checklist and the 13-project list onto the site as a one-stop redesign.
+- **Decided:** map every concept first, then write lessons in batches, FDE first.
+- **State:** design approved; build plan in `docs/superpowers/plans/2026-12-14-skill-map.md`.
+- **Built (plan tasks 1-8):** skill map data (33 areas), `/map`, the 13-step ladder on `/projects` ("Build"), five-item menu, new home page, `/practise`, search, sitemap and offline support.
+- **Linked so far (task 9):** web and frontend areas only; 72 of 268 concepts have a lesson. A concept counts only if every item it names is taught.
+- **Next:** link the other areas (tasks 10-12), verify in a browser and check outside links (task 13), final whole-branch review.
+
+## 2026-12-13: Answers for every follow-up, and animations (T-150 to T-153)
 
 Aim: someone learning only from this site should understand each topic and be able to explain it.
 

@@ -1,0 +1,291 @@
+{
+  "id": "agents",
+  "topics": [
+    {
+      "id": "agents.agent-fundamentals",
+      "title": "Agent Fundamentals",
+      "resource": {
+        "title": "Hugging Face Agents Course",
+        "url": "https://huggingface.co/learn/agents-course/unit0/introduction"
+      },
+      "concepts": [
+        {
+          "id": "agents.agent-fundamentals.what-makes-an-agent-llm-tools-loop-memory",
+          "title": "What makes an agent (LLM + tools + loop + memory)",
+          "links": {
+            "questions": [
+              "ai-003",
+              "ai-012"
+            ],
+            "animations": [
+              "agent-loop"
+            ],
+            "ladder": [
+              "step-08"
+            ]
+          }
+        },
+        {
+          "id": "agents.agent-fundamentals.react-pattern",
+          "title": "ReAct pattern"
+        },
+        {
+          "id": "agents.agent-fundamentals.workflows-vs-agents-when-to-use-each",
+          "title": "Workflows vs agents (when to use each)",
+          "links": {
+            "questions": [
+              "ai-003"
+            ]
+          }
+        },
+        {
+          "id": "agents.agent-fundamentals.planning-reflection-self-correction",
+          "title": "Planning, reflection, self-correction"
+        },
+        {
+          "id": "agents.agent-fundamentals.agent-memory-short-term-long-term-vector-memory",
+          "title": "Agent memory (short-term, long-term, vector memory)",
+          "links": {
+            "questions": [
+              "ai-012",
+              "ai-051"
+            ],
+            "ladder": [
+              "step-08"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "agents.agent-patterns",
+      "title": "Agent Patterns",
+      "resource": {
+        "title": "Anthropic: Building effective agents",
+        "url": "https://www.anthropic.com/research/building-effective-agents"
+      },
+      "concepts": [
+        {
+          "id": "agents.agent-patterns.prompt-chaining",
+          "title": "Prompt chaining"
+        },
+        {
+          "id": "agents.agent-patterns.routing",
+          "title": "Routing",
+          "links": {
+            "questions": [
+              "ai-048"
+            ]
+          }
+        },
+        {
+          "id": "agents.agent-patterns.parallelization",
+          "title": "Parallelization"
+        },
+        {
+          "id": "agents.agent-patterns.orchestrator-worker",
+          "title": "Orchestrator-worker",
+          "links": {
+            "questions": [
+              "ai-024",
+              "ai-003"
+            ],
+            "ladder": [
+              "step-08"
+            ]
+          }
+        },
+        {
+          "id": "agents.agent-patterns.evaluator-optimizer",
+          "title": "Evaluator-optimizer",
+          "links": {
+            "questions": [
+              "ai-003"
+            ]
+          }
+        },
+        {
+          "id": "agents.agent-patterns.multi-agent-systems",
+          "title": "Multi-agent systems",
+          "links": {
+            "questions": [
+              "ai-024"
+            ],
+            "ladder": [
+              "step-08"
+            ]
+          }
+        },
+        {
+          "id": "agents.agent-patterns.human-in-the-loop-approvals",
+          "title": "Human-in-the-loop approvals",
+          "links": {
+            "questions": [
+              "ai-052",
+              "ai-042"
+            ],
+            "guides": [
+              "lab-ai-agent-ops"
+            ],
+            "ladder": [
+              "step-08"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "agents.protocols-frameworks",
+      "title": "Protocols & Frameworks",
+      "resource": {
+        "title": "Model Context Protocol documentation",
+        "url": "https://modelcontextprotocol.io/docs/2026-07-28/getting-started/intro"
+      },
+      "concepts": [
+        {
+          "id": "agents.protocols-frameworks.model-context-protocol-mcp-build-servers-clients",
+          "title": "Model Context Protocol (MCP) — build servers & clients",
+          "links": {
+            "ladder": [
+              "step-09"
+            ]
+          }
+        },
+        {
+          "id": "agents.protocols-frameworks.claude-agent-sdk-openai-agents-sdk",
+          "title": "Claude Agent SDK, OpenAI Agents SDK",
+          "links": {
+            "ladder": [
+              "step-08"
+            ]
+          }
+        },
+        {
+          "id": "agents.protocols-frameworks.langgraph-crewai-autogen-awareness",
+          "title": "LangGraph, CrewAI, AutoGen (awareness)",
+          "links": {
+            "ladder": [
+              "step-08"
+            ]
+          }
+        },
+        {
+          "id": "agents.protocols-frameworks.agent-to-agent-protocols-awareness",
+          "title": "Agent-to-Agent protocols (awareness)"
+        }
+      ]
+    },
+    {
+      "id": "agents.agent-capabilities",
+      "title": "Agent Capabilities",
+      "resource": {
+        "title": "Claude docs: tool use",
+        "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview"
+      },
+      "concepts": [
+        {
+          "id": "agents.agent-capabilities.code-execution-sandboxes",
+          "title": "Code execution sandboxes",
+          "links": {
+            "questions": [
+              "sd-009"
+            ]
+          }
+        },
+        {
+          "id": "agents.agent-capabilities.browser-computer-use",
+          "title": "Browser/computer use",
+          "links": {
+            "questions": [
+              "ai-057"
+            ]
+          }
+        },
+        {
+          "id": "agents.agent-capabilities.web-search-tools",
+          "title": "Web search tools"
+        },
+        {
+          "id": "agents.agent-capabilities.durable-long-running-agents",
+          "title": "Durable / long-running agents",
+          "links": {
+            "questions": [
+              "ai-037",
+              "ai-052"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "agents.agent-reliability",
+      "title": "Agent Reliability",
+      "resource": {
+        "title": "Anthropic: Writing effective tools for agents",
+        "url": "https://www.anthropic.com/research/writing-tools-for-agents"
+      },
+      "concepts": [
+        {
+          "id": "agents.agent-reliability.tool-design-clear-names-schemas-error-messages",
+          "title": "Tool design (clear names, schemas, error messages)",
+          "links": {
+            "questions": [
+              "ai-004",
+              "ai-041"
+            ],
+            "ladder": [
+              "step-08"
+            ]
+          }
+        },
+        {
+          "id": "agents.agent-reliability.cost-latency-control",
+          "title": "Cost & latency control",
+          "links": {
+            "questions": [
+              "ai-008",
+              "ai-047"
+            ]
+          }
+        },
+        {
+          "id": "agents.agent-reliability.tracing-agent-runs",
+          "title": "Tracing agent runs",
+          "links": {
+            "questions": [
+              "ai-034"
+            ],
+            "ladder": [
+              "step-07"
+            ]
+          }
+        },
+        {
+          "id": "agents.agent-reliability.agent-evals-failure-analysis",
+          "title": "Agent evals & failure analysis",
+          "links": {
+            "questions": [
+              "ai-023",
+              "ai-034"
+            ]
+          }
+        },
+        {
+          "id": "agents.agent-reliability.security-of-tool-access-least-privilege-prompt",
+          "title": "Security of tool access (least privilege, prompt injection defense)",
+          "links": {
+            "questions": [
+              "ai-007",
+              "ai-038",
+              "ai-042"
+            ],
+            "ladder": [
+              "step-08",
+              "step-09"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

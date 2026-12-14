@@ -1,0 +1,3 @@
+## Error types
+
+## Custom errors

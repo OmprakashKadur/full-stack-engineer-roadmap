@@ -1,0 +1,152 @@
+{
+  "id": "product",
+  "topics": [
+    {
+      "id": "product.product-thinking",
+      "title": "Product Thinking",
+      "resource": {
+        "title": "Atlassian: product management guide",
+        "url": "https://www.atlassian.com/agile/product-management"
+      },
+      "concepts": [
+        {
+          "id": "product.product-thinking.problem-validation-user-interviews",
+          "title": "Problem validation, user interviews"
+        },
+        {
+          "id": "product.product-thinking.jobs-to-be-done",
+          "title": "Jobs-to-be-done"
+        },
+        {
+          "id": "product.product-thinking.mvp-scoping-prioritization-rice-moscow",
+          "title": "MVP scoping, prioritization (RICE, MoSCoW)"
+        },
+        {
+          "id": "product.product-thinking.writing-prds-specs",
+          "title": "Writing PRDs / specs"
+        },
+        {
+          "id": "product.product-thinking.ux-basics-wireframing-figma",
+          "title": "UX basics, wireframing (Figma)"
+        },
+        {
+          "id": "product.product-thinking.onboarding-activation-design",
+          "title": "Onboarding & activation design"
+        }
+      ]
+    },
+    {
+      "id": "product.saas-fundamentals",
+      "title": "SaaS Fundamentals",
+      "resource": {
+        "title": "Stripe Billing documentation",
+        "url": "https://docs.stripe.com/billing"
+      },
+      "concepts": [
+        {
+          "id": "product.saas-fundamentals.pricing-models-freemium-tiers-usage-based-seats",
+          "title": "Pricing models (freemium, tiers, usage-based, seats)"
+        },
+        {
+          "id": "product.saas-fundamentals.subscriptions-billing-stripe-billing-paddle",
+          "title": "Subscriptions & billing (Stripe Billing, Paddle, Lemon Squeezy, Razorpay)"
+        },
+        {
+          "id": "product.saas-fundamentals.metrics-mrr-arr-churn-ltv-cac-conversion",
+          "title": "Metrics: MRR, ARR, churn, LTV, CAC, conversion, retention"
+        },
+        {
+          "id": "product.saas-fundamentals.multi-tenancy-team-accounts-roles",
+          "title": "Multi-tenancy, team accounts, roles",
+          "links": {
+            "questions": [
+              "be-021"
+            ],
+            "guides": [
+              "case-multi-tenant-saas",
+              "lab-fs-saas"
+            ]
+          }
+        },
+        {
+          "id": "product.saas-fundamentals.admin-dashboards",
+          "title": "Admin dashboards"
+        },
+        {
+          "id": "product.saas-fundamentals.legal-pages-terms-privacy-policy-refund-policy",
+          "title": "Legal pages: Terms, Privacy Policy, refund policy"
+        }
+      ]
+    },
+    {
+      "id": "product.go-to-market",
+      "title": "Go-to-Market",
+      "resource": {
+        "title": "Y Combinator Startup Library",
+        "url": "https://www.ycombinator.com/library"
+      },
+      "concepts": [
+        {
+          "id": "product.go-to-market.positioning-messaging",
+          "title": "Positioning & messaging"
+        },
+        {
+          "id": "product.go-to-market.landing-pages-that-convert",
+          "title": "Landing pages that convert"
+        },
+        {
+          "id": "product.go-to-market.seo-content-marketing",
+          "title": "SEO & content marketing"
+        },
+        {
+          "id": "product.go-to-market.social-build-in-public-marketing-x-linkedin",
+          "title": "Social / build-in-public marketing (X, LinkedIn)"
+        },
+        {
+          "id": "product.go-to-market.cold-outreach-sales-basics",
+          "title": "Cold outreach & sales basics"
+        },
+        {
+          "id": "product.go-to-market.product-launches-product-hunt-communities",
+          "title": "Product launches (Product Hunt, communities)"
+        },
+        {
+          "id": "product.go-to-market.email-marketing-lifecycle-emails",
+          "title": "Email marketing & lifecycle emails"
+        },
+        {
+          "id": "product.go-to-market.customer-support-feedback-loops",
+          "title": "Customer support & feedback loops"
+        }
+      ]
+    },
+    {
+      "id": "product.freelancing-consulting",
+      "title": "Freelancing / Consulting",
+      "resource": {
+        "title": "Freelancers Union resources",
+        "url": "https://freelancersunion.org/resources/"
+      },
+      "concepts": [
+        {
+          "id": "product.freelancing-consulting.finding-clients-proposals-pricing-your-work",
+          "title": "Finding clients, proposals, pricing your work"
+        },
+        {
+          "id": "product.freelancing-consulting.contracts-scope-creep-milestones-invoicing",
+          "title": "Contracts, scope creep, milestones, invoicing"
+        },
+        {
+          "id": "product.freelancing-consulting.client-communication",
+          "title": "Client communication",
+          "links": {
+            "questions": [
+              "fde-007",
+              "fde-009"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

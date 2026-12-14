@@ -1,0 +1,7 @@
+## Schema
+
+## Queries
+
+## Mutations
+
+## Subscriptions

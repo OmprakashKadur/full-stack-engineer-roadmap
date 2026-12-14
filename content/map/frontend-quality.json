@@ -1,0 +1,175 @@
+{
+  "id": "frontend-quality",
+  "topics": [
+    {
+      "id": "frontend-quality.performance",
+      "title": "Performance",
+      "resource": {
+        "title": "web.dev: Learn Performance",
+        "url": "https://web.dev/learn/performance"
+      },
+      "concepts": [
+        {
+          "id": "frontend-quality.performance.core-web-vitals-lcp-inp-cls",
+          "title": "Core Web Vitals (LCP, INP, CLS)",
+          "links": {
+            "questions": [
+              "fe-007",
+              "fe-038"
+            ],
+            "ladder": [
+              "step-04"
+            ]
+          }
+        },
+        {
+          "id": "frontend-quality.performance.lighthouse-pagespeed-webpagetest",
+          "title": "Lighthouse, PageSpeed, WebPageTest"
+        },
+        {
+          "id": "frontend-quality.performance.image-optimization-formats-webp-avif-responsive",
+          "title": "Image optimization (formats: WebP/AVIF, responsive images)"
+        },
+        {
+          "id": "frontend-quality.performance.font-optimization",
+          "title": "Font optimization"
+        },
+        {
+          "id": "frontend-quality.performance.bundle-analysis-reducing-js",
+          "title": "Bundle analysis, reducing JS",
+          "links": {
+            "questions": [
+              "fe-011"
+            ]
+          }
+        },
+        {
+          "id": "frontend-quality.performance.caching-strategies-http-cache-service-worker",
+          "title": "Caching strategies (HTTP cache, service worker)",
+          "links": {
+            "questions": [
+              "be-041",
+              "fe-046"
+            ]
+          }
+        },
+        {
+          "id": "frontend-quality.performance.prefetch-preload-preconnect",
+          "title": "Prefetch, preload, preconnect"
+        },
+        {
+          "id": "frontend-quality.performance.avoiding-unnecessary-re-renders-virtualization",
+          "title": "Avoiding unnecessary re-renders, virtualization of long lists",
+          "links": {
+            "questions": [
+              "fe-030",
+              "fe-031"
+            ],
+            "ladder": [
+              "step-04"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "frontend-quality.accessibility-a11y",
+      "title": "Accessibility (a11y)",
+      "resource": {
+        "title": "WCAG 2.2 quick reference",
+        "url": "https://www.w3.org/WAI/WCAG22/quickref/"
+      },
+      "concepts": [
+        {
+          "id": "frontend-quality.accessibility-a11y.wcag-2-1-2-2-aa-principles-pour",
+          "title": "WCAG 2.1/2.2 AA principles (POUR)"
+        },
+        {
+          "id": "frontend-quality.accessibility-a11y.keyboard-navigation-focus-management",
+          "title": "Keyboard navigation, focus management",
+          "links": {
+            "questions": [
+              "fe-037",
+              "mc-010"
+            ]
+          }
+        },
+        {
+          "id": "frontend-quality.accessibility-a11y.color-contrast",
+          "title": "Color contrast"
+        },
+        {
+          "id": "frontend-quality.accessibility-a11y.screen-reader-testing-voiceover-nvda",
+          "title": "Screen reader testing (VoiceOver/NVDA)"
+        },
+        {
+          "id": "frontend-quality.accessibility-a11y.accessible-forms-error-messages",
+          "title": "Accessible forms & error messages"
+        }
+      ]
+    },
+    {
+      "id": "frontend-quality.seo",
+      "title": "SEO",
+      "resource": {
+        "title": "Google Search Central: SEO starter guide",
+        "url": "https://developers.google.com/search/docs/fundamentals/seo-starter-guide"
+      },
+      "concepts": [
+        {
+          "id": "frontend-quality.seo.meta-tags-titles-descriptions-canonical-urls",
+          "title": "Meta tags, titles, descriptions, canonical URLs"
+        },
+        {
+          "id": "frontend-quality.seo.sitemaps-robots-txt",
+          "title": "Sitemaps, robots.txt"
+        },
+        {
+          "id": "frontend-quality.seo.structured-data-schema-org-json-ld",
+          "title": "Structured data (schema.org / JSON-LD)"
+        },
+        {
+          "id": "frontend-quality.seo.ssr-ssg-for-seo",
+          "title": "SSR/SSG for SEO"
+        },
+        {
+          "id": "frontend-quality.seo.ai-search-visibility-llms-txt-crawlable-content",
+          "title": "AI search visibility (llms.txt, crawlable content)"
+        }
+      ]
+    },
+    {
+      "id": "frontend-quality.pwa",
+      "title": "PWA",
+      "resource": {
+        "title": "web.dev: Learn PWA",
+        "url": "https://web.dev/learn/pwa"
+      },
+      "concepts": [
+        {
+          "id": "frontend-quality.pwa.web-app-manifest-service-workers-offline-support",
+          "title": "Web app manifest, service workers, offline support, installability"
+        }
+      ]
+    },
+    {
+      "id": "frontend-quality.internationalization-i18n",
+      "title": "Internationalization (i18n)",
+      "resource": {
+        "title": "W3C: getting started with internationalization",
+        "url": "https://www.w3.org/International/getting-started/"
+      },
+      "concepts": [
+        {
+          "id": "frontend-quality.internationalization-i18n.locales-translations-date-number-currency",
+          "title": "Locales, translations, date/number/currency formatting, RTL",
+          "links": {
+            "questions": [
+              "fe-047"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

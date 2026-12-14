@@ -1,0 +1,3 @@
+## Same-origin policy
+
+## CORS

@@ -1,0 +1,272 @@
+{
+  "id": "web",
+  "topics": [
+    {
+      "id": "web.the-web-request-lifecycle",
+      "title": "The Web Request Lifecycle",
+      "resource": {
+        "title": "MDN: how the web works",
+        "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Getting_started/Web_standards/How_the_web_works"
+      },
+      "concepts": [
+        {
+          "id": "web.the-web-request-lifecycle.what-happens-when-you-type-a-url-dns-tcp-tls",
+          "title": "What happens when you type a URL (DNS → TCP → TLS → HTTP → render)",
+          "links": {
+            "questions": [
+              "ops-001",
+              "fe-029"
+            ],
+            "animations": [
+              "what-happens-when-you-type-a-url"
+            ]
+          }
+        },
+        {
+          "id": "web.the-web-request-lifecycle.client-server-model",
+          "title": "Client-server model"
+        },
+        {
+          "id": "web.the-web-request-lifecycle.browsers-rendering-engines-js-engines-v8",
+          "title": "Browsers, rendering engines, JS engines (V8, SpiderMonkey, JavaScriptCore)",
+          "links": {
+            "questions": [
+              "fe-029",
+              "cs-026"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "web.http",
+      "title": "HTTP",
+      "resource": {
+        "title": "MDN: HTTP",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP"
+      },
+      "concepts": [
+        {
+          "id": "web.http.methods-get-post-put-patch-delete-options-head",
+          "title": "Methods (GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD)",
+          "links": {
+            "ladder": [
+              "step-01"
+            ]
+          }
+        },
+        {
+          "id": "web.http.status-codes-1xx-5xx-know-the-common-ones",
+          "title": "Status codes (1xx–5xx, know the common ones)",
+          "links": {
+            "ladder": [
+              "step-01"
+            ]
+          }
+        },
+        {
+          "id": "web.http.headers-content-type-authorization-cache-control",
+          "title": "Headers (Content-Type, Authorization, Cache-Control, ETag, CORS headers, Cookies)"
+        },
+        {
+          "id": "web.http.http-1-1-vs-http-2-vs-http-3-quic",
+          "title": "HTTP/1.1 vs HTTP/2 vs HTTP/3 (QUIC)",
+          "links": {
+            "questions": [
+              "cs-012"
+            ]
+          }
+        },
+        {
+          "id": "web.http.keep-alive-multiplexing",
+          "title": "Keep-alive, multiplexing",
+          "links": {
+            "questions": [
+              "cs-012",
+              "ops-022"
+            ]
+          }
+        },
+        {
+          "id": "web.http.idempotency-safe-methods",
+          "title": "Idempotency & safe methods"
+        }
+      ]
+    },
+    {
+      "id": "web.https-tls",
+      "title": "HTTPS & TLS",
+      "resource": {
+        "title": "MDN: Transport Layer Security",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Transport_Layer_Security"
+      },
+      "concepts": [
+        {
+          "id": "web.https-tls.certificates-cas-chain-of-trust",
+          "title": "Certificates, CAs, chain of trust",
+          "links": {
+            "questions": [
+              "sec-023",
+              "cs-008"
+            ]
+          }
+        },
+        {
+          "id": "web.https-tls.tls-handshake",
+          "title": "TLS handshake",
+          "links": {
+            "questions": [
+              "cs-008",
+              "sec-023"
+            ]
+          }
+        },
+        {
+          "id": "web.https-tls.symmetric-vs-asymmetric-encryption",
+          "title": "Symmetric vs asymmetric encryption",
+          "links": {
+            "questions": [
+              "sec-002"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "web.domains-hosting",
+      "title": "Domains & Hosting",
+      "resource": {
+        "title": "MDN: what is a domain name?",
+        "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Howto/Web_mechanics/What_is_a_domain_name"
+      },
+      "concepts": [
+        {
+          "id": "web.domains-hosting.domain-registration-dns-records-a-aaaa-cname-mx",
+          "title": "Domain registration, DNS records (A, AAAA, CNAME, MX, TXT, NS)"
+        },
+        {
+          "id": "web.domains-hosting.hosting-types-shared-vps-paas-serverless-static",
+          "title": "Hosting types (shared, VPS, PaaS, serverless, static/edge)"
+        },
+        {
+          "id": "web.domains-hosting.cdns-edge-networks",
+          "title": "CDNs & edge networks",
+          "links": {
+            "questions": [
+              "sd-013"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "web.browser-internals",
+      "title": "Browser Internals",
+      "resource": {
+        "title": "MDN: how browsers work",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/How_browsers_work"
+      },
+      "concepts": [
+        {
+          "id": "web.browser-internals.critical-rendering-path-dom-cssom-render-tree",
+          "title": "Critical rendering path (DOM, CSSOM, render tree, layout, paint, composite)",
+          "links": {
+            "questions": [
+              "fe-029"
+            ]
+          }
+        },
+        {
+          "id": "web.browser-internals.reflow-vs-repaint",
+          "title": "Reflow vs repaint",
+          "links": {
+            "questions": [
+              "fe-029"
+            ]
+          }
+        },
+        {
+          "id": "web.browser-internals.event-loop-in-the-browser",
+          "title": "Event loop in the browser",
+          "links": {
+            "questions": [
+              "fe-001"
+            ],
+            "animations": [
+              "event-loop"
+            ]
+          }
+        },
+        {
+          "id": "web.browser-internals.same-origin-policy-cors",
+          "title": "Same-origin policy, CORS",
+          "links": {
+            "questions": [
+              "fe-008",
+              "sec-022"
+            ]
+          }
+        },
+        {
+          "id": "web.browser-internals.storage-cookies-localstorage-sessionstorage",
+          "title": "Storage: cookies, localStorage, sessionStorage, IndexedDB, Cache API",
+          "links": {
+            "questions": [
+              "fe-020",
+              "fe-046"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "web.real-time-web",
+      "title": "Real-time Web",
+      "resource": {
+        "title": "MDN: WebSockets API",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API"
+      },
+      "concepts": [
+        {
+          "id": "web.real-time-web.polling-long-polling",
+          "title": "Polling, long polling"
+        },
+        {
+          "id": "web.real-time-web.websockets",
+          "title": "WebSockets",
+          "links": {
+            "questions": [
+              "be-045"
+            ],
+            "ladder": [
+              "step-04"
+            ]
+          }
+        },
+        {
+          "id": "web.real-time-web.server-sent-events-sse",
+          "title": "Server-Sent Events (SSE)",
+          "links": {
+            "questions": [
+              "be-045",
+              "ai-021"
+            ],
+            "ladder": [
+              "step-04",
+              "step-05"
+            ]
+          }
+        },
+        {
+          "id": "web.real-time-web.webrtc-basics",
+          "title": "WebRTC basics",
+          "links": {
+            "ladder": [
+              "step-11"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

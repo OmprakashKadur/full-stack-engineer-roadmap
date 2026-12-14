@@ -1,6 +1,15 @@
 "use client";
 
-import { cardStatus, isDue, setProjectStatus, toggleWeek, useHydrated, useNow, useProgress } from "@/lib/progress";
+import {
+  cardStatus,
+  isDue,
+  setLadderStatus,
+  setProjectStatus,
+  toggleWeek,
+  useHydrated,
+  useNow,
+  useProgress,
+} from "@/lib/progress";
 
 /** Known / total bar for a bank, drawn as a highlighter stroke. */
 export function BankMeter({ ids }: { ids: string[] }) {
@@ -71,13 +80,23 @@ export function WeekDone({ week, children }: { week: number; children: React.Rea
 
 export function ProjectStatus({ id }: { id: string }) {
   const progress = useProgress();
-  const status = progress.projects[id] ?? "";
+  return <StatusSelect status={progress.projects[id]} onChange={(s) => setProjectStatus(id, s)} />;
+}
+
+export function LadderStatus({ id }: { id: string }) {
+  const progress = useProgress();
+  return <StatusSelect status={progress.ladder[id]} onChange={(s) => setLadderStatus(id, s)} />;
+}
+
+type Status = "doing" | "done";
+
+function StatusSelect({ status = "", onChange }: { status?: Status | ""; onChange: (s: Status | null) => void }) {
   return (
     <label className="flex items-center gap-2 text-sm">
       <span className="text-ink-soft">Status</span>
       <select
         value={status}
-        onChange={(e) => setProjectStatus(id, (e.target.value || null) as "doing" | "done" | null)}
+        onChange={(e) => onChange((e.target.value || null) as Status | null)}
         className={`rounded-md border border-rule px-2 py-1 ${status === "done" ? "bg-marker text-marker-ink" : "bg-paper"}`}
       >
         <option value="">Not started</option>

@@ -1,0 +1,95 @@
+{
+  "id": "mobile",
+  "topics": [
+    {
+      "id": "mobile.react-native-expo",
+      "title": "React Native / Expo",
+      "resource": {
+        "title": "Expo documentation",
+        "url": "https://docs.expo.dev/"
+      },
+      "concepts": [
+        {
+          "id": "mobile.react-native-expo.core-components-styling-navigation-expo-router",
+          "title": "Core components, styling, navigation (Expo Router)"
+        },
+        {
+          "id": "mobile.react-native-expo.native-modules-permissions",
+          "title": "Native modules, permissions"
+        },
+        {
+          "id": "mobile.react-native-expo.push-notifications",
+          "title": "Push notifications"
+        },
+        {
+          "id": "mobile.react-native-expo.offline-storage",
+          "title": "Offline storage"
+        },
+        {
+          "id": "mobile.react-native-expo.eas-build-submit-ota-updates",
+          "title": "EAS build & submit, OTA updates"
+        }
+      ]
+    },
+    {
+      "id": "mobile.flutter-awareness-or-alternative",
+      "title": "Flutter (awareness or alternative)",
+      "resource": {
+        "title": "Flutter documentation",
+        "url": "https://docs.flutter.dev/"
+      },
+      "concepts": [
+        {
+          "id": "mobile.flutter-awareness-or-alternative.dart-basics-widgets-state-management",
+          "title": "Dart basics, widgets, state management"
+        }
+      ]
+    },
+    {
+      "id": "mobile.native-awareness",
+      "title": "Native (awareness)",
+      "resource": {
+        "title": "Apple: SwiftUI tutorials",
+        "url": "https://developer.apple.com/tutorials/swiftui"
+      },
+      "concepts": [
+        {
+          "id": "mobile.native-awareness.swift-swiftui-basics-kotlin-jetpack-compose",
+          "title": "Swift/SwiftUI basics, Kotlin/Jetpack Compose basics"
+        }
+      ]
+    },
+    {
+      "id": "mobile.app-store-process",
+      "title": "App Store Process",
+      "resource": {
+        "title": "App Store Review Guidelines",
+        "url": "https://developer.apple.com/app-store/review/guidelines/"
+      },
+      "concepts": [
+        {
+          "id": "mobile.app-store-process.app-store-play-store-guidelines-review-release",
+          "title": "App Store & Play Store guidelines, review, release management"
+        },
+        {
+          "id": "mobile.app-store-process.in-app-purchases-subscriptions",
+          "title": "In-app purchases & subscriptions"
+        }
+      ]
+    },
+    {
+      "id": "mobile.desktop-apps-awareness",
+      "title": "Desktop Apps (awareness)",
+      "resource": {
+        "title": "Electron docs",
+        "url": "https://www.electronjs.org/docs/latest/"
+      },
+      "concepts": [
+        {
+          "id": "mobile.desktop-apps-awareness.electron-tauri",
+          "title": "Electron, Tauri"
+        }
+      ]
+    }
+  ]
+}

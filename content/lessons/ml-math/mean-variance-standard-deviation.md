@@ -1,0 +1,5 @@
+## Mean
+
+## Variance
+
+## Standard deviation

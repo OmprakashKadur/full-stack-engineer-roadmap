@@ -1,0 +1,324 @@
+{
+  "id": "security",
+  "topics": [
+    {
+      "id": "security.owasp-top-10",
+      "title": "OWASP Top 10",
+      "resource": {
+        "title": "OWASP Top 10",
+        "url": "https://owasp.org/Top10/"
+      },
+      "concepts": [
+        {
+          "id": "security.owasp-top-10.broken-access-control",
+          "title": "Broken access control",
+          "links": {
+            "questions": [
+              "sec-021",
+              "be-026"
+            ]
+          }
+        },
+        {
+          "id": "security.owasp-top-10.cryptographic-failures",
+          "title": "Cryptographic failures",
+          "links": {
+            "questions": [
+              "sec-001",
+              "sec-026"
+            ]
+          }
+        },
+        {
+          "id": "security.owasp-top-10.injection-sql-nosql-command",
+          "title": "Injection (SQL, NoSQL, command)"
+        },
+        {
+          "id": "security.owasp-top-10.insecure-design",
+          "title": "Insecure design"
+        },
+        {
+          "id": "security.owasp-top-10.security-misconfiguration",
+          "title": "Security misconfiguration"
+        },
+        {
+          "id": "security.owasp-top-10.vulnerable-outdated-components",
+          "title": "Vulnerable & outdated components",
+          "links": {
+            "questions": [
+              "sec-008",
+              "ops-036"
+            ]
+          }
+        },
+        {
+          "id": "security.owasp-top-10.identification-authentication-failures",
+          "title": "Identification & authentication failures",
+          "links": {
+            "questions": [
+              "sec-018",
+              "sec-019"
+            ]
+          }
+        },
+        {
+          "id": "security.owasp-top-10.software-data-integrity-failures",
+          "title": "Software & data integrity failures",
+          "links": {
+            "questions": [
+              "ops-036",
+              "sec-008"
+            ]
+          }
+        },
+        {
+          "id": "security.owasp-top-10.logging-monitoring-failures",
+          "title": "Logging & monitoring failures"
+        },
+        {
+          "id": "security.owasp-top-10.ssrf",
+          "title": "SSRF",
+          "links": {
+            "questions": [
+              "sec-005"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "security.web-attacks-defenses",
+      "title": "Web Attacks & Defenses",
+      "resource": {
+        "title": "MDN: Web security",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/Security"
+      },
+      "concepts": [
+        {
+          "id": "security.web-attacks-defenses.xss-stored-reflected-dom-output-encoding",
+          "title": "XSS (stored, reflected, DOM) & output encoding",
+          "links": {
+            "questions": [
+              "sec-016"
+            ]
+          }
+        },
+        {
+          "id": "security.web-attacks-defenses.csrf-tokens-samesite-cookies",
+          "title": "CSRF & tokens / SameSite cookies",
+          "links": {
+            "questions": [
+              "sec-017"
+            ]
+          }
+        },
+        {
+          "id": "security.web-attacks-defenses.clickjacking",
+          "title": "Clickjacking"
+        },
+        {
+          "id": "security.web-attacks-defenses.cors-misconfiguration",
+          "title": "CORS misconfiguration",
+          "links": {
+            "questions": [
+              "sec-022"
+            ]
+          }
+        },
+        {
+          "id": "security.web-attacks-defenses.open-redirects",
+          "title": "Open redirects"
+        },
+        {
+          "id": "security.web-attacks-defenses.idor",
+          "title": "IDOR",
+          "links": {
+            "questions": [
+              "sec-021"
+            ]
+          }
+        },
+        {
+          "id": "security.web-attacks-defenses.content-security-policy-csp",
+          "title": "Content Security Policy (CSP)",
+          "links": {
+            "questions": [
+              "sec-016"
+            ]
+          }
+        },
+        {
+          "id": "security.web-attacks-defenses.security-headers-hsts-x-frame-options-etc",
+          "title": "Security headers (HSTS, X-Frame-Options, etc.)"
+        }
+      ]
+    },
+    {
+      "id": "security.secrets-data-protection",
+      "title": "Secrets & Data Protection",
+      "resource": {
+        "title": "OWASP: Secrets management cheat sheet",
+        "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
+      },
+      "concepts": [
+        {
+          "id": "security.secrets-data-protection.secret-management-env-vars-vault-cloud-secret",
+          "title": "Secret management (env vars, Vault, cloud secret managers)",
+          "links": {
+            "questions": [
+              "ops-018"
+            ],
+            "ladder": [
+              "step-02"
+            ]
+          }
+        },
+        {
+          "id": "security.secrets-data-protection.encryption-at-rest-in-transit",
+          "title": "Encryption at rest & in transit",
+          "links": {
+            "questions": [
+              "sec-026",
+              "sec-023"
+            ]
+          }
+        },
+        {
+          "id": "security.secrets-data-protection.hashing-vs-encryption-vs-encoding",
+          "title": "Hashing vs encryption vs encoding",
+          "links": {
+            "questions": [
+              "sec-001"
+            ]
+          }
+        },
+        {
+          "id": "security.secrets-data-protection.pii-handling-data-minimization",
+          "title": "PII handling, data minimization",
+          "links": {
+            "questions": [
+              "ai-045",
+              "sec-026"
+            ],
+            "ladder": [
+              "step-09"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "security.supply-chain",
+      "title": "Supply Chain",
+      "resource": {
+        "title": "OWASP: Vulnerable dependency management",
+        "url": "https://cheatsheetseries.owasp.org/cheatsheets/Vulnerable_Dependency_Management_Cheat_Sheet.html"
+      },
+      "concepts": [
+        {
+          "id": "security.supply-chain.dependency-scanning-npm-audit-dependabot-snyk",
+          "title": "Dependency scanning (npm audit, Dependabot, Snyk)",
+          "links": {
+            "questions": [
+              "ops-036",
+              "sec-008"
+            ]
+          }
+        },
+        {
+          "id": "security.supply-chain.lockfile-integrity-sboms",
+          "title": "Lockfile integrity, SBOMs",
+          "links": {
+            "questions": [
+              "sec-008"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "security.ai-specific-security",
+      "title": "AI-Specific Security",
+      "resource": {
+        "title": "OWASP Top 10 for LLM applications",
+        "url": "https://genai.owasp.org/llm-top-10/"
+      },
+      "concepts": [
+        {
+          "id": "security.ai-specific-security.prompt-injection-direct-indirect",
+          "title": "Prompt injection (direct & indirect)",
+          "links": {
+            "ladder": [
+              "step-08"
+            ]
+          }
+        },
+        {
+          "id": "security.ai-specific-security.data-exfiltration-via-llm-tools",
+          "title": "Data exfiltration via LLM tools",
+          "links": {
+            "questions": [
+              "sec-024",
+              "ai-007",
+              "sec-010"
+            ]
+          }
+        },
+        {
+          "id": "security.ai-specific-security.jailbreaks-output-validation",
+          "title": "Jailbreaks, output validation",
+          "links": {
+            "questions": [
+              "ai-046",
+              "ai-025"
+            ]
+          }
+        },
+        {
+          "id": "security.ai-specific-security.owasp-top-10-for-llm-applications",
+          "title": "OWASP Top 10 for LLM Applications"
+        }
+      ]
+    },
+    {
+      "id": "security.compliance-key-for-fde-enterprise",
+      "title": "Compliance (key for FDE/enterprise)",
+      "resource": {
+        "title": "GDPR.eu: What is GDPR",
+        "url": "https://gdpr.eu/what-is-gdpr/"
+      },
+      "concepts": [
+        {
+          "id": "security.compliance-key-for-fde-enterprise.gdpr-india-dpdp-act",
+          "title": "GDPR, India DPDP Act"
+        },
+        {
+          "id": "security.compliance-key-for-fde-enterprise.soc-2-iso-27001-basics",
+          "title": "SOC 2, ISO 27001 basics"
+        },
+        {
+          "id": "security.compliance-key-for-fde-enterprise.hipaa-pci-dss-awareness",
+          "title": "HIPAA, PCI-DSS (awareness)"
+        }
+      ]
+    },
+    {
+      "id": "security.offensive-basics-ethical-hacking",
+      "title": "Offensive Basics (ethical hacking)",
+      "resource": {
+        "title": "PortSwigger Web Security Academy",
+        "url": "https://portswigger.net/web-security"
+      },
+      "concepts": [
+        {
+          "id": "security.offensive-basics-ethical-hacking.burp-suite-recon-basic-pentesting-methodology",
+          "title": "Burp Suite, recon, basic pentesting methodology"
+        },
+        {
+          "id": "security.offensive-basics-ethical-hacking.bug-bounty-workflow",
+          "title": "Bug bounty workflow"
+        }
+      ]
+    }
+  ]
+}

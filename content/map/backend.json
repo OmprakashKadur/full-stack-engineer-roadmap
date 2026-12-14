@@ -1,0 +1,249 @@
+{
+  "id": "backend",
+  "topics": [
+    {
+      "id": "backend.languages-master-1-2-know-others",
+      "title": "Languages (master 1–2, know others)",
+      "resource": {
+        "title": "Node.js: Learn",
+        "url": "https://nodejs.org/en/learn"
+      },
+      "concepts": [
+        {
+          "id": "backend.languages-master-1-2-know-others.node-js-event-loop-streams-buffers-fs-worker",
+          "title": "Node.js (event loop, streams, buffers, fs, worker threads, cluster)"
+        },
+        {
+          "id": "backend.languages-master-1-2-know-others.python-async-typing-packaging-essential-for-ai",
+          "title": "Python (async, typing, packaging) — essential for AI",
+          "links": {
+            "questions": [
+              "py-020",
+              "py-007",
+              "py-015"
+            ]
+          }
+        },
+        {
+          "id": "backend.languages-master-1-2-know-others.go-java-rust-csharp-at-least-awareness-of-one",
+          "title": "Go / Java / Rust / C# (at least awareness of one compiled language)"
+        }
+      ]
+    },
+    {
+      "id": "backend.frameworks",
+      "title": "Frameworks",
+      "resource": {
+        "title": "MDN: Express web framework",
+        "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Server-side/Express_Nodejs"
+      },
+      "concepts": [
+        {
+          "id": "backend.frameworks.express-fastify-hono-nestjs-node",
+          "title": "Express / Fastify / Hono / NestJS (Node)"
+        },
+        {
+          "id": "backend.frameworks.fastapi-django-flask-python",
+          "title": "FastAPI / Django / Flask (Python)"
+        },
+        {
+          "id": "backend.frameworks.middleware-concept-request-response-lifecycle",
+          "title": "Middleware concept, request/response lifecycle",
+          "links": {
+            "questions": [
+              "be-015"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "backend.server-concepts",
+      "title": "Server Concepts",
+      "resource": {
+        "title": "The Twelve-Factor App",
+        "url": "https://12factor.net/"
+      },
+      "concepts": [
+        {
+          "id": "backend.server-concepts.routing-controllers-services-repositories",
+          "title": "Routing, controllers, services, repositories (layered architecture)",
+          "links": {
+            "questions": [
+              "be-015"
+            ]
+          }
+        },
+        {
+          "id": "backend.server-concepts.input-validation-sanitization",
+          "title": "Input validation & sanitization",
+          "links": {
+            "ladder": [
+              "step-01"
+            ]
+          }
+        },
+        {
+          "id": "backend.server-concepts.error-handling-standardized-error-responses",
+          "title": "Error handling & standardized error responses",
+          "links": {
+            "questions": [
+              "be-015",
+              "sd-025"
+            ],
+            "ladder": [
+              "step-01"
+            ]
+          }
+        },
+        {
+          "id": "backend.server-concepts.logging",
+          "title": "Logging",
+          "links": {
+            "questions": [
+              "be-035",
+              "lld-012"
+            ],
+            "ladder": [
+              "step-02"
+            ]
+          }
+        },
+        {
+          "id": "backend.server-concepts.configuration-environment-management-12-factor",
+          "title": "Configuration & environment management (12-factor app)"
+        },
+        {
+          "id": "backend.server-concepts.file-uploads-object-storage-s3-r2-presigned-urls",
+          "title": "File uploads & object storage (S3, R2, presigned URLs)",
+          "links": {
+            "questions": [
+              "ops-042"
+            ]
+          }
+        },
+        {
+          "id": "backend.server-concepts.background-jobs-cron-schedulers",
+          "title": "Background jobs & cron / schedulers",
+          "links": {
+            "questions": [
+              "sd-010",
+              "mc-020"
+            ],
+            "ladder": [
+              "step-03"
+            ]
+          }
+        },
+        {
+          "id": "backend.server-concepts.email-sending-transactional-email-spf-dkim-dmarc",
+          "title": "Email sending (transactional email, SPF/DKIM/DMARC)"
+        },
+        {
+          "id": "backend.server-concepts.payments-integration-stripe-razorpay-webhooks",
+          "title": "Payments integration (Stripe, Razorpay — webhooks, idempotency)",
+          "links": {
+            "questions": [
+              "sec-028",
+              "be-002"
+            ],
+            "guides": [
+              "case-payments"
+            ],
+            "ladder": [
+              "step-03"
+            ]
+          }
+        },
+        {
+          "id": "backend.server-concepts.webhooks-sending-receiving-signature",
+          "title": "Webhooks (sending & receiving, signature verification, retries)",
+          "links": {
+            "ladder": [
+              "step-03",
+              "step-09"
+            ]
+          }
+        },
+        {
+          "id": "backend.server-concepts.rate-limiting-throttling",
+          "title": "Rate limiting & throttling",
+          "links": {
+            "questions": [
+              "sd-002",
+              "lld-008"
+            ],
+            "animations": [
+              "token-bucket"
+            ],
+            "ladder": [
+              "step-03"
+            ]
+          }
+        },
+        {
+          "id": "backend.server-concepts.pagination-offset-vs-cursor",
+          "title": "Pagination (offset vs cursor)",
+          "links": {
+            "questions": [
+              "be-009",
+              "sql-026"
+            ],
+            "ladder": [
+              "step-02"
+            ]
+          }
+        },
+        {
+          "id": "backend.server-concepts.concurrency-async-i-o-connection-pooling",
+          "title": "Concurrency, async I/O, connection pooling",
+          "links": {
+            "questions": [
+              "be-001",
+              "be-044"
+            ]
+          }
+        },
+        {
+          "id": "backend.server-concepts.multi-tenancy-patterns",
+          "title": "Multi-tenancy patterns",
+          "links": {
+            "questions": [
+              "be-021"
+            ],
+            "guides": [
+              "case-multi-tenant-saas"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "backend.web-servers-proxies",
+      "title": "Web Servers & Proxies",
+      "resource": {
+        "title": "nginx: Beginner's guide",
+        "url": "https://nginx.org/en/docs/beginners_guide.html"
+      },
+      "concepts": [
+        {
+          "id": "backend.web-servers-proxies.nginx-caddy-reverse-proxy-load-balancing",
+          "title": "Nginx / Caddy, reverse proxy, load balancing"
+        },
+        {
+          "id": "backend.web-servers-proxies.serverless-functions-vercel-aws-lambda",
+          "title": "Serverless functions (Vercel, AWS Lambda, Cloudflare Workers)",
+          "links": {
+            "questions": [
+              "be-048"
+            ]
+          }
+        },
+        {
+          "id": "backend.web-servers-proxies.edge-runtimes-vs-node-runtimes",
+          "title": "Edge runtimes vs Node runtimes"
+        }
+      ]
+    }
+  ]
+}

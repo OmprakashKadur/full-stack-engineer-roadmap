@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["steps"],
+  "properties": {
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "title", "size", "fullStack", "fde", "build", "concepts", "doneWhen", "labs"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^step-[0-9]{2}$" },
+          "title": { "type": "string", "minLength": 1 },
+          "size": { "type": "string", "minLength": 1 },
+          "fullStack": { "type": "string", "minLength": 1 },
+          "fde": { "type": "string", "minLength": 1 },
+          "build": { "type": "string", "minLength": 1 },
+          "concepts": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+          "doneWhen": { "type": "string", "minLength": 1 },
+          "labs": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } }
+        }
+      }
+    }
+  }
+}

@@ -3,7 +3,7 @@
 const VERSION = "v1";
 const PAGES = `pages-${VERSION}`;
 const ASSETS = `assets-${VERSION}`;
-const CORE = ["/", "/drill", "/plan", "/questions", "/problems", "/mock", "/search-index.json", "/questions.json"];
+const CORE = ["/", "/map", "/practise", "/projects", "/drill", "/plan", "/questions", "/problems", "/mock", "/search-index.json", "/questions.json"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -25,9 +25,9 @@ self.addEventListener("activate", (event) => {
 
 const OFFLINE_HTML = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Offline · Interview Prep Notebook</title>
-<body style="margin:0;min-height:100dvh;display:grid;place-items:center;background:#f2f5f9;color:#1a2847;font:17px/1.6 system-ui,sans-serif">
+<body style="margin:0;min-height:100dvh;display:grid;place-items:center;background:#f7f1e6;color:#2a241d;font:17px/1.6 system-ui,sans-serif">
 <main style="max-width:34rem;padding:2rem"><h1 style="line-height:1.2">You're offline and this page isn't saved</h1>
-<p>Pages you've opened before, and everything if you used “Save all pages for offline” in the footer, still work. <a href="/" style="color:#3767c9">Go to the home page</a>.</p></main></body></html>`;
+<p>Pages you've opened before, and everything if you used “Save all pages for offline” in the footer, still work. <a href="/" style="color:#a8481b">Go to the home page</a>.</p></main></body></html>`;
 
 async function networkFirst(request) {
   const cache = await caches.open(PAGES);
